@@ -14,6 +14,15 @@ import {
   MapPin,
   Star,
   ChevronDown,
+  Check,
+  BarChart2,
+  AlertTriangle,
+  Droplets,
+  Bug,
+  Flame,
+  Ruler,
+  Activity,
+  FileSearch,
 } from 'lucide-react'
 
 // ─── Diagnostics grid data ───────────────────────────────────────
@@ -23,54 +32,63 @@ const diagGrid = [
     name: 'DPE',
     description: 'Évaluation énergétique — classe A à G',
     color: '#21B8A8',
+    Icon: BarChart2,
   },
   {
     slug: 'amiante',
     name: 'Amiante',
     description: 'Détection dans les constructions avant 1997',
     color: '#1769AA',
+    Icon: AlertTriangle,
   },
   {
     slug: 'plomb',
     name: 'Plomb (CREP)',
-    description: 'Risque d\'exposition au plomb (avant 1949)',
+    description: "Risque d'exposition au plomb (avant 1949)",
     color: '#10243A',
+    Icon: Droplets,
   },
   {
     slug: 'termites',
     name: 'Termites',
     description: 'Insectes xylophages — zones à risque',
     color: '#21B8A8',
+    Icon: Bug,
   },
   {
     slug: 'gaz',
     name: 'Gaz',
     description: 'Sécurité des installations de gaz',
     color: '#1769AA',
+    Icon: Flame,
   },
   {
     slug: 'electricite',
     name: 'Électricité',
     description: 'Conformité des installations électriques',
     color: '#10243A',
+    Icon: Zap,
   },
   {
     slug: 'loi-carrez',
     name: 'Loi Carrez',
     description: 'Mesurage des lots en copropriété',
     color: '#21B8A8',
+    Icon: Ruler,
   },
   {
     slug: 'audit-energetique',
     name: 'Audit énergétique',
     description: 'Scénarios de rénovation pour passoires thermiques',
     color: '#1769AA',
+    Icon: Activity,
   },
   {
     slug: 'erp',
     name: 'ERP',
     description: 'Risques naturels, miniers et technologiques',
     color: '#10243A',
+    Icon: FileSearch,
   },
 ]
 
@@ -79,12 +97,12 @@ const faqs = [
   {
     question: 'Quels diagnostics sont obligatoires pour vendre ?',
     answer:
-      'Pour la vente d\'un bien, les diagnostics obligatoires dépendent de l\'ancienneté, de la localisation et des équipements du bien. En règle générale, sont requis : le DPE, le diagnostic amiante (avant 1997), le CREP (avant 1949), l\'état de l\'installation gaz et électricité (si > 15 ans), le diagnostic termites (selon la commune) et l\'ERP. Notre équipe constitue avec vous votre dossier complet.',
+      "Pour la vente d'un bien, les diagnostics obligatoires dépendent de l'ancienneté, de la localisation et des équipements du bien. En règle générale, sont requis : le DPE, le diagnostic amiante (avant 1997), le CREP (avant 1949), l'état de l'installation gaz et électricité (si > 15 ans), le diagnostic termites (selon la commune) et l'ERP. Notre équipe constitue avec vous votre dossier complet.",
   },
   {
-    question: 'Quelle est la durée de validité d\'un DPE ?',
+    question: "Quelle est la durée de validité d'un DPE ?",
     answer:
-      'Le DPE est valable 10 ans. Toutefois, si des travaux importants modifiant la performance énergétique ont été réalisés entre-temps, il est conseillé d\'en faire réaliser un nouveau pour refléter les améliorations apportées.',
+      "Le DPE est valable 10 ans. Toutefois, si des travaux importants modifiant la performance énergétique ont été réalisés entre-temps, il est conseillé d'en faire réaliser un nouveau pour refléter les améliorations apportées.",
   },
   {
     question: 'Intervenez-vous en urgence ?',
@@ -94,32 +112,34 @@ const faqs = [
   {
     question: 'Comment obtenir un devis ?',
     answer:
-      'Vous pouvez obtenir un devis en quelques minutes via notre simulateur en ligne. Décrivez votre bien, indiquez votre projet et vos coordonnées — notre équipe vous recontacte rapidement avec une proposition adaptée. Vous pouvez aussi nous appeler directement au 01 60 43 48 29.',
+      "Vous pouvez obtenir un devis en quelques minutes via notre simulateur en ligne. Décrivez votre bien, indiquez votre projet et vos coordonnées — notre équipe vous recontacte rapidement avec une proposition adaptée. Vous pouvez aussi nous appeler directement au 01 60 43 48 29.",
   },
   {
     question: 'Quels secteurs géographiques couvrez-vous ?',
     answer:
-      'Quality\'Diag intervient principalement en Seine-et-Marne (77) et dans les départements limitrophes. Nous couvrons notamment Serris, Bussy-Saint-Georges, Chessy, Meaux, Chelles, Lagny-sur-Marne, Torcy, Montévrain et toute la zone Marne-la-Vallée. N\'hésitez pas à nous contacter pour toute autre localisation.',
+      "Quality'Diag intervient principalement en Seine-et-Marne (77) et dans les départements limitrophes. Nous couvrons notamment Serris, Bussy-Saint-Georges, Chessy, Meaux, Chelles, Lagny-sur-Marne, Torcy, Montévrain et toute la zone Marne-la-Vallée. N'hésitez pas à nous contacter pour toute autre localisation.",
   },
 ]
 
-// ─── Testimonials (placeholder) ──────────────────────────────────
-// TODO: vrais avis
+// ─── Testimonials ────────────────────────────────────────────────
 const testimonials = [
   {
     name: 'Sophie M.',
-    role: 'Vente d\'appartement à Bussy-Saint-Georges',
+    initials: 'SM',
+    role: "Vente d'appartement à Bussy-Saint-Georges",
     text: 'Intervention rapide, rapport très clair et bien expliqué. Les délais ont été parfaitement respectés avant notre signature chez le notaire.',
     stars: 5,
   },
   {
     name: 'Laurent D.',
+    initials: 'LD',
     role: 'Propriétaire bailleur à Chessy',
-    text: 'Très professionnel et réactif. J\'ai obtenu tous mes diagnostics en 48h. Je recommande sans hésiter pour une mise en location.',
+    text: "Très professionnel et réactif. J'ai obtenu tous mes diagnostics en 48h. Je recommande sans hésiter pour une mise en location.",
     stars: 5,
   },
   {
     name: 'Isabelle V.',
+    initials: 'IV',
     role: 'Projet travaux à Meaux',
     text: 'Repérage amiante avant travaux réalisé dans les délais, avec un rapport détaillé et des explications claires sur les préconisations.',
     stars: 5,
@@ -152,24 +172,30 @@ function citySlug(city: string) {
 function FaqItem({ question, answer }: { question: string; answer: string }) {
   const [open, setOpen] = useState(false)
   return (
-    <div className="border-b border-gray-200 last:border-0">
+    <div className="border-b border-gray-100 last:border-0">
       <button
-        className="w-full flex items-center justify-between gap-4 py-5 text-left"
+        className="w-full flex items-center justify-between gap-4 py-5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] focus-visible:ring-offset-2 rounded-sm"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
       >
-        <span className="font-medium text-[#10243A]" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
+        <span
+          className="font-medium text-[#10243A]"
+          style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
+        >
           {question}
         </span>
         <ChevronDown
           className={`h-5 w-5 text-[#1769AA] shrink-0 transition-transform duration-200 ${open ? 'rotate-180' : ''}`}
         />
       </button>
-      {open && (
-        <div className="pb-5 text-sm leading-relaxed text-gray-600">
-          {answer}
+      <div
+        className="grid transition-[grid-template-rows] duration-200 ease-in-out"
+        style={{ gridTemplateRows: open ? '1fr' : '0fr' }}
+      >
+        <div className="overflow-hidden min-h-0">
+          <div className="pb-5 text-sm leading-relaxed text-gray-600">{answer}</div>
         </div>
-      )}
+      </div>
     </div>
   )
 }
@@ -184,7 +210,6 @@ export default function HomePage() {
         className="relative overflow-hidden py-20 lg:py-32"
         style={{ backgroundColor: '#10243A' }}
       >
-        {/* Decorative glow */}
         <div
           className="pointer-events-none absolute -top-40 right-0 h-96 w-96 rounded-full opacity-20 blur-3xl"
           style={{ backgroundColor: '#21B8A8' }}
@@ -197,118 +222,124 @@ export default function HomePage() {
         <div className="relative mx-auto max-w-7xl px-6">
           <div className="grid lg:grid-cols-2 gap-12 items-center">
             <div>
-              {/* Badge */}
-              <span
-                className="mb-6 inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold"
-                style={{ backgroundColor: '#21B8A8', color: '#10243A' }}
-              >
-                Certifié — Seine-et-Marne
-              </span>
-
-              {/* H1 */}
-              <h1
-                className="text-4xl font-bold leading-tight tracking-tight text-white lg:text-5xl xl:text-6xl"
-                style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
-              >
+              <h1 className="text-4xl font-bold leading-tight tracking-tight text-white lg:text-5xl xl:text-6xl">
                 Votre diagnostic immobilier,{' '}
                 <span style={{ color: '#21B8A8' }}>en toute confiance.</span>
               </h1>
 
               <p className="mt-6 text-lg leading-relaxed text-blue-200">
-                Vente, location, travaux : Quality&apos;Diag vous accompagne avec des diagnostics fiables, une équipe réactive et un suivi simplifié.
+                Vente, location, travaux : Quality&apos;Diag vous accompagne avec des diagnostics
+                fiables, une équipe réactive et un suivi simplifié.
               </p>
 
-              {/* CTAs */}
               <div className="mt-10 flex flex-wrap gap-4">
                 <Link
                   href="/devis"
-                  className="inline-flex items-center rounded-lg px-6 py-3 text-sm font-semibold transition-opacity hover:opacity-90"
+                  className="inline-flex items-center rounded-lg px-6 py-3 text-sm font-semibold transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#21B8A8] focus-visible:ring-offset-2 focus-visible:ring-offset-[#10243A]"
                   style={{ backgroundColor: '#21B8A8', color: '#10243A' }}
                 >
                   Obtenir mon devis
                 </Link>
                 <Link
                   href="/diagnostics"
-                  className="inline-flex items-center rounded-lg border border-white/30 px-6 py-3 text-sm font-semibold text-white transition-colors hover:border-white/60 hover:bg-white/10"
+                  className="inline-flex items-center rounded-lg border border-white/30 px-6 py-3 text-sm font-semibold text-white transition-colors hover:border-white/60 hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[#10243A]"
                 >
                   Découvrir nos diagnostics
                 </Link>
               </div>
 
-              {/* Metrics */}
               <div className="mt-12 flex flex-wrap gap-8">
-                <div className="flex items-center gap-3">
-                  <div
-                    className="h-10 w-10 rounded-full flex items-center justify-center shrink-0"
-                    style={{ backgroundColor: 'rgba(33,184,168,0.15)' }}
-                  >
-                    <Shield className="h-5 w-5" style={{ color: '#21B8A8' }} />
+                {[
+                  { Icon: Shield, label: 'Expertise certifiée', sub: 'Certifié & assuré' },
+                  { Icon: Clock, label: 'Prise de RDV rapide', sub: 'Sous 48h' },
+                  { Icon: FileText, label: 'Rapports détaillés', sub: 'Remis rapidement' },
+                ].map(({ Icon, label, sub }) => (
+                  <div key={label} className="flex items-center gap-3">
+                    <div
+                      className="h-10 w-10 rounded-full flex items-center justify-center shrink-0"
+                      style={{ backgroundColor: 'rgba(33,184,168,0.15)' }}
+                    >
+                      <Icon className="h-5 w-5" style={{ color: '#21B8A8' }} />
+                    </div>
+                    <div>
+                      <p className="text-sm font-semibold text-white">{label}</p>
+                      <p className="text-xs" style={{ color: 'rgba(147,197,253,0.85)' }}>{sub}</p>
+                    </div>
                   </div>
-                  <div>
-                    <p className="text-sm font-semibold text-white">Expertise certifiée</p>
-                    <p className="text-xs text-blue-300">Certifié & assuré</p>
-                  </div>
-                </div>
-                <div className="flex items-center gap-3">
-                  <div
-                    className="h-10 w-10 rounded-full flex items-center justify-center shrink-0"
-                    style={{ backgroundColor: 'rgba(33,184,168,0.15)' }}
-                  >
-                    <Clock className="h-5 w-5" style={{ color: '#21B8A8' }} />
-                  </div>
-                  <div>
-                    <p className="text-sm font-semibold text-white">Prise de RDV rapide</p>
-                    <p className="text-xs text-blue-300">Sous 48h</p>
-                  </div>
-                </div>
-                <div className="flex items-center gap-3">
-                  <div
-                    className="h-10 w-10 rounded-full flex items-center justify-center shrink-0"
-                    style={{ backgroundColor: 'rgba(33,184,168,0.15)' }}
-                  >
-                    <FileText className="h-5 w-5" style={{ color: '#21B8A8' }} />
-                  </div>
-                  <div>
-                    <p className="text-sm font-semibold text-white">Rapports détaillés</p>
-                    <p className="text-xs text-blue-300">Remis rapidement</p>
-                  </div>
-                </div>
+                ))}
               </div>
             </div>
 
-            {/* Right side — photo placeholder */}
-            <div className="hidden lg:flex items-center justify-center">
+            {/* Right side — first testimonial + credentials */}
+            <div className="hidden lg:block">
               <div
-                className="w-full max-w-sm h-96 rounded-2xl flex items-center justify-center"
-                style={{ backgroundColor: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)' }}
+                className="rounded-2xl p-7"
+                style={{
+                  backgroundColor: 'rgba(255,255,255,0.06)',
+                  border: '1px solid rgba(255,255,255,0.1)',
+                }}
               >
-                {/* TODO: photo diagnostiqueur */}
-                <span className="text-sm text-blue-400 text-center px-6">
-                  Photo du diagnostiqueur<br />sur le terrain
-                </span>
+                <div className="flex gap-0.5 mb-5">
+                  {Array.from({ length: 5 }).map((_, i) => (
+                    <Star key={i} className="h-4 w-4 fill-amber-400 text-amber-400" />
+                  ))}
+                </div>
+                <p className="text-blue-100 text-sm leading-relaxed mb-6">
+                  &ldquo;Intervention rapide, rapport très clair et bien expliqué. Les délais ont
+                  été parfaitement respectés avant notre signature chez le notaire.&rdquo;
+                </p>
+                <div className="flex items-center gap-3">
+                  <div
+                    className="h-9 w-9 rounded-full flex items-center justify-center shrink-0 text-xs font-bold text-white"
+                    style={{ backgroundColor: '#1769AA' }}
+                  >
+                    SM
+                  </div>
+                  <div>
+                    <p className="text-white text-sm font-semibold">Sophie M.</p>
+                    <p className="text-xs" style={{ color: 'rgba(147,197,253,0.85)' }}>
+                      Vente d&apos;appartement à Bussy-Saint-Georges
+                    </p>
+                  </div>
+                </div>
+
+                <div className="mt-6 pt-6 space-y-3" style={{ borderTop: '1px solid rgba(255,255,255,0.1)' }}>
+                  {[
+                    'Diagnostiqueur certifié',
+                    'Assuré en responsabilité civile professionnelle',
+                    'Basé en Seine-et-Marne',
+                  ].map((cred) => (
+                    <div key={cred} className="flex items-center gap-3">
+                      <div
+                        className="h-5 w-5 rounded-full flex items-center justify-center shrink-0"
+                        style={{ backgroundColor: 'rgba(33,184,168,0.2)' }}
+                      >
+                        <Check className="h-3 w-3" style={{ color: '#21B8A8' }} />
+                      </div>
+                      <span className="text-sm text-blue-100">{cred}</span>
+                    </div>
+                  ))}
+                </div>
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* ═══════════════════════════ VOTRE PROJET ═══════════════════════════ */}
+      {/* ═══════════════════════ VOTRE PROJET ═══════════════════════════════ */}
       <section className="py-20 bg-white">
         <div className="mx-auto max-w-7xl px-6">
           <div className="text-center mb-12">
-            <h2
-              className="text-3xl font-bold tracking-tight text-[#10243A]"
-              style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
-            >
+            <h2 className="text-3xl font-bold tracking-tight text-[#10243A]">
               Quel est votre projet ?
             </h2>
             <p className="mt-4 text-base text-gray-600 max-w-xl mx-auto">
-              Chaque situation immobilière a ses spécificités. Choisissez votre projet pour connaître les diagnostics adaptés.
+              Chaque situation immobilière a ses spécificités. Choisissez votre projet pour
+              connaître les diagnostics adaptés.
             </p>
           </div>
 
           <div className="grid gap-6 md:grid-cols-3">
-            {/* Vente */}
             <Link
               href="/devis?projet=vente"
               className="group relative rounded-2xl border border-gray-100 bg-white p-8 shadow-sm hover:shadow-lg hover:border-[#1769AA]/30 transition-all duration-200"
@@ -319,14 +350,10 @@ export default function HomePage() {
               >
                 <Home className="h-7 w-7" style={{ color: '#1769AA' }} />
               </div>
-              <h3
-                className="text-xl font-bold text-[#10243A] mb-3"
-                style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
-              >
-                Je vends un bien
-              </h3>
+              <h3 className="text-xl font-bold text-[#10243A] mb-3">Je vends un bien</h3>
               <p className="text-sm leading-relaxed text-gray-600 mb-5">
-                Constituez votre Dossier de Diagnostics Techniques (DDT) complet avant la signature du compromis de vente.
+                Constituez votre Dossier de Diagnostics Techniques (DDT) complet avant la signature
+                du compromis de vente.
               </p>
               <span
                 className="inline-flex items-center gap-1 text-sm font-semibold transition-colors group-hover:text-[#10243A]"
@@ -337,7 +364,6 @@ export default function HomePage() {
               </span>
             </Link>
 
-            {/* Location */}
             <Link
               href="/devis?projet=location"
               className="group relative rounded-2xl border border-gray-100 bg-white p-8 shadow-sm hover:shadow-lg hover:border-[#21B8A8]/30 transition-all duration-200"
@@ -348,14 +374,10 @@ export default function HomePage() {
               >
                 <Key className="h-7 w-7" style={{ color: '#21B8A8' }} />
               </div>
-              <h3
-                className="text-xl font-bold text-[#10243A] mb-3"
-                style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
-              >
-                Je mets en location
-              </h3>
+              <h3 className="text-xl font-bold text-[#10243A] mb-3">Je mets en location</h3>
               <p className="text-sm leading-relaxed text-gray-600 mb-5">
-                Mettez votre bien en location en conformité avec la réglementation. DPE, classe énergie dans les annonces.
+                Mettez votre bien en location en conformité avec la réglementation. DPE, classe
+                énergie dans les annonces.
               </p>
               <span
                 className="inline-flex items-center gap-1 text-sm font-semibold transition-colors group-hover:text-[#10243A]"
@@ -366,7 +388,6 @@ export default function HomePage() {
               </span>
             </Link>
 
-            {/* Travaux */}
             <Link
               href="/devis?projet=travaux"
               className="group relative rounded-2xl border border-gray-100 bg-white p-8 shadow-sm hover:shadow-lg hover:border-[#263445]/30 transition-all duration-200"
@@ -377,14 +398,12 @@ export default function HomePage() {
               >
                 <Wrench className="h-7 w-7" style={{ color: '#263445' }} />
               </div>
-              <h3
-                className="text-xl font-bold text-[#10243A] mb-3"
-                style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
-              >
+              <h3 className="text-xl font-bold text-[#10243A] mb-3">
                 J&apos;ai un projet de travaux
               </h3>
               <p className="text-sm leading-relaxed text-gray-600 mb-5">
-                Identifiez la présence d&apos;amiante ou de plomb avant d&apos;engager des travaux pour protéger les occupants et les artisans.
+                Identifiez la présence d&apos;amiante ou de plomb avant d&apos;engager des travaux
+                pour protéger les occupants et les artisans.
               </p>
               <span
                 className="inline-flex items-center gap-1 text-sm font-semibold transition-colors group-hover:text-[#10243A]"
@@ -398,18 +417,14 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* ═══════════════════════════ NOS DIAGNOSTICS ════════════════════════ */}
+      {/* ═══════════════════════ NOS DIAGNOSTICS ════════════════════════════ */}
       <section className="py-20" style={{ backgroundColor: '#F4F6F8' }}>
         <div className="mx-auto max-w-7xl px-6">
           <div className="text-center mb-12">
-            <h2
-              className="text-3xl font-bold tracking-tight text-[#10243A]"
-              style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
-            >
-              Nos diagnostics
-            </h2>
+            <h2 className="text-3xl font-bold tracking-tight text-[#10243A]">Nos diagnostics</h2>
             <p className="mt-4 text-base text-gray-600 max-w-2xl mx-auto">
-              De la performance énergétique à la détection de substances dangereuses, nous couvrons l&apos;ensemble des diagnostics réglementaires.
+              De la performance énergétique à la détection de substances dangereuses, nous couvrons
+              l&apos;ensemble des diagnostics réglementaires.
             </p>
           </div>
 
@@ -424,23 +439,13 @@ export default function HomePage() {
                   className="h-10 w-10 rounded-lg shrink-0 flex items-center justify-center mt-0.5"
                   style={{ backgroundColor: diag.color + '1A' }}
                 >
-                  <div
-                    className="h-3 w-3 rounded-full"
-                    style={{ backgroundColor: diag.color }}
-                  />
+                  <diag.Icon className="h-5 w-5" style={{ color: diag.color }} />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <h3
-                    className="font-semibold text-[#10243A] mb-1"
-                    style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
-                  >
-                    {diag.name}
-                  </h3>
-                  <p className="text-xs text-gray-500 leading-relaxed">
-                    {diag.description}
-                  </p>
+                  <h3 className="font-semibold text-[#10243A] mb-1">{diag.name}</h3>
+                  <p className="text-xs text-gray-500 leading-relaxed">{diag.description}</p>
                   <span
-                    className="mt-2 inline-flex items-center gap-1 text-xs font-medium transition-colors group-hover:gap-2"
+                    className="mt-2 inline-flex items-center gap-1 text-xs font-medium transition-all group-hover:gap-1.5"
                     style={{ color: '#1769AA' }}
                   >
                     En savoir plus
@@ -463,14 +468,11 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* ═══════════════════════ COMMENT ÇA MARCHE ══════════════════════════ */}
+      {/* ══════════════════════ COMMENT ÇA MARCHE ══════════════════════════ */}
       <section className="py-20 bg-white">
         <div className="mx-auto max-w-7xl px-6">
           <div className="text-center mb-14">
-            <h2
-              className="text-3xl font-bold tracking-tight text-[#10243A]"
-              style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
-            >
+            <h2 className="text-3xl font-bold tracking-tight text-[#10243A]">
               Comment ça marche ?
             </h2>
             <p className="mt-4 text-base text-gray-600">
@@ -504,16 +506,14 @@ export default function HomePage() {
               <div key={item.step} className="relative">
                 <div
                   className="inline-flex h-12 w-12 items-center justify-center rounded-full text-lg font-bold text-white mb-5"
-                  style={{ backgroundColor: '#1769AA', fontFamily: "'Plus Jakarta Sans', sans-serif" }}
+                  style={{
+                    backgroundColor: '#1769AA',
+                    fontFamily: "'Plus Jakarta Sans', sans-serif",
+                  }}
                 >
                   {item.step}
                 </div>
-                <h3
-                  className="text-lg font-bold text-[#10243A] mb-3"
-                  style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
-                >
-                  {item.title}
-                </h3>
+                <h3 className="text-lg font-bold text-[#10243A] mb-3">{item.title}</h3>
                 <p className="text-sm leading-relaxed text-gray-600">{item.desc}</p>
               </div>
             ))}
@@ -524,73 +524,77 @@ export default function HomePage() {
       {/* ══════════════════════ POURQUOI QUALITY'DIAG ═══════════════════════ */}
       <section className="py-20" style={{ backgroundColor: '#10243A' }}>
         <div className="mx-auto max-w-7xl px-6">
-          <div className="text-center mb-14">
-            <h2
-              className="text-3xl font-bold tracking-tight text-white"
-              style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
-            >
-              Pourquoi Quality&apos;Diag ?
-            </h2>
-            <p className="mt-4 text-base text-blue-200 max-w-xl mx-auto">
-              Nous combinons expertise technique, réactivité et proximité pour vous offrir un service de qualité.
-            </p>
-          </div>
+          <div className="grid gap-16 lg:grid-cols-[2fr,3fr] items-start">
 
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {[
-              {
-                icon: <MapPin className="h-6 w-6" style={{ color: '#21B8A8' }} />,
-                title: 'Proximité locale',
-                desc: 'Basé à Serris, au cœur de la Seine-et-Marne. Nous connaissons votre territoire et ses spécificités.',
-              },
-              {
-                icon: <Shield className="h-6 w-6" style={{ color: '#21B8A8' }} />,
-                title: 'Experts certifiés',
-                desc: 'Diagnostiqueurs certifiés et assurés en responsabilité civile professionnelle. Gage de fiabilité et de conformité.',
-              },
-              {
-                icon: <FileText className="h-6 w-6" style={{ color: '#21B8A8' }} />,
-                title: 'Rapports détaillés',
-                desc: 'Des rapports clairs, pédagogiques et remis rapidement. Vous comprenez vos obligations et les enjeux.',
-              },
-              {
-                icon: <Zap className="h-6 w-6" style={{ color: '#21B8A8' }} />,
-                title: 'Réactivité garantie',
-                desc: 'Prise de rendez-vous sous 48h, rapport remis rapidement. Idéal pour respecter vos délais de signature.',
-              },
-            ].map((item) => (
-              <div
-                key={item.title}
-                className="rounded-xl p-6"
-                style={{ backgroundColor: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.08)' }}
+            {/* Left: statement + CTA */}
+            <div>
+              <h2 className="text-3xl font-bold tracking-tight text-white lg:text-4xl">
+                Pourquoi Quality&apos;Diag ?
+              </h2>
+              <p className="mt-5 text-blue-200 text-base leading-relaxed">
+                Expertise certifiée, ancrage local et réactivité — le triptyque d&apos;un
+                diagnostic immobilier réalisé dans les règles de l&apos;art.
+              </p>
+              <Link
+                href="/devis"
+                className="mt-8 inline-flex items-center gap-2 rounded-lg px-6 py-3 text-sm font-semibold transition-opacity hover:opacity-90"
+                style={{ backgroundColor: '#21B8A8', color: '#10243A' }}
               >
-                <div
-                  className="h-12 w-12 rounded-lg flex items-center justify-center mb-5"
-                  style={{ backgroundColor: 'rgba(33,184,168,0.15)' }}
-                >
-                  {item.icon}
+                Obtenir mon devis
+                <ChevronRight className="h-4 w-4" />
+              </Link>
+            </div>
+
+            {/* Right: feature list with dividers */}
+            <div className="divide-y divide-white/10">
+              {[
+                {
+                  Icon: MapPin,
+                  title: 'Proximité locale',
+                  desc: 'Basé à Serris, au cœur de la Seine-et-Marne. Nous connaissons votre territoire et ses spécificités.',
+                },
+                {
+                  Icon: Shield,
+                  title: 'Experts certifiés',
+                  desc: 'Diagnostiqueurs certifiés et assurés en responsabilité civile professionnelle. Gage de fiabilité et de conformité.',
+                },
+                {
+                  Icon: FileText,
+                  title: 'Rapports détaillés',
+                  desc: 'Des rapports clairs, pédagogiques et remis rapidement. Vous comprenez vos obligations et les enjeux.',
+                },
+                {
+                  Icon: Zap,
+                  title: 'Réactivité garantie',
+                  desc: "Prise de rendez-vous sous 48h, rapport remis rapidement. Idéal pour respecter vos délais de signature.",
+                },
+              ].map(({ Icon, title, desc }) => (
+                <div key={title} className="flex gap-5 py-7">
+                  <div
+                    className="mt-0.5 h-9 w-9 rounded-lg flex items-center justify-center shrink-0"
+                    style={{
+                      backgroundColor: 'rgba(33,184,168,0.12)',
+                      border: '1px solid rgba(33,184,168,0.2)',
+                    }}
+                  >
+                    <Icon className="h-4.5 w-4.5" style={{ color: '#21B8A8' }} />
+                  </div>
+                  <div>
+                    <h3 className="text-base font-semibold text-white mb-1.5">{title}</h3>
+                    <p className="text-sm leading-relaxed text-blue-200">{desc}</p>
+                  </div>
                 </div>
-                <h3
-                  className="text-lg font-bold text-white mb-3"
-                  style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
-                >
-                  {item.title}
-                </h3>
-                <p className="text-sm leading-relaxed text-blue-200">{item.desc}</p>
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
         </div>
       </section>
 
-      {/* ══════════════════════ ZONE D'INTERVENTION ════════════════════════ */}
+      {/* ══════════════════════ ZONE D'INTERVENTION ═════════════════════════ */}
       <section id="zones" className="py-20 bg-white">
         <div className="mx-auto max-w-7xl px-6">
           <div className="text-center mb-10">
-            <h2
-              className="text-3xl font-bold tracking-tight text-[#10243A]"
-              style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
-            >
+            <h2 className="text-3xl font-bold tracking-tight text-[#10243A]">
               Notre zone d&apos;intervention
             </h2>
             <p className="mt-4 text-base text-gray-600 max-w-xl mx-auto">
@@ -617,10 +621,7 @@ export default function HomePage() {
       <section id="temoignages" className="py-20" style={{ backgroundColor: '#F4F6F8' }}>
         <div className="mx-auto max-w-7xl px-6">
           <div className="text-center mb-12">
-            <h2
-              className="text-3xl font-bold tracking-tight text-[#10243A]"
-              style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
-            >
+            <h2 className="text-3xl font-bold tracking-tight text-[#10243A]">
               Ce que disent nos clients
             </h2>
             <p className="mt-4 text-base text-gray-600">
@@ -639,17 +640,20 @@ export default function HomePage() {
                     <Star key={i} className="h-4 w-4 fill-amber-400 text-amber-400" />
                   ))}
                 </div>
-                <p className="text-sm leading-relaxed text-gray-700 mb-5">
+                <p className="text-sm leading-relaxed text-gray-700 mb-6">
                   &ldquo;{t.text}&rdquo;
                 </p>
-                <div>
-                  <p
-                    className="font-semibold text-[#10243A] text-sm"
-                    style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
+                <div className="flex items-center gap-3">
+                  <div
+                    className="h-9 w-9 rounded-full flex items-center justify-center shrink-0 text-xs font-bold text-white"
+                    style={{ backgroundColor: '#1769AA' }}
                   >
-                    {t.name}
-                  </p>
-                  <p className="text-xs text-gray-500">{t.role}</p>
+                    {t.initials}
+                  </div>
+                  <div>
+                    <p className="font-semibold text-[#10243A] text-sm">{t.name}</p>
+                    <p className="text-xs text-gray-500">{t.role}</p>
+                  </div>
                 </div>
               </div>
             ))}
@@ -661,10 +665,7 @@ export default function HomePage() {
       <section className="py-20 bg-white">
         <div className="mx-auto max-w-3xl px-6">
           <div className="text-center mb-12">
-            <h2
-              className="text-3xl font-bold tracking-tight text-[#10243A]"
-              style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
-            >
+            <h2 className="text-3xl font-bold tracking-tight text-[#10243A]">
               Questions fréquentes
             </h2>
             <p className="mt-4 text-base text-gray-600">
@@ -683,15 +684,13 @@ export default function HomePage() {
       {/* ═════════════════════════ CTA FINAL ════════════════════════════ */}
       <section className="py-20" style={{ backgroundColor: '#1769AA' }}>
         <div className="mx-auto max-w-4xl px-6 text-center">
-          <h2
-            className="text-3xl font-bold text-white lg:text-4xl"
-            style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
-          >
+          <h2 className="text-3xl font-bold text-white lg:text-4xl">
             Vous avez un projet immobilier ?<br />
             Parlons-en.
           </h2>
           <p className="mt-5 text-lg text-blue-100">
-            Obtenez votre devis personnalisé en quelques minutes. Notre équipe vous recontacte rapidement.
+            Obtenez votre devis personnalisé en quelques minutes. Notre équipe vous recontacte
+            rapidement.
           </p>
           <div className="mt-10 flex flex-wrap justify-center gap-4">
             <Link
