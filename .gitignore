@@ -1,0 +1,29 @@
+# Node
+node_modules/
+.pnpm-store/
+dist/
+.turbo/
+.next/
+.angular/
+
+# Java
+apps/api/target/
+*.class
+*.jar
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# Env
+.env
+.env.local
+.env.*.local
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Legacy (keep but don't track changes)
+legacy/

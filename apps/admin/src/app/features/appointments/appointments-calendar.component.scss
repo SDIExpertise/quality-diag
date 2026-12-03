@@ -1,0 +1,256 @@
+@import '../../shared/page.scss';
+
+.calendar-layout {
+  display: grid;
+  grid-template-columns: 1fr 300px;
+  gap: 20px;
+
+  @media (max-width: 900px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.calendar-card,
+.day-sidebar {
+  background: white;
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+}
+
+.cal-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.nav-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: $light-gray;
+  border: none;
+  cursor: pointer;
+  color: $dark-gray;
+  transition: background 0.15s;
+
+  &:hover { background: #e5e7eb; }
+}
+
+.cal-month {
+  font-size: 16px;
+  font-weight: 600;
+  color: $dark-gray;
+  text-transform: capitalize;
+  margin: 0;
+}
+
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+}
+
+.cal-day-header {
+  text-align: center;
+  font-size: 11px;
+  font-weight: 600;
+  color: #64748b;
+  text-transform: uppercase;
+  padding: 6px 0;
+}
+
+.cal-day {
+  min-height: 60px;
+  padding: 6px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.15s;
+
+  &:hover { background: $light-gray; }
+
+  &.other-month .day-num {
+    color: #d1d5db;
+  }
+
+  &.today .day-num {
+    background: $professional-blue;
+    color: white;
+    border-radius: 50%;
+    width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  &.selected {
+    background: rgba($turquoise, 0.08);
+    outline: 1.5px solid $turquoise;
+  }
+}
+
+.day-num {
+  font-size: 13px;
+  font-weight: 500;
+  color: $dark-gray;
+  display: inline-block;
+  width: 24px;
+  height: 24px;
+  line-height: 24px;
+  text-align: center;
+}
+
+.day-dots {
+  display: flex;
+  gap: 2px;
+  flex-wrap: wrap;
+  margin-top: 2px;
+}
+
+.dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: $professional-blue;
+
+  &.dot-confirmed { background: $turquoise; }
+  &.dot-completed { background: #9ca3af; }
+  &.dot-cancelled { background: #ef4444; }
+}
+
+.sidebar-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: $dark-gray;
+  text-transform: capitalize;
+  margin: 0 0 16px;
+}
+
+.apt-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.apt-card {
+  display: flex;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 8px;
+  background: $light-gray;
+  cursor: pointer;
+  transition: background 0.15s;
+
+  &:hover { background: #e5e7eb; }
+}
+
+.apt-time-col {
+  flex-shrink: 0;
+  text-align: center;
+}
+
+.apt-time {
+  font-size: 14px;
+  font-weight: 600;
+  color: $dark-gray;
+}
+
+.apt-dur {
+  font-size: 11px;
+  color: #64748b;
+}
+
+.apt-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.apt-name {
+  font-size: 13px;
+  font-weight: 500;
+  color: $dark-gray;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.apt-loc {
+  font-size: 12px;
+  color: #64748b;
+  margin-bottom: 4px;
+}
+
+// Modal
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.4);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.modal-card {
+  background: white;
+  border-radius: 14px;
+  width: 100%;
+  max-width: 440px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.15);
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 24px 16px;
+  border-bottom: 1px solid #f3f4f6;
+}
+
+.modal-title {
+  font-size: 17px;
+  font-weight: 600;
+  color: $dark-gray;
+  margin: 0;
+}
+
+.close-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  background: $light-gray;
+  border: none;
+  cursor: pointer;
+  color: #64748b;
+  transition: background 0.15s;
+
+  &:hover { background: #e5e7eb; }
+}
+
+.modal-body {
+  padding: 20px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.detail-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 14px;
+
+  span:first-child {
+    color: #64748b;
+    font-size: 13px;
+  }
+}

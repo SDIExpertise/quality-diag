@@ -1,0 +1,49 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: qualitydiag-postgres
+    environment:
+      POSTGRES_DB: qualitydiag
+      POSTGRES_USER: qualitydiag
+      POSTGRES_PASSWORD: qualitydiag
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U qualitydiag"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  mailhog:
+    image: mailhog/mailhog:latest
+    container_name: qualitydiag-mailhog
+    ports:
+      - "1025:1025"
+      - "8025:8025"
+
+  minio:
+    image: minio/minio:latest
+    container_name: qualitydiag-minio
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: qualitydiag
+      MINIO_ROOT_PASSWORD: qualitydiag123
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - minio_data:/data
+
+  adminer:
+    image: adminer:latest
+    container_name: qualitydiag-adminer
+    ports:
+      - "8081:8080"
+    depends_on:
+      - postgres
+
+volumes:
+  postgres_data:
+  minio_data:

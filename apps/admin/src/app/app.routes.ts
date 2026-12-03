@@ -1,0 +1,85 @@
+import { Routes } from '@angular/router'
+import { LoginComponent } from './features/auth/login/login.component'
+import { AdminLayoutComponent } from './layout/admin-layout/admin-layout.component'
+import { authGuard } from './core/guards/auth.guard'
+
+export const routes: Routes = [
+  { path: 'login', component: LoginComponent },
+  {
+    path: '',
+    component: AdminLayoutComponent,
+    canActivate: [authGuard],
+    children: [
+      { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
+      {
+        path: 'dashboard',
+        loadComponent: () => import('./features/dashboard/dashboard.component').then(m => m.DashboardComponent)
+      },
+      {
+        path: 'prospects',
+        loadComponent: () => import('./features/prospects/prospects-list.component').then(m => m.ProspectsListComponent)
+      },
+      {
+        path: 'prospects/new',
+        loadComponent: () => import('./features/prospects/prospect-form.component').then(m => m.ProspectFormComponent)
+      },
+      {
+        path: 'prospects/:id',
+        loadComponent: () => import('./features/prospects/prospect-detail.component').then(m => m.ProspectDetailComponent)
+      },
+      {
+        path: 'prospects/:id/edit',
+        loadComponent: () => import('./features/prospects/prospect-form.component').then(m => m.ProspectFormComponent)
+      },
+      {
+        path: 'customers',
+        loadComponent: () => import('./features/customers/customers-list.component').then(m => m.CustomersListComponent)
+      },
+      {
+        path: 'customers/:id',
+        loadComponent: () => import('./features/customers/customer-detail.component').then(m => m.CustomerDetailComponent)
+      },
+      {
+        path: 'quotes',
+        loadComponent: () => import('./features/quotes/quotes-list.component').then(m => m.QuotesListComponent)
+      },
+      {
+        path: 'quotes/new',
+        loadComponent: () => import('./features/quotes/quote-builder.component').then(m => m.QuoteBuilderComponent)
+      },
+      {
+        path: 'quotes/:id',
+        loadComponent: () => import('./features/quotes/quotes-list.component').then(m => m.QuotesListComponent)
+      },
+      {
+        path: 'appointments',
+        loadComponent: () => import('./features/appointments/appointments-calendar.component').then(m => m.AppointmentsCalendarComponent)
+      },
+      {
+        path: 'appointments/new',
+        loadComponent: () => import('./features/appointments/appointment-form.component').then(m => m.AppointmentFormComponent)
+      },
+      {
+        path: 'appointments/:id',
+        loadComponent: () => import('./features/appointments/appointment-form.component').then(m => m.AppointmentFormComponent)
+      },
+      {
+        path: 'interventions',
+        loadComponent: () => import('./features/interventions/interventions-list.component').then(m => m.InterventionsListComponent)
+      },
+      {
+        path: 'invoices',
+        loadComponent: () => import('./features/invoices/invoices-list.component').then(m => m.InvoicesListComponent)
+      },
+      {
+        path: 'notifications',
+        loadComponent: () => import('./features/notifications/notifications.component').then(m => m.NotificationsComponent)
+      },
+      {
+        path: 'settings',
+        loadComponent: () => import('./features/settings/settings.component').then(m => m.SettingsComponent)
+      },
+    ]
+  },
+  { path: '**', redirectTo: '' }
+]

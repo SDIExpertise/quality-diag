@@ -1,0 +1,66 @@
+@import '../../shared/page.scss';
+
+.notif-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.notif-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  background: white;
+  border-radius: 10px;
+  padding: 14px 16px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  cursor: pointer;
+  transition: background 0.15s;
+  position: relative;
+
+  &:hover { background: #fafafa; }
+
+  &.unread {
+    background: #f0f7ff;
+    border-left: 3px solid $professional-blue;
+  }
+}
+
+.notif-icon {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.notif-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.notif-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: $dark-gray;
+  margin-bottom: 2px;
+}
+
+.notif-text {
+  font-size: 13px;
+  color: #64748b;
+  margin-bottom: 4px;
+}
+
+.notif-date {
+  font-size: 11px;
+  color: #9ca3af;
+}
+
+.notif-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: $professional-blue;
+  flex-shrink: 0;
+  margin-top: 4px;
+}

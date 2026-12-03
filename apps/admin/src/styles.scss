@@ -1,0 +1,49 @@
+:root {
+  --color-night-blue: #10243A;
+  --color-professional-blue: #1769AA;
+  --color-turquoise: #21B8A8;
+  --color-light-gray: #F4F6F8;
+  --color-dark-gray: #263445;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: 'Inter', system-ui, sans-serif;
+  background: var(--color-light-gray);
+  color: #1a2332;
+}
+
+.text-muted {
+  color: #64748b;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  font-size: 12px;
+  font-weight: 500;
+
+  &.badge-new { background: #dbeafe; color: #1d4ed8; }
+  &.badge-contacted { background: #fef3c7; color: #d97706; }
+  &.badge-converted { background: #d1fae5; color: #065f46; }
+  &.badge-lost { background: #fee2e2; color: #991b1b; }
+  &.badge-pending { background: #f3f4f6; color: #374151; }
+  &.badge-draft { background: #f3f4f6; color: #374151; }
+  &.badge-sent { background: #ede9fe; color: #5b21b6; }
+  &.badge-accepted { background: #d1fae5; color: #065f46; }
+  &.badge-refused { background: #fee2e2; color: #991b1b; }
+  &.badge-paid { background: #d1fae5; color: #065f46; }
+  &.badge-unpaid { background: #fef3c7; color: #d97706; }
+  &.badge-overdue { background: #fee2e2; color: #991b1b; }
+  &.badge-scheduled { background: #dbeafe; color: #1d4ed8; }
+  &.badge-confirmed { background: #d1fae5; color: #065f46; }
+  &.badge-completed { background: #f3f4f6; color: #374151; }
+  &.badge-cancelled { background: #fee2e2; color: #991b1b; }
+  &.badge-in_progress { background: #fef3c7; color: #d97706; }
+}

@@ -1,0 +1,93 @@
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main]
+
+jobs:
+  web:
+    name: Next.js build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'pnpm'
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @qualitydiag/web lint
+      - run: pnpm --filter @qualitydiag/web build
+
+  admin:
+    name: Angular build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'pnpm'
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @qualitydiag/admin build -- --configuration production
+
+  api:
+    name: Spring Boot build & test
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: qualitydiag_test
+          POSTGRES_USER: qualitydiag
+          POSTGRES_PASSWORD: qualitydiag
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+          cache: maven
+      - name: Build & test
+        working-directory: apps/api
+        run: mvn --no-transfer-progress verify
+        env:
+          DATABASE_URL: jdbc:postgresql://localhost:5432/qualitydiag_test
+          DATABASE_USER: qualitydiag
+          DATABASE_PASSWORD: qualitydiag
+          JWT_SECRET: ci-test-secret-must-be-at-least-256-bits-long-string-here
+
+  docker:
+    name: Docker build check
+    runs-on: ubuntu-latest
+    needs: [web, admin, api]
+    if: github.ref == 'refs/heads/main'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Build web image
+        uses: docker/build-push-action@v6
+        with:
+          context: apps/web
+          push: false
+          tags: qualitydiag/web:ci
+      - name: Build api image
+        uses: docker/build-push-action@v6
+        with:
+          context: apps/api
+          push: false
+          tags: qualitydiag/api:ci
