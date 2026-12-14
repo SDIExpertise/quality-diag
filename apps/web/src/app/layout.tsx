@@ -1,15 +1,46 @@
 import type { Metadata } from 'next'
+import { Space_Grotesk, Inter, IBM_Plex_Mono } from 'next/font/google'
 import './globals.css'
 import { Header } from '@/components/layout/Header'
 import { Footer } from '@/components/layout/Footer'
 
+const spaceGrotesk = Space_Grotesk({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700'],
+  variable: '--font-space-grotesk',
+  display: 'swap',
+})
+
+const inter = Inter({
+  subsets: ['latin'],
+  weight: ['400', '500', '600'],
+  variable: '--font-inter',
+  display: 'swap',
+})
+
+const plexMono = IBM_Plex_Mono({
+  subsets: ['latin'],
+  weight: ['400', '500'],
+  variable: '--font-plex-mono',
+  display: 'swap',
+})
+
 export const metadata: Metadata = {
   title: {
-    default: "Quality'Diag — Diagnostic immobilier professionnel",
+    default: "Quality'Diag — Diagnostic immobilier · by SDI Expertise",
     template: "%s | Quality'Diag",
   },
-  description: "Diagnostic immobilier professionnel en Seine-et-Marne. DPE, amiante, plomb, termites, gaz, électricité — vente, location, travaux.",
-  keywords: ['diagnostic immobilier', 'DPE', 'amiante', 'Serris', 'Seine-et-Marne', '77'],
+  description:
+    "Cabinet de diagnostic immobilier en Seine-et-Marne. DPE, amiante, plomb, termites, gaz, électricité, audit énergétique — pour vendre, louer, rénover. Une expertise du groupe SDI Expertise.",
+  keywords: [
+    'diagnostic immobilier',
+    'DPE',
+    'amiante',
+    'audit énergétique',
+    'Seine-et-Marne',
+    'SDI Expertise',
+    "Quality'Diag",
+  ],
   openGraph: {
     type: 'website',
     locale: 'fr_FR',
@@ -19,10 +50,19 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="fr">
+    <html
+      lang="fr"
+      className={`${spaceGrotesk.variable} ${inter.variable} ${plexMono.variable}`}
+    >
       <body>
+        <a
+          href="#main"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:rounded-md focus:bg-[var(--color-brand-blue)] focus:px-4 focus:py-2 focus:text-white focus:text-sm"
+        >
+          Aller au contenu
+        </a>
         <Header />
-        <main>{children}</main>
+        <main id="main">{children}</main>
         <Footer />
       </body>
     </html>

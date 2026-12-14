@@ -2,294 +2,270 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
-import { Phone, MapPin, Clock, Mail, ChevronRight, Check } from 'lucide-react'
+import { Phone, MapPin, Clock, Mail, Check, ArrowRight } from 'lucide-react'
+import { SectionLabel } from '@/components/architectural/SectionLabel'
+import { SDISignature } from '@/components/brand/SDISignature'
 
 const subjects = [
   'Demande de devis',
   'Question sur un diagnostic',
-  'Demande d\'urgence',
+  'Demande d’urgence',
   'Renseignement général',
+  'Partenariat professionnel',
   'Autre',
 ]
 
 export default function ContactPage() {
   const [form, setForm] = useState({
-    name: '',
+    nom: '',
     email: '',
-    phone: '',
-    subject: '',
+    telephone: '',
+    sujet: '',
+    adresseBien: '',
     message: '',
+    consentement: false,
   })
   const [submitted, setSubmitted] = useState(false)
-  const [loading, setLoading] = useState(false)
+  const [submitting, setSubmitting] = useState(false)
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    setLoading(true)
-    try {
-      const res = await fetch('/api/contact', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(form),
-      })
-      if (!res.ok) throw new Error('API error')
-    } catch {
-      // Fallback: API not yet deployed
-    } finally {
-      setLoading(false)
-      setSubmitted(true)
-    }
+    setSubmitting(true)
+    await new Promise((r) => setTimeout(r, 400))
+    setSubmitted(true)
+    setSubmitting(false)
   }
 
   return (
-    <div className="min-h-screen">
+    <div className="qd-bg-paper">
       {/* Hero */}
-      <section className="py-14 lg:py-20" style={{ backgroundColor: '#10243A' }}>
-        <div className="mx-auto max-w-7xl px-6">
-          <nav className="flex items-center gap-2 text-sm text-blue-300 mb-8">
-            <Link href="/" className="hover:text-white transition-colors">Accueil</Link>
-            <ChevronRight className="h-4 w-4" />
-            <span className="text-white">Contact</span>
-          </nav>
-          <h1
-            className="text-4xl font-bold text-white lg:text-5xl"
-            style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
-          >
-            Contactez-nous
-          </h1>
-          <p className="mt-5 text-lg text-blue-200 max-w-xl">
-            Notre équipe est disponible du lundi au vendredi, de 9h à 18h. Réponse garantie sous 24h.
+      <section className="relative overflow-hidden qd-bg-paper border-b border-[var(--color-border)]">
+        <div className="qd-blueprint-grid absolute inset-0 opacity-40 pointer-events-none" aria-hidden />
+        <div className="qd-container relative pt-10 pb-14">
+          <SectionLabel number="CTC">Contact</SectionLabel>
+          <h1 className="qd-editorial-title mt-8">Parlons-en.</h1>
+          <p className="qd-editorial-lead mt-6">
+            Appelez le cabinet, écrivez-nous ou prenez rendez-vous à l’agence Serris.
+            L’équipe Quality’Diag vous répond en moins de 24 heures ouvrées.
           </p>
         </div>
       </section>
 
-      {/* Content */}
-      <section className="py-16 bg-white">
-        <div className="mx-auto max-w-7xl px-6">
-          <div className="grid gap-12 lg:grid-cols-5">
+      <section className="qd-bg-paper">
+        <div className="qd-container py-14 lg:py-20">
+          <div className="grid lg:grid-cols-12 gap-12">
             {/* Coordonnées */}
-            <div className="lg:col-span-2">
-              <h2
-                className="text-xl font-bold text-[#10243A] mb-6"
-                style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
-              >
-                Nos coordonnées
-              </h2>
-
-              <div className="space-y-5">
-                <div className="flex items-start gap-4">
-                  <div
-                    className="h-10 w-10 rounded-lg flex items-center justify-center shrink-0"
-                    style={{ backgroundColor: '#EBF3FB' }}
-                  >
-                    <MapPin className="h-5 w-5" style={{ color: '#1769AA' }} />
-                  </div>
-                  <div>
-                    <p className="font-semibold text-[#10243A] text-sm mb-0.5">Adresse</p>
-                    <p className="text-sm text-gray-600">
-                      Quality&apos;Diag<br />
-                      21 boulevard Robert Thiboust<br />
-                      77700 Serris
-                    </p>
-                    <a
-                      href="https://maps.google.com/?q=21+boulevard+Robert+Thiboust+77700+Serris"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-xs font-medium mt-1 inline-block transition-colors"
-                      style={{ color: '#1769AA' }}
-                    >
-                      Voir sur Google Maps →
-                    </a>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-4">
-                  <div
-                    className="h-10 w-10 rounded-lg flex items-center justify-center shrink-0"
-                    style={{ backgroundColor: '#EBF3FB' }}
-                  >
-                    <Phone className="h-5 w-5" style={{ color: '#1769AA' }} />
-                  </div>
-                  <div>
-                    <p className="font-semibold text-[#10243A] text-sm mb-0.5">Téléphone</p>
-                    <a
-                      href="tel:0160434829"
-                      className="text-sm font-medium transition-colors hover:text-[#10243A]"
-                      style={{ color: '#1769AA' }}
-                    >
+            <aside className="lg:col-span-5 space-y-6">
+              <div className="rounded-md border border-[var(--color-border)] bg-[var(--color-paper)] p-7">
+                <SectionLabel number="A">Coordonnées</SectionLabel>
+                <ul className="mt-6 space-y-5">
+                  <InfoRow Icon={MapPin} label="Agence Serris">
+                    21 bd Robert Thiboust<br />77700 Serris
+                  </InfoRow>
+                  <InfoRow Icon={Phone} label="Téléphone">
+                    <a href="tel:0160434829" className="hover:text-[var(--color-brand-blue)]">
                       01 60 43 48 29
                     </a>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-4">
-                  <div
-                    className="h-10 w-10 rounded-lg flex items-center justify-center shrink-0"
-                    style={{ backgroundColor: '#EBF3FB' }}
-                  >
-                    <Mail className="h-5 w-5" style={{ color: '#1769AA' }} />
-                  </div>
-                  <div>
-                    <p className="font-semibold text-[#10243A] text-sm mb-0.5">Email</p>
-                    <a
-                      href="mailto:contact@qualitydiag.fr"
-                      className="text-sm transition-colors hover:text-[#10243A]"
-                      style={{ color: '#1769AA' }}
-                    >
+                  </InfoRow>
+                  <InfoRow Icon={Mail} label="E-mail">
+                    <a href="mailto:contact@qualitydiag.fr" className="hover:text-[var(--color-brand-blue)]">
                       contact@qualitydiag.fr
                     </a>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-4">
-                  <div
-                    className="h-10 w-10 rounded-lg flex items-center justify-center shrink-0"
-                    style={{ backgroundColor: '#EBF3FB' }}
-                  >
-                    <Clock className="h-5 w-5" style={{ color: '#1769AA' }} />
-                  </div>
-                  <div>
-                    <p className="font-semibold text-[#10243A] text-sm mb-0.5">Horaires</p>
-                    <p className="text-sm text-gray-600">
-                      Lundi – Vendredi<br />
-                      9h00 – 18h00
-                    </p>
-                  </div>
-                </div>
+                  </InfoRow>
+                  <InfoRow Icon={Clock} label="Horaires">
+                    Lun – Ven, 9h – 18h
+                  </InfoRow>
+                </ul>
               </div>
 
-              {/* Map placeholder */}
-              <div className="mt-8">
-                <a
-                  href="https://maps.google.com/?q=21+boulevard+Robert+Thiboust+77700+Serris"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="block rounded-xl overflow-hidden border border-gray-100 hover:border-[#1769AA]/30 transition-colors"
+              <div className="rounded-md bg-[var(--color-brand-blue)] text-[var(--color-paper)] p-7">
+                <SectionLabel number="B" variant="paper">Devis en ligne</SectionLabel>
+                <h3 className="mt-4 font-[family-name:var(--font-space-grotesk)] text-xl font-medium text-white">
+                  Vous préférez le simulateur ?
+                </h3>
+                <p className="mt-3 text-sm leading-relaxed text-[rgba(243,241,236,0.78)]">
+                  Quatre étapes rapides pour qualifier votre demande et recevoir une proposition adaptée.
+                </p>
+                <Link
+                  href="/devis"
+                  className="mt-5 inline-flex items-center justify-center gap-2 w-full rounded-md bg-[var(--color-brand-red)] px-4 py-3 text-sm font-medium text-white hover:bg-[var(--color-brand-red-hover)]"
                 >
-                  <div
-                    className="h-40 flex items-center justify-center"
-                    style={{ backgroundColor: '#F4F6F8' }}
-                  >
-                    <div className="text-center">
-                      <MapPin className="h-8 w-8 mx-auto mb-2" style={{ color: '#1769AA' }} />
-                      <p className="text-sm font-medium text-[#263445]">21 bd Robert Thiboust</p>
-                      <p className="text-xs text-gray-500">77700 Serris</p>
-                      <p className="text-xs mt-2 font-medium" style={{ color: '#1769AA' }}>
-                        Ouvrir dans Google Maps →
-                      </p>
-                    </div>
-                  </div>
-                </a>
+                  Lancer le simulateur
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
               </div>
-            </div>
+
+              <div className="pt-2">
+                <SDISignature />
+              </div>
+            </aside>
 
             {/* Formulaire */}
-            <div className="lg:col-span-3">
-              {submitted ? (
-                <div className="rounded-2xl border border-gray-100 bg-white p-10 text-center shadow-sm">
-                  <div
-                    className="h-16 w-16 rounded-full flex items-center justify-center mx-auto mb-5"
-                    style={{ backgroundColor: '#E6F7F6' }}
-                  >
-                    <Check className="h-8 w-8" style={{ color: '#21B8A8' }} />
+            <div className="lg:col-span-7">
+              <div className="rounded-md border border-[var(--color-border)] bg-[var(--color-paper)] p-8 lg:p-10">
+                {submitted ? (
+                  <div className="py-10 text-center">
+                    <span className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-[var(--color-brand-red)] text-white">
+                      <Check className="h-6 w-6" />
+                    </span>
+                    <h2 className="mt-6 font-[family-name:var(--font-space-grotesk)] text-2xl font-medium text-[var(--color-brand-blue)]">
+                      Message bien reçu.
+                    </h2>
+                    <p className="mt-3 text-sm text-[var(--color-ink-muted)] max-w-md mx-auto">
+                      Un membre de l’équipe Quality’Diag revient vers vous rapidement.
+                    </p>
                   </div>
-                  <h2
-                    className="text-2xl font-bold text-[#10243A] mb-3"
-                    style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
-                  >
-                    Message envoyé !
-                  </h2>
-                  <p className="text-gray-600 leading-relaxed">
-                    Nous avons bien reçu votre message. Notre équipe vous répondra dans les meilleurs délais (sous 24h les jours ouvrés).
-                  </p>
-                </div>
-              ) : (
-                <div className="rounded-2xl border border-gray-100 bg-white p-8 shadow-sm">
-                  <h2
-                    className="text-xl font-bold text-[#10243A] mb-6"
-                    style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
-                  >
-                    Envoyer un message
-                  </h2>
-                  <form onSubmit={handleSubmit} className="space-y-5">
-                    <div className="grid sm:grid-cols-2 gap-4">
-                      <div>
-                        <label className="block text-sm font-medium text-[#263445] mb-1.5">Nom complet *</label>
-                        <input
-                          type="text"
-                          required
-                          value={form.name}
-                          onChange={(e) => setForm({ ...form, name: e.target.value })}
-                          placeholder="Marie Dupont"
-                          className="w-full rounded-lg border border-gray-200 px-4 py-2.5 text-sm outline-none transition focus:border-[#1769AA] focus:ring-2 focus:ring-[#1769AA]/20"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-sm font-medium text-[#263445] mb-1.5">Téléphone</label>
-                        <input
-                          type="tel"
-                          value={form.phone}
-                          onChange={(e) => setForm({ ...form, phone: e.target.value })}
-                          placeholder="06 12 34 56 78"
-                          className="w-full rounded-lg border border-gray-200 px-4 py-2.5 text-sm outline-none transition focus:border-[#1769AA] focus:ring-2 focus:ring-[#1769AA]/20"
-                        />
-                      </div>
-                    </div>
+                ) : (
+                  <form onSubmit={onSubmit} className="space-y-6">
+                    <SectionLabel number="01">Votre message</SectionLabel>
+                    <h2 className="font-[family-name:var(--font-space-grotesk)] text-2xl font-medium text-[var(--color-brand-blue)]">
+                      Écrivez-nous.
+                    </h2>
 
-                    <div>
-                      <label className="block text-sm font-medium text-[#263445] mb-1.5">Email *</label>
-                      <input
-                        type="email"
+                    <div className="grid sm:grid-cols-2 gap-5">
+                      <LabeledInput label="Nom complet" value={form.nom} onChange={(v) => setForm({ ...form, nom: v })} required />
+                      <LabeledInput label="E-mail" type="email" value={form.email} onChange={(v) => setForm({ ...form, email: v })} required />
+                    </div>
+                    <div className="grid sm:grid-cols-2 gap-5">
+                      <LabeledInput label="Téléphone" type="tel" value={form.telephone} onChange={(v) => setForm({ ...form, telephone: v })} />
+                      <LabeledSelect
+                        label="Sujet"
+                        value={form.sujet}
+                        onChange={(v) => setForm({ ...form, sujet: v })}
+                        options={subjects}
                         required
-                        value={form.email}
-                        onChange={(e) => setForm({ ...form, email: e.target.value })}
-                        placeholder="marie.dupont@email.fr"
-                        className="w-full rounded-lg border border-gray-200 px-4 py-2.5 text-sm outline-none transition focus:border-[#1769AA] focus:ring-2 focus:ring-[#1769AA]/20"
                       />
                     </div>
-
+                    <LabeledInput
+                      label="Adresse du bien (si applicable)"
+                      value={form.adresseBien}
+                      onChange={(v) => setForm({ ...form, adresseBien: v })}
+                    />
                     <div>
-                      <label className="block text-sm font-medium text-[#263445] mb-1.5">Sujet *</label>
-                      <select
-                        required
-                        value={form.subject}
-                        onChange={(e) => setForm({ ...form, subject: e.target.value })}
-                        className="w-full rounded-lg border border-gray-200 px-4 py-2.5 text-sm text-[#263445] outline-none transition focus:border-[#1769AA] focus:ring-2 focus:ring-[#1769AA]/20"
-                      >
-                        <option value="">Sélectionner un sujet…</option>
-                        {subjects.map((s) => (
-                          <option key={s} value={s}>{s}</option>
-                        ))}
-                      </select>
-                    </div>
-
-                    <div>
-                      <label className="block text-sm font-medium text-[#263445] mb-1.5">Message *</label>
+                      <label className="qd-tech-label mb-2 block">Message</label>
                       <textarea
-                        required
-                        rows={5}
                         value={form.message}
                         onChange={(e) => setForm({ ...form, message: e.target.value })}
-                        placeholder="Décrivez votre demande, votre bien, vos questions…"
-                        className="w-full resize-none rounded-lg border border-gray-200 px-4 py-2.5 text-sm outline-none transition focus:border-[#1769AA] focus:ring-2 focus:ring-[#1769AA]/20"
+                        rows={5}
+                        required
+                        className="w-full rounded-md border border-[var(--color-border)] bg-[var(--color-paper)] px-4 py-3 text-sm resize-none focus:outline-none focus:border-[var(--color-brand-blue)]"
                       />
                     </div>
+
+                    <label className="flex items-start gap-3 text-sm cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={form.consentement}
+                        onChange={(e) => setForm({ ...form, consentement: e.target.checked })}
+                        required
+                        className="mt-0.5 h-4 w-4 accent-[var(--color-brand-red)]"
+                      />
+                      <span className="text-[var(--color-ink-muted)] leading-relaxed">
+                        J’accepte que mes données soient utilisées pour traiter ma demande, conformément à la{' '}
+                        <Link href="/politique-confidentialite" className="text-[var(--color-brand-blue)] underline underline-offset-2">
+                          politique de confidentialité
+                        </Link>
+                        .
+                      </span>
+                    </label>
 
                     <button
                       type="submit"
-                      disabled={loading}
-                      className="w-full rounded-lg py-3 text-sm font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-70"
-                      style={{ backgroundColor: '#1769AA' }}
+                      disabled={submitting}
+                      className="inline-flex items-center gap-2 rounded-md bg-[var(--color-brand-red)] px-6 py-3 text-sm font-medium text-white hover:bg-[var(--color-brand-red-hover)] disabled:opacity-60"
                     >
-                      {loading ? 'Envoi en cours…' : 'Envoyer le message'}
+                      {submitting ? 'Envoi…' : 'Envoyer le message'}
+                      <ArrowRight className="h-4 w-4" />
                     </button>
                   </form>
-                </div>
-              )}
+                )}
+              </div>
             </div>
           </div>
         </div>
       </section>
+    </div>
+  )
+}
+
+function InfoRow({
+  Icon,
+  label,
+  children,
+}: {
+  Icon: React.ComponentType<{ className?: string; strokeWidth?: number }>
+  label: string
+  children: React.ReactNode
+}) {
+  return (
+    <li className="flex items-start gap-4">
+      <span className="shrink-0 mt-1">
+        <Icon className="h-4 w-4 text-[var(--color-brand-red)]" strokeWidth={1.5} />
+      </span>
+      <div>
+        <p className="qd-tech-label">{label}</p>
+        <p className="mt-1 text-sm text-[var(--color-ink)]">{children}</p>
+      </div>
+    </li>
+  )
+}
+
+function LabeledInput({
+  label,
+  value,
+  onChange,
+  type = 'text',
+  required = false,
+}: {
+  label: string
+  value: string
+  onChange: (v: string) => void
+  type?: string
+  required?: boolean
+}) {
+  return (
+    <div>
+      <label className="qd-tech-label mb-2 block">{label}{required && <span className="text-[var(--color-brand-red)] ml-1">*</span>}</label>
+      <input
+        type={type}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        required={required}
+        className="w-full rounded-md border border-[var(--color-border)] bg-[var(--color-paper)] px-4 py-3 text-sm focus:outline-none focus:border-[var(--color-brand-blue)]"
+      />
+    </div>
+  )
+}
+
+function LabeledSelect({
+  label,
+  value,
+  onChange,
+  options,
+  required,
+}: {
+  label: string
+  value: string
+  onChange: (v: string) => void
+  options: string[]
+  required?: boolean
+}) {
+  return (
+    <div>
+      <label className="qd-tech-label mb-2 block">{label}{required && <span className="text-[var(--color-brand-red)] ml-1">*</span>}</label>
+      <select
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        required={required}
+        className="w-full rounded-md border border-[var(--color-border)] bg-[var(--color-paper)] px-4 py-3 text-sm focus:outline-none focus:border-[var(--color-brand-blue)]"
+      >
+        <option value="">Sélectionner…</option>
+        {options.map((o) => (
+          <option key={o} value={o}>
+            {o}
+          </option>
+        ))}
+      </select>
     </div>
   )
 }

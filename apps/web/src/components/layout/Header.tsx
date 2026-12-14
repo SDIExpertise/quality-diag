@@ -3,207 +3,158 @@
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { Menu, X, Phone, ChevronDown } from 'lucide-react'
-import { Button } from '@/components/ui/button'
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet'
+import { BrandLockup } from '@/components/brand/BrandLockup'
+import { QualityDiagLogo } from '@/components/brand/QualityDiagLogo'
+import { SDISignature } from '@/components/brand/SDISignature'
 
 const diagnosticsLinks = [
-  { name: 'DPE', href: '/diagnostics/dpe' },
-  { name: 'Amiante', href: '/diagnostics/amiante' },
-  { name: 'Plomb (CREP)', href: '/diagnostics/plomb' },
-  { name: 'Termites', href: '/diagnostics/termites' },
-  { name: 'Gaz', href: '/diagnostics/gaz' },
-  { name: 'Électricité', href: '/diagnostics/electricite' },
-  { name: 'Loi Carrez', href: '/diagnostics/loi-carrez' },
-  { name: 'Loi Boutin', href: '/diagnostics/loi-boutin' },
-  { name: 'ERP', href: '/diagnostics/erp' },
-  { name: 'Audit énergétique', href: '/diagnostics/audit-energetique' },
-  { name: 'DTG / PPPT', href: '/diagnostics/dtg' },
-  { name: 'Amiante avant travaux', href: '/diagnostics/amiante-avant-travaux' },
+  { name: 'DPE', slug: 'dpe', hint: 'Performance énergétique' },
+  { name: 'Audit énergétique', slug: 'audit-energetique', hint: 'Scénarios de rénovation' },
+  { name: 'Amiante', slug: 'amiante', hint: 'Avant 1er juillet 1997' },
+  { name: 'Plomb (CREP)', slug: 'plomb', hint: 'Avant 1949' },
+  { name: 'Électricité', slug: 'electricite', hint: 'Installations > 15 ans' },
+  { name: 'Gaz', slug: 'gaz', hint: 'Installations > 15 ans' },
+  { name: 'Termites', slug: 'termites', hint: 'Zones réglementées' },
+  { name: 'ERP', slug: 'erp', hint: 'Risques & pollutions' },
+  { name: 'Loi Carrez', slug: 'loi-carrez', hint: 'Mesurage copropriété' },
+  { name: 'Loi Boutin', slug: 'loi-boutin', hint: 'Surface habitable' },
+  { name: 'Amiante avant travaux', slug: 'amiante-avant-travaux', hint: 'Chantier rénovation' },
+  { name: 'Assainissement', slug: 'assainissement', hint: 'Installation autonome' },
 ]
 
-const navLinks = [
-  { name: 'Accueil', href: '/' },
-  { name: 'Professionnels', href: '/diagnostics' },
-  { name: 'Qui sommes-nous', href: '#qui-sommes-nous' },
-  { name: 'Contact', href: '/contact' },
+const interventions = [
+  { name: 'Avant vente', href: '/interventions/vente', hint: 'Constitution du DDT' },
+  { name: 'Avant location', href: '/interventions/location', hint: 'DDT locatif' },
+  { name: 'Avant travaux', href: '/interventions/travaux', hint: 'Amiante & plomb' },
+  { name: 'Professionnels', href: '/interventions/professionnels', hint: 'Agences, syndics, gestionnaires' },
 ]
 
 export function Header() {
   const [scrolled, setScrolled] = useState(false)
-  const [dropdownOpen, setDropdownOpen] = useState(false)
+  const [openMenu, setOpenMenu] = useState<null | 'diag' | 'interv'>(null)
   const [mobileOpen, setMobileOpen] = useState(false)
 
   useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > 10)
-    window.addEventListener('scroll', handleScroll, { passive: true })
-    return () => window.removeEventListener('scroll', handleScroll)
+    const onScroll = () => setScrolled(window.scrollY > 8)
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
   return (
     <header
-      className={`sticky top-0 z-50 w-full transition-all duration-200 ${
+      className={`sticky top-0 z-50 w-full transition-all duration-300 ${
         scrolled
-          ? 'bg-white shadow-md border-b border-gray-100'
-          : 'bg-white border-b border-gray-100'
+          ? 'bg-[var(--color-paper)]/95 backdrop-blur border-b border-[var(--color-border)]'
+          : 'bg-[var(--color-paper)] border-b border-transparent'
       }`}
+      onMouseLeave={() => setOpenMenu(null)}
     >
-      <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-3">
-        {/* Logo */}
-        <Link href="/" className="flex items-center gap-2 shrink-0">
-          <span
-            className="text-xl font-bold tracking-tight"
-            style={{ color: '#10243A', fontFamily: "'Plus Jakarta Sans', sans-serif" }}
-          >
-            Quality<span style={{ color: '#21B8A8' }}>&apos;</span>Diag
-          </span>
+      <div className="qd-container flex items-center justify-between py-4">
+        {/* Logo lockup */}
+        <Link href="/" className="flex items-center shrink-0" aria-label="Quality'Diag — Accueil">
+          <BrandLockup size="md" stacked />
         </Link>
 
         {/* Desktop nav */}
-        <nav className="hidden lg:flex items-center gap-6">
-          <Link
-            href="/"
-            className="text-sm font-medium text-[#263445] hover:text-[#1769AA] transition-colors"
-          >
-            Accueil
-          </Link>
-
-          {/* Diagnostics dropdown */}
-          <div
-            className="relative"
-            onMouseEnter={() => setDropdownOpen(true)}
-            onMouseLeave={() => setDropdownOpen(false)}
-          >
-            <button
-              className="flex items-center gap-1 text-sm font-medium text-[#263445] hover:text-[#1769AA] transition-colors"
-              aria-haspopup="true"
-              aria-expanded={dropdownOpen}
-            >
-              Nos diagnostics
-              <ChevronDown
-                className={`h-4 w-4 transition-transform duration-200 ${dropdownOpen ? 'rotate-180' : ''}`}
-              />
-            </button>
-            {dropdownOpen && (
-              <div className="absolute left-0 top-full mt-1 w-80 rounded-xl bg-white shadow-xl ring-1 ring-gray-100 p-4 z-50">
-                <div className="grid grid-cols-2 gap-1">
-                  {diagnosticsLinks.map((link) => (
-                    <Link
-                      key={link.href}
-                      href={link.href}
-                      className="rounded-lg px-3 py-2 text-sm text-[#263445] hover:bg-[#F4F6F8] hover:text-[#1769AA] transition-colors"
-                    >
-                      {link.name}
-                    </Link>
-                  ))}
-                </div>
-                <div className="mt-3 pt-3 border-t border-gray-100">
-                  <Link
-                    href="/diagnostics"
-                    className="text-sm font-semibold text-[#1769AA] hover:text-[#10243A] transition-colors"
-                  >
-                    Voir tous nos diagnostics →
-                  </Link>
-                </div>
-              </div>
-            )}
-          </div>
-
-          <Link
-            href="/diagnostics"
-            className="text-sm font-medium text-[#263445] hover:text-[#1769AA] transition-colors"
-          >
-            Professionnels
-          </Link>
-
-          <Link
-            href="#qui-sommes-nous"
-            className="text-sm font-medium text-[#263445] hover:text-[#1769AA] transition-colors"
-          >
-            Qui sommes-nous
-          </Link>
-
-          <Link
-            href="/contact"
-            className="text-sm font-medium text-[#263445] hover:text-[#1769AA] transition-colors"
-          >
-            Contact
-          </Link>
+        <nav className="hidden lg:flex items-center gap-1" aria-label="Navigation principale">
+          <NavButton
+            label="Expertises"
+            active={openMenu === 'diag'}
+            onEnter={() => setOpenMenu('diag')}
+          />
+          <NavButton
+            label="Nos interventions"
+            active={openMenu === 'interv'}
+            onEnter={() => setOpenMenu('interv')}
+          />
+          <NavLink href="/le-cabinet">Le cabinet</NavLink>
+          <NavLink href="/conseils">Conseils</NavLink>
+          <NavLink href="/contact">Contact</NavLink>
         </nav>
 
-        {/* Desktop actions */}
-        <div className="hidden lg:flex items-center gap-3">
+        {/* Right cluster */}
+        <div className="hidden lg:flex items-center gap-5">
           <a
             href="tel:0160434829"
-            className="flex items-center gap-2 text-sm font-medium text-[#263445] hover:text-[#1769AA] transition-colors"
+            className="flex items-center gap-2 text-sm font-medium text-[var(--color-ink)] hover:text-[var(--color-brand-blue)] transition-colors"
           >
             <Phone className="h-4 w-4" />
             01 60 43 48 29
           </a>
-          <Button
-            variant="outline"
-            size="sm"
-            asChild
-            className="border-[#1769AA] text-[#1769AA] hover:bg-[#1769AA] hover:text-white"
+          <Link
+            href="/devis"
+            className="inline-flex items-center gap-1.5 rounded-md bg-[var(--color-brand-red)] px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[var(--color-brand-red-hover)]"
           >
-            <Link href="/contact">Espace client</Link>
-          </Button>
-          <Button
-            size="sm"
-            asChild
-            className="bg-[#1769AA] hover:bg-[#10243A] text-white"
-          >
-            <Link href="/devis">Obtenir un devis</Link>
-          </Button>
+            Demander un devis
+          </Link>
         </div>
 
-        {/* Mobile menu */}
+        {/* Mobile trigger */}
         <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
           <SheetTrigger asChild className="lg:hidden">
-            <button className="p-2 rounded-md text-[#263445] hover:bg-gray-100">
+            <button
+              aria-label="Ouvrir le menu"
+              className="p-2 rounded-md text-[var(--color-ink)] hover:bg-[var(--color-stone)]"
+            >
               {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
           </SheetTrigger>
-          <SheetContent side="right" className="w-80 p-0">
+          <SheetContent side="right" className="w-[22rem] p-0 bg-[var(--color-paper)]">
             <div className="flex flex-col h-full">
-              <div className="p-6 border-b border-gray-100">
-                <span
-                  className="text-xl font-bold"
-                  style={{ color: '#10243A', fontFamily: "'Plus Jakarta Sans', sans-serif" }}
-                >
-                  Quality<span style={{ color: '#21B8A8' }}>&apos;</span>Diag
-                </span>
+              <div className="p-6 border-b border-[var(--color-border)]">
+                <BrandLockup size="md" stacked />
               </div>
-              <nav className="flex-1 overflow-y-auto p-6 space-y-1">
-                {navLinks.map((link) => (
-                  <Link
-                    key={link.href}
-                    href={link.href}
-                    onClick={() => setMobileOpen(false)}
-                    className="block rounded-lg px-3 py-2.5 text-sm font-medium text-[#263445] hover:bg-[#F4F6F8] hover:text-[#1769AA] transition-colors"
-                  >
-                    {link.name}
-                  </Link>
-                ))}
-                <div className="pt-2 pb-1">
-                  <p className="px-3 py-1 text-xs font-semibold uppercase tracking-wider text-gray-400">
-                    Nos diagnostics
-                  </p>
+              <nav className="flex-1 overflow-y-auto px-6 py-4 space-y-5">
+                <div>
+                  <p className="qd-tech-label mb-3">Expertises</p>
+                  <ul className="space-y-1">
+                    {diagnosticsLinks.map((d) => (
+                      <li key={d.slug}>
+                        <Link
+                          href={`/diagnostics/${d.slug}`}
+                          onClick={() => setMobileOpen(false)}
+                          className="block py-1.5 text-sm text-[var(--color-ink)] hover:text-[var(--color-brand-blue)]"
+                        >
+                          {d.name}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
                 </div>
-                {diagnosticsLinks.map((link) => (
-                  <Link
-                    key={link.href}
-                    href={link.href}
-                    onClick={() => setMobileOpen(false)}
-                    className="block rounded-lg px-3 py-2 text-sm text-[#263445] hover:bg-[#F4F6F8] hover:text-[#1769AA] transition-colors"
-                  >
-                    {link.name}
+                <div>
+                  <p className="qd-tech-label mb-3">Nos interventions</p>
+                  <ul className="space-y-1">
+                    {interventions.map((i) => (
+                      <li key={i.href}>
+                        <Link
+                          href={i.href}
+                          onClick={() => setMobileOpen(false)}
+                          className="block py-1.5 text-sm text-[var(--color-ink)] hover:text-[var(--color-brand-blue)]"
+                        >
+                          {i.name}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                <div className="space-y-1 pt-2 border-t border-[var(--color-border)]">
+                  <Link href="/le-cabinet" onClick={() => setMobileOpen(false)} className="block py-1.5 text-sm">
+                    Le cabinet
                   </Link>
-                ))}
+                  <Link href="/conseils" onClick={() => setMobileOpen(false)} className="block py-1.5 text-sm">
+                    Conseils
+                  </Link>
+                  <Link href="/contact" onClick={() => setMobileOpen(false)} className="block py-1.5 text-sm">
+                    Contact
+                  </Link>
+                </div>
               </nav>
-              <div className="p-6 border-t border-gray-100 space-y-3">
+              <div className="p-6 border-t border-[var(--color-border)] space-y-3">
                 <a
                   href="tel:0160434829"
-                  className="flex items-center justify-center gap-2 w-full rounded-lg border border-[#1769AA] px-4 py-2.5 text-sm font-medium text-[#1769AA] hover:bg-[#1769AA] hover:text-white transition-colors"
+                  className="flex items-center justify-center gap-2 w-full rounded-md border border-[var(--color-brand-blue)] px-4 py-2.5 text-sm font-medium text-[var(--color-brand-blue)]"
                 >
                   <Phone className="h-4 w-4" />
                   01 60 43 48 29
@@ -211,15 +162,147 @@ export function Header() {
                 <Link
                   href="/devis"
                   onClick={() => setMobileOpen(false)}
-                  className="flex items-center justify-center w-full rounded-lg bg-[#1769AA] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#10243A] transition-colors"
+                  className="flex items-center justify-center w-full rounded-md bg-[var(--color-brand-red)] px-4 py-2.5 text-sm font-medium text-white"
                 >
-                  Obtenir un devis
+                  Demander un devis
                 </Link>
+                <div className="pt-2 text-center">
+                  <SDISignature />
+                </div>
               </div>
             </div>
           </SheetContent>
         </Sheet>
       </div>
+
+      {/* Mega-menus */}
+      {openMenu && (
+        <div
+          className="hidden lg:block absolute left-0 right-0 top-full bg-[var(--color-paper)] border-y border-[var(--color-border)] shadow-[0_20px_40px_-20px_rgba(36,73,106,0.15)]"
+          onMouseEnter={() => setOpenMenu(openMenu)}
+        >
+          <div className="qd-container py-10">
+            {openMenu === 'diag' ? (
+              <MegaDiag />
+            ) : (
+              <MegaInterventions />
+            )}
+          </div>
+        </div>
+      )}
     </header>
+  )
+}
+
+function NavLink({ href, children }: { href: string; children: React.ReactNode }) {
+  return (
+    <Link
+      href={href}
+      className="px-3 py-2 text-sm font-medium text-[var(--color-ink)] hover:text-[var(--color-brand-blue)] transition-colors"
+    >
+      {children}
+    </Link>
+  )
+}
+
+function NavButton({
+  label,
+  active,
+  onEnter,
+}: {
+  label: string
+  active: boolean
+  onEnter: () => void
+}) {
+  return (
+    <button
+      onMouseEnter={onEnter}
+      onFocus={onEnter}
+      className={`flex items-center gap-1 px-3 py-2 text-sm font-medium transition-colors ${
+        active ? 'text-[var(--color-brand-blue)]' : 'text-[var(--color-ink)]'
+      } hover:text-[var(--color-brand-blue)]`}
+      aria-expanded={active}
+      aria-haspopup="true"
+    >
+      {label}
+      <ChevronDown className={`h-4 w-4 transition-transform ${active ? 'rotate-180' : ''}`} />
+    </button>
+  )
+}
+
+function MegaDiag() {
+  return (
+    <div className="grid grid-cols-12 gap-8">
+      <div className="col-span-3 flex flex-col justify-between">
+        <div>
+          <p className="qd-tech-label">01 / Expertises</p>
+          <h3 className="mt-4 font-[family-name:var(--font-space-grotesk)] text-2xl leading-tight text-[var(--color-brand-blue)]">
+            Les diagnostics
+            <br />
+            immobiliers.
+          </h3>
+          <p className="mt-3 text-sm leading-relaxed text-[var(--color-ink-muted)]">
+            L'ensemble des diagnostics réglementaires réalisés par Quality'Diag, pour vendre, louer et rénover.
+          </p>
+        </div>
+        <Link
+          href="/diagnostics"
+          className="mt-6 inline-flex items-center gap-2 text-sm font-medium text-[var(--color-brand-red)] hover:text-[var(--color-brand-red-hover)]"
+        >
+          Voir toutes les expertises →
+        </Link>
+      </div>
+      <div className="col-span-9 grid grid-cols-3 gap-x-6 gap-y-2">
+        {diagnosticsLinks.map((d, i) => (
+          <Link
+            key={d.slug}
+            href={`/diagnostics/${d.slug}`}
+            className="group flex items-start gap-3 rounded-md px-3 py-3 hover:bg-[var(--color-stone)] transition-colors"
+          >
+            <span className="font-[family-name:var(--font-plex-mono)] text-[10px] uppercase tracking-[0.2em] text-[var(--color-brand-red)] mt-1 tabular-nums">
+              {String(i + 1).padStart(2, '0')}
+            </span>
+            <span className="flex-1">
+              <span className="block font-[family-name:var(--font-space-grotesk)] text-sm font-medium text-[var(--color-brand-blue)]">
+                {d.name}
+              </span>
+              <span className="block text-xs text-[var(--color-ink-muted)] mt-0.5">{d.hint}</span>
+            </span>
+          </Link>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+function MegaInterventions() {
+  return (
+    <div className="grid grid-cols-12 gap-8">
+      <div className="col-span-3">
+        <p className="qd-tech-label">02 / Interventions</p>
+        <h3 className="mt-4 font-[family-name:var(--font-space-grotesk)] text-2xl leading-tight text-[var(--color-brand-blue)]">
+          À chaque projet,
+          <br />
+          son diagnostic.
+        </h3>
+      </div>
+      <div className="col-span-9 grid grid-cols-2 gap-4">
+        {interventions.map((i, idx) => (
+          <Link
+            key={i.href}
+            href={i.href}
+            className="group flex flex-col gap-2 rounded-md border border-[var(--color-border)] p-5 hover:border-[var(--color-brand-blue)] transition-colors"
+          >
+            <span className="font-[family-name:var(--font-plex-mono)] text-[10px] uppercase tracking-[0.2em] text-[var(--color-brand-red)] tabular-nums">
+              {String(idx + 1).padStart(2, '0')}
+            </span>
+            <span className="font-[family-name:var(--font-space-grotesk)] text-lg font-medium text-[var(--color-brand-blue)]">
+              {i.name}
+            </span>
+            <span className="text-sm text-[var(--color-ink-muted)]">{i.hint}</span>
+          </Link>
+        ))}
+      </div>
+    </div>
   )
 }

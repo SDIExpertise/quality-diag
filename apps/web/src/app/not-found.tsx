@@ -1,65 +1,44 @@
 import Link from 'next/link'
+import { ArrowRight, Phone } from 'lucide-react'
+import { SectionLabel } from '@/components/architectural/SectionLabel'
 
 export default function NotFound() {
   return (
-    <div
-      className="min-h-screen flex items-center justify-center py-20"
-      style={{ backgroundColor: '#F4F6F8' }}
-    >
-      <div className="max-w-lg w-full mx-auto px-6 text-center">
-        {/* Large 404 */}
-        <p
-          className="text-9xl font-bold leading-none"
-          style={{ color: '#10243A', fontFamily: "'Plus Jakarta Sans', sans-serif", opacity: 0.08 }}
-        >
-          404
-        </p>
-
-        {/* Logo */}
-        <div className="-mt-8 mb-8">
-          <span
-            className="text-2xl font-bold"
-            style={{ color: '#10243A', fontFamily: "'Plus Jakarta Sans', sans-serif" }}
-          >
-            Quality<span style={{ color: '#21B8A8' }}>&apos;</span>Diag
-          </span>
-        </div>
-
-        <h1
-          className="text-3xl font-bold text-[#10243A] mb-4"
-          style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
-        >
+    <section className="qd-bg-paper">
+      <div className="qd-container py-24 lg:py-32 text-center">
+        <SectionLabel number="404" className="!justify-center">
           Page introuvable
+        </SectionLabel>
+        <h1 className="qd-editorial-title mt-8">
+          Hors plan.
         </h1>
-        <p className="text-gray-600 leading-relaxed mb-10">
-          La page que vous recherchez n&apos;existe pas ou a été déplacée. Revenez à l&apos;accueil pour trouver les informations dont vous avez besoin.
+        <p className="qd-editorial-lead mt-6 mx-auto">
+          La page recherchée n’existe pas ou a été déplacée. Revenez à l’accueil pour trouver vos repères,
+          ou consultez l’ensemble de nos expertises.
         </p>
-
-        <div className="flex flex-wrap justify-center gap-4">
+        <div className="mt-10 flex flex-wrap justify-center gap-3">
           <Link
             href="/"
-            className="inline-flex items-center rounded-lg px-6 py-3 text-sm font-semibold text-white transition-opacity hover:opacity-90"
-            style={{ backgroundColor: '#1769AA' }}
+            className="inline-flex items-center gap-2 rounded-md bg-[var(--color-brand-red)] px-6 py-3.5 text-sm font-medium text-white hover:bg-[var(--color-brand-red-hover)]"
           >
-            Retour à l&apos;accueil
+            Retour à l’accueil
+            <ArrowRight className="h-4 w-4" />
           </Link>
           <Link
             href="/diagnostics"
-            className="inline-flex items-center rounded-lg border border-[#1769AA] px-6 py-3 text-sm font-semibold text-[#1769AA] hover:bg-[#1769AA] hover:text-white transition-colors"
+            className="inline-flex items-center gap-2 rounded-md border border-[var(--color-brand-blue)] px-6 py-3.5 text-sm font-medium text-[var(--color-brand-blue)] hover:bg-[var(--color-brand-blue)] hover:text-white"
           >
-            Nos diagnostics
+            Nos expertises
           </Link>
-        </div>
-
-        <div className="mt-10 pt-8 border-t border-gray-200">
-          <p className="text-sm text-gray-500">
-            Besoin d&apos;aide ? Appelez-nous au{' '}
-            <a href="tel:0160434829" className="font-semibold text-[#1769AA] hover:underline">
-              01 60 43 48 29
-            </a>
-          </p>
+          <a
+            href="tel:0160434829"
+            className="inline-flex items-center gap-2 rounded-md border border-[var(--color-border)] px-6 py-3.5 text-sm font-medium text-[var(--color-ink)] hover:border-[var(--color-brand-blue)]"
+          >
+            <Phone className="h-4 w-4" />
+            01 60 43 48 29
+          </a>
         </div>
       </div>
-    </div>
+    </section>
   )
 }

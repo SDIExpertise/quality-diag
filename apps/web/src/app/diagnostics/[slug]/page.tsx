@@ -1,9 +1,11 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { ChevronRight, Clock, FileText, CheckCircle2 } from 'lucide-react'
+import { ChevronRight, ArrowUpRight, ArrowRight, Phone } from 'lucide-react'
+import type { Metadata } from 'next'
 import { diagnostics } from '@/data/diagnostics'
 import { DiagnosticFaq } from '@/components/DiagnosticFaq'
-import type { Metadata } from 'next'
+import { SectionLabel } from '@/components/architectural/SectionLabel'
+import { BuildingIllustration } from '@/components/architectural/BuildingIllustration'
 
 type Props = { params: Promise<{ slug: string }> }
 
@@ -14,9 +16,10 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
   const diag = diagnostics.find((d) => d.slug === slug)
+  if (!diag) return { title: 'Diagnostic immobilier' }
   return {
-    title: diag ? `${diag.name} — Diagnostic immobilier` : 'Diagnostic immobilier',
-    description: diag?.shortDescription,
+    title: `${diag.name} — Diagnostic immobilier`,
+    description: diag.shortDescription,
   }
 }
 
@@ -24,227 +27,284 @@ const categoryLabels: Record<string, string> = {
   vente: 'Vente',
   location: 'Location',
   travaux: 'Travaux',
-  energie: 'Énergie',
+  energie: 'Performance énergétique',
   technique: 'Technique',
 }
 
-const categoryColors: Record<string, string> = {
-  vente: '#1769AA',
-  location: '#21B8A8',
-  travaux: '#263445',
-  energie: '#E07B00',
-  technique: '#6B7280',
-}
+const deroulement = [
+  {
+    num: '01',
+    title: 'Prise de rendez-vous',
+    text: "Nous qualifions votre bien et convenons d'un créneau d'intervention adapté à vos échéances.",
+  },
+  {
+    num: '02',
+    title: 'Intervention sur site',
+    text: "Un diagnostiqueur certifié se déplace, inspecte les éléments concernés et relève les constats réglementaires.",
+  },
+  {
+    num: '03',
+    title: 'Analyse',
+    text: "Les données sont consolidées, annotées et croisées avec les textes applicables au moment de l'intervention.",
+  },
+  {
+    num: '04',
+    title: 'Remise du rapport',
+    text: "Vous recevez un document lisible, structuré et prêt à être transmis à vos interlocuteurs.",
+  },
+]
 
 export default async function DiagnosticPage({ params }: Props) {
   const { slug } = await params
   const diag = diagnostics.find((d) => d.slug === slug)
   if (!diag) notFound()
 
-  const color = categoryColors[diag.category] ?? '#1769AA'
+  const related = diagnostics.filter((d) => d.slug !== diag.slug).slice(0, 4)
 
   return (
-    <div className="min-h-screen">
-      {/* Hero */}
-      <section className="py-14 lg:py-20" style={{ backgroundColor: '#10243A' }}>
-        <div className="mx-auto max-w-7xl px-6">
-          {/* Breadcrumb */}
-          <nav className="flex items-center gap-2 text-sm text-blue-300 mb-8">
-            <Link href="/" className="hover:text-white transition-colors">Accueil</Link>
-            <ChevronRight className="h-4 w-4" />
-            <Link href="/diagnostics" className="hover:text-white transition-colors">Nos diagnostics</Link>
-            <ChevronRight className="h-4 w-4" />
-            <span className="text-white">{diag.name}</span>
+    <div className="bg-[var(--color-paper)]">
+      {/* ─── Hero ─── */}
+      <section className="relative overflow-hidden qd-bg-paper">
+        <div className="qd-blueprint-grid absolute inset-0 opacity-50 pointer-events-none" aria-hidden />
+        <div className="qd-container relative pt-10 pb-20 lg:pt-12 lg:pb-24">
+          {/* Breadcrumbs */}
+          <nav
+            aria-label="Fil d'Ariane"
+            className="flex items-center gap-2 font-[family-name:var(--font-plex-mono)] text-[11px] uppercase tracking-[0.18em] text-[var(--color-ink-muted)]"
+          >
+            <Link href="/" className="hover:text-[var(--color-brand-blue)]">
+              Accueil
+            </Link>
+            <ChevronRight className="h-3 w-3" />
+            <Link href="/diagnostics" className="hover:text-[var(--color-brand-blue)]">
+              Expertises
+            </Link>
+            <ChevronRight className="h-3 w-3" />
+            <span className="text-[var(--color-brand-blue)]">{diag.name}</span>
           </nav>
 
-          <div className="flex items-start gap-4 mb-5">
-            <span
-              className="inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold"
-              style={{ backgroundColor: color + '30', color: '#fff' }}
-            >
-              {categoryLabels[diag.category]}
-            </span>
-          </div>
+          <div className="grid lg:grid-cols-12 gap-10 mt-10 lg:mt-14 items-center">
+            <div className="lg:col-span-7">
+              <SectionLabel number={diag.slug.slice(0, 3).toUpperCase()}>
+                {categoryLabels[diag.category]}
+              </SectionLabel>
+              <h1 className="qd-editorial-title mt-8">{diag.name}.</h1>
+              <p className="qd-editorial-lead mt-8">{diag.shortDescription}</p>
 
-          <h1
-            className="text-4xl font-bold text-white lg:text-5xl"
-            style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
-          >
-            {diag.name}
-          </h1>
-          <p className="mt-5 text-lg text-blue-200 max-w-2xl">
-            {diag.shortDescription}
-          </p>
-
-          {/* Quick info pills */}
-          <div className="mt-8 flex flex-wrap gap-4">
-            <div
-              className="flex items-center gap-2 rounded-lg px-4 py-2.5"
-              style={{ backgroundColor: 'rgba(255,255,255,0.08)' }}
-            >
-              <Clock className="h-4 w-4" style={{ color: '#21B8A8' }} />
-              <span className="text-sm text-blue-200">Durée : {diag.duration}</span>
-            </div>
-            {diag.validity && (
-              <div
-                className="flex items-center gap-2 rounded-lg px-4 py-2.5"
-                style={{ backgroundColor: 'rgba(255,255,255,0.08)' }}
-              >
-                <FileText className="h-4 w-4" style={{ color: '#21B8A8' }} />
-                <span className="text-sm text-blue-200">Validité : {diag.validity}</span>
-              </div>
-            )}
-          </div>
-        </div>
-      </section>
-
-      {/* Content */}
-      <section className="py-16 bg-white">
-        <div className="mx-auto max-w-7xl px-6">
-          <div className="grid gap-12 lg:grid-cols-3">
-            {/* Main content */}
-            <div className="lg:col-span-2 space-y-12">
-              {/* Full description */}
-              <div>
-                <h2
-                  className="text-2xl font-bold text-[#10243A] mb-5"
-                  style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
-                >
-                  À quoi sert ce diagnostic ?
-                </h2>
-                <p className="text-gray-700 leading-relaxed">{diag.fullDescription}</p>
-              </div>
-
-              {/* Use cases */}
-              <div>
-                <h2
-                  className="text-2xl font-bold text-[#10243A] mb-5"
-                  style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
-                >
-                  Dans quels cas est-il nécessaire ?
-                </h2>
-                <ul className="space-y-3">
-                  {diag.useCases.map((uc) => (
-                    <li key={uc} className="flex items-start gap-3">
-                      <CheckCircle2 className="h-5 w-5 mt-0.5 shrink-0" style={{ color: '#21B8A8' }} />
-                      <span className="text-gray-700 text-sm leading-relaxed">{uc}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              {/* Duration & validity */}
-              <div>
-                <h2
-                  className="text-2xl font-bold text-[#10243A] mb-5"
-                  style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
-                >
-                  Durée et validité
-                </h2>
-                <div className="grid sm:grid-cols-2 gap-4">
-                  <div
-                    className="rounded-xl p-5"
-                    style={{ backgroundColor: '#F4F6F8' }}
-                  >
-                    <Clock className="h-5 w-5 mb-2" style={{ color: '#1769AA' }} />
-                    <p className="text-sm font-semibold text-[#10243A] mb-1">Durée de l&apos;intervention</p>
-                    <p className="text-sm text-gray-600">{diag.duration}</p>
-                  </div>
-                  <div
-                    className="rounded-xl p-5"
-                    style={{ backgroundColor: '#F4F6F8' }}
-                  >
-                    <FileText className="h-5 w-5 mb-2" style={{ color: '#1769AA' }} />
-                    <p className="text-sm font-semibold text-[#10243A] mb-1">Durée de validité</p>
-                    <p className="text-sm text-gray-600">
-                      {diag.validity ?? 'Non applicable — se renseigner lors du devis'}
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              {/* Déroulement */}
-              <div>
-                <h2
-                  className="text-2xl font-bold text-[#10243A] mb-5"
-                  style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
-                >
-                  Déroulement de l&apos;intervention
-                </h2>
-                <div className="space-y-4">
-                  {[
-                    { step: '1', text: "Notre diagnostiqueur prend contact avec vous pour convenir d'un rendez-vous à votre convenance." },
-                    { step: '2', text: "Le jour J, il se présente à votre domicile et réalise l'ensemble des mesures et contrôles nécessaires." },
-                    { step: '3', text: "Un rapport complet et détaillé vous est remis dans les délais convenus, généralement sous 48h." },
-                    { step: '4', text: "Notre équipe reste disponible pour répondre à vos questions sur le contenu du rapport." },
-                  ].map((item) => (
-                    <div key={item.step} className="flex items-start gap-4">
-                      <span
-                        className="h-7 w-7 rounded-full flex items-center justify-center text-sm font-bold text-white shrink-0 mt-0.5"
-                        style={{ backgroundColor: '#1769AA' }}
-                      >
-                        {item.step}
-                      </span>
-                      <p className="text-sm leading-relaxed text-gray-700 pt-0.5">{item.text}</p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              {/* FAQ — client component */}
-              <DiagnosticFaq faqs={diag.faqs} />
-            </div>
-
-            {/* Sidebar */}
-            <div className="space-y-6">
-              {/* Documents card */}
-              <div className="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm">
-                <h3
-                  className="font-bold text-[#10243A] mb-4"
-                  style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
-                >
-                  Documents à préparer
-                </h3>
-                <ul className="space-y-2.5">
-                  {diag.requiredDocuments.map((doc) => (
-                    <li key={doc} className="flex items-start gap-2.5">
-                      <CheckCircle2 className="h-4 w-4 mt-0.5 shrink-0" style={{ color: '#21B8A8' }} />
-                      <span className="text-sm text-gray-600">{doc}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              {/* CTA card */}
-              <div
-                className="rounded-2xl p-6 text-white"
-                style={{ backgroundColor: '#10243A' }}
-              >
-                <h3
-                  className="font-bold text-white mb-3"
-                  style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
-                >
-                  Besoin d&apos;un {diag.name} ?
-                </h3>
-                <p className="text-sm text-blue-200 mb-5 leading-relaxed">
-                  Obtenez votre devis personnalisé en quelques minutes. Notre équipe vous recontacte rapidement.
-                </p>
+              <div className="mt-10 flex flex-wrap gap-3">
                 <Link
                   href={`/devis?diag=${diag.slug}`}
-                  className="block w-full text-center rounded-lg py-3 text-sm font-semibold transition-opacity hover:opacity-90"
-                  style={{ backgroundColor: '#21B8A8', color: '#10243A' }}
+                  className="inline-flex items-center gap-2 rounded-md bg-[var(--color-brand-red)] px-6 py-3.5 text-sm font-medium text-white hover:bg-[var(--color-brand-red-hover)]"
                 >
-                  Demander un devis
+                  Demander un devis pour un {diag.name}
+                  <ArrowRight className="h-4 w-4" />
                 </Link>
                 <a
                   href="tel:0160434829"
-                  className="mt-3 block w-full text-center rounded-lg border border-white/20 py-3 text-sm font-medium text-blue-200 hover:border-white/40 hover:text-white transition-colors"
+                  className="inline-flex items-center gap-2 rounded-md border border-[var(--color-brand-blue)] px-6 py-3.5 text-sm font-medium text-[var(--color-brand-blue)] hover:bg-[var(--color-brand-blue)] hover:text-white"
                 >
+                  <Phone className="h-4 w-4" />
                   01 60 43 48 29
                 </a>
               </div>
             </div>
+
+            <div className="lg:col-span-5">
+              <BuildingIllustration className="w-full h-auto" />
+            </div>
           </div>
+        </div>
+      </section>
+
+      {/* ─── Corps ─── */}
+      <section className="qd-bg-paper border-t border-[var(--color-border)]">
+        <div className="qd-container py-20 lg:py-24">
+          <div className="grid lg:grid-cols-12 gap-14">
+            {/* Content */}
+            <div className="lg:col-span-8 space-y-16">
+              {/* Présentation */}
+              <div>
+                <SectionLabel number="01">Présentation</SectionLabel>
+                <h2 className="mt-5 font-[family-name:var(--font-space-grotesk)] text-3xl lg:text-4xl font-semibold text-[var(--color-brand-blue)] leading-tight">
+                  À quoi sert ce diagnostic ?
+                </h2>
+                <p className="mt-6 text-[17px] leading-relaxed text-[var(--color-ink)]">
+                  {diag.fullDescription}
+                </p>
+              </div>
+
+              {/* Situations */}
+              <div>
+                <SectionLabel number="02">Situations</SectionLabel>
+                <h2 className="mt-5 font-[family-name:var(--font-space-grotesk)] text-3xl lg:text-4xl font-semibold text-[var(--color-brand-blue)] leading-tight">
+                  Dans quels cas est-il nécessaire ?
+                </h2>
+                <ul className="mt-8 border-t border-[var(--color-border)]">
+                  {diag.useCases.map((uc, i) => (
+                    <li
+                      key={uc}
+                      className="grid grid-cols-12 gap-4 py-5 border-b border-[var(--color-border)]"
+                    >
+                      <span className="col-span-2 sm:col-span-1 font-[family-name:var(--font-plex-mono)] text-[11px] uppercase tracking-[0.22em] text-[var(--color-brand-red)] tabular-nums pt-1">
+                        {String(i + 1).padStart(2, '0')}
+                      </span>
+                      <span className="col-span-10 sm:col-span-11 text-[15px] leading-relaxed text-[var(--color-ink)]">
+                        {uc}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              {/* Déroulement */}
+              <div>
+                <SectionLabel number="03">Déroulement</SectionLabel>
+                <h2 className="mt-5 font-[family-name:var(--font-space-grotesk)] text-3xl lg:text-4xl font-semibold text-[var(--color-brand-blue)] leading-tight">
+                  Comment se passe l’intervention ?
+                </h2>
+                <ol className="mt-8 grid sm:grid-cols-2 gap-6">
+                  {deroulement.map((step) => (
+                    <li
+                      key={step.num}
+                      className="border-l-2 border-[var(--color-brand-blue)] pl-5 py-1"
+                    >
+                      <span className="font-[family-name:var(--font-plex-mono)] text-[10px] uppercase tracking-[0.22em] text-[var(--color-brand-red)] tabular-nums">
+                        Étape {step.num}
+                      </span>
+                      <h3 className="mt-2 font-[family-name:var(--font-space-grotesk)] text-lg font-medium text-[var(--color-brand-blue)]">
+                        {step.title}
+                      </h3>
+                      <p className="mt-2 text-sm leading-relaxed text-[var(--color-ink-muted)]">
+                        {step.text}
+                      </p>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+
+              {/* Informations réglementaires */}
+              <div className="border border-[var(--color-sdi-purple)]/40 bg-[var(--color-sdi-purple-soft)] rounded-md p-8">
+                <SectionLabel number="04">Note réglementaire</SectionLabel>
+                <p className="mt-5 text-[15px] leading-relaxed text-[var(--color-ink)] max-w-2xl">
+                  Les obligations liées au {diag.name.toLowerCase()} évoluent régulièrement.
+                  Les informations publiées sur cette page sont vérifiées par un diagnostiqueur certifié
+                  et révisées périodiquement. En cas de doute sur votre situation, nous vous
+                  recommandons de nous contacter pour une analyse personnalisée.
+                </p>
+              </div>
+
+              {/* FAQ */}
+              <div>
+                <SectionLabel number="05">Questions fréquentes</SectionLabel>
+                <h2 className="mt-5 mb-8 font-[family-name:var(--font-space-grotesk)] text-3xl lg:text-4xl font-semibold text-[var(--color-brand-blue)] leading-tight">
+                  Les réponses aux questions courantes.
+                </h2>
+                <DiagnosticFaq faqs={diag.faqs} />
+              </div>
+            </div>
+
+            {/* Sidebar */}
+            <aside className="lg:col-span-4 space-y-6 lg:sticky lg:top-28 self-start">
+              {/* Validité / durée */}
+              <div className="rounded-md border border-[var(--color-border)] bg-[var(--color-paper)] p-6">
+                <SectionLabel number="A">Repères</SectionLabel>
+                <dl className="mt-5 space-y-5">
+                  <div>
+                    <dt className="qd-tech-label">Durée</dt>
+                    <dd className="mt-1 text-sm text-[var(--color-ink)]">{diag.duration}</dd>
+                  </div>
+                  <div>
+                    <dt className="qd-tech-label">Validité</dt>
+                    <dd className="mt-1 text-sm text-[var(--color-ink)]">
+                      {diag.validity ?? 'Variable — voir avec le cabinet'}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="qd-tech-label">Catégorie</dt>
+                    <dd className="mt-1 text-sm text-[var(--color-ink)]">
+                      {categoryLabels[diag.category]}
+                    </dd>
+                  </div>
+                </dl>
+              </div>
+
+              {/* Documents */}
+              <div className="rounded-md border border-[var(--color-border)] bg-[var(--color-paper)] p-6">
+                <SectionLabel number="B">Documents utiles</SectionLabel>
+                <ul className="mt-5 space-y-3">
+                  {diag.requiredDocuments.map((doc, i) => (
+                    <li key={doc} className="flex items-start gap-3 text-sm">
+                      <span className="font-[family-name:var(--font-plex-mono)] text-[10px] uppercase tracking-[0.22em] text-[var(--color-brand-red)] tabular-nums pt-0.5">
+                        {String(i + 1).padStart(2, '0')}
+                      </span>
+                      <span className="text-[var(--color-ink)]">{doc}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              {/* CTA */}
+              <div className="rounded-md bg-[var(--color-brand-blue)] text-[var(--color-paper)] p-6">
+                <SectionLabel number="C" variant="paper">
+                  Devis
+                </SectionLabel>
+                <h3 className="mt-4 font-[family-name:var(--font-space-grotesk)] text-xl font-medium text-white">
+                  Un {diag.name} à prévoir ?
+                </h3>
+                <p className="mt-3 text-sm leading-relaxed text-[rgba(243,241,236,0.78)]">
+                  Décrivez votre bien — nous vous recontactons rapidement avec une proposition adaptée.
+                </p>
+                <Link
+                  href={`/devis?diag=${diag.slug}`}
+                  className="mt-5 inline-flex items-center justify-center gap-2 w-full rounded-md bg-[var(--color-brand-red)] px-4 py-3 text-sm font-medium text-white hover:bg-[var(--color-brand-red-hover)]"
+                >
+                  Demander un devis
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
+                <a
+                  href="tel:0160434829"
+                  className="mt-3 inline-flex items-center justify-center gap-2 w-full rounded-md border border-[rgba(243,241,236,0.3)] px-4 py-3 text-sm font-medium text-[var(--color-paper)] hover:border-[var(--color-paper)]"
+                >
+                  <Phone className="h-4 w-4" />
+                  01 60 43 48 29
+                </a>
+              </div>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      {/* ─── Diagnostics associés ─── */}
+      <section className="qd-bg-paper border-t border-[var(--color-border)]">
+        <div className="qd-container py-20">
+          <SectionLabel number="06">Diagnostics associés</SectionLabel>
+          <h2 className="mt-5 mb-10 font-[family-name:var(--font-space-grotesk)] text-3xl lg:text-4xl font-semibold text-[var(--color-brand-blue)] leading-tight">
+            D’autres expertises susceptibles de concerner votre bien.
+          </h2>
+          <ul className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {related.map((r) => (
+              <li key={r.slug}>
+                <Link
+                  href={`/diagnostics/${r.slug}`}
+                  className="group block rounded-md border border-[var(--color-border)] p-5 h-full hover:border-[var(--color-brand-blue)] transition-colors"
+                >
+                  <span className="qd-tech-label text-[var(--color-brand-red)]">
+                    {categoryLabels[r.category]}
+                  </span>
+                  <h3 className="mt-3 font-[family-name:var(--font-space-grotesk)] text-lg font-medium text-[var(--color-brand-blue)]">
+                    {r.name}
+                  </h3>
+                  <p className="mt-2 text-sm leading-relaxed text-[var(--color-ink-muted)] line-clamp-2">
+                    {r.shortDescription}
+                  </p>
+                  <span className="mt-4 inline-flex items-center gap-1.5 text-xs font-medium text-[var(--color-brand-red)] group-hover:gap-2 transition-all">
+                    Voir le diagnostic
+                    <ArrowUpRight className="h-3.5 w-3.5" />
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
     </div>

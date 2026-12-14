@@ -1,51 +1,57 @@
 'use client'
 
 import { useState } from 'react'
-import { ChevronDown } from 'lucide-react'
+import { Plus } from 'lucide-react'
 
 type FaqEntry = { question: string; answer: string }
 
-function FaqItem({ question, answer }: FaqEntry) {
+function FaqItem({ question, answer, num }: FaqEntry & { num: string }) {
   const [open, setOpen] = useState(false)
   return (
-    <div className="border-b border-gray-200 last:border-0">
+    <li className="border-b border-[var(--color-border)]">
       <button
-        className="w-full flex items-center justify-between gap-4 py-5 text-left"
+        className="w-full py-5 lg:py-6 flex items-start gap-5 text-left"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
       >
-        <span
-          className="font-medium text-[#10243A]"
-          style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
-        >
+        <span className="font-[family-name:var(--font-plex-mono)] text-[11px] uppercase tracking-[0.22em] text-[var(--color-brand-red)] tabular-nums mt-1 shrink-0">
+          {num}
+        </span>
+        <span className="flex-1 font-[family-name:var(--font-space-grotesk)] text-base lg:text-lg font-medium text-[var(--color-brand-blue)]">
           {question}
         </span>
-        <ChevronDown
-          className={`h-5 w-5 text-[#1769AA] shrink-0 transition-transform duration-200 ${open ? 'rotate-180' : ''}`}
-        />
+        <span
+          className={`shrink-0 mt-1 inline-flex h-6 w-6 items-center justify-center rounded-full border transition-transform duration-300 ${
+            open
+              ? 'rotate-45 border-[var(--color-brand-red)] text-[var(--color-brand-red)]'
+              : 'border-[var(--color-brand-blue)] text-[var(--color-brand-blue)]'
+          }`}
+          aria-hidden
+        >
+          <Plus className="h-3.5 w-3.5" />
+        </span>
       </button>
-      {open && (
-        <div className="pb-5 text-sm leading-relaxed text-gray-600">{answer}</div>
-      )}
-    </div>
+      <div
+        className="grid overflow-hidden transition-[grid-template-rows] duration-300"
+        style={{ gridTemplateRows: open ? '1fr' : '0fr' }}
+      >
+        <div className="min-h-0">
+          <p className="pb-5 pl-10 pr-10 text-[15px] leading-relaxed text-[var(--color-ink-muted)] max-w-2xl">
+            {answer}
+          </p>
+        </div>
+      </div>
+    </li>
   )
 }
 
 export function DiagnosticFaq({ faqs }: { faqs: FaqEntry[] }) {
   if (!faqs.length) return null
   return (
-    <div>
-      <h2
-        className="text-2xl font-bold text-[#10243A] mb-5"
-        style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
-      >
-        Questions fréquentes
-      </h2>
-      <div className="rounded-xl border border-gray-100 bg-white px-5 shadow-sm">
-        {faqs.map((faq) => (
-          <FaqItem key={faq.question} question={faq.question} answer={faq.answer} />
-        ))}
-      </div>
-    </div>
+    <ul className="border-t border-[var(--color-brand-blue)]">
+      {faqs.map((faq, i) => (
+        <FaqItem key={faq.question} question={faq.question} answer={faq.answer} num={String(i + 1).padStart(2, '0')} />
+      ))}
+    </ul>
   )
 }

@@ -1,80 +1,229 @@
 @import "tailwindcss";
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap");
 
-/* ─── Tailwind v4 theme: map utility classes to our CSS variables ─── */
+/* ──────────────────────────────────────────────────────────────── */
+/*  QUALITY'DIAG — ARCHITECTURAL PREMIUM                            */
+/*  Design tokens — PRD Front-end v3                                */
+/* ──────────────────────────────────────────────────────────────── */
+
 @theme {
-  /* Map Tailwind v4 theme tokens to our CSS variables */
-  --color-background: hsl(var(--background));
-  --color-foreground: hsl(var(--foreground));
-  --color-primary: hsl(var(--primary));
-  --color-primary-foreground: hsl(var(--primary-foreground));
-  --color-secondary: hsl(var(--secondary));
-  --color-secondary-foreground: hsl(var(--secondary-foreground));
-  --color-muted: hsl(var(--muted));
-  --color-muted-foreground: hsl(var(--muted-foreground));
-  --color-accent: hsl(var(--accent));
-  --color-accent-foreground: hsl(var(--accent-foreground));
-  --color-destructive: hsl(var(--destructive));
-  --color-destructive-foreground: hsl(var(--destructive-foreground));
-  --color-border: hsl(var(--border));
-  --color-input: hsl(var(--input));
-  --color-ring: hsl(var(--ring));
-  --color-card: hsl(var(--card));
-  --color-card-foreground: hsl(var(--card-foreground));
-  --color-popover: hsl(var(--popover));
-  --color-popover-foreground: hsl(var(--popover-foreground));
+  /* Brand — Quality'Diag */
+  --color-brand-blue: #24496A;
+  --color-brand-blue-hover: #193750;
+  --color-brand-blue-soft: #E8EDF1;
+
+  --color-brand-red: #C65358;
+  --color-brand-red-hover: #A94349;
+  --color-brand-red-soft: #F5E9E8;
+
+  /* SDI Expertise — signature */
+  --color-sdi-purple: #78658F;
+  --color-sdi-purple-soft: #EEEAF1;
+
+  /* Surfaces */
+  --color-paper: #F3F1EC;         /* fond principal */
+  --color-stone: #E5E3DE;         /* fond secondaire */
+  --color-border: #D9D7D1;
+  --color-white: #FFFFFF;
+
+  /* Texte */
+  --color-graphite: #292D32;      /* corps */
+  --color-ink: #292D32;
+  --color-ink-muted: #686C72;
+
+  /* Fonts (next/font variables) */
+  --font-display: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
+  --font-body: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+
+  /* Radius */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 20px;
+
+  /* Legacy shadcn aliases (map to new palette) */
+  --color-background: #F3F1EC;
+  --color-foreground: #292D32;
+  --color-card: #FFFFFF;
+  --color-card-foreground: #292D32;
+  --color-popover: #FFFFFF;
+  --color-popover-foreground: #292D32;
+  --color-primary: #24496A;
+  --color-primary-foreground: #FFFFFF;
+  --color-secondary: #E5E3DE;
+  --color-secondary-foreground: #292D32;
+  --color-muted: #E5E3DE;
+  --color-muted-foreground: #686C72;
+  --color-accent: #C65358;
+  --color-accent-foreground: #FFFFFF;
+  --color-destructive: #C65358;
+  --color-destructive-foreground: #FFFFFF;
+  --color-input: #D9D7D1;
+  --color-ring: #24496A;
 }
 
 :root {
-  --background: 0 0% 100%;
-  --foreground: 210 42% 15%;
-  --card: 0 0% 100%;
-  --card-foreground: 210 42% 15%;
-  --popover: 0 0% 100%;
-  --popover-foreground: 210 42% 15%;
-  --primary: 210 61% 37%;
-  --primary-foreground: 0 0% 100%;
-  --secondary: 200 100% 40%;
-  --secondary-foreground: 0 0% 100%;
-  --muted: 210 20% 96%;
-  --muted-foreground: 215 20% 40%;
-  --accent: 175 68% 42%;
-  --accent-foreground: 0 0% 100%;
-  --destructive: 0 84% 60%;
-  --destructive-foreground: 0 0% 100%;
-  --border: 214 32% 91%;
-  --input: 214 32% 91%;
-  --ring: 210 61% 37%;
-  --radius: 0.5rem;
-
-  /* Brand tokens */
-  --color-night-blue: #10243A;
-  --color-professional-blue: #1769AA;
-  --color-turquoise: #21B8A8;
-  --color-light-gray: #F4F6F8;
-  --color-dark-gray: #263445;
+  --section-spacing: clamp(72px, 10vw, 144px);
+  --container-max: 1440px;
+  --motion-fast: 200ms;
+  --motion-normal: 400ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @layer base {
-  * {
-    border-color: hsl(var(--border));
+  html {
+    -webkit-text-size-adjust: 100%;
   }
+
   body {
-    background-color: hsl(var(--background));
-    color: hsl(var(--foreground));
-    font-family: 'Inter', sans-serif;
+    background-color: var(--color-paper);
+    color: var(--color-graphite);
+    font-family: var(--font-body);
+    font-feature-settings: "cv11", "ss01";
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    line-height: 1.55;
   }
+
   h1, h2, h3, h4, h5, h6 {
-    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-family: var(--font-display);
+    color: var(--color-brand-blue);
+    letter-spacing: -0.015em;
+    line-height: 1.1;
+    font-weight: 600;
   }
+
+  h1 {
+    font-size: clamp(2.5rem, 5.5vw, 4.5rem);
+    font-weight: 700;
+    letter-spacing: -0.025em;
+  }
+
+  h2 {
+    font-size: clamp(1.875rem, 3.5vw, 2.75rem);
+    font-weight: 600;
+  }
+
+  h3 {
+    font-size: clamp(1.25rem, 2vw, 1.5rem);
+    font-weight: 500;
+  }
+
+  p {
+    color: var(--color-graphite);
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
   ::selection {
-    background-color: rgba(33, 184, 168, 0.22);
-    color: #10243A;
+    background-color: rgba(36, 73, 106, 0.18);
+    color: var(--color-brand-blue);
   }
+
   :focus-visible {
-    outline: 2px solid #1769AA;
+    outline: 2px solid var(--color-brand-blue);
     outline-offset: 2px;
+    border-radius: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  /* Container éditorial */
+  .qd-container {
+    width: 100%;
+    max-width: var(--container-max);
+    margin-inline: auto;
+    padding-inline: clamp(1.25rem, 4vw, 3rem);
+  }
+
+  /* Rythme vertical des sections */
+  .qd-section {
+    padding-block: var(--section-spacing);
+  }
+
+  /* Label technique monospace (annotations architecturales) */
+  .qd-tech-label {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 400;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--color-ink-muted);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .qd-tech-label::before {
+    content: "";
+    width: 24px;
+    height: 1px;
+    background: currentColor;
+    opacity: 0.5;
+  }
+
+  /* H1 éditorial de type Heron AI */
+  .qd-editorial-title {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(2.75rem, 7vw, 5.5rem);
+    line-height: 0.98;
+    letter-spacing: -0.035em;
+    color: var(--color-brand-blue);
+  }
+
+  .qd-editorial-lead {
+    font-family: var(--font-body);
+    font-size: clamp(1.05rem, 1.4vw, 1.25rem);
+    line-height: 1.5;
+    color: var(--color-ink);
+    max-width: 52ch;
+  }
+
+  /* Hairline décoratifs */
+  .qd-hairline {
+    height: 1px;
+    background: var(--color-border);
+  }
+
+  .qd-hairline-vertical {
+    width: 1px;
+    background: var(--color-border);
+  }
+
+  /* Coverage: fond "paper" récurrent */
+  .qd-bg-paper { background-color: var(--color-paper); }
+  .qd-bg-stone { background-color: var(--color-stone); }
+  .qd-bg-blue { background-color: var(--color-brand-blue); color: var(--color-paper); }
+  .qd-bg-blue h1, .qd-bg-blue h2, .qd-bg-blue h3 { color: var(--color-paper); }
+
+  /* Grille blueprint décorative */
+  .qd-blueprint-grid {
+    background-image:
+      linear-gradient(to right, rgba(36, 73, 106, 0.06) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(36, 73, 106, 0.06) 1px, transparent 1px);
+    background-size: 48px 48px;
+  }
+
+  /* Reveal (anim légère) */
+  .qd-reveal {
+    opacity: 0;
+    transform: translateY(16px);
+    transition: opacity 600ms var(--ease-out), transform 600ms var(--ease-out);
+  }
+  .qd-reveal.is-in {
+    opacity: 1;
+    transform: none;
   }
 }
