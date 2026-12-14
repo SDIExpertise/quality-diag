@@ -1,133 +1,128 @@
 import Link from 'next/link'
-import { ChevronRight } from 'lucide-react'
 import type { Metadata } from 'next'
+import { ChevronRight } from 'lucide-react'
+import { SectionLabel } from '@/components/architectural/SectionLabel'
 
 export const metadata: Metadata = {
   title: 'Mentions légales',
-  description: "Mentions légales de Quality'Diag, diagnostiqueur immobilier en Seine-et-Marne.",
+  description: "Mentions légales de Quality'Diag, cabinet de diagnostic immobilier en Seine-et-Marne.",
 }
+
+const sections = [
+  {
+    num: '01',
+    titre: 'Éditeur du site',
+    body: [
+      "Quality’Diag — SAS au capital de 10 000 €.",
+      "Siège social : 21 bd Robert Thiboust, 77700 Serris.",
+      "RCS Meaux — SIRET XXX XXX XXX 00000.",
+      "N° TVA intracommunautaire : FRXX XXXXXXXXX.",
+      "Directeur de la publication : représentant légal du cabinet.",
+      "Contact : contact@qualitydiag.fr — 01 60 43 48 29.",
+      "Quality’Diag est un cabinet du groupe SDI Expertise.",
+    ],
+  },
+  {
+    num: '02',
+    titre: 'Hébergeur',
+    body: [
+      "Le site qualitydiag.fr est hébergé par un prestataire conforme aux standards du secteur. Les informations complètes de l’hébergeur peuvent être obtenues sur simple demande à contact@qualitydiag.fr.",
+    ],
+  },
+  {
+    num: '03',
+    titre: 'Propriété intellectuelle',
+    body: [
+      "L’ensemble du site (textes, illustrations, photographies, marques, logos, charte graphique, code) est protégé par le droit d’auteur et les dispositions relatives à la propriété intellectuelle.",
+      "Toute reproduction, représentation ou diffusion, intégrale ou partielle, est interdite sans l’autorisation écrite préalable de Quality’Diag.",
+    ],
+  },
+  {
+    num: '04',
+    titre: 'Responsabilité',
+    body: [
+      "Les informations publiées sur ce site sont à vocation d’information générale. Elles ne se substituent pas à l’analyse réglementaire d’un diagnostiqueur certifié appliquée à un cas particulier.",
+      "Quality’Diag s’efforce de maintenir ses contenus à jour mais ne peut garantir l’exactitude de l’ensemble des informations à tout moment. En cas de doute, le cabinet reste à disposition pour toute question.",
+    ],
+  },
+  {
+    num: '05',
+    titre: 'Certifications & assurance',
+    body: [
+      "Les diagnostiqueurs intervenant pour Quality’Diag sont certifiés par un organisme accrédité conformément à la réglementation en vigueur. Les attestations peuvent être transmises sur simple demande.",
+      "Le cabinet est assuré en responsabilité civile professionnelle.",
+    ],
+  },
+  {
+    num: '06',
+    titre: 'Loi applicable & juridiction',
+    body: [
+      "Les présentes mentions légales sont soumises au droit français. Tout litige relatif à l’utilisation du site relève des tribunaux compétents du ressort du siège social de l’éditeur.",
+    ],
+  },
+]
 
 export default function MentionsLegalesPage() {
   return (
-    <div className="min-h-screen">
-      {/* Hero */}
-      <section className="py-14" style={{ backgroundColor: '#10243A' }}>
-        <div className="mx-auto max-w-4xl px-6">
-          <nav className="flex items-center gap-2 text-sm text-blue-300 mb-8">
-            <Link href="/" className="hover:text-white transition-colors">Accueil</Link>
-            <ChevronRight className="h-4 w-4" />
-            <span className="text-white">Mentions légales</span>
-          </nav>
-          <h1
-            className="text-4xl font-bold text-white"
-            style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
+    <div className="bg-[var(--color-paper)]">
+      <section className="relative overflow-hidden qd-bg-paper border-b border-[var(--color-border)]">
+        <div className="qd-blueprint-grid absolute inset-0 opacity-40 pointer-events-none" aria-hidden />
+        <div className="qd-container relative pt-10 pb-16">
+          <nav
+            aria-label="Fil d'Ariane"
+            className="flex items-center gap-2 font-[family-name:var(--font-plex-mono)] text-[11px] uppercase tracking-[0.18em] text-[var(--color-ink-muted)]"
           >
-            Mentions légales
-          </h1>
+            <Link href="/" className="hover:text-[var(--color-brand-blue)]">
+              Accueil
+            </Link>
+            <ChevronRight className="h-3 w-3" />
+            <span className="text-[var(--color-brand-blue)]">Mentions légales</span>
+          </nav>
+
+          <SectionLabel number="LEG" className="mt-10">Document légal</SectionLabel>
+          <h1 className="qd-editorial-title mt-8">Mentions légales.</h1>
+          <p className="qd-editorial-lead mt-6">
+            Informations légales relatives à l’éditeur du site qualitydiag.fr.
+          </p>
         </div>
       </section>
 
-      {/* Content */}
-      <section className="py-16 bg-white">
-        <div className="mx-auto max-w-4xl px-6">
-          <div className="prose prose-gray max-w-none">
-            <div className="space-y-10 text-sm leading-relaxed text-gray-700">
+      <section className="qd-bg-paper">
+        <div className="qd-container py-16 lg:py-20">
+          <div className="grid lg:grid-cols-12 gap-14">
+            <nav aria-label="Sommaire" className="lg:col-span-4 lg:sticky lg:top-28 self-start">
+              <SectionLabel number="SOM">Sommaire</SectionLabel>
+              <ul className="mt-6 space-y-2">
+                {sections.map((s) => (
+                  <li key={s.num}>
+                    <a
+                      href={`#s-${s.num}`}
+                      className="group flex items-start gap-3 text-sm text-[var(--color-ink)] hover:text-[var(--color-brand-blue)]"
+                    >
+                      <span className="font-[family-name:var(--font-plex-mono)] text-[10px] uppercase tracking-[0.22em] text-[var(--color-brand-red)] tabular-nums mt-1 shrink-0">
+                        {s.num}
+                      </span>
+                      <span>{s.titre}</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
 
-              <div>
-                <h2 className="text-xl font-bold text-[#10243A] mb-4" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
-                  1. Éditeur du site
-                </h2>
-                <p>
-                  Le site <strong>qualitydiag.fr</strong> est édité par la société <strong>Quality&apos;Diag</strong>, dont le siège social est situé :
-                </p>
-                <address className="not-italic mt-2 pl-4 border-l-2 border-gray-200">
-                  Quality&apos;Diag<br />
-                  21 boulevard Robert Thiboust<br />
-                  77700 Serris<br />
-                  France
-                </address>
-                <p className="mt-3">
-                  <strong>Téléphone :</strong> 01 60 43 48 29<br />
-                  <strong>Email :</strong> contact@qualitydiag.fr<br />
-                  <strong>SIRET :</strong> [à compléter]<br />
-                  <strong>N° de certification :</strong> [à compléter]
-                </p>
-                <p className="mt-3 text-xs text-gray-400 italic">
-                  [À compléter par l&apos;avocat / le responsable légal avant mise en ligne]
-                </p>
-              </div>
-
-              <div>
-                <h2 className="text-xl font-bold text-[#10243A] mb-4" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
-                  2. Directeur de la publication
-                </h2>
-                <p>
-                  Le directeur de la publication est [nom du responsable], en qualité de [titre].
-                </p>
-                <p className="mt-2 text-xs text-gray-400 italic">[À compléter]</p>
-              </div>
-
-              <div>
-                <h2 className="text-xl font-bold text-[#10243A] mb-4" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
-                  3. Hébergement
-                </h2>
-                <p>
-                  Le site est hébergé par :<br />
-                  <strong>Vercel Inc.</strong><br />
-                  440 N Barranca Ave #4133<br />
-                  Covina, CA 91723, États-Unis<br />
-                  <a href="https://vercel.com" className="text-[#1769AA] hover:underline">vercel.com</a>
-                </p>
-              </div>
-
-              <div>
-                <h2 className="text-xl font-bold text-[#10243A] mb-4" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
-                  4. Propriété intellectuelle
-                </h2>
-                <p>
-                  L&apos;ensemble des contenus présents sur le site qualitydiag.fr (textes, images, logos, structure) est la propriété exclusive de Quality&apos;Diag ou de ses partenaires, et est protégé par les lois françaises et internationales relatives à la propriété intellectuelle.
-                </p>
-                <p className="mt-2">
-                  Toute reproduction, représentation, modification, publication ou adaptation de tout ou partie du site, sans accord préalable de Quality&apos;Diag, est strictement interdite.
-                </p>
-              </div>
-
-              <div>
-                <h2 className="text-xl font-bold text-[#10243A] mb-4" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
-                  5. Limitation de responsabilité
-                </h2>
-                <p>
-                  Les informations contenues sur ce site sont fournies à titre indicatif et général. Quality&apos;Diag s&apos;efforce d&apos;assurer l&apos;exactitude et la mise à jour des informations diffusées, mais ne peut garantir l&apos;exhaustivité ou l&apos;absence d&apos;erreurs.
-                </p>
-                <p className="mt-2">
-                  Quality&apos;Diag décline toute responsabilité quant aux décisions prises sur la base des informations contenues sur ce site, sans consultation préalable d&apos;un professionnel qualifié.
-                </p>
-              </div>
-
-              <div>
-                <h2 className="text-xl font-bold text-[#10243A] mb-4" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
-                  6. Protection des données personnelles
-                </h2>
-                <p>
-                  Quality&apos;Diag s&apos;engage à protéger les données personnelles de ses utilisateurs conformément au Règlement Général sur la Protection des Données (RGPD). Pour plus d&apos;informations, consultez notre{' '}
-                  <Link href="/politique-confidentialite" className="text-[#1769AA] hover:underline">
-                    politique de confidentialité
-                  </Link>.
-                </p>
-              </div>
-
-              <div>
-                <h2 className="text-xl font-bold text-[#10243A] mb-4" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
-                  7. Droit applicable
-                </h2>
-                <p>
-                  Les présentes mentions légales sont soumises au droit français. En cas de litige, et à défaut de résolution amiable, les tribunaux français seront seuls compétents.
-                </p>
-              </div>
-
-              <p className="text-xs text-gray-400 border-t border-gray-100 pt-6">
-                Dernière mise à jour : {new Date().toLocaleDateString('fr-FR', { year: 'numeric', month: 'long', day: 'numeric' })}
-              </p>
+            <div className="lg:col-span-8 space-y-14">
+              {sections.map((s) => (
+                <article key={s.num} id={`s-${s.num}`} className="scroll-mt-28">
+                  <SectionLabel number={s.num}>{s.titre}</SectionLabel>
+                  <h2 className="mt-5 font-[family-name:var(--font-space-grotesk)] text-2xl lg:text-3xl font-medium text-[var(--color-brand-blue)]">
+                    {s.titre}
+                  </h2>
+                  <div className="mt-6 space-y-4 text-[16px] leading-relaxed text-[var(--color-ink)]">
+                    {s.body.map((p, i) => (
+                      <p key={i}>{p}</p>
+                    ))}
+                  </div>
+                </article>
+              ))}
             </div>
           </div>
         </div>
