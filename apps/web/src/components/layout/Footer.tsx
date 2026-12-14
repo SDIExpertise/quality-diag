@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { Phone, MapPin, Clock, Mail } from 'lucide-react'
 import { QualityDiagLogo } from '@/components/brand/QualityDiagLogo'
 import { SDISignature } from '@/components/brand/SDISignature'
+import { CookieResetLink } from '@/components/CookieResetLink'
 
 const diagnosticsCol = [
   { name: 'DPE', href: '/diagnostics/dpe' },
@@ -97,6 +98,7 @@ export function Footer() {
                 {item.name}
               </Link>
             ))}
+            <CookieResetLink className="text-xs text-[rgba(243,241,236,0.6)] hover:text-white transition-colors" />
           </nav>
         </div>
       </div>

@@ -6,6 +6,7 @@ import { agences, findAgence } from '@/data/agences'
 import { SectionLabel } from '@/components/architectural/SectionLabel'
 import { BuildingIllustration } from '@/components/architectural/BuildingIllustration'
 import { DiagnosticFaq } from '@/components/DiagnosticFaq'
+import { JsonLd, breadcrumb, localBusiness, faqPage } from '@/lib/jsonld'
 
 type Props = { params: Promise<{ slug: string }> }
 
@@ -30,6 +31,15 @@ export default async function AgencePage({ params }: Props) {
 
   return (
     <div className="bg-[var(--color-paper)]">
+      <JsonLd data={localBusiness(agence)} />
+      <JsonLd
+        data={breadcrumb([
+          { name: 'Accueil', url: '/' },
+          { name: 'Nos agences', url: '/agences' },
+          { name: agence.nom, url: `/agences/${agence.slug}` },
+        ])}
+      />
+      <JsonLd data={faqPage(agence.faq.map((f) => ({ question: f.q, answer: f.a })))} />
       {/* Hero */}
       <section className="relative overflow-hidden qd-bg-paper border-b border-[var(--color-border)]">
         <div className="qd-blueprint-grid absolute inset-0 opacity-40 pointer-events-none" aria-hidden />

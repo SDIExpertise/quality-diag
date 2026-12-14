@@ -27,13 +27,30 @@ export default function ContactPage() {
   })
   const [submitted, setSubmitted] = useState(false)
   const [submitting, setSubmitting] = useState(false)
+  const [error, setError] = useState<string | null>(null)
 
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setSubmitting(true)
-    await new Promise((r) => setTimeout(r, 400))
-    setSubmitted(true)
-    setSubmitting(false)
+    setError(null)
+    try {
+      const res = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(form),
+      })
+      if (!res.ok) {
+        if (res.status === 429) setError('Trop de tentatives. Merci de réessayer dans une minute.')
+        else if (res.status === 422) setError('Un ou plusieurs champs sont invalides.')
+        else setError("Impossible d'envoyer le message pour l'instant.")
+        return
+      }
+      setSubmitted(true)
+    } catch {
+      setError('Erreur réseau. Vérifiez votre connexion.')
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   return (
@@ -169,6 +186,7 @@ export default function ContactPage() {
                       </span>
                     </label>
 
+                    {error && <p className="text-sm text-[var(--color-brand-red)]">{error}</p>}
                     <button
                       type="submit"
                       disabled={submitting}

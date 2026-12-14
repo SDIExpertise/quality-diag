@@ -4,6 +4,8 @@ import { SectionLabel } from '@/components/architectural/SectionLabel'
 import { BuildingIllustration } from '@/components/architectural/BuildingIllustration'
 import { SDISignature } from '@/components/brand/SDISignature'
 import { HomeFaq } from '@/components/sections/HomeFaq'
+import { BuildingExplorer } from '@/components/architectural/BuildingExplorer'
+import { JsonLd, organization } from '@/lib/jsonld'
 
 /* ─────────────────────────────── Data ─────────────────────────────── */
 
@@ -109,11 +111,13 @@ const actualites = [
 export default function HomePage() {
   return (
     <div className="bg-[var(--color-paper)]">
+      <JsonLd data={organization()} />
       <Hero />
       <Reassurance />
       <Expertises />
       <Interventions />
       <Methode />
+      <BuildingExplorer />
       <Implantations />
       <Filiation />
       <Actualites />
@@ -134,7 +138,7 @@ function Hero() {
         <div className="lg:col-span-6 lg:pr-6">
           <SectionLabel number="001">Diagnostic immobilier · Expertise</SectionLabel>
 
-          <h1 className="qd-editorial-title mt-8">
+          <h1 data-reveal className="qd-editorial-title mt-8">
             Le bâtiment
             <br />
             sous un autre
@@ -255,7 +259,7 @@ function Expertises() {
         <div className="grid lg:grid-cols-12 gap-10 items-end mb-14">
           <div className="lg:col-span-7">
             <SectionLabel number="003">Expertises</SectionLabel>
-            <h2 className="mt-5 font-[family-name:var(--font-space-grotesk)] text-4xl lg:text-5xl font-semibold text-[var(--color-brand-blue)] leading-[1.05] tracking-tight">
+            <h2 data-reveal className="mt-5 font-[family-name:var(--font-space-grotesk)] text-4xl lg:text-5xl font-semibold text-[var(--color-brand-blue)] leading-[1.05] tracking-tight">
               Douze diagnostics
               <br />
               <span className="italic font-light">réglementaires.</span>
@@ -312,7 +316,7 @@ function Interventions() {
       <div className="qd-container py-24 lg:py-32">
         <div className="max-w-2xl">
           <SectionLabel number="004">Nos interventions</SectionLabel>
-          <h2 className="mt-5 font-[family-name:var(--font-space-grotesk)] text-4xl lg:text-5xl font-semibold text-[var(--color-brand-blue)] leading-[1.05] tracking-tight">
+          <h2 data-reveal className="mt-5 font-[family-name:var(--font-space-grotesk)] text-4xl lg:text-5xl font-semibold text-[var(--color-brand-blue)] leading-[1.05] tracking-tight">
             À chaque projet,
             <br />
             <span className="italic font-light">son diagnostic.</span>
@@ -360,7 +364,7 @@ function Methode() {
         <div className="grid lg:grid-cols-12 gap-10">
           <div className="lg:col-span-4">
             <SectionLabel number="005">Notre méthode</SectionLabel>
-            <h2 className="mt-5 font-[family-name:var(--font-space-grotesk)] text-4xl lg:text-5xl font-semibold text-[var(--color-brand-blue)] leading-[1.05] tracking-tight">
+            <h2 data-reveal className="mt-5 font-[family-name:var(--font-space-grotesk)] text-4xl lg:text-5xl font-semibold text-[var(--color-brand-blue)] leading-[1.05] tracking-tight">
               Quatre étapes,
               <br />
               <span className="italic font-light">zéro zone d’ombre.</span>
@@ -413,7 +417,7 @@ function Implantations() {
         <div className="grid lg:grid-cols-12 gap-10 mb-14">
           <div className="lg:col-span-7">
             <SectionLabel number="006">Implantations</SectionLabel>
-            <h2 className="mt-5 font-[family-name:var(--font-space-grotesk)] text-4xl lg:text-5xl font-semibold text-[var(--color-brand-blue)] leading-[1.05] tracking-tight">
+            <h2 data-reveal className="mt-5 font-[family-name:var(--font-space-grotesk)] text-4xl lg:text-5xl font-semibold text-[var(--color-brand-blue)] leading-[1.05] tracking-tight">
               Un ancrage
               <br />
               <span className="italic font-light">local et accessible.</span>
@@ -545,7 +549,7 @@ function Actualites() {
         <div className="grid lg:grid-cols-12 gap-10 items-end mb-14">
           <div className="lg:col-span-7">
             <SectionLabel number="008">Conseils & actualités</SectionLabel>
-            <h2 className="mt-5 font-[family-name:var(--font-space-grotesk)] text-4xl lg:text-5xl font-semibold text-[var(--color-brand-blue)] leading-[1.05] tracking-tight">
+            <h2 data-reveal className="mt-5 font-[family-name:var(--font-space-grotesk)] text-4xl lg:text-5xl font-semibold text-[var(--color-brand-blue)] leading-[1.05] tracking-tight">
               Comprendre
               <br />
               <span className="italic font-light">la réglementation.</span>

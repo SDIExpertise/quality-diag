@@ -6,6 +6,7 @@ import { diagnostics } from '@/data/diagnostics'
 import { DiagnosticFaq } from '@/components/DiagnosticFaq'
 import { SectionLabel } from '@/components/architectural/SectionLabel'
 import { BuildingIllustration } from '@/components/architectural/BuildingIllustration'
+import { JsonLd, breadcrumb, faqPage } from '@/lib/jsonld'
 
 type Props = { params: Promise<{ slug: string }> }
 
@@ -63,6 +64,16 @@ export default async function DiagnosticPage({ params }: Props) {
 
   return (
     <div className="bg-[var(--color-paper)]">
+      <JsonLd
+        data={breadcrumb([
+          { name: 'Accueil', url: '/' },
+          { name: 'Expertises', url: '/diagnostics' },
+          { name: diag.name, url: `/diagnostics/${diag.slug}` },
+        ])}
+      />
+      {diag.faqs.length > 0 && (
+        <JsonLd data={faqPage(diag.faqs)} />
+      )}
       {/* ─── Hero ─── */}
       <section className="relative overflow-hidden qd-bg-paper">
         <div className="qd-blueprint-grid absolute inset-0 opacity-50 pointer-events-none" aria-hidden />

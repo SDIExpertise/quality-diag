@@ -4,6 +4,7 @@ import type { Metadata } from 'next'
 import { ArrowRight, ArrowUpRight, ChevronRight } from 'lucide-react'
 import { conseils, findConseil } from '@/data/conseils'
 import { SectionLabel } from '@/components/architectural/SectionLabel'
+import { JsonLd, article as articleLd, breadcrumb } from '@/lib/jsonld'
 
 type Props = { params: Promise<{ slug: string }> }
 
@@ -27,6 +28,14 @@ export default async function ArticlePage({ params }: Props) {
 
   return (
     <div className="bg-[var(--color-paper)]">
+      <JsonLd data={articleLd(article)} />
+      <JsonLd
+        data={breadcrumb([
+          { name: 'Accueil', url: '/' },
+          { name: 'Conseils', url: '/conseils' },
+          { name: article.titre, url: `/conseils/${article.slug}` },
+        ])}
+      />
       <section className="relative overflow-hidden qd-bg-paper border-b border-[var(--color-border)]">
         <div className="qd-blueprint-grid absolute inset-0 opacity-40 pointer-events-none" aria-hidden />
         <div className="qd-container relative pt-10 pb-16 lg:pb-20">

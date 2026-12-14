@@ -179,10 +179,32 @@ export default function DevisPage() {
     }
     setSubmitting(true)
     try {
-      // POST /api/quotes — à brancher côté back-end Spring Boot
-      await new Promise((r) => setTimeout(r, 400))
+      const res = await fetch('/api/quotes', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(result.data),
+      })
+      if (!res.ok) {
+        if (res.status === 422) {
+          const body = (await res.json()) as { issues?: { path: string; message: string }[] }
+          if (body.issues) {
+            const map: Record<string, string> = {}
+            for (const it of body.issues) map[it.path] = it.message
+            setErrors(map)
+          }
+          return
+        }
+        if (res.status === 429) {
+          setErrors({ _submit: 'Trop de tentatives. Merci de réessayer dans une minute.' })
+          return
+        }
+        setErrors({ _submit: "Impossible d'envoyer la demande pour l'instant." })
+        return
+      }
       setSubmitted(true)
       localStorage.removeItem(STORAGE_KEY)
+    } catch {
+      setErrors({ _submit: 'Erreur réseau. Vérifiez votre connexion.' })
     } finally {
       setSubmitting(false)
     }
@@ -265,6 +287,9 @@ export default function DevisPage() {
                 {step === 3 && <StepContact form={form} set={set} errors={errors} />}
               </div>
 
+              {errors._submit && (
+                <p className="mt-4 text-sm text-[var(--color-brand-red)]">{errors._submit}</p>
+              )}
               <div className="mt-6 flex items-center justify-between">
                 <button
                   type="button"
