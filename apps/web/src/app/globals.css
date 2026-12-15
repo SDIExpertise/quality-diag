@@ -660,8 +660,12 @@
     opacity: 0;
     background-color: var(--color-ink);
     transition: opacity 50ms linear;
+    /* reverse (hover-out) has no delay → all pixels clear simultaneously */
   }
-  .qd-btn-fill[data-pixel-reveal]:hover .qd-btn-pixel { opacity: 1; }
+  .qd-btn-fill[data-pixel-reveal]:hover .qd-btn-pixel {
+    opacity: 1;
+    transition-delay: var(--pixel-delay, 0s);
+  }
 
   /* Label + icon sit above pixels */
   .qd-btn-fill[data-pixel-reveal] .qd-btn-fill-label,

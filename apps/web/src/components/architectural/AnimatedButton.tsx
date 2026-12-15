@@ -34,7 +34,7 @@ function PixelGrid() {
           <span
             key={i}
             className="qd-btn-pixel"
-            style={{ transitionDelay: `${delay}ms` }}
+            style={{ '--pixel-delay': `${delay}ms` } as React.CSSProperties}
           />
         )
       })}
