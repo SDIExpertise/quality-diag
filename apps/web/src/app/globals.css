@@ -627,6 +627,53 @@
     .qd-btn-fill-icon-bot { transition: none !important; }
   }
 
+  /* ── PIXEL GRID REVEAL ── */
+  /* Suppress instant bg/border flash; pixels animate the transition */
+  .qd-btn-fill[data-pixel-reveal] {
+    transition: border-color 500ms var(--ease-out);
+  }
+  /* Fill variant: keep red so pixels (dark) build up over it */
+  .qd-btn-fill[data-pixel-reveal]:hover {
+    background-color: var(--color-brand-red);
+  }
+  /* Outline/ghost: keep transparent, delay text to white until pixels arrive */
+  .qd-btn-fill[data-pixel-reveal][data-variant="outline"]:hover,
+  .qd-btn-fill[data-pixel-reveal][data-variant="ghost"]:hover {
+    background-color: transparent;
+    color: var(--color-paper);
+  }
+  .qd-btn-fill[data-pixel-reveal][data-variant="outline"],
+  .qd-btn-fill[data-pixel-reveal][data-variant="ghost"] {
+    transition: color 180ms linear 120ms, border-color 500ms var(--ease-out);
+  }
+
+  .qd-btn-pixel-grid {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template-columns: repeat(10, 1fr);
+    grid-template-rows: repeat(4, 1fr);
+    pointer-events: none;
+    z-index: 1;
+  }
+  .qd-btn-pixel {
+    opacity: 0;
+    background-color: var(--color-ink);
+    transition: opacity 50ms linear;
+  }
+  .qd-btn-fill[data-pixel-reveal]:hover .qd-btn-pixel { opacity: 1; }
+
+  /* Label + icon sit above pixels */
+  .qd-btn-fill[data-pixel-reveal] .qd-btn-fill-label,
+  .qd-btn-fill[data-pixel-reveal] .qd-btn-fill-icon {
+    position: relative;
+    z-index: 2;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .qd-btn-pixel { transition: none !important; }
+  }
+
   /* Bouton bordé type Heron "LEARN MORE →" */
   .qd-outline-cta {
     display: inline-flex;

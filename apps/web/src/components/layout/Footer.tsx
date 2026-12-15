@@ -53,7 +53,7 @@ export function Footer() {
           <div className="grid gap-12 lg:grid-cols-12">
             {/* Brand + coordonnées */}
             <div className="lg:col-span-4 space-y-6">
-              <QualityDiagLogo variant="paper" className="text-[32px]" />
+              <QualityDiagLogo variant="paper" className="text-[64px]" />
               <p className="max-w-sm text-sm leading-relaxed text-[rgba(243,241,236,0.72)]">
                 Cabinet de diagnostic immobilier en Seine-et-Marne. Nous intervenons pour les particuliers,
                 les agences, les syndics et les gestionnaires immobiliers.

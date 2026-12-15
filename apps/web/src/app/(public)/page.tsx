@@ -174,7 +174,7 @@ function Hero() {
               <span className="whitespace-nowrap text-[var(--color-sdi-purple)]">cabinet du groupe SDI Expertise.</span>
             </p>
             <div className="flex flex-wrap items-stretch gap-3">
-              <AnimatedButton href="/devis" label="Demander un devis" hoverLabel="→ Simulateur" variant="fill" />
+              <AnimatedButton href="/devis" label="Demander un devis" hoverLabel="→ Simulateur" variant="fill" pixelReveal />
               <AnimatedButton href="/diagnostics" label="Nos expertises" variant="outline" />
             </div>
             <div className="flex items-center gap-4 pt-2">
@@ -672,6 +672,7 @@ function FinalCTA() {
             label="Demander un devis"
             hoverLabel="→ Lancer le simulateur"
             variant="fill"
+            pixelReveal
           />
           <AnimatedButton
             href="tel:0160434829"

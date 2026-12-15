@@ -14,6 +14,32 @@ interface AnimatedButtonProps {
   ariaLabel?: string;
   external?: boolean;
   type?: "button" | "submit" | "reset";
+  pixelReveal?: boolean;
+}
+
+const PIXEL_COLS = 10
+const PIXEL_ROWS = 4
+// Deterministic pseudo-random to avoid SSR/client hydration mismatch
+const seededRand = (n: number) =>
+  Math.abs(Math.sin(n * 127.1 + 83.9) * 43758.5453) % 1
+
+function PixelGrid() {
+  return (
+    <span className="qd-btn-pixel-grid" aria-hidden>
+      {Array.from({ length: PIXEL_COLS * PIXEL_ROWS }, (_, i) => {
+        const col = i % PIXEL_COLS
+        const baseDelay = (col / PIXEL_COLS) * 260
+        const delay = Math.round(baseDelay + seededRand(i) * 80)
+        return (
+          <span
+            key={i}
+            className="qd-btn-pixel"
+            style={{ transitionDelay: `${delay}ms` }}
+          />
+        )
+      })}
+    </span>
+  )
 }
 
 export function AnimatedButton({
@@ -27,9 +53,11 @@ export function AnimatedButton({
   ariaLabel,
   external,
   type = "button",
+  pixelReveal = false,
 }: AnimatedButtonProps) {
   const inner = (
     <>
+      {pixelReveal && <PixelGrid />}
       <span className="qd-btn-fill-label">
         <span className="qd-btn-fill-label-top">{label}</span>
         <span className="qd-btn-fill-label-bot" aria-hidden>
@@ -45,6 +73,7 @@ export function AnimatedButton({
 
   const commonProps = {
     "data-variant": variant,
+    ...(pixelReveal && { "data-pixel-reveal": "" }),
     className: `qd-btn-fill ${className}`,
     "aria-label": ariaLabel ?? label,
   };
