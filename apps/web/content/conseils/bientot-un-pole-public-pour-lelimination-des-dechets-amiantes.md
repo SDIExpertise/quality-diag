@@ -1,0 +1,11 @@
+---
+titre: "Bientôt un pôle public pour l’élimination des déchets amiantés ?"
+extrait: "Toujours présente dans les logements construits avant 1997, l’amiante représente encore aujourd’hui un problème de santé publique majeur. Au-delà du triste constat du nombre de décès en France dû à l’amiante toujours tro"
+categorie: "Amiante"
+date: "15 avr. 2022"
+dateIso: "2022-04-15"
+tempsLecture: "2 min"
+image: "/images/conseils/danger-amiante.jpeg"
+---
+
+Toujours présente dans les logements construits avant 1997, l’amiante représente encore aujourd’hui un problème de santé publique majeur. Au-delà du triste constat du nombre de décès en France dû à l’amiante toujours trop élevé, les autorités sanitaires et l’État font face à un autre problème tout aussi inquiétant, celui de la gestion des déchets amiantés. Aucune législation stricten’encadre la gestion et l’élimination des déchets contenant de l’amiante, qui se retrouvent la plupart du temps enfouis quand ils ne sont pas jetés dans des dépôts sauvages. Outre le risque sanitaire, il faut faire face à un risque environnemental qui prend de l’ampleur. Une méthode de destruction grâce à la torche à plasma fait pourtant ses preuves, mais est trop peu utilisée, puisque seulement sept mille tonnes de déchets sont traitées annuellement par ce biais alors que trois cent cinquante mille tonnessont produites. C’est dans ce contexte que quelques députés ont déposé une proposition de loi portant création d’un pôle public d’éradication de l’amiante afin de débloquer un budget destiné à promouvoir la recherche dans la destruction des fibres d’amiante. Ce pôle serait également destiné à gérer dans sa globalité le problème que représente les déchets amiantés, depuis les opérations de désamiantage jusqu’à la destruction totale des déchets. Plus concrètement, les députés à l’origine de ce projet souhaiteraient que le pôle public soit créé sous la forme d’un EPIC, c’est-à-dire un établissement public à caractère industriel ou commercial. Cet EPIC devrait mettre en place un plan national dans le but d’éradiquer totalement l’amiantedans un souci autant sanitaire qu’environnemental.

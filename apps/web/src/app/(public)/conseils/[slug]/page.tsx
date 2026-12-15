@@ -2,7 +2,10 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
 import { ArrowRight, ArrowUpRight, ChevronRight } from 'lucide-react'
+import ReactMarkdown from 'react-markdown'
+import remarkGfm from 'remark-gfm'
 import { conseils, findConseil } from '@/data/conseils'
+import { getConseilContent } from '@/lib/conseils-content'
 import { SectionLabel } from '@/components/architectural/SectionLabel'
 import { JsonLd, article as articleLd, breadcrumb } from '@/lib/jsonld'
 
@@ -16,13 +19,27 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
   const a = findConseil(slug)
   if (!a) return { title: 'Conseil' }
-  return { title: a.titre, description: a.extrait }
+  return {
+    title: a.titre,
+    description: a.extrait,
+    openGraph: {
+      title: a.titre,
+      description: a.extrait,
+      type: 'article',
+      publishedTime: a.dateIso,
+      ...(a.image && {
+        images: [{ url: a.image, alt: a.altImage ?? `Illustration ${a.categorie} — ${a.titre}` }],
+      }),
+    },
+  }
 }
 
 export default async function ArticlePage({ params }: Props) {
   const { slug } = await params
   const article = findConseil(slug)
   if (!article) notFound()
+
+  const content = getConseilContent(article.slug)
 
   const related = conseils.filter((c) => c.slug !== article.slug).slice(0, 2)
 
@@ -78,11 +95,37 @@ export default async function ArticlePage({ params }: Props) {
         <div className="qd-container py-16 lg:py-20">
           <div className="grid lg:grid-cols-12 gap-12">
             <article className="lg:col-span-8 lg:col-start-3 space-y-6">
-              {article.corps.map((p, i) => (
-                <p key={i} className="text-[18px] leading-[1.7] text-[var(--color-ink)]">
-                  {p}
-                </p>
-              ))}
+              <ReactMarkdown
+                remarkPlugins={[remarkGfm]}
+                components={{
+                  p: ({ children }) => (
+                    <p className="text-[18px] leading-[1.7] text-[var(--color-ink)]">{children}</p>
+                  ),
+                  h2: ({ children }) => (
+                    <h2 className="font-[family-name:var(--font-space-grotesk)] font-bold text-2xl text-[var(--color-brand-blue)] mt-8 mb-2">{children}</h2>
+                  ),
+                  h3: ({ children }) => (
+                    <h3 className="font-[family-name:var(--font-space-grotesk)] font-semibold text-xl text-[var(--color-brand-blue)] mt-6 mb-2">{children}</h3>
+                  ),
+                  ul: ({ children }) => (
+                    <ul className="list-disc list-outside pl-6 space-y-2 text-[var(--color-ink)]">{children}</ul>
+                  ),
+                  ol: ({ children }) => (
+                    <ol className="list-decimal list-outside pl-6 space-y-2 text-[var(--color-ink)]">{children}</ol>
+                  ),
+                  li: ({ children }) => (
+                    <li className="text-[18px] leading-[1.7]">{children}</li>
+                  ),
+                  strong: ({ children }) => (
+                    <strong className="font-semibold text-[var(--color-ink)]">{children}</strong>
+                  ),
+                  a: ({ href, children }) => (
+                    <a href={href} className="text-[var(--color-brand-blue)] underline hover:no-underline">{children}</a>
+                  ),
+                }}
+              >
+                {content}
+              </ReactMarkdown>
 
               <div className="mt-12 pt-8 border-t border-[var(--color-border)]">
                 <p className="text-sm text-[var(--color-ink-muted)] max-w-xl">

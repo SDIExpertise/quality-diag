@@ -73,7 +73,10 @@ export function middleware(request: NextRequest) {
 }
 
 export const config = {
+  // N'exécute le middleware QUE sur les pages HTML — jamais sur les assets statiques.
+  // Les fichiers du dossier public (images, webp, svg, fonts…) sont servis directement
+  // par Next.js sans passer ici, ce qui évite le bug "received text/html" de l'optimiseur.
   matcher: [
-    '/((?!_next/static|_next/image|favicon.ico).*)',
+    '/((?!_next/static|_next/image|favicon.ico|.*\\.(?:ico|png|jpg|jpeg|gif|svg|webp|woff|woff2|ttf|eot|css|js|map|json)$).*)',
   ],
 }

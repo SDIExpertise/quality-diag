@@ -114,7 +114,7 @@ export default function ConseilsPage() {
                     {a.image ? (
                       <Image
                         src={a.image}
-                        alt={a.titre}
+                        alt={a.altImage ?? `Illustration ${a.categorie} — ${a.titre}`}
                         fill
                         className="object-cover group-hover:scale-105 transition-transform duration-500"
                         sizes="(max-width: 768px) 100vw, 25vw"
