@@ -2,14 +2,13 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { ArrowUpRight, Phone, Clock, FileCheck, HandCoins } from 'lucide-react'
 import { SectionLabel } from '@/components/architectural/SectionLabel'
-import { BuildingIllustration } from '@/components/architectural/BuildingIllustration'
 import { SDISignature } from '@/components/brand/SDISignature'
 import { HomeFaq } from '@/components/sections/HomeFaq'
 import { BuildingExplorer } from '@/components/architectural/BuildingExplorer'
 import { UppercaseDisplay } from '@/components/architectural/UppercaseDisplay'
 import { CornerMarkers } from '@/components/architectural/CornerMarkers'
-import { HeroBuildingInked } from '@/components/architectural/HeroBuildingInked'
 import { InkReveal } from '@/components/architectural/InkReveal'
+import { BuildingScannerHero } from '@/components/architectural/BuildingScannerHero'
 import { PartnersStrip } from '@/components/architectural/PartnersStrip'
 import { AnimatedButton } from '@/components/architectural/AnimatedButton'
 import { JsonLd, organization, webSite } from '@/lib/jsonld'
@@ -135,17 +134,8 @@ export default function HomePage() {
     <div className="bg-[var(--color-paper)]">
       <JsonLd data={organization()} />
       <JsonLd data={webSite()} />
-      <section aria-label="Illustration du bâtiment" className="w-full border-b border-[var(--color-border)]">
-        <InkReveal
-          srcSketch="/architectural/chateau-sketch.jpg"
-          srcInked="/architectural/chateau-inked.jpg"
-          altSketch="Château — croquis architectural au trait"
-          altInked="Château — illustration architecturale encrée"
-          aspect="aspect-[21/9]"
-          priority
-        />
-      </section>
       <Hero />
+      <ChateauSection />
       <PartnersStrip />
       <Reassurance />
       <Expertises />
@@ -166,65 +156,27 @@ export default function HomePage() {
 function Hero() {
   return (
     <section className="relative qd-bg-paper border-b border-[var(--color-border)]">
-      {/* Corner markers aux 4 coins du viewport section (façon Heron) */}
-      <CornerMarkers size="lg" className="qd-container relative pt-6 pb-10 lg:pt-8 lg:pb-12">
-        {/* Top strip : section label + tech readout */}
-        <div className="flex items-center justify-between mb-6 lg:mb-8">
-          <SectionLabel number="001">Diagnostic immobilier · Expertise</SectionLabel>
-          <div className="hidden md:flex items-center gap-4 qd-nav-item opacity-70">
-            <span>COUPE AA · ÉCH. 1:100</span>
-            <span className="h-3 w-px bg-[var(--color-border)]" />
-            <span>QUALITYDIAG · 2026</span>
-          </div>
-        </div>
+      {/* Scanner building full-width */}
+      <BuildingScannerHero />
 
-        {/* Image full-bleed centered */}
-        <div className="relative">
-          <HeroBuildingInked
-            framed={false}
-            aspect="aspect-[4/5] lg:aspect-[21/9]"
-            hideLabels={["tl", "tr", "bl"]}
-          />
-
-          {/* Floating annotation card — bottom-left overlapping image edge */}
-          <div className="hidden lg:block absolute -bottom-6 left-6 max-w-xs border border-[var(--color-border)] bg-[var(--color-paper)] p-5 z-20">
-            <span className="qd-nav-item text-[var(--color-brand-red)]">[NOTE · 001]</span>
-            <p className="mt-3 font-[family-name:var(--font-space-grotesk)] text-sm leading-relaxed text-[var(--color-brand-blue)]">
-              Chaque point de contrôle est tracé, documenté et relié à un diagnostic réglementaire.
-            </p>
-          </div>
-        </div>
-
-        {/* Bottom strip : title left, lead + CTA right */}
-        <div className="grid lg:grid-cols-12 gap-8 lg:gap-12 mt-14 lg:mt-20 items-end">
+      {/* Title + lead + CTA below the image */}
+      <CornerMarkers size="lg" className="qd-container relative pt-8 pb-12 lg:pt-10 lg:pb-16">
+        <div className="grid lg:grid-cols-12 gap-8 lg:gap-12 items-end">
           <div className="lg:col-span-7">
             <UppercaseDisplay as="h1" scale="xxl" className="!text-[clamp(2.25rem,6vw,5.5rem)]">
-              Le bâtiment sous un<br />
-              autre <em>angle.</em>
+              Le bâtiment sous un<br />autre <em>angle.</em>
             </UppercaseDisplay>
           </div>
-
           <div className="lg:col-span-5 lg:border-l lg:border-[var(--color-border)] lg:pl-8 flex flex-col gap-6">
             <p className="qd-editorial-lead">
               Des diagnostics immobiliers précis pour vendre, louer et rénover en toute sérénité.
               Une expertise technique conduite en Seine-et-Marne par Quality&rsquo;Diag,{' '}
               <span className="whitespace-nowrap text-[var(--color-sdi-purple)]">cabinet du groupe SDI Expertise.</span>
             </p>
-
             <div className="flex flex-wrap items-stretch gap-3">
-              <AnimatedButton
-                href="/devis"
-                label="Demander un devis"
-                hoverLabel="→ Simulateur"
-                variant="fill"
-              />
-              <AnimatedButton
-                href="/diagnostics"
-                label="Nos expertises"
-                variant="outline"
-              />
+              <AnimatedButton href="/devis" label="Demander un devis" hoverLabel="→ Simulateur" variant="fill" />
+              <AnimatedButton href="/diagnostics" label="Nos expertises" variant="outline" />
             </div>
-
             <div className="flex items-center gap-4 pt-2">
               <SDISignature />
               <span className="h-[1px] flex-1 bg-[var(--color-border)]" />
@@ -236,6 +188,77 @@ function Hero() {
           </div>
         </div>
       </CornerMarkers>
+    </section>
+  )
+}
+
+/* ────────────────────── 01b — Château section ────────────────────── */
+
+function ChateauSection() {
+  return (
+    <section className="border-b border-[var(--color-border)] overflow-hidden">
+      <div className="grid lg:grid-cols-[57fr_43fr]" style={{ minHeight: '85vh' }}>
+
+        {/* LEFT — château InkReveal fill */}
+        <div className="relative min-h-[72vw] lg:min-h-0 border-b lg:border-b-0 lg:border-r border-[var(--color-border)]">
+          <InkReveal
+            srcSketch="/architectural/chateau-sketch.jpg"
+            srcInked="/architectural/chateau-inked.jpg"
+            altSketch="Château — croquis architectural au trait"
+            altInked="Château — illustration architecturale encrée"
+            aspect=""
+            priority
+          />
+        </div>
+
+        {/* RIGHT — content + partenaires */}
+        <div className="flex flex-col justify-between px-8 py-10 lg:px-12 lg:py-14">
+          {/* Top content */}
+          <div className="flex flex-col gap-6">
+            <SectionLabel number="002">Expertise · Immobilier</SectionLabel>
+            <UppercaseDisplay as="h2" scale="xl" className="!text-[clamp(1.75rem,3vw,3.5rem)]">
+              L&rsquo;expertise qui<br />sécurise votre<br /><em>transaction.</em>
+            </UppercaseDisplay>
+            <p className="text-base leading-relaxed text-[var(--color-ink-muted)] max-w-sm">
+              Diagnostics obligatoires réalisés par des professionnels certifiés, avec des rapports remis
+              sous 24–48 h, prêts pour le notaire.
+            </p>
+            <AnimatedButton href="/devis" label="Demander un devis" hoverLabel="→ Simulateur" variant="fill" />
+          </div>
+
+          {/* Partenaires (style CLIENTS de heron.so) */}
+          <div className="mt-10 pt-8 border-t border-[var(--color-border)]">
+            <span className="font-[family-name:var(--font-plex-mono)] text-[10px] uppercase tracking-[0.2em] text-[var(--color-ink-muted)]">
+              Partenaires &amp; Certifications
+            </span>
+            <ul className="mt-5 grid grid-cols-2 sm:grid-cols-3 gap-3">
+              {[
+                { name: 'COFRAC', sub: 'Accréditation' },
+                { name: 'BUREAU VERITAS', sub: 'Certification' },
+                { name: 'GALIAN', sub: 'Assurance RCP' },
+                { name: 'SDI EXPERTISE', sub: 'Groupe' },
+                { name: 'CDI-FNAIM', sub: 'Chambre' },
+              ].map(p => (
+                <li key={p.name} className="border border-[var(--color-border)] px-4 py-3">
+                  <span className="font-[family-name:var(--font-space-grotesk)] text-sm font-semibold text-[var(--color-brand-blue)] block">
+                    {p.name}
+                  </span>
+                  <span className="font-[family-name:var(--font-plex-mono)] text-[10px] uppercase tracking-[0.12em] text-[var(--color-ink-muted)] mt-1 block">
+                    {p.sub}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      {/* Bottom ticker */}
+      <div className="border-t border-[var(--color-border)] py-3 px-6 overflow-hidden">
+        <p className="font-[family-name:var(--font-plex-mono)] text-[10px] uppercase tracking-[0.18em] text-[var(--color-ink-muted)] whitespace-nowrap">
+          DPE · AMIANTE · PLOMB · ÉLECTRICITÉ · GAZ · TERMITES · AUDIT ÉNERGÉTIQUE · ASSAINISSEMENT · LOI CARREZ · LOI BOUTIN · ERP · AMIANTE AVANT TRAVAUX &nbsp;—&nbsp; QUALITYDIAG · SEINE-ET-MARNE · CERTIFIÉS · SOUS 24–48 H
+        </p>
+      </div>
     </section>
   )
 }

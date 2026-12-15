@@ -30,6 +30,12 @@ export function InkReveal({
   priority = false,
 }: InkRevealProps) {
   /*
+   * Fill mode: when `aspect` is "" or not provided at the call-site the component
+   * fills its parent with `absolute inset-0` instead of using an aspect-ratio class.
+   * The parent must be `relative` with an explicit height (e.g. `min-h-*`).
+   */
+  const fillMode = aspect === "";
+  /*
    * useId() garantit un ID unique par instance, crucial quand le composant
    * est monté plusieurs fois sur la même page (les IDs SVG sont globaux au doc).
    */
@@ -120,7 +126,11 @@ export function InkReveal({
   return (
     <div
       ref={containerRef}
-      className={`relative ${aspect} w-full overflow-hidden cursor-crosshair select-none ${className}`}
+      className={
+        fillMode
+          ? `absolute inset-0 overflow-hidden cursor-crosshair select-none ${className}`
+          : `relative ${aspect} w-full overflow-hidden cursor-crosshair select-none ${className}`
+      }
     >
       {/*
        * Définition du masque SVG — élément caché (0×0).

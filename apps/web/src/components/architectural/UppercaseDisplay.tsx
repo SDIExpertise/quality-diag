@@ -1,6 +1,6 @@
 import type { ElementType, ReactNode } from "react";
 
-type Scale = "xxl" | "l";
+type Scale = "xxl" | "xl" | "l";
 
 interface UppercaseDisplayProps {
   as?: ElementType;
@@ -11,6 +11,7 @@ interface UppercaseDisplayProps {
 
 const scaleClass: Record<Scale, string> = {
   xxl: "qd-display-xxl",
+  xl: "qd-display-xl",
   l: "qd-display-l",
 };
 

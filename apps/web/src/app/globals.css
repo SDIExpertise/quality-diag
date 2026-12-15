@@ -286,6 +286,24 @@
     letter-spacing: -0.02em;
   }
 
+  /* Display XL — intermédiaire entre XXL et L */
+  .qd-display-xl {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(2.25rem, 5.5vw, 6rem);
+    line-height: 0.94;
+    letter-spacing: -0.035em;
+    text-transform: uppercase;
+    color: var(--color-ink);
+  }
+  .qd-display-xl em,
+  .qd-display-xl .qd-italic {
+    font-weight: 300;
+    font-style: italic;
+    text-transform: lowercase;
+    letter-spacing: -0.02em;
+  }
+
   /* Display L — hero de pages secondaires */
   .qd-display-l {
     font-family: var(--font-display);
