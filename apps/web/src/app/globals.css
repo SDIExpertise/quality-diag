@@ -300,6 +300,77 @@
     line-height: 1;
   }
 
+  /* Nav cell façon Heron — bordures dashed verticales, hover bg-ink */
+  .qd-nav-cell {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    padding: 18px 20px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--color-ink);
+    background: transparent;
+    border-left: 1px dashed var(--color-border);
+    transition: background-color 180ms var(--ease-out), color 180ms var(--ease-out);
+    cursor: pointer;
+  }
+  .qd-nav-cell:hover,
+  .qd-nav-cell[data-active="true"] {
+    background-color: var(--color-ink);
+    color: var(--color-paper);
+  }
+  /* Petit carré rouge indicateur sous l'item actif/hover */
+  .qd-nav-cell::after {
+    content: "";
+    position: absolute;
+    bottom: -3px;
+    left: 20px;
+    width: 6px;
+    height: 6px;
+    background-color: var(--color-brand-red);
+    opacity: 0;
+    transition: opacity 180ms var(--ease-out);
+  }
+  .qd-nav-cell:hover::after,
+  .qd-nav-cell[data-active="true"]::after {
+    opacity: 1;
+  }
+
+  /* Custom cursor Heron — petit carré rouge au curseur + trail */
+  .qd-cursor-wrap {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 9999;
+    mix-blend-mode: normal;
+  }
+  .qd-cursor-dot {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    background-color: var(--color-brand-red);
+    transform: translate(-50%, -50%);
+    transition: transform 60ms linear;
+    will-change: transform;
+  }
+  .qd-cursor-trail {
+    position: absolute;
+    width: 2px;
+    height: 2px;
+    background-color: var(--color-brand-red);
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+  }
+  @media (hover: none), (pointer: coarse) {
+    .qd-cursor-wrap { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .qd-cursor-wrap { display: none; }
+  }
+
   /* Coordinate readout (badge noir type X:331PX Y:169PX) */
   .qd-coord-readout {
     font-family: var(--font-mono);
@@ -361,6 +432,106 @@
     background-color: var(--color-brand-red);
     opacity: 0.88;
     pointer-events: none;
+  }
+
+  /* ──────────────────────────────────────────────────────────────── */
+  /*  BUTTON FILL — animation Heron label-top/bot + icon slide         */
+  /* ──────────────────────────────────────────────────────────────── */
+
+  .qd-btn-fill {
+    position: relative;
+    display: inline-flex;
+    align-items: stretch;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    line-height: 1;
+    background-color: var(--color-brand-red);
+    color: var(--color-paper);
+    cursor: pointer;
+    transition: background-color 500ms var(--ease-out);
+    overflow: hidden;
+    border: 1px solid var(--color-brand-red);
+  }
+  .qd-btn-fill:hover { background-color: var(--color-ink); border-color: var(--color-ink); }
+
+  .qd-btn-fill[data-variant="outline"] {
+    background-color: transparent;
+    color: var(--color-ink);
+    border-color: var(--color-ink);
+  }
+  .qd-btn-fill[data-variant="outline"]:hover {
+    background-color: var(--color-ink);
+    color: var(--color-paper);
+  }
+
+  .qd-btn-fill[data-variant="ghost"] {
+    background-color: transparent;
+    color: var(--color-ink);
+    border-color: var(--color-border);
+  }
+  .qd-btn-fill[data-variant="ghost"]:hover {
+    background-color: var(--color-ink);
+    color: var(--color-paper);
+    border-color: var(--color-ink);
+  }
+
+  .qd-btn-fill-label {
+    position: relative;
+    display: inline-block;
+    overflow: hidden;
+    padding: 14px 20px;
+    line-height: 1;
+  }
+  .qd-btn-fill-label-top,
+  .qd-btn-fill-label-bot {
+    display: block;
+    transition: transform 500ms cubic-bezier(0.645, 0.045, 0.355, 1);
+    will-change: transform;
+  }
+  .qd-btn-fill-label-bot {
+    position: absolute;
+    inset: 14px 20px auto 20px;
+    transform: translateY(100%);
+  }
+  .qd-btn-fill:hover .qd-btn-fill-label-top { transform: translateY(-100%); }
+  .qd-btn-fill:hover .qd-btn-fill-label-bot { transform: translateY(0); }
+
+  .qd-btn-fill-icon {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    padding: 14px 16px;
+    min-width: 42px;
+    border-left: 1px solid currentColor;
+    opacity: 0.9;
+  }
+  .qd-btn-fill-icon-top,
+  .qd-btn-fill-icon-bot {
+    display: inline-block;
+    transition: transform 500ms cubic-bezier(0.645, 0.045, 0.355, 1);
+    will-change: transform;
+  }
+  .qd-btn-fill-icon-bot {
+    position: absolute;
+    inset: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transform: translateX(-120%);
+  }
+  .qd-btn-fill:hover .qd-btn-fill-icon-top { transform: translateX(120%); }
+  .qd-btn-fill:hover .qd-btn-fill-icon-bot { transform: translateX(0); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .qd-btn-fill-label-top,
+    .qd-btn-fill-label-bot,
+    .qd-btn-fill-icon-top,
+    .qd-btn-fill-icon-bot { transition: none !important; }
   }
 
   /* Bouton bordé type Heron "LEARN MORE →" */

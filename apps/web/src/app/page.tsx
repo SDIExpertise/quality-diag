@@ -8,6 +8,8 @@ import { BuildingExplorer } from '@/components/architectural/BuildingExplorer'
 import { UppercaseDisplay } from '@/components/architectural/UppercaseDisplay'
 import { CornerMarkers } from '@/components/architectural/CornerMarkers'
 import { HeroBuildingInked } from '@/components/architectural/HeroBuildingInked'
+import { PartnersStrip } from '@/components/architectural/PartnersStrip'
+import { AnimatedButton } from '@/components/architectural/AnimatedButton'
 import { JsonLd, organization } from '@/lib/jsonld'
 
 /* ─────────────────────────────── Data ─────────────────────────────── */
@@ -116,6 +118,7 @@ export default function HomePage() {
     <div className="bg-[var(--color-paper)]">
       <JsonLd data={organization()} />
       <Hero />
+      <PartnersStrip />
       <Reassurance />
       <Expertises />
       <Interventions />
@@ -181,17 +184,17 @@ function Hero() {
             </p>
 
             <div className="flex flex-wrap items-stretch gap-3">
-              <Link
+              <AnimatedButton
                 href="/devis"
-                className="qd-nav-item inline-flex items-stretch bg-[var(--color-brand-red)] text-white hover:bg-[var(--color-brand-red-hover)] transition-colors"
-              >
-                <span className="px-5 py-4">Demander un devis</span>
-                <span className="px-4 py-4 border-l border-white/30 flex items-center">→</span>
-              </Link>
-              <Link href="/diagnostics" className="qd-outline-cta">
-                <span className="qd-outline-cta-label">Nos expertises</span>
-                <span className="qd-outline-cta-arrow">→</span>
-              </Link>
+                label="Demander un devis"
+                hoverLabel="→ Simulateur"
+                variant="fill"
+              />
+              <AnimatedButton
+                href="/diagnostics"
+                label="Nos expertises"
+                variant="outline"
+              />
             </div>
 
             <div className="flex items-center gap-4 pt-2">
@@ -613,22 +616,19 @@ function FinalCTA() {
           Décrivez votre bien et votre projet — nous vous recontactons rapidement avec une proposition adaptée.
         </p>
         <div className="mt-12 flex flex-wrap justify-center items-stretch gap-3">
-          <Link
+          <AnimatedButton
             href="/devis"
-            className="qd-nav-item inline-flex items-stretch bg-[var(--color-brand-red)] text-white hover:bg-[var(--color-brand-red-hover)] transition-colors"
-          >
-            <span className="px-5 py-4">Demander un devis</span>
-            <span className="px-4 py-4 border-l border-white/30 flex items-center">→</span>
-          </Link>
-          <a
+            label="Demander un devis"
+            hoverLabel="→ Lancer le simulateur"
+            variant="fill"
+          />
+          <AnimatedButton
             href="tel:0160434829"
-            className="qd-nav-item inline-flex items-stretch border border-[rgba(243,241,236,0.3)] text-[var(--color-paper)] hover:border-[var(--color-paper)] transition-colors"
-          >
-            <span className="px-5 py-4 inline-flex items-center gap-2">
-              <Phone className="h-3.5 w-3.5 text-[var(--color-brand-red)]" aria-hidden />
-              01 60 43 48 29
-            </span>
-          </a>
+            label="01 60 43 48 29"
+            hoverLabel="Appeler le cabinet"
+            icon={<Phone className="h-3.5 w-3.5" aria-hidden />}
+            variant="ghost"
+          />
         </div>
       </div>
     </section>

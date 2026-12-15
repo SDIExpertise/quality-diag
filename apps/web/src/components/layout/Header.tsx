@@ -50,14 +50,14 @@ export function Header() {
       }`}
       onMouseLeave={() => setOpenMenu(null)}
     >
-      <div className="qd-container flex items-center justify-between py-4">
+      <div className="qd-container flex items-stretch justify-between">
         {/* Logo lockup */}
-        <Link href="/" className="flex items-center shrink-0" aria-label="Quality'Diag — Accueil">
+        <Link href="/" className="flex items-center shrink-0 py-4 pr-6" aria-label="Quality'Diag — Accueil">
           <BrandLockup size="md" stacked />
         </Link>
 
-        {/* Desktop nav */}
-        <nav className="hidden lg:flex items-center gap-6" aria-label="Navigation principale">
+        {/* Desktop nav cell-based */}
+        <nav className="hidden lg:flex items-stretch" aria-label="Navigation principale">
           <NavButton
             label="Expertises"
             active={openMenu === 'diag'}
@@ -70,24 +70,24 @@ export function Header() {
           />
           <NavLink href="/le-cabinet">Le cabinet</NavLink>
           <NavLink href="/conseils">Conseils</NavLink>
-          <NavLink href="/contact">Contact</NavLink>
+          <NavLink href="/contact" accent>Contact</NavLink>
         </nav>
 
         {/* Right cluster */}
-        <div className="hidden lg:flex items-center gap-5">
+        <div className="hidden lg:flex items-stretch">
           <a
             href="tel:0160434829"
-            className="qd-nav-item flex items-center gap-2 hover:text-[var(--color-brand-blue)] transition-colors"
+            className="qd-nav-cell gap-2"
           >
             <Phone className="h-3.5 w-3.5" aria-hidden />
             01 60 43 48 29
           </a>
           <Link
             href="/devis"
-            className="qd-nav-item inline-flex items-center bg-[var(--color-brand-red)] text-white hover:bg-[var(--color-brand-red-hover)] transition-colors"
+            className="qd-nav-cell gap-3 !bg-[var(--color-brand-red)] !text-white hover:!bg-[var(--color-brand-red-hover)]"
           >
-            <span className="px-4 py-3">Demander un devis</span>
-            <span className="px-3 py-3 border-l border-white/30">→</span>
+            Demander un devis
+            <span className="text-base leading-none">→</span>
           </Link>
         </div>
 
@@ -190,11 +190,11 @@ export function Header() {
   )
 }
 
-function NavLink({ href, children }: { href: string; children: React.ReactNode }) {
+function NavLink({ href, children, accent = false }: { href: string; children: React.ReactNode; accent?: boolean }) {
   return (
     <Link
       href={href}
-      className="qd-nav-item hover:text-[var(--color-brand-blue)] transition-colors"
+      className={`qd-nav-cell ${accent ? '!text-[var(--color-brand-red)] hover:!text-[var(--color-paper)]' : ''}`}
     >
       {children}
     </Link>
@@ -214,14 +214,13 @@ function NavButton({
     <button
       onMouseEnter={onEnter}
       onFocus={onEnter}
-      className={`qd-nav-item inline-flex items-center gap-2 transition-colors ${
-        active ? 'text-[var(--color-brand-blue)]' : 'text-[var(--color-ink)]'
-      } hover:text-[var(--color-brand-blue)]`}
+      data-active={active || undefined}
+      className="qd-nav-cell gap-2"
       aria-expanded={active}
       aria-haspopup="true"
     >
       {label}
-      <span className="tabular-nums text-[var(--color-brand-red)]" aria-hidden>
+      <span className="tabular-nums" aria-hidden>
         {active ? '[−]' : '[+]'}
       </span>
     </button>

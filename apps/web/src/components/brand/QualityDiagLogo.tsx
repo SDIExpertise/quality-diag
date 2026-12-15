@@ -1,19 +1,27 @@
+import Image from 'next/image'
+
 type Props = {
   variant?: 'ink' | 'paper'
   className?: string
 }
 
 export function QualityDiagLogo({ variant = 'ink', className = '' }: Props) {
-  const ink = variant === 'paper' ? '#F3F1EC' : '#24496A'
-  const accent = '#C65358'
-
+  // Logo réel Quality'Diag (cube 3D bleu + wordmark). Ratio natif ~3.4:1 (800×234).
   return (
     <span
-      className={`inline-flex items-baseline font-[family-name:var(--font-space-grotesk)] font-bold tracking-tight ${className}`}
-      style={{ color: ink, fontSize: 'inherit', letterSpacing: '-0.025em' }}
+      className={`inline-block relative ${className}`}
+      style={{ height: '1em', width: 'calc(1em * (800 / 234))' }}
       aria-label="Quality'Diag"
     >
-      Quality<span style={{ color: accent }}>’</span>Diag
+      <Image
+        src="/brand-qualitydiag-logo.png"
+        alt="Quality'Diag"
+        fill
+        priority
+        sizes="200px"
+        className="object-contain"
+        style={variant === 'paper' ? { filter: 'invert(1) brightness(2)' } : undefined}
+      />
     </span>
   )
 }

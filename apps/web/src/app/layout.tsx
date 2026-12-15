@@ -5,6 +5,7 @@ import { Header } from '@/components/layout/Header'
 import { Footer } from '@/components/layout/Footer'
 import { CookieBanner } from '@/components/CookieBanner'
 import { ScrollReveal } from '@/components/ScrollReveal'
+import { CustomCursor } from '@/components/architectural/CustomCursor'
 
 const spaceGrotesk = Space_Grotesk({
   subsets: ['latin'],
@@ -77,6 +78,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Footer />
         <CookieBanner />
         <ScrollReveal />
+        <CustomCursor />
       </body>
     </html>
   )
