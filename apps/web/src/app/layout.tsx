@@ -23,7 +23,10 @@ const plexMono = IBM_Plex_Mono({
   display: 'swap',
 })
 
+const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://www.qualitydiag.fr'
+
 export const metadata: Metadata = {
+  metadataBase: new URL(BASE_URL),
   title: {
     default: "Quality'Diag — Diagnostic immobilier · by SDI Expertise",
     template: "%s | Quality'Diag",
@@ -43,6 +46,22 @@ export const metadata: Metadata = {
     type: 'website',
     locale: 'fr_FR',
     siteName: "Quality'Diag",
+    url: BASE_URL,
+    images: [
+      {
+        url: '/architectural/hero-immeuble-inked.webp',
+        alt: "Quality'Diag — Cabinet de diagnostic immobilier en Seine-et-Marne",
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: "Quality'Diag — Diagnostic immobilier",
+    description: "Cabinet de diagnostic immobilier en Seine-et-Marne. DPE, amiante, plomb, termites, gaz, électricité, audit énergétique.",
+    images: ['/architectural/hero-immeuble-inked.webp'],
+  },
+  alternates: {
+    canonical: BASE_URL,
   },
 }
 

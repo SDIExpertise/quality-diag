@@ -1,0 +1,45 @@
+# Quality'Diag
+
+> Cabinet de diagnostic immobilier en Seine-et-Marne (77), membre du groupe SDI Expertise. Réalise l'ensemble des diagnostics obligatoires pour la vente, la location, la rénovation et le suivi technique des biens immobiliers. Diagnostiqueurs certifiés, intervention sous 24–48 h.
+
+## À propos
+
+- [À propos du cabinet](https://www.qualitydiag.fr/le-cabinet): Présentation de Quality'Diag, son équipe certifiée et son appartenance au groupe SDI Expertise.
+- [Agence Serris](https://www.qualitydiag.fr/agences/serris): Siège social — 21 bd Robert Thiboust, 77700 Serris. Zone Marne-la-Vallée & Seine-et-Marne Ouest.
+- [Contact](https://www.qualitydiag.fr/contact): Formulaire de contact, coordonnées et horaires (Lun–Ven, 9h–18h). Tél : 01 60 43 48 29.
+- [Devis en ligne](https://www.qualitydiag.fr/devis): Simulateur de devis en 4 étapes pour obtenir une proposition personnalisée.
+
+## Diagnostics immobiliers
+
+- [DPE — Diagnostic de Performance Énergétique](https://www.qualitydiag.fr/diagnostics/dpe): Évalue la consommation énergétique et la classe énergie (A–G). Obligatoire vente et location, valable 10 ans.
+- [Audit énergétique](https://www.qualitydiag.fr/diagnostics/audit-energetique): Scénarios chiffrés de rénovation pour les logements classés F ou G. Obligatoire pour vente des passoires thermiques depuis avril 2023.
+- [Amiante](https://www.qualitydiag.fr/diagnostics/amiante): Repérage des matériaux amiantés dans les biens construits avant juillet 1997.
+- [Amiante avant travaux](https://www.qualitydiag.fr/diagnostics/amiante-avant-travaux): Repérage obligatoire avant démolition ou rénovation.
+- [Plomb (CREP)](https://www.qualitydiag.fr/diagnostics/plomb): Constat de risque d'exposition au plomb dans les logements antérieurs à 1949.
+- [Termites](https://www.qualitydiag.fr/diagnostics/termites): État relatif à la présence de termites dans les zones réglementées.
+- [Gaz](https://www.qualitydiag.fr/diagnostics/gaz): État des installations intérieures de gaz de plus de 15 ans.
+- [Électricité](https://www.qualitydiag.fr/diagnostics/electricite): État des installations électriques intérieures de plus de 15 ans.
+- [ERP — État des Risques et Pollutions](https://www.qualitydiag.fr/diagnostics/erp): Obligatoire pour toute vente ou location en zone à risques.
+- [Loi Carrez](https://www.qualitydiag.fr/diagnostics/loi-carrez): Mesurage de la surface privative des lots de copropriété.
+- [Loi Boutin](https://www.qualitydiag.fr/diagnostics/loi-boutin): Mesurage de la surface habitable pour la mise en location.
+- [Assainissement non collectif](https://www.qualitydiag.fr/diagnostics/assainissement-non-collectif): Contrôle de l'installation d'assainissement autonome avant vente.
+- [DPE tertiaire](https://www.qualitydiag.fr/diagnostics/dpe-tertiaire): Diagnostic de performance énergétique pour locaux commerciaux et bureaux.
+- [Imagerie thermique](https://www.qualitydiag.fr/diagnostics/imagerie-thermique): Détection des déperditions thermiques par caméra infrarouge.
+- [Infiltrométrie](https://www.qualitydiag.fr/diagnostics/infiltrometrie): Mesure de la perméabilité à l'air (blower door test) pour les bâtiments BBC/RT2012/RE2020.
+
+## Interventions par contexte
+
+- [Vente immobilière](https://www.qualitydiag.fr/interventions/vente): Dossier de diagnostic technique (DDT) complet pour sécuriser votre transaction.
+- [Location](https://www.qualitydiag.fr/interventions/location): Diagnostics obligatoires à annexer au bail d'habitation.
+- [Travaux & rénovation](https://www.qualitydiag.fr/interventions/travaux): Repérages avant chantier (amiante, plomb) et attestations post-travaux.
+- [Professionnels & partenaires](https://www.qualitydiag.fr/interventions/professionnels): Offres pour agences immobilières, notaires, bailleurs sociaux et promoteurs.
+
+## Conseils & guides pratiques
+
+- [Tous les articles](https://www.qualitydiag.fr/conseils): 59 articles pédagogiques sur la réglementation, les diagnostics et les bonnes pratiques.
+
+## Optional
+
+- [Sitemap XML](https://www.qualitydiag.fr/sitemap.xml): Index complet de toutes les URLs du site.
+- [Mentions légales](https://www.qualitydiag.fr/mentions-legales): Éditeur, hébergeur, responsabilité.
+- [Politique de confidentialité](https://www.qualitydiag.fr/politique-confidentialite): Traitement des données personnelles (RGPD).

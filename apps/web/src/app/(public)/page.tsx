@@ -1,3 +1,4 @@
+import type { Metadata } from 'next'
 import Link from 'next/link'
 import { ArrowUpRight, Phone, Clock, FileCheck, HandCoins } from 'lucide-react'
 import { SectionLabel } from '@/components/architectural/SectionLabel'
@@ -10,7 +11,22 @@ import { CornerMarkers } from '@/components/architectural/CornerMarkers'
 import { HeroBuildingInked } from '@/components/architectural/HeroBuildingInked'
 import { PartnersStrip } from '@/components/architectural/PartnersStrip'
 import { AnimatedButton } from '@/components/architectural/AnimatedButton'
-import { JsonLd, organization } from '@/lib/jsonld'
+import { JsonLd, organization, webSite } from '@/lib/jsonld'
+
+export const metadata: Metadata = {
+  title: "Quality'Diag — Cabinet de diagnostic immobilier en Seine-et-Marne",
+  description:
+    "Quality'Diag réalise vos diagnostics immobiliers obligatoires en Seine-et-Marne : DPE, amiante, plomb, termites, gaz, électricité, audit énergétique. Certifiés, réactifs, disponibles sous 24–48 h.",
+  alternates: {
+    canonical: '/',
+  },
+  openGraph: {
+    title: "Quality'Diag — Diagnostic immobilier en Seine-et-Marne",
+    description: "DPE, amiante, plomb, termites, gaz, électricité, audit énergétique. Diagnostiqueurs certifiés, intervention sous 24–48 h en Seine-et-Marne.",
+    url: '/',
+    type: 'website',
+  },
+}
 
 /* ─────────────────────────────── Data ─────────────────────────────── */
 
@@ -117,6 +133,7 @@ export default function HomePage() {
   return (
     <div className="bg-[var(--color-paper)]">
       <JsonLd data={organization()} />
+      <JsonLd data={webSite()} />
       <Hero />
       <PartnersStrip />
       <Reassurance />

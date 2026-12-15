@@ -97,9 +97,26 @@ export function article(c: Conseil) {
     publisher: {
       '@type': 'Organization',
       name: ORG_NAME,
-      logo: { '@type': 'ImageObject', url: `${SITE}/logo.svg` },
+      logo: { '@type': 'ImageObject', url: `${SITE}/brand-qualitydiag-logo.png` },
     },
     mainEntityOfPage: { '@type': 'WebPage', '@id': `${SITE}/conseils/${c.slug}` },
     articleSection: c.categorie,
+  }
+}
+
+export function webSite() {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    '@id': `${SITE}/#website`,
+    name: ORG_NAME,
+    url: SITE,
+    publisher: { '@id': `${SITE}/#organization` },
+    inLanguage: 'fr-FR',
+    potentialAction: {
+      '@type': 'SearchAction',
+      target: { '@type': 'EntryPoint', urlTemplate: `${SITE}/conseils?q={search_term_string}` },
+      'query-input': 'required name=search_term_string',
+    },
   }
 }
