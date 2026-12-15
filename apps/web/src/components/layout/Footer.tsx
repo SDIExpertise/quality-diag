@@ -1,7 +1,6 @@
 import Link from 'next/link'
 import { Phone, MapPin, Clock, Mail } from 'lucide-react'
 import { QualityDiagLogo } from '@/components/brand/QualityDiagLogo'
-import { SDISignature } from '@/components/brand/SDISignature'
 import { CookieResetLink } from '@/components/CookieResetLink'
 import { MonoMarquee } from '@/components/architectural/MonoMarquee'
 
@@ -54,10 +53,7 @@ export function Footer() {
           <div className="grid gap-12 lg:grid-cols-12">
             {/* Brand + coordonnées */}
             <div className="lg:col-span-4 space-y-6">
-              <div className="space-y-1">
-                <QualityDiagLogo variant="paper" className="text-[32px]" />
-                <SDISignature variant="paper" />
-              </div>
+              <QualityDiagLogo variant="paper" className="text-[32px]" />
               <p className="max-w-sm text-sm leading-relaxed text-[rgba(243,241,236,0.72)]">
                 Cabinet de diagnostic immobilier en Seine-et-Marne. Nous intervenons pour les particuliers,
                 les agences, les syndics et les gestionnaires immobiliers.

@@ -5,7 +5,6 @@ import Link from 'next/link'
 import { Menu, X, Phone } from 'lucide-react'
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet'
 import { BrandLockup } from '@/components/brand/BrandLockup'
-import { SDISignature } from '@/components/brand/SDISignature'
 
 const diagnosticsLinks = [
   { name: 'DPE', slug: 'dpe', hint: 'Performance énergétique' },
@@ -166,9 +165,6 @@ export function Header() {
                 >
                   Demander un devis →
                 </Link>
-                <div className="pt-2 text-center">
-                  <SDISignature />
-                </div>
               </div>
             </div>
           </SheetContent>
