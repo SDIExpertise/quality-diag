@@ -3,6 +3,7 @@ import { Phone, MapPin, Clock, Mail } from 'lucide-react'
 import { QualityDiagLogo } from '@/components/brand/QualityDiagLogo'
 import { SDISignature } from '@/components/brand/SDISignature'
 import { CookieResetLink } from '@/components/CookieResetLink'
+import { MonoMarquee } from '@/components/architectural/MonoMarquee'
 
 const diagnosticsCol = [
   { name: 'DPE', href: '/diagnostics/dpe' },
@@ -37,72 +38,80 @@ const legalCol = [
   { name: 'Cookies', href: '/politique-confidentialite#cookies' },
 ]
 
+const marqueeItems = [
+  'DPE', 'AMIANTE', 'PLOMB', 'ÉLECTRICITÉ', 'GAZ', 'CARREZ',
+  'TERMITES', 'ERP', 'AUDIT ÉNERGÉTIQUE', 'LOI BOUTIN', 'ASSAINISSEMENT',
+]
+
 export function Footer() {
   const year = new Date().getFullYear()
 
   return (
-    <footer className="bg-[var(--color-brand-blue)] text-[var(--color-paper)]">
-      <div className="qd-container pt-20 pb-10">
-        <div className="grid gap-12 lg:grid-cols-12">
-          {/* Brand + coordonnées */}
-          <div className="lg:col-span-4 space-y-6">
-            <div className="space-y-1">
-              <QualityDiagLogo variant="paper" className="text-[32px]" />
-              <SDISignature variant="paper" />
-            </div>
-            <p className="max-w-sm text-sm leading-relaxed text-[rgba(243,241,236,0.72)]">
-              Cabinet de diagnostic immobilier en Seine-et-Marne. Nous intervenons pour les particuliers,
-              les agences, les syndics et les gestionnaires immobiliers.
-            </p>
+    <>
+      <MonoMarquee items={marqueeItems} />
+      <footer className="bg-[var(--color-brand-blue)] text-[var(--color-paper)]">
+        <div className="qd-container pt-20 pb-10">
+          <div className="grid gap-12 lg:grid-cols-12">
+            {/* Brand + coordonnées */}
+            <div className="lg:col-span-4 space-y-6">
+              <div className="space-y-1">
+                <QualityDiagLogo variant="paper" className="text-[32px]" />
+                <SDISignature variant="paper" />
+              </div>
+              <p className="max-w-sm text-sm leading-relaxed text-[rgba(243,241,236,0.72)]">
+                Cabinet de diagnostic immobilier en Seine-et-Marne. Nous intervenons pour les particuliers,
+                les agences, les syndics et les gestionnaires immobiliers.
+              </p>
 
-            <div className="space-y-3 pt-2">
-              <div className="flex items-start gap-3 text-sm">
-                <MapPin className="h-4 w-4 text-[var(--color-brand-red)] mt-0.5 shrink-0" />
-                <span className="text-[rgba(243,241,236,0.82)]">
-                  21 bd Robert Thiboust
-                  <br />
-                  77700 Serris
-                </span>
-              </div>
-              <a href="tel:0160434829" className="flex items-center gap-3 text-sm hover:text-white">
-                <Phone className="h-4 w-4 text-[var(--color-brand-red)] shrink-0" />
-                <span className="text-[rgba(243,241,236,0.82)]">01 60 43 48 29</span>
-              </a>
-              <a href="mailto:contact@qualitydiag.fr" className="flex items-center gap-3 text-sm hover:text-white">
-                <Mail className="h-4 w-4 text-[var(--color-brand-red)] shrink-0" />
-                <span className="text-[rgba(243,241,236,0.82)]">contact@qualitydiag.fr</span>
-              </a>
-              <div className="flex items-center gap-3 text-sm">
-                <Clock className="h-4 w-4 text-[var(--color-brand-red)] shrink-0" />
-                <span className="text-[rgba(243,241,236,0.82)]">Lun – Ven, 9h – 18h</span>
+              <div className="space-y-3 pt-2">
+                <div className="flex items-start gap-3 text-sm">
+                  <MapPin className="h-4 w-4 text-[var(--color-brand-red)] mt-0.5 shrink-0" aria-hidden />
+                  <span className="text-[rgba(243,241,236,0.82)]">
+                    21 bd Robert Thiboust
+                    <br />
+                    77700 Serris
+                  </span>
+                </div>
+                <a href="tel:0160434829" className="flex items-center gap-3 text-sm hover:text-white">
+                  <Phone className="h-4 w-4 text-[var(--color-brand-red)] shrink-0" aria-hidden />
+                  <span className="text-[rgba(243,241,236,0.82)]">01 60 43 48 29</span>
+                </a>
+                <a href="mailto:contact@qualitydiag.fr" className="flex items-center gap-3 text-sm hover:text-white">
+                  <Mail className="h-4 w-4 text-[var(--color-brand-red)] shrink-0" aria-hidden />
+                  <span className="text-[rgba(243,241,236,0.82)]">contact@qualitydiag.fr</span>
+                </a>
+                <div className="flex items-center gap-3 text-sm">
+                  <Clock className="h-4 w-4 text-[var(--color-brand-red)] shrink-0" aria-hidden />
+                  <span className="text-[rgba(243,241,236,0.82)]">Lun – Ven, 9h – 18h</span>
+                </div>
               </div>
             </div>
+
+            <FooterCol number="01" title="EXPERTISES" items={diagnosticsCol} className="lg:col-span-3" />
+            <FooterCol number="02" title="INTERVENTIONS" items={interventionsCol} className="lg:col-span-3" />
+            <FooterCol number="03" title="CABINET" items={cabinetCol} className="lg:col-span-2" />
           </div>
 
-          <FooterCol number="01" title="Expertises" items={diagnosticsCol} className="lg:col-span-3" />
-          <FooterCol number="02" title="Interventions" items={interventionsCol} className="lg:col-span-3" />
-          <FooterCol number="03" title="Cabinet" items={cabinetCol} className="lg:col-span-2" />
+          <div className="mt-16 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <p className="font-[family-name:var(--font-plex-mono)] text-[10px] uppercase tracking-[0.14em] text-[rgba(243,241,236,0.6)]">
+              © {year} QUALITY&apos;DIAG — TOUS DROITS RÉSERVÉS
+            </p>
+            <nav className="flex flex-wrap gap-5">
+              {legalCol.map((item) => (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className="font-[family-name:var(--font-plex-mono)] text-[10px] uppercase tracking-[0.14em] text-[rgba(243,241,236,0.6)] hover:text-white transition-colors"
+                >
+                  {item.name}
+                </Link>
+              ))}
+              <CookieResetLink className="font-[family-name:var(--font-plex-mono)] text-[10px] uppercase tracking-[0.14em] text-[rgba(243,241,236,0.6)] hover:text-white transition-colors" />
+            </nav>
+          </div>
         </div>
-
-        <div className="mt-16 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-          <p className="text-xs text-[rgba(243,241,236,0.6)]">
-            © {year} Quality’Diag — Tous droits réservés
-          </p>
-          <nav className="flex flex-wrap gap-5">
-            {legalCol.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                className="text-xs text-[rgba(243,241,236,0.6)] hover:text-white transition-colors"
-              >
-                {item.name}
-              </Link>
-            ))}
-            <CookieResetLink className="text-xs text-[rgba(243,241,236,0.6)] hover:text-white transition-colors" />
-          </nav>
-        </div>
-      </div>
-    </footer>
+      </footer>
+    </>
   )
 }
 
@@ -121,9 +130,9 @@ function FooterCol({
     <div className={className}>
       <div className="flex items-center gap-3 mb-5">
         <span className="font-[family-name:var(--font-plex-mono)] text-[10px] uppercase tracking-[0.22em] text-[var(--color-brand-red)]">
-          {number}
+          [{number}]
         </span>
-        <span className="font-[family-name:var(--font-space-grotesk)] text-sm font-medium text-white">
+        <span className="font-[family-name:var(--font-plex-mono)] text-[11px] uppercase tracking-[0.14em] text-white">
           {title}
         </span>
       </div>

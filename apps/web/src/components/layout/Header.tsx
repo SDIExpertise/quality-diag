@@ -2,10 +2,9 @@
 
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
-import { Menu, X, Phone, ChevronDown } from 'lucide-react'
+import { Menu, X, Phone } from 'lucide-react'
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet'
 import { BrandLockup } from '@/components/brand/BrandLockup'
-import { QualityDiagLogo } from '@/components/brand/QualityDiagLogo'
 import { SDISignature } from '@/components/brand/SDISignature'
 
 const diagnosticsLinks = [
@@ -58,7 +57,7 @@ export function Header() {
         </Link>
 
         {/* Desktop nav */}
-        <nav className="hidden lg:flex items-center gap-1" aria-label="Navigation principale">
+        <nav className="hidden lg:flex items-center gap-6" aria-label="Navigation principale">
           <NavButton
             label="Expertises"
             active={openMenu === 'diag'}
@@ -78,16 +77,17 @@ export function Header() {
         <div className="hidden lg:flex items-center gap-5">
           <a
             href="tel:0160434829"
-            className="flex items-center gap-2 text-sm font-medium text-[var(--color-ink)] hover:text-[var(--color-brand-blue)] transition-colors"
+            className="qd-nav-item flex items-center gap-2 hover:text-[var(--color-brand-blue)] transition-colors"
           >
-            <Phone className="h-4 w-4" />
+            <Phone className="h-3.5 w-3.5" aria-hidden />
             01 60 43 48 29
           </a>
           <Link
             href="/devis"
-            className="inline-flex items-center gap-1.5 rounded-md bg-[var(--color-brand-red)] px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[var(--color-brand-red-hover)]"
+            className="qd-nav-item inline-flex items-center bg-[var(--color-brand-red)] text-white hover:bg-[var(--color-brand-red-hover)] transition-colors"
           >
-            Demander un devis
+            <span className="px-4 py-3">Demander un devis</span>
+            <span className="px-3 py-3 border-l border-white/30">→</span>
           </Link>
         </div>
 
@@ -96,7 +96,7 @@ export function Header() {
           <SheetTrigger asChild className="lg:hidden">
             <button
               aria-label="Ouvrir le menu"
-              className="p-2 rounded-md text-[var(--color-ink)] hover:bg-[var(--color-stone)]"
+              className="p-2 text-[var(--color-ink)] hover:bg-[var(--color-stone)]"
             >
               {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
@@ -106,16 +106,16 @@ export function Header() {
               <div className="p-6 border-b border-[var(--color-border)]">
                 <BrandLockup size="md" stacked />
               </div>
-              <nav className="flex-1 overflow-y-auto px-6 py-4 space-y-5">
+              <nav className="flex-1 overflow-y-auto px-6 py-4 space-y-6">
                 <div>
-                  <p className="qd-tech-label mb-3">Expertises</p>
+                  <p className="qd-nav-item opacity-70 mb-3">[01] Expertises</p>
                   <ul className="space-y-1">
                     {diagnosticsLinks.map((d) => (
                       <li key={d.slug}>
                         <Link
                           href={`/diagnostics/${d.slug}`}
                           onClick={() => setMobileOpen(false)}
-                          className="block py-1.5 text-sm text-[var(--color-ink)] hover:text-[var(--color-brand-blue)]"
+                          className="qd-nav-item block py-1.5 hover:text-[var(--color-brand-blue)]"
                         >
                           {d.name}
                         </Link>
@@ -124,14 +124,14 @@ export function Header() {
                   </ul>
                 </div>
                 <div>
-                  <p className="qd-tech-label mb-3">Nos interventions</p>
+                  <p className="qd-nav-item opacity-70 mb-3">[02] Nos interventions</p>
                   <ul className="space-y-1">
                     {interventions.map((i) => (
                       <li key={i.href}>
                         <Link
                           href={i.href}
                           onClick={() => setMobileOpen(false)}
-                          className="block py-1.5 text-sm text-[var(--color-ink)] hover:text-[var(--color-brand-blue)]"
+                          className="qd-nav-item block py-1.5 hover:text-[var(--color-brand-blue)]"
                         >
                           {i.name}
                         </Link>
@@ -140,13 +140,13 @@ export function Header() {
                   </ul>
                 </div>
                 <div className="space-y-1 pt-2 border-t border-[var(--color-border)]">
-                  <Link href="/le-cabinet" onClick={() => setMobileOpen(false)} className="block py-1.5 text-sm">
+                  <Link href="/le-cabinet" onClick={() => setMobileOpen(false)} className="qd-nav-item block py-1.5">
                     Le cabinet
                   </Link>
-                  <Link href="/conseils" onClick={() => setMobileOpen(false)} className="block py-1.5 text-sm">
+                  <Link href="/conseils" onClick={() => setMobileOpen(false)} className="qd-nav-item block py-1.5">
                     Conseils
                   </Link>
-                  <Link href="/contact" onClick={() => setMobileOpen(false)} className="block py-1.5 text-sm">
+                  <Link href="/contact" onClick={() => setMobileOpen(false)} className="qd-nav-item block py-1.5">
                     Contact
                   </Link>
                 </div>
@@ -154,17 +154,17 @@ export function Header() {
               <div className="p-6 border-t border-[var(--color-border)] space-y-3">
                 <a
                   href="tel:0160434829"
-                  className="flex items-center justify-center gap-2 w-full rounded-md border border-[var(--color-brand-blue)] px-4 py-2.5 text-sm font-medium text-[var(--color-brand-blue)]"
+                  className="qd-nav-item flex items-center justify-center gap-2 w-full border border-[var(--color-brand-blue)] px-4 py-3 text-[var(--color-brand-blue)]"
                 >
-                  <Phone className="h-4 w-4" />
+                  <Phone className="h-3.5 w-3.5" aria-hidden />
                   01 60 43 48 29
                 </a>
                 <Link
                   href="/devis"
                   onClick={() => setMobileOpen(false)}
-                  className="flex items-center justify-center w-full rounded-md bg-[var(--color-brand-red)] px-4 py-2.5 text-sm font-medium text-white"
+                  className="qd-nav-item flex items-center justify-center w-full bg-[var(--color-brand-red)] px-4 py-3 text-white"
                 >
-                  Demander un devis
+                  Demander un devis →
                 </Link>
                 <div className="pt-2 text-center">
                   <SDISignature />
@@ -182,11 +182,7 @@ export function Header() {
           onMouseEnter={() => setOpenMenu(openMenu)}
         >
           <div className="qd-container py-10">
-            {openMenu === 'diag' ? (
-              <MegaDiag />
-            ) : (
-              <MegaInterventions />
-            )}
+            {openMenu === 'diag' ? <MegaDiag /> : <MegaInterventions />}
           </div>
         </div>
       )}
@@ -198,7 +194,7 @@ function NavLink({ href, children }: { href: string; children: React.ReactNode }
   return (
     <Link
       href={href}
-      className="px-3 py-2 text-sm font-medium text-[var(--color-ink)] hover:text-[var(--color-brand-blue)] transition-colors"
+      className="qd-nav-item hover:text-[var(--color-brand-blue)] transition-colors"
     >
       {children}
     </Link>
@@ -218,14 +214,16 @@ function NavButton({
     <button
       onMouseEnter={onEnter}
       onFocus={onEnter}
-      className={`flex items-center gap-1 px-3 py-2 text-sm font-medium transition-colors ${
+      className={`qd-nav-item inline-flex items-center gap-2 transition-colors ${
         active ? 'text-[var(--color-brand-blue)]' : 'text-[var(--color-ink)]'
       } hover:text-[var(--color-brand-blue)]`}
       aria-expanded={active}
       aria-haspopup="true"
     >
       {label}
-      <ChevronDown className={`h-4 w-4 transition-transform ${active ? 'rotate-180' : ''}`} />
+      <span className="tabular-nums text-[var(--color-brand-red)]" aria-hidden>
+        {active ? '[−]' : '[+]'}
+      </span>
     </button>
   )
 }
@@ -235,19 +233,17 @@ function MegaDiag() {
     <div className="grid grid-cols-12 gap-8">
       <div className="col-span-3 flex flex-col justify-between">
         <div>
-          <p className="qd-tech-label">01 / Expertises</p>
-          <h3 className="mt-4 font-[family-name:var(--font-space-grotesk)] text-2xl leading-tight text-[var(--color-brand-blue)]">
-            Les diagnostics
-            <br />
-            immobiliers.
+          <p className="qd-nav-item opacity-70">[01] / EXPERTISES</p>
+          <h3 className="qd-display-l mt-4" style={{ fontSize: 'clamp(1.75rem, 2.2vw, 2.5rem)' }}>
+            Les diagnostics<br />immobiliers.
           </h3>
           <p className="mt-3 text-sm leading-relaxed text-[var(--color-ink-muted)]">
-            L'ensemble des diagnostics réglementaires réalisés par Quality'Diag, pour vendre, louer et rénover.
+            L&apos;ensemble des diagnostics réglementaires réalisés par Quality&apos;Diag, pour vendre, louer et rénover.
           </p>
         </div>
         <Link
           href="/diagnostics"
-          className="mt-6 inline-flex items-center gap-2 text-sm font-medium text-[var(--color-brand-red)] hover:text-[var(--color-brand-red-hover)]"
+          className="qd-nav-item mt-6 inline-flex items-center gap-2 text-[var(--color-brand-red)] hover:text-[var(--color-brand-red-hover)]"
         >
           Voir toutes les expertises →
         </Link>
@@ -257,16 +253,16 @@ function MegaDiag() {
           <Link
             key={d.slug}
             href={`/diagnostics/${d.slug}`}
-            className="group flex items-start gap-3 rounded-md px-3 py-3 hover:bg-[var(--color-stone)] transition-colors"
+            className="group flex items-start gap-3 px-3 py-3 hover:bg-[var(--color-stone)] transition-colors"
           >
-            <span className="font-[family-name:var(--font-plex-mono)] text-[10px] uppercase tracking-[0.2em] text-[var(--color-brand-red)] mt-1 tabular-nums">
+            <span className="font-[family-name:var(--font-plex-mono)] text-[11px] uppercase tracking-[0.14em] text-[var(--color-brand-red)] mt-1 tabular-nums">
               {String(i + 1).padStart(2, '0')}
             </span>
             <span className="flex-1">
-              <span className="block font-[family-name:var(--font-space-grotesk)] text-sm font-medium text-[var(--color-brand-blue)]">
+              <span className="qd-nav-item block text-[var(--color-brand-blue)]">
                 {d.name}
               </span>
-              <span className="block text-xs text-[var(--color-ink-muted)] mt-0.5">{d.hint}</span>
+              <span className="block text-xs text-[var(--color-ink-muted)] mt-1">{d.hint}</span>
             </span>
           </Link>
         ))}
@@ -279,11 +275,9 @@ function MegaInterventions() {
   return (
     <div className="grid grid-cols-12 gap-8">
       <div className="col-span-3">
-        <p className="qd-tech-label">02 / Interventions</p>
-        <h3 className="mt-4 font-[family-name:var(--font-space-grotesk)] text-2xl leading-tight text-[var(--color-brand-blue)]">
-          À chaque projet,
-          <br />
-          son diagnostic.
+        <p className="qd-nav-item opacity-70">[02] / INTERVENTIONS</p>
+        <h3 className="qd-display-l mt-4" style={{ fontSize: 'clamp(1.75rem, 2.2vw, 2.5rem)' }}>
+          À chaque projet,<br />son <em>diagnostic</em>.
         </h3>
       </div>
       <div className="col-span-9 grid grid-cols-2 gap-4">
@@ -291,12 +285,12 @@ function MegaInterventions() {
           <Link
             key={i.href}
             href={i.href}
-            className="group flex flex-col gap-2 rounded-md border border-[var(--color-border)] p-5 hover:border-[var(--color-brand-blue)] transition-colors"
+            className="group flex flex-col gap-2 border border-[var(--color-border)] p-5 hover:border-[var(--color-brand-blue)] transition-colors"
           >
-            <span className="font-[family-name:var(--font-plex-mono)] text-[10px] uppercase tracking-[0.2em] text-[var(--color-brand-red)] tabular-nums">
+            <span className="font-[family-name:var(--font-plex-mono)] text-[11px] uppercase tracking-[0.14em] text-[var(--color-brand-red)] tabular-nums">
               {String(idx + 1).padStart(2, '0')}
             </span>
-            <span className="font-[family-name:var(--font-space-grotesk)] text-lg font-medium text-[var(--color-brand-blue)]">
+            <span className="qd-nav-item text-[var(--color-brand-blue)] text-sm">
               {i.name}
             </span>
             <span className="text-sm text-[var(--color-ink-muted)]">{i.hint}</span>

@@ -1,10 +1,13 @@
 import Link from 'next/link'
-import { ArrowRight, ArrowUpRight, Phone, Clock, FileCheck, HandCoins } from 'lucide-react'
+import { ArrowUpRight, Phone, Clock, FileCheck, HandCoins } from 'lucide-react'
 import { SectionLabel } from '@/components/architectural/SectionLabel'
 import { BuildingIllustration } from '@/components/architectural/BuildingIllustration'
 import { SDISignature } from '@/components/brand/SDISignature'
 import { HomeFaq } from '@/components/sections/HomeFaq'
 import { BuildingExplorer } from '@/components/architectural/BuildingExplorer'
+import { UppercaseDisplay } from '@/components/architectural/UppercaseDisplay'
+import { CornerMarkers } from '@/components/architectural/CornerMarkers'
+import { HeroBuildingInked } from '@/components/architectural/HeroBuildingInked'
 import { JsonLd, organization } from '@/lib/jsonld'
 
 /* ─────────────────────────────── Data ─────────────────────────────── */
@@ -131,73 +134,77 @@ export default function HomePage() {
 
 function Hero() {
   return (
-    <section className="relative overflow-hidden qd-bg-paper">
-      <div className="qd-blueprint-grid absolute inset-0 opacity-50 pointer-events-none" aria-hidden />
-      <div className="qd-container relative grid lg:grid-cols-12 gap-10 pt-16 pb-20 lg:pt-24 lg:pb-28 items-center">
-        {/* Left column */}
-        <div className="lg:col-span-6 lg:pr-6">
+    <section className="relative qd-bg-paper border-b border-[var(--color-border)]">
+      {/* Corner markers aux 4 coins du viewport section (façon Heron) */}
+      <CornerMarkers size="lg" className="qd-container relative pt-6 pb-10 lg:pt-8 lg:pb-12">
+        {/* Top strip : section label + tech readout */}
+        <div className="flex items-center justify-between mb-6 lg:mb-8">
           <SectionLabel number="001">Diagnostic immobilier · Expertise</SectionLabel>
-
-          <h1 data-reveal className="qd-editorial-title mt-8">
-            Le bâtiment
-            <br />
-            sous un autre
-            <br />
-            <span className="italic font-light" style={{ fontFamily: 'var(--font-display)' }}>
-              angle.
-            </span>
-          </h1>
-
-          <p className="qd-editorial-lead mt-8">
-            Des diagnostics immobiliers précis pour vendre, louer et rénover en toute sérénité.
-            Une expertise technique conduite en Seine-et-Marne par Quality’Diag,{' '}
-            <span className="whitespace-nowrap text-[var(--color-sdi-purple)]">cabinet du groupe SDI Expertise.</span>
-          </p>
-
-          <div className="mt-10 flex flex-wrap gap-3">
-            <Link
-              href="/devis"
-              className="inline-flex items-center gap-2 rounded-md bg-[var(--color-brand-red)] px-6 py-3.5 text-sm font-medium text-white hover:bg-[var(--color-brand-red-hover)] transition-colors"
-            >
-              Demander un devis
-              <ArrowRight className="h-4 w-4" />
-            </Link>
-            <Link
-              href="/diagnostics"
-              className="inline-flex items-center gap-2 rounded-md border border-[var(--color-brand-blue)] px-6 py-3.5 text-sm font-medium text-[var(--color-brand-blue)] hover:bg-[var(--color-brand-blue)] hover:text-white transition-colors"
-            >
-              Découvrir nos expertises
-            </Link>
-          </div>
-
-          <div className="mt-14 flex items-center gap-4">
-            <SDISignature />
-            <span className="h-[1px] flex-1 bg-[var(--color-border)]" />
-            <a
-              href="tel:0160434829"
-              className="inline-flex items-center gap-2 font-[family-name:var(--font-plex-mono)] text-xs uppercase tracking-[0.15em] text-[var(--color-ink)]"
-            >
-              <Phone className="h-3.5 w-3.5 text-[var(--color-brand-red)]" />
-              01 60 43 48 29
-            </a>
+          <div className="hidden md:flex items-center gap-4 qd-nav-item opacity-70">
+            <span>COUPE AA · ÉCH. 1:100</span>
+            <span className="h-3 w-px bg-[var(--color-border)]" />
+            <span>QUALITYDIAG · 2026</span>
           </div>
         </div>
 
-        {/* Right column — illustration */}
-        <div className="lg:col-span-6 relative">
-          <div className="relative">
-            <BuildingIllustration className="w-full h-auto" />
+        {/* Image full-bleed centered */}
+        <div className="relative">
+          <HeroBuildingInked
+            framed={false}
+            aspect="aspect-[4/5] lg:aspect-[21/9]"
+            hideLabels={["tl", "tr", "bl"]}
+          />
 
-            {/* Floating annotation card */}
-            <div className="hidden md:block absolute -bottom-6 -left-4 lg:-left-10 max-w-xs rounded-md border border-[var(--color-border)] bg-[var(--color-paper)] p-5 shadow-[0_20px_40px_-20px_rgba(36,73,106,0.2)]">
-              <span className="qd-tech-label text-[var(--color-brand-red)]">Note · 001</span>
-              <p className="mt-3 font-[family-name:var(--font-space-grotesk)] text-sm leading-relaxed text-[var(--color-brand-blue)]">
-                Chaque point de contrôle est tracé, documenté et relié à un diagnostic réglementaire.
-              </p>
+          {/* Floating annotation card — bottom-left overlapping image edge */}
+          <div className="hidden lg:block absolute -bottom-6 left-6 max-w-xs border border-[var(--color-border)] bg-[var(--color-paper)] p-5 z-20">
+            <span className="qd-nav-item text-[var(--color-brand-red)]">[NOTE · 001]</span>
+            <p className="mt-3 font-[family-name:var(--font-space-grotesk)] text-sm leading-relaxed text-[var(--color-brand-blue)]">
+              Chaque point de contrôle est tracé, documenté et relié à un diagnostic réglementaire.
+            </p>
+          </div>
+        </div>
+
+        {/* Bottom strip : title left, lead + CTA right */}
+        <div className="grid lg:grid-cols-12 gap-8 lg:gap-12 mt-14 lg:mt-20 items-end">
+          <div className="lg:col-span-7">
+            <UppercaseDisplay as="h1" scale="xxl" className="!text-[clamp(2.25rem,6vw,5.5rem)]">
+              Le bâtiment sous un<br />
+              autre <em>angle.</em>
+            </UppercaseDisplay>
+          </div>
+
+          <div className="lg:col-span-5 lg:border-l lg:border-[var(--color-border)] lg:pl-8 flex flex-col gap-6">
+            <p className="qd-editorial-lead">
+              Des diagnostics immobiliers précis pour vendre, louer et rénover en toute sérénité.
+              Une expertise technique conduite en Seine-et-Marne par Quality&rsquo;Diag,{' '}
+              <span className="whitespace-nowrap text-[var(--color-sdi-purple)]">cabinet du groupe SDI Expertise.</span>
+            </p>
+
+            <div className="flex flex-wrap items-stretch gap-3">
+              <Link
+                href="/devis"
+                className="qd-nav-item inline-flex items-stretch bg-[var(--color-brand-red)] text-white hover:bg-[var(--color-brand-red-hover)] transition-colors"
+              >
+                <span className="px-5 py-4">Demander un devis</span>
+                <span className="px-4 py-4 border-l border-white/30 flex items-center">→</span>
+              </Link>
+              <Link href="/diagnostics" className="qd-outline-cta">
+                <span className="qd-outline-cta-label">Nos expertises</span>
+                <span className="qd-outline-cta-arrow">→</span>
+              </Link>
+            </div>
+
+            <div className="flex items-center gap-4 pt-2">
+              <SDISignature />
+              <span className="h-[1px] flex-1 bg-[var(--color-border)]" />
+              <a href="tel:0160434829" className="qd-nav-item inline-flex items-center gap-2 text-[var(--color-ink)]">
+                <Phone className="h-3.5 w-3.5 text-[var(--color-brand-red)]" aria-hidden />
+                01 60 43 48 29
+              </a>
             </div>
           </div>
         </div>
-      </div>
+      </CornerMarkers>
     </section>
   )
 }
@@ -259,11 +266,10 @@ function Expertises() {
         <div className="grid lg:grid-cols-12 gap-10 items-end mb-14">
           <div className="lg:col-span-7">
             <SectionLabel number="003">Expertises</SectionLabel>
-            <h2 data-reveal className="mt-5 font-[family-name:var(--font-space-grotesk)] text-4xl lg:text-5xl font-semibold text-[var(--color-brand-blue)] leading-[1.05] tracking-tight">
-              Douze diagnostics
-              <br />
-              <span className="italic font-light">réglementaires.</span>
-            </h2>
+            <UppercaseDisplay as="h2" scale="l" className="mt-5">
+              Douze diagnostics<br />
+              <em>réglementaires.</em>
+            </UppercaseDisplay>
           </div>
           <div className="lg:col-span-5">
             <p className="text-base leading-relaxed text-[var(--color-ink-muted)] max-w-md">
@@ -316,11 +322,10 @@ function Interventions() {
       <div className="qd-container py-24 lg:py-32">
         <div className="max-w-2xl">
           <SectionLabel number="004">Nos interventions</SectionLabel>
-          <h2 data-reveal className="mt-5 font-[family-name:var(--font-space-grotesk)] text-4xl lg:text-5xl font-semibold text-[var(--color-brand-blue)] leading-[1.05] tracking-tight">
-            À chaque projet,
-            <br />
-            <span className="italic font-light">son diagnostic.</span>
-          </h2>
+          <UppercaseDisplay as="h2" scale="l" className="mt-5">
+            À chaque projet,<br />
+            son <em>diagnostic.</em>
+          </UppercaseDisplay>
           <p className="mt-6 text-base leading-relaxed text-[var(--color-ink-muted)]">
             Vente, location, travaux : nous constituons votre dossier technique sur mesure, en fonction de la nature,
             de l’âge et de l’usage du bien.
@@ -364,11 +369,10 @@ function Methode() {
         <div className="grid lg:grid-cols-12 gap-10">
           <div className="lg:col-span-4">
             <SectionLabel number="005">Notre méthode</SectionLabel>
-            <h2 data-reveal className="mt-5 font-[family-name:var(--font-space-grotesk)] text-4xl lg:text-5xl font-semibold text-[var(--color-brand-blue)] leading-[1.05] tracking-tight">
-              Quatre étapes,
-              <br />
-              <span className="italic font-light">zéro zone d’ombre.</span>
-            </h2>
+            <UppercaseDisplay as="h2" scale="l" className="mt-5">
+              Quatre étapes,<br />
+              zéro <em>zone d&rsquo;ombre.</em>
+            </UppercaseDisplay>
             <p className="mt-6 text-base leading-relaxed text-[var(--color-ink-muted)] max-w-sm">
               Une méthode structurée, tracée et documentée — de la qualification initiale à la remise des rapports.
             </p>
@@ -417,11 +421,10 @@ function Implantations() {
         <div className="grid lg:grid-cols-12 gap-10 mb-14">
           <div className="lg:col-span-7">
             <SectionLabel number="006">Implantations</SectionLabel>
-            <h2 data-reveal className="mt-5 font-[family-name:var(--font-space-grotesk)] text-4xl lg:text-5xl font-semibold text-[var(--color-brand-blue)] leading-[1.05] tracking-tight">
-              Un ancrage
-              <br />
-              <span className="italic font-light">local et accessible.</span>
-            </h2>
+            <UppercaseDisplay as="h2" scale="l" className="mt-5">
+              Un ancrage<br />
+              <em>local et accessible.</em>
+            </UppercaseDisplay>
           </div>
           <div className="lg:col-span-5 flex items-end">
             <p className="text-base leading-relaxed text-[var(--color-ink-muted)] max-w-md">
@@ -490,13 +493,11 @@ function Filiation() {
             <SectionLabel number="007" variant="paper">
               Groupe SDI Expertise
             </SectionLabel>
-            <h2 className="mt-5 font-[family-name:var(--font-space-grotesk)] text-4xl lg:text-5xl font-semibold text-[var(--color-paper)] leading-[1.05] tracking-tight">
-              Une expertise
-              <br />
-              <span className="italic font-light text-[var(--color-sdi-purple)]">qui s’inscrit</span>
-              <br />
+            <UppercaseDisplay as="h2" scale="l" className="mt-5 !text-[var(--color-paper)]">
+              Une expertise<br />
+              <em style={{ color: 'var(--color-sdi-purple)' }}>qui s&rsquo;inscrit</em><br />
               dans un groupe.
-            </h2>
+            </UppercaseDisplay>
           </div>
 
           <div className="lg:col-span-7 lg:pl-12">
@@ -549,11 +550,10 @@ function Actualites() {
         <div className="grid lg:grid-cols-12 gap-10 items-end mb-14">
           <div className="lg:col-span-7">
             <SectionLabel number="008">Conseils & actualités</SectionLabel>
-            <h2 data-reveal className="mt-5 font-[family-name:var(--font-space-grotesk)] text-4xl lg:text-5xl font-semibold text-[var(--color-brand-blue)] leading-[1.05] tracking-tight">
-              Comprendre
-              <br />
-              <span className="italic font-light">la réglementation.</span>
-            </h2>
+            <UppercaseDisplay as="h2" scale="l" className="mt-5">
+              Comprendre<br />
+              <em>la réglementation.</em>
+            </UppercaseDisplay>
           </div>
           <div className="lg:col-span-5 flex lg:justify-end">
             <Link
@@ -604,28 +604,30 @@ function FinalCTA() {
         <SectionLabel number="010" variant="paper" className="!justify-center">
           On commence
         </SectionLabel>
-        <h2 className="mt-8 font-[family-name:var(--font-space-grotesk)] text-4xl lg:text-6xl font-semibold text-[var(--color-paper)] leading-[1.05] tracking-tight max-w-4xl mx-auto">
+        <UppercaseDisplay as="h2" scale="xxl" className="mt-8 !text-[var(--color-paper)] max-w-5xl mx-auto">
           Un projet immobilier ?<br />
-          Commençons par le{' '}
-          <span className="italic font-light text-[var(--color-brand-red)]">bon diagnostic.</span>
-        </h2>
+          Commençons par le<br />
+          <em style={{ color: 'var(--color-brand-red)' }}>bon diagnostic.</em>
+        </UppercaseDisplay>
         <p className="mt-6 max-w-xl mx-auto text-[rgba(243,241,236,0.78)] leading-relaxed">
           Décrivez votre bien et votre projet — nous vous recontactons rapidement avec une proposition adaptée.
         </p>
-        <div className="mt-10 flex flex-wrap justify-center gap-3">
+        <div className="mt-12 flex flex-wrap justify-center items-stretch gap-3">
           <Link
             href="/devis"
-            className="inline-flex items-center gap-2 rounded-md bg-[var(--color-brand-red)] px-6 py-3.5 text-sm font-medium text-white hover:bg-[var(--color-brand-red-hover)]"
+            className="qd-nav-item inline-flex items-stretch bg-[var(--color-brand-red)] text-white hover:bg-[var(--color-brand-red-hover)] transition-colors"
           >
-            Demander un devis
-            <ArrowRight className="h-4 w-4" />
+            <span className="px-5 py-4">Demander un devis</span>
+            <span className="px-4 py-4 border-l border-white/30 flex items-center">→</span>
           </Link>
           <a
             href="tel:0160434829"
-            className="inline-flex items-center gap-2 rounded-md border border-[rgba(243,241,236,0.3)] px-6 py-3.5 text-sm font-medium text-[var(--color-paper)] hover:border-[var(--color-paper)]"
+            className="qd-nav-item inline-flex items-stretch border border-[rgba(243,241,236,0.3)] text-[var(--color-paper)] hover:border-[var(--color-paper)] transition-colors"
           >
-            <Phone className="h-4 w-4" />
-            01 60 43 48 29
+            <span className="px-5 py-4 inline-flex items-center gap-2">
+              <Phone className="h-3.5 w-3.5 text-[var(--color-brand-red)]" aria-hidden />
+              01 60 43 48 29
+            </span>
           </a>
         </div>
       </div>

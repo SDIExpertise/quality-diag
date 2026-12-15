@@ -61,10 +61,10 @@ export default function DiagnosticsPage() {
               <button
                 key={c}
                 onClick={() => setActive(c)}
-                className={`inline-flex items-center gap-2 px-4 py-2 rounded-full border text-xs font-medium transition-colors ${
+                className={`qd-nav-item inline-flex items-center px-4 py-3 border transition-colors ${
                   active === c
-                    ? 'bg-[var(--color-brand-blue)] border-[var(--color-brand-blue)] text-white'
-                    : 'border-[var(--color-border)] text-[var(--color-ink)] hover:border-[var(--color-brand-blue)]'
+                    ? 'bg-[var(--color-ink)] border-[var(--color-ink)] text-[var(--color-paper)]'
+                    : 'border-[var(--color-border)] text-[var(--color-ink)] hover:border-[var(--color-ink)]'
                 }`}
               >
                 {categoryLabels[c]}
