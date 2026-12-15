@@ -3,100 +3,171 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import { ArrowUpRight, ChevronRight } from 'lucide-react'
-import { SectionLabel } from '@/components/architectural/SectionLabel'
 import { conseils, categoriesConseils, type CategorieConseil } from '@/data/conseils'
+
+const catGradient: Record<string, string> = {
+  'DPE': 'linear-gradient(135deg, #24496A 0%, #193750 60%, #0F2235 100%)',
+  'Audit énergétique': 'linear-gradient(135deg, #193750 0%, #24496A 50%, #2E5878 100%)',
+  'Amiante': 'linear-gradient(135deg, #3D2B1F 0%, #6B4226 60%, #8B5E3C 100%)',
+  'Location': 'linear-gradient(135deg, #C65358 0%, #A94349 50%, #8A3038 100%)',
+  'Vente': 'linear-gradient(135deg, #2D5A27 0%, #3D7A36 50%, #24496A 100%)',
+  'Réglementation': 'linear-gradient(135deg, #292D32 0%, #3D4349 50%, #24496A 100%)',
+}
+
+const catDefault = 'linear-gradient(135deg, #24496A 0%, #292D32 100%)'
 
 export default function ConseilsPage() {
   const [cat, setCat] = useState<CategorieConseil>('Tous')
   const list = cat === 'Tous' ? conseils : conseils.filter((c) => c.categorie === cat)
 
   return (
-    <div className="bg-[var(--color-paper)]">
-      <section className="relative overflow-hidden qd-bg-paper border-b border-[var(--color-border)]">
-        <div className="qd-blueprint-grid absolute inset-0 opacity-40 pointer-events-none" aria-hidden />
-        <div className="qd-container relative pt-10 pb-16">
+    <div className="bg-[var(--color-paper)] min-h-screen">
+
+      {/* ── HEADER ───────────────────────────────────────────────────── */}
+      <section className="border-b border-[var(--color-border)] qd-bg-paper">
+        <div className="qd-container pt-10 pb-0">
           <nav
             aria-label="Fil d'Ariane"
             className="flex items-center gap-2 font-[family-name:var(--font-plex-mono)] text-[11px] uppercase tracking-[0.18em] text-[var(--color-ink-muted)]"
           >
-            <Link href="/" className="hover:text-[var(--color-brand-blue)]">
-              Accueil
-            </Link>
+            <Link href="/" className="hover:text-[var(--color-brand-blue)]">Accueil</Link>
             <ChevronRight className="h-3 w-3" />
             <span className="text-[var(--color-brand-blue)]">Conseils & actualités</span>
           </nav>
+        </div>
 
-          <div className="grid lg:grid-cols-12 gap-10 mt-10 items-end">
-            <div className="lg:col-span-8">
-              <SectionLabel number="008">Conseils & actualités</SectionLabel>
-              <h1 className="qd-editorial-title mt-8">
-                Comprendre
-                <br />
-                <span className="italic font-light">la réglementation.</span>
-              </h1>
-            </div>
-            <div className="lg:col-span-4">
-              <p className="text-base leading-relaxed text-[var(--color-ink-muted)] max-w-md">
-                Articles pédagogiques sur les diagnostics immobiliers, la réglementation et les bonnes pratiques
-                avant vente, location ou travaux.
-              </p>
-            </div>
+        <div className="pt-10 pb-10 text-center px-6">
+          <h1
+            className="font-[family-name:var(--font-space-grotesk)] font-black uppercase leading-none tracking-tight text-[var(--color-ink)]"
+            style={{ fontSize: 'clamp(56px, 10vw, 140px)' }}
+          >
+            CONSEILS
+          </h1>
+          <p className="mt-4 text-[var(--color-ink-muted)] text-sm max-w-sm mx-auto leading-relaxed">
+            Articles pédagogiques sur les diagnostics immobiliers, la réglementation et les bonnes pratiques avant vente, location ou travaux.
+          </p>
+        </div>
+
+        {/* ── FILTER TABS ──────────────────────────────────────────── */}
+        <div className="border-t border-[var(--color-border)]">
+          <div className="flex items-center justify-center flex-wrap gap-0">
+            {categoriesConseils.map((c) => {
+              const count = c === 'Tous' ? conseils.length : conseils.filter((a) => a.categorie === c).length
+              const active = cat === c
+              return (
+                <button
+                  key={c}
+                  onClick={() => setCat(c)}
+                  className={`px-6 py-4 font-[family-name:var(--font-plex-mono)] text-[11px] uppercase tracking-[0.2em] transition-colors border-r border-[var(--color-border)] last:border-r-0 ${
+                    active
+                      ? 'text-[var(--color-brand-red)]'
+                      : 'text-[var(--color-ink-muted)] hover:text-[var(--color-ink)]'
+                  }`}
+                >
+                  {c}{' '}
+                  <span className={active ? 'text-[var(--color-brand-red)]' : 'text-[var(--color-ink-muted)] opacity-60'}>
+                    [{count}]
+                  </span>
+                </button>
+              )
+            })}
           </div>
+        </div>
+      </section>
 
-          <div className="mt-10 flex flex-wrap gap-2">
-            {categoriesConseils.map((c) => (
-              <button
-                key={c}
-                onClick={() => setCat(c)}
-                className={`inline-flex items-center gap-2 px-4 py-2 rounded-full border text-xs font-medium transition-colors ${
-                  cat === c
-                    ? 'bg-[var(--color-brand-blue)] border-[var(--color-brand-blue)] text-white'
-                    : 'border-[var(--color-border)] text-[var(--color-ink)] hover:border-[var(--color-brand-blue)]'
+      {/* ── GRID ─────────────────────────────────────────────────────── */}
+      {list.length === 0 ? (
+        <div className="qd-container py-20 text-[var(--color-ink-muted)] text-sm">
+          Aucun article dans cette catégorie pour l'instant.
+        </div>
+      ) : (
+        <ul
+          className="grid border-b border-[var(--color-border)]"
+          style={{ gridTemplateColumns: `repeat(${Math.min(list.length, 4)}, 1fr)` }}
+        >
+          {list.map((a, i) => {
+            const isFirst = i === 0
+            const bg = catGradient[a.categorie] ?? catDefault
+
+            return (
+              <li
+                key={a.slug}
+                className={`border-r border-[var(--color-border)] last:border-r-0 ${
+                  isFirst ? 'bg-[var(--color-brand-blue)]' : 'bg-[var(--color-paper)]'
                 }`}
               >
-                {c}
-              </button>
-            ))}
-          </div>
-        </div>
-      </section>
+                <Link href={`/conseils/${a.slug}`} className="group block h-full relative">
+                  {/* corner marks — first card only */}
+                  {isFirst && (
+                    <>
+                      <span className="absolute top-3 left-3 font-[family-name:var(--font-plex-mono)] text-[var(--color-paper)] opacity-40 text-sm leading-none z-10">+</span>
+                      <span className="absolute top-3 right-3 font-[family-name:var(--font-plex-mono)] text-[var(--color-paper)] opacity-40 text-sm leading-none z-10">+</span>
+                    </>
+                  )}
 
-      <section className="qd-bg-paper">
-        <div className="qd-container py-16 lg:py-20">
-          {list.length === 0 ? (
-            <p className="text-[var(--color-ink-muted)]">Aucun article dans cette catégorie pour l’instant.</p>
-          ) : (
-            <ul className="grid lg:grid-cols-2 gap-10">
-              {list.map((a) => (
-                <li key={a.slug}>
-                  <Link
-                    href={`/conseils/${a.slug}`}
-                    className="group block border-t border-[var(--color-brand-blue)] pt-6"
+                  {/* image placeholder */}
+                  <div
+                    className="w-full overflow-hidden relative"
+                    style={{
+                      aspectRatio: '4/3',
+                      background: isFirst
+                        ? 'rgba(255,255,255,0.05)'
+                        : bg,
+                    }}
                   >
-                    <div className="flex items-center gap-3 text-[11px] font-[family-name:var(--font-plex-mono)] uppercase tracking-[0.2em]">
+                    {isFirst && (
+                      <div
+                        className="absolute inset-4 border border-[rgba(255,255,255,0.15)]"
+                        style={{ background: bg }}
+                      />
+                    )}
+                    {/* subtle geometric element */}
+                    <div
+                      className="absolute bottom-0 right-0 opacity-20"
+                      style={{
+                        width: '60%',
+                        height: '60%',
+                        background: 'radial-gradient(circle, rgba(255,255,255,0.3) 0%, transparent 70%)',
+                      }}
+                    />
+                  </div>
+
+                  {/* card body */}
+                  <div className={`p-5 ${isFirst ? 'pb-7' : ''}`}>
+                    <div className="flex items-center gap-2 font-[family-name:var(--font-plex-mono)] text-[10px] uppercase tracking-[0.2em] mb-3">
                       <span className="text-[var(--color-brand-red)]">{a.categorie}</span>
-                      <span className="h-[1px] w-4 bg-[var(--color-border)]" />
-                      <time dateTime={a.dateIso} className="text-[var(--color-ink-muted)]">
-                        {a.date}
-                      </time>
-                      <span className="h-[1px] w-4 bg-[var(--color-border)]" />
-                      <span className="text-[var(--color-ink-muted)]">{a.tempsLecture}</span>
+                      <span className={`${isFirst ? 'text-[rgba(255,255,255,0.3)]' : 'text-[var(--color-border)]'}`}>|</span>
+                      <span className={isFirst ? 'text-[rgba(255,255,255,0.5)]' : 'text-[var(--color-ink-muted)]'}>{a.date}</span>
                     </div>
-                    <h2 className="mt-4 font-[family-name:var(--font-space-grotesk)] text-2xl lg:text-3xl font-medium text-[var(--color-brand-blue)] leading-snug">
+
+                    <h2
+                      className={`font-[family-name:var(--font-space-grotesk)] font-bold uppercase text-base leading-tight tracking-tight line-clamp-3 group-hover:opacity-80 transition-opacity ${
+                        isFirst ? 'text-[var(--color-paper)]' : 'text-[var(--color-ink)]'
+                      }`}
+                    >
                       {a.titre}
                     </h2>
-                    <p className="mt-4 text-[15px] leading-relaxed text-[var(--color-ink-muted)]">{a.extrait}</p>
-                    <span className="mt-5 inline-flex items-center gap-2 text-xs font-medium text-[var(--color-brand-red)] group-hover:gap-3 transition-all">
-                      Lire l’article
-                      <ArrowUpRight className="h-3.5 w-3.5" />
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-      </section>
+
+                    <p
+                      className={`mt-2 text-sm leading-snug line-clamp-2 ${
+                        isFirst ? 'text-[rgba(255,255,255,0.55)]' : 'text-[var(--color-ink-muted)]'
+                      }`}
+                    >
+                      {a.extrait}
+                    </p>
+
+                    {isFirst && (
+                      <span className="mt-4 inline-flex items-center gap-1.5 font-[family-name:var(--font-plex-mono)] text-[10px] uppercase tracking-[0.18em] text-[var(--color-brand-red)] group-hover:gap-2.5 transition-all">
+                        Lire <ArrowUpRight className="h-3 w-3" />
+                      </span>
+                    )}
+                  </div>
+                </Link>
+              </li>
+            )
+          })}
+        </ul>
+      )}
     </div>
   )
 }
