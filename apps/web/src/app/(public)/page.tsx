@@ -9,6 +9,7 @@ import { BuildingExplorer } from '@/components/architectural/BuildingExplorer'
 import { UppercaseDisplay } from '@/components/architectural/UppercaseDisplay'
 import { CornerMarkers } from '@/components/architectural/CornerMarkers'
 import { HeroBuildingInked } from '@/components/architectural/HeroBuildingInked'
+import { InkReveal } from '@/components/architectural/InkReveal'
 import { PartnersStrip } from '@/components/architectural/PartnersStrip'
 import { AnimatedButton } from '@/components/architectural/AnimatedButton'
 import { JsonLd, organization, webSite } from '@/lib/jsonld'
@@ -134,6 +135,16 @@ export default function HomePage() {
     <div className="bg-[var(--color-paper)]">
       <JsonLd data={organization()} />
       <JsonLd data={webSite()} />
+      <section aria-label="Illustration du bâtiment" className="w-full border-b border-[var(--color-border)]">
+        <InkReveal
+          srcSketch="/architectural/chateau-sketch.jpg"
+          srcInked="/architectural/chateau-inked.jpg"
+          altSketch="Château — croquis architectural au trait"
+          altInked="Château — illustration architecturale encrée"
+          aspect="aspect-[21/9]"
+          priority
+        />
+      </section>
       <Hero />
       <PartnersStrip />
       <Reassurance />

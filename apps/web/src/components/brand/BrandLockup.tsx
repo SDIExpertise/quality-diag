@@ -3,6 +3,7 @@ import { QualityDiagLogo } from './QualityDiagLogo'
 type Props = {
   variant?: 'ink' | 'paper'
   size?: 'sm' | 'md' | 'lg'
+  stacked?: boolean
   className?: string
 }
 
