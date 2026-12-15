@@ -6,6 +6,8 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 
 import java.math.BigDecimal;
+import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 public interface InvoiceRepository extends JpaRepository<Invoice, UUID> {
@@ -16,4 +18,6 @@ public interface InvoiceRepository extends JpaRepository<Invoice, UUID> {
 
     @Query("SELECT COALESCE(SUM(i.total - i.paidAmount), 0) FROM Invoice i WHERE i.status IN ('SENT', 'PARTIAL', 'OVERDUE')")
     BigDecimal sumUnpaid();
+
+    Optional<Invoice> findFirstByInterventionId(UUID interventionId);
 }

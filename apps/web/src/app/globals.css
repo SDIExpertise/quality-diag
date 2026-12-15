@@ -91,6 +91,13 @@
     *, *::before, *::after {
       cursor: none !important;
     }
+    /* Pages fonctionnelles sans curseur custom (espace dossier) */
+    .qd-cursor-default *, .qd-cursor-default *::before, .qd-cursor-default *::after {
+      cursor: auto !important;
+    }
+    .qd-cursor-default a, .qd-cursor-default button {
+      cursor: pointer !important;
+    }
   }
 
   h1, h2, h3, h4, h5, h6 {
