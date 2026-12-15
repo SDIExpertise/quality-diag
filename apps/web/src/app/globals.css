@@ -83,6 +83,14 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     line-height: 1.55;
+    cursor: none;
+  }
+
+  /* Cache le curseur OS partout pour laisser place au curseur custom */
+  @media (pointer: fine) {
+    *, *::before, *::after {
+      cursor: none !important;
+    }
   }
 
   h1, h2, h3, h4, h5, h6 {

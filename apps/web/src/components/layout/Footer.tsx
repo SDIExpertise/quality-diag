@@ -96,19 +96,33 @@ export function Footer() {
             <p className="font-[family-name:var(--font-plex-mono)] text-[10px] uppercase tracking-[0.14em] text-[rgba(243,241,236,0.6)]">
               © {year} QUALITY&apos;DIAG — TOUS DROITS RÉSERVÉS
             </p>
-            <nav className="flex flex-wrap gap-5">
+            <nav className="flex flex-wrap gap-1">
               {legalCol.map((item) => (
                 <Link
                   key={item.href}
                   href={item.href}
-                  className="font-[family-name:var(--font-plex-mono)] text-[10px] uppercase tracking-[0.14em] text-[rgba(243,241,236,0.6)] hover:text-white transition-colors"
+                  className="font-[family-name:var(--font-plex-mono)] text-[10px] uppercase tracking-[0.14em] text-[rgba(243,241,236,0.6)] hover:text-white hover:bg-white/10 transition-colors px-3 py-1.5"
                 >
                   {item.name}
                 </Link>
               ))}
-              <CookieResetLink className="font-[family-name:var(--font-plex-mono)] text-[10px] uppercase tracking-[0.14em] text-[rgba(243,241,236,0.6)] hover:text-white transition-colors" />
+              <CookieResetLink className="font-[family-name:var(--font-plex-mono)] text-[10px] uppercase tracking-[0.14em] text-[rgba(243,241,236,0.6)] hover:text-white hover:bg-white/10 transition-colors px-3 py-1.5" />
             </nav>
           </div>
+        </div>
+
+        {/* Grand texte marque — façon Heron AI */}
+        <div className="overflow-hidden border-t border-white/[0.06] pt-10 pb-2">
+          <p
+            aria-hidden
+            className="select-none font-[family-name:var(--font-space-grotesk)] font-bold leading-[0.85] tracking-[-0.04em] uppercase whitespace-nowrap text-transparent px-6 lg:px-10"
+            style={{
+              fontSize: 'clamp(5rem, 16vw, 18rem)',
+              WebkitTextStroke: '1px rgba(243,241,236,0.15)',
+            }}
+          >
+            Quality&apos;Diag
+          </p>
         </div>
       </footer>
     </>
