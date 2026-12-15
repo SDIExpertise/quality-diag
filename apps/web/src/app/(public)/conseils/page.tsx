@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
+import Image from 'next/image'
 import { ArrowUpRight, ChevronRight } from 'lucide-react'
 import { conseils, categoriesConseils, type CategorieConseil } from '@/data/conseils'
 
@@ -105,31 +106,40 @@ export default function ConseilsPage() {
                     </>
                   )}
 
-                  {/* image placeholder */}
+                  {/* image */}
                   <div
                     className="w-full overflow-hidden relative"
-                    style={{
-                      aspectRatio: '4/3',
-                      background: isFirst
-                        ? 'rgba(255,255,255,0.05)'
-                        : bg,
-                    }}
+                    style={{ aspectRatio: '4/3' }}
                   >
-                    {isFirst && (
-                      <div
-                        className="absolute inset-4 border border-[rgba(255,255,255,0.15)]"
-                        style={{ background: bg }}
+                    {a.image ? (
+                      <Image
+                        src={a.image}
+                        alt={a.titre}
+                        fill
+                        className="object-cover group-hover:scale-105 transition-transform duration-500"
+                        sizes="(max-width: 768px) 100vw, 25vw"
                       />
+                    ) : (
+                      <div
+                        className="w-full h-full"
+                        style={{ background: isFirst ? 'rgba(255,255,255,0.05)' : bg }}
+                      >
+                        {isFirst && (
+                          <div
+                            className="absolute inset-4 border border-[rgba(255,255,255,0.15)]"
+                            style={{ background: bg }}
+                          />
+                        )}
+                        <div
+                          className="absolute bottom-0 right-0 opacity-20"
+                          style={{
+                            width: '60%',
+                            height: '60%',
+                            background: 'radial-gradient(circle, rgba(255,255,255,0.3) 0%, transparent 70%)',
+                          }}
+                        />
+                      </div>
                     )}
-                    {/* subtle geometric element */}
-                    <div
-                      className="absolute bottom-0 right-0 opacity-20"
-                      style={{
-                        width: '60%',
-                        height: '60%',
-                        background: 'radial-gradient(circle, rgba(255,255,255,0.3) 0%, transparent 70%)',
-                      }}
-                    />
                   </div>
 
                   {/* card body */}
