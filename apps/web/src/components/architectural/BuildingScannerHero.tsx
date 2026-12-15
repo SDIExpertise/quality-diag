@@ -13,17 +13,18 @@ interface Hotspot {
   x: number; // % from left
   y: number; // % from top
   code: string;
+  color: string;
 }
 
 const HOTSPOTS: Hotspot[] = [
-  { id: "amiante",        label: "Amiante",       slug: "amiante",           x: 46, y: 14, code: "REG · 03" },
-  { id: "audit",          label: "Audit énerg.",   slug: "audit-energetique", x: 61, y: 30, code: "REG · 02" },
-  { id: "dpe",            label: "DPE",            slug: "dpe",               x: 72, y: 44, code: "REG · 01" },
-  { id: "electricite",    label: "Électricité",    slug: "electricite",       x: 69, y: 60, code: "REG · 05" },
-  { id: "plomb",          label: "Plomb CREP",     slug: "plomb",             x: 51, y: 64, code: "REG · 04" },
-  { id: "gaz",            label: "Gaz",            slug: "gaz",               x: 33, y: 68, code: "REG · 06" },
-  { id: "termites",       label: "Termites",       slug: "termites",          x: 56, y: 84, code: "REG · 07" },
-  { id: "assainissement", label: "Assainissement", slug: "assainissement",    x: 24, y: 82, code: "REG · 12" },
+  { id: "amiante",        label: "Amiante",       slug: "amiante",           x: 48, y: 18, code: "REG · 03", color: "#e55c5c" },
+  { id: "audit",          label: "Audit énerg.",   slug: "audit-energetique", x: 68, y: 28, code: "REG · 02", color: "#f59e0b" },
+  { id: "dpe",            label: "DPE",            slug: "dpe",               x: 78, y: 44, code: "REG · 01", color: "#34d399" },
+  { id: "electricite",    label: "Électricité",    slug: "electricite",       x: 72, y: 60, code: "REG · 05", color: "#60a5fa" },
+  { id: "plomb",          label: "Plomb CREP",     slug: "plomb",             x: 54, y: 66, code: "REG · 04", color: "#a78bfa" },
+  { id: "gaz",            label: "Gaz",            slug: "gaz",               x: 36, y: 70, code: "REG · 06", color: "#fb923c" },
+  { id: "termites",       label: "Termites",       slug: "termites",          x: 58, y: 84, code: "REG · 07", color: "#f472b6" },
+  { id: "assainissement", label: "Assainissement", slug: "assainissement",    x: 26, y: 80, code: "REG · 12", color: "#2dd4bf" },
 ];
 
 /* ─── HotspotMarker subcomponent ───────────────────────────────────────────── */
@@ -37,23 +38,41 @@ function HotspotMarker({
   active: boolean;
   onToggle: (id: string) => void;
 }) {
+  const tooltipLeft = hotspot.x > 65;
+
   return (
     <div
       className="absolute"
       style={{ left: `${hotspot.x}%`, top: `${hotspot.y}%`, transform: "translate(-50%, -50%)" }}
     >
-      {/* Pulsing ring */}
+      {/* Outer glow halo – large, slow fade */}
       <span
-        className="absolute inset-0 rounded-full"
+        className="absolute rounded-full pointer-events-none"
         style={{
-          width: 24,
-          height: 24,
+          width: 48,
+          height: 48,
           top: "50%",
           left: "50%",
           transform: "translate(-50%, -50%)",
-          background: "var(--color-brand-red)",
-          opacity: 0.35,
-          animation: "qd-hotspot-pulse 1.8s ease-out infinite",
+          background: hotspot.color,
+          opacity: 0,
+          filter: `blur(10px)`,
+          animation: "qd-halo-glow 2.4s ease-in-out infinite",
+        }}
+        aria-hidden
+      />
+      {/* Mid pulse ring */}
+      <span
+        className="absolute rounded-full pointer-events-none"
+        style={{
+          width: 28,
+          height: 28,
+          top: "50%",
+          left: "50%",
+          transform: "translate(-50%, -50%)",
+          border: `1.5px solid ${hotspot.color}`,
+          opacity: 0,
+          animation: "qd-halo-ring 2.4s ease-out infinite",
         }}
         aria-hidden
       />
@@ -62,12 +81,13 @@ function HotspotMarker({
       <button
         type="button"
         onClick={() => onToggle(hotspot.id)}
-        className="relative z-10 flex items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand-red)]"
+        className="relative z-10 flex items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 transition-transform hover:scale-125"
         style={{
-          width: 12,
-          height: 12,
-          background: "var(--color-brand-red)",
-          boxShadow: "0 0 0 2px rgba(255,255,255,0.7)",
+          width: 10,
+          height: 10,
+          background: hotspot.color,
+          boxShadow: `0 0 0 2px rgba(0,0,0,0.6), 0 0 12px 2px ${hotspot.color}80`,
+          focusRingColor: hotspot.color,
         }}
         aria-label={`Diagnostic ${hotspot.label}`}
         aria-expanded={active}
@@ -77,15 +97,19 @@ function HotspotMarker({
       {active && (
         <Link
           href={`/diagnostics/${hotspot.slug}`}
-          className="absolute z-20 flex flex-col gap-0.5 no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+          className="absolute z-20 flex flex-col gap-0.5 no-underline focus-visible:outline-none"
           style={{
-            left: 20,
+            ...(tooltipLeft
+              ? { right: 20, left: "auto" }
+              : { left: 20 }),
             top: "50%",
             transform: "translateY(-50%)",
-            background: "var(--color-brand-red)",
-            padding: "6px 10px",
-            minWidth: 110,
+            background: "rgba(10,14,20,0.92)",
+            border: `1px solid ${hotspot.color}60`,
+            padding: "7px 12px",
+            minWidth: 120,
             whiteSpace: "nowrap",
+            boxShadow: `0 0 20px ${hotspot.color}30`,
           }}
           onClick={(e) => e.stopPropagation()}
         >
@@ -95,7 +119,7 @@ function HotspotMarker({
               fontSize: 9,
               textTransform: "uppercase",
               letterSpacing: "0.18em",
-              color: "rgba(255,255,255,0.75)",
+              color: hotspot.color,
             }}
           >
             {hotspot.code}
@@ -110,13 +134,25 @@ function HotspotMarker({
           >
             {hotspot.label}
           </span>
+          <span
+            style={{
+              fontFamily: "var(--font-plex-mono)",
+              fontSize: 9,
+              textTransform: "uppercase",
+              letterSpacing: "0.12em",
+              color: "rgba(255,255,255,0.4)",
+              marginTop: 2,
+            }}
+          >
+            Voir le diagnostic →
+          </span>
         </Link>
       )}
     </div>
   );
 }
 
-/* ─── Blueprint SVG grid ───────────────────────────────────────────────────── */
+/* ─── Blueprint SVG grid overlay ───────────────────────────────────────────── */
 
 function BlueprintGrid() {
   return (
@@ -130,9 +166,9 @@ function BlueprintGrid() {
           <path
             d="M 20 0 L 0 0 0 20"
             fill="none"
-            stroke="var(--color-brand-blue)"
-            strokeWidth="0.5"
-            strokeOpacity="0.06"
+            stroke="#ffffff"
+            strokeWidth="0.3"
+            strokeOpacity="0.03"
           />
         </pattern>
         <pattern id="bp-grid-large" width="100" height="100" patternUnits="userSpaceOnUse">
@@ -140,9 +176,9 @@ function BlueprintGrid() {
           <path
             d="M 100 0 L 0 0 0 100"
             fill="none"
-            stroke="var(--color-brand-blue)"
-            strokeWidth="1"
-            strokeOpacity="0.09"
+            stroke="#ffffff"
+            strokeWidth="0.6"
+            strokeOpacity="0.05"
           />
         </pattern>
       </defs>
@@ -153,35 +189,8 @@ function BlueprintGrid() {
 
 /* ─── BuildingScannerHero ──────────────────────────────────────────────────── */
 
-interface DragState {
-  startX: number;
-  startY: number;
-  currentX: number;
-  currentY: number;
-}
-
 export function BuildingScannerHero() {
-  const containerRef = useRef<HTMLDivElement>(null);
-
-  const [drag, setDrag] = useState<DragState | null>(null);
-  const [revealed, setRevealed] = useState(false);
-  const [coord, setCoord] = useState({ x: 0, y: 0 });
   const [activeId, setActiveId] = useState<string | null>(null);
-  const [isMobile, setIsMobile] = useState(false);
-
-  /* Detect mobile on mount */
-  useEffect(() => {
-    const mq = window.matchMedia("(max-width: 1023px)");
-    setIsMobile(mq.matches);
-    // On mobile reveal hotspots immediately
-    if (mq.matches) setRevealed(true);
-    const handler = (e: MediaQueryListEvent) => {
-      setIsMobile(e.matches);
-      if (e.matches) setRevealed(true);
-    };
-    mq.addEventListener("change", handler);
-    return () => mq.removeEventListener("change", handler);
-  }, []);
 
   /* Close active tooltip when clicking outside */
   useEffect(() => {
@@ -191,120 +200,36 @@ export function BuildingScannerHero() {
     return () => document.removeEventListener("pointerdown", handler);
   }, [activeId]);
 
-  /* ── Pointer event helpers ─────────────────────────────────────────────── */
-
-  const getRelativeCoords = useCallback((clientX: number, clientY: number) => {
-    if (!containerRef.current) return { x: 0, y: 0 };
-    const rect = containerRef.current.getBoundingClientRect();
-    return {
-      x: Math.round(clientX - rect.left),
-      y: Math.round(clientY - rect.top),
-    };
+  const handleHotspotToggle = useCallback((id: string) => {
+    setActiveId((prev) => (prev === id ? null : id));
   }, []);
-
-  const onPointerDown = useCallback(
-    (e: React.PointerEvent<HTMLDivElement>) => {
-      if (isMobile) return;
-      // Don't start drag when clicking hotspot buttons
-      if ((e.target as HTMLElement).closest("button, a")) return;
-      e.currentTarget.setPointerCapture(e.pointerId);
-      const { x, y } = getRelativeCoords(e.clientX, e.clientY);
-      setDrag({ startX: x, startY: y, currentX: x, currentY: y });
-      setCoord({ x, y });
-      setActiveId(null);
-    },
-    [isMobile, getRelativeCoords]
-  );
-
-  const onPointerMove = useCallback(
-    (e: React.PointerEvent<HTMLDivElement>) => {
-      if (!drag) return;
-      const { x, y } = getRelativeCoords(e.clientX, e.clientY);
-      setCoord({ x, y });
-      setDrag((prev) =>
-        prev ? { ...prev, currentX: x, currentY: y } : null
-      );
-    },
-    [drag, getRelativeCoords]
-  );
-
-  const onPointerUp = useCallback(() => {
-    if (!drag) return;
-    const dx = Math.abs(drag.currentX - drag.startX);
-    const dy = Math.abs(drag.currentY - drag.startY);
-    if (dx > 20 || dy > 20) {
-      setRevealed(true);
-    }
-    setDrag(null);
-  }, [drag]);
-
-  const onPointerLeave = useCallback(() => {
-    if (drag) {
-      const dx = Math.abs(drag.currentX - drag.startX);
-      const dy = Math.abs(drag.currentY - drag.startY);
-      if (dx > 20 || dy > 20) setRevealed(true);
-      setDrag(null);
-    }
-  }, [drag]);
-
-  const handleHotspotToggle = useCallback(
-    (id: string) => {
-      setActiveId((prev) => (prev === id ? null : id));
-    },
-    []
-  );
-
-  /* ── Compute selection rect ─────────────────────────────────────────────── */
-
-  const selectionRect = drag
-    ? {
-        left: Math.min(drag.startX, drag.currentX),
-        top: Math.min(drag.startY, drag.currentY),
-        width: Math.abs(drag.currentX - drag.startX),
-        height: Math.abs(drag.currentY - drag.startY),
-      }
-    : null;
-
-  const dragDistance = drag
-    ? Math.abs(drag.currentX - drag.startX) + Math.abs(drag.currentY - drag.startY)
-    : 0;
 
   return (
     <>
-      {/* Keyframe injection */}
       <style>{`
-        @keyframes qd-hotspot-pulse {
-          0%   { transform: translate(-50%, -50%) scale(1); opacity: 0.5; }
-          100% { transform: translate(-50%, -50%) scale(2.4); opacity: 0; }
+        @keyframes qd-halo-glow {
+          0%   { opacity: 0; transform: translate(-50%, -50%) scale(0.6); }
+          50%  { opacity: 0.55; transform: translate(-50%, -50%) scale(1); }
+          100% { opacity: 0; transform: translate(-50%, -50%) scale(1.4); }
+        }
+        @keyframes qd-halo-ring {
+          0%   { opacity: 0.9; transform: translate(-50%, -50%) scale(0.4); }
+          100% { opacity: 0; transform: translate(-50%, -50%) scale(2.2); }
         }
         @keyframes qd-hotspot-appear {
-          from { opacity: 0; transform: translate(-50%, -50%) scale(0.5); }
+          from { opacity: 0; transform: translate(-50%, -50%) scale(0.4); }
           to   { opacity: 1; transform: translate(-50%, -50%) scale(1); }
         }
       `}</style>
 
       <div
-        ref={containerRef}
-        className={`relative w-full overflow-hidden select-none ${
-          isMobile ? "aspect-[4/3]" : "aspect-[21/9]"
-        } ${!isMobile ? "cursor-crosshair" : ""}`}
-        onPointerDown={onPointerDown}
-        onPointerMove={onPointerMove}
-        onPointerUp={onPointerUp}
-        onPointerLeave={onPointerLeave}
-        aria-label="Carte interactive du bâtiment — cliquez et glissez pour scanner"
+        className="relative w-full overflow-hidden select-none aspect-[4/3] lg:aspect-[21/9]"
+        aria-label="Carte interactive du bâtiment — cliquez sur un point pour accéder au diagnostic"
       >
-        {/* Blueprint grid background */}
-        <BlueprintGrid />
-
-        {/* Building image */}
+        {/* Dark blueprint image */}
         <Image
-          src={
-            isMobile
-              ? "/architectural/hero-maison-inked.mobile.webp"
-              : "/architectural/hero-maison-inked.webp"
-          }
-          alt="Maison — illustration architecturale Quality'Diag"
+          src="/architectural/hero-blueprint-dark.jpg"
+          alt="Plan architectural du bâtiment — Quality'Diag"
           fill
           priority
           sizes="100vw"
@@ -312,101 +237,28 @@ export function BuildingScannerHero() {
           draggable={false}
         />
 
-        {/* Selection rectangle during drag */}
-        {selectionRect && selectionRect.width > 4 && selectionRect.height > 4 && (
-          <div
-            className="absolute pointer-events-none"
-            style={{
-              left: selectionRect.left,
-              top: selectionRect.top,
-              width: selectionRect.width,
-              height: selectionRect.height,
-              background: "rgba(198,83,88,0.22)",
-              border: "1.5px solid var(--color-brand-red)",
-            }}
-            aria-hidden
-          >
-            {/* Corner crosses */}
-            {(
-              [
-                { top: -5, left: -5 },
-                { top: -5, right: -5 },
-                { bottom: -5, left: -5 },
-                { bottom: -5, right: -5 },
-              ] as React.CSSProperties[]
-            ).map((style, i) => (
-              <span
-                key={i}
-                className="absolute"
-                style={{
-                  ...style,
-                  width: 10,
-                  height: 10,
-                  background: `
-                    linear-gradient(var(--color-brand-red), var(--color-brand-red)) center/1.5px 100% no-repeat,
-                    linear-gradient(var(--color-brand-red), var(--color-brand-red)) center/100% 1.5px no-repeat
-                  `,
-                }}
-                aria-hidden
-              />
-            ))}
-          </div>
-        )}
+        {/* Subtle dark vignette to give depth */}
+        <div
+          className="absolute inset-0 pointer-events-none"
+          style={{
+            background:
+              "radial-gradient(ellipse 85% 85% at 50% 45%, transparent 40%, rgba(0,0,0,0.55) 100%)",
+          }}
+          aria-hidden
+        />
 
-        {/* Coordinate readout near cursor */}
-        {drag && dragDistance > 8 && (
-          <div
-            className="absolute pointer-events-none z-30"
-            style={{
-              left: coord.x + 14,
-              top: coord.y + 14,
-              fontFamily: "var(--font-plex-mono)",
-              fontSize: 11,
-              color: "var(--color-brand-red)",
-              textTransform: "uppercase",
-              letterSpacing: "0.1em",
-              background: "rgba(243,241,236,0.88)",
-              padding: "3px 7px",
-              border: "1px solid var(--color-brand-red)",
-              lineHeight: 1.4,
-            }}
-            aria-hidden
-          >
-            X:{String(coord.x).padStart(3, "0")}px Y:{String(coord.y).padStart(3, "0")}px
-          </div>
-        )}
+        {/* Blueprint grid overlay */}
+        <BlueprintGrid />
 
-        {/* Hotspot markers — appear after first drag or on mobile */}
-        {revealed &&
-          HOTSPOTS.map((h) => (
-            <HotspotMarker
-              key={h.id}
-              hotspot={h}
-              active={activeId === h.id}
-              onToggle={handleHotspotToggle}
-            />
-          ))}
-
-        {/* Hint text — hidden on mobile (hotspots always visible) */}
-        {!isMobile && !revealed && !drag && (
-          <p
-            className="absolute bottom-4 left-1/2 -translate-x-1/2 pointer-events-none"
-            style={{
-              fontFamily: "var(--font-plex-mono)",
-              fontSize: 11,
-              textTransform: "uppercase",
-              letterSpacing: "0.14em",
-              color: "var(--color-brand-red)",
-              opacity: 0.8,
-              background: "rgba(243,241,236,0.82)",
-              padding: "5px 12px",
-              border: "1px solid rgba(198,83,88,0.3)",
-            }}
-            aria-hidden
-          >
-            ← Cliquez et glissez pour scanner le bâtiment →
-          </p>
-        )}
+        {/* Hotspot markers — always visible */}
+        {HOTSPOTS.map((h) => (
+          <HotspotMarker
+            key={h.id}
+            hotspot={h}
+            active={activeId === h.id}
+            onToggle={handleHotspotToggle}
+          />
+        ))}
 
         {/* Technical corner labels */}
         <div
@@ -416,7 +268,7 @@ export function BuildingScannerHero() {
             fontSize: 9,
             textTransform: "uppercase",
             letterSpacing: "0.18em",
-            color: "rgba(36,73,106,0.55)",
+            color: "rgba(255,255,255,0.3)",
           }}
           aria-hidden
         >
@@ -429,7 +281,7 @@ export function BuildingScannerHero() {
             fontSize: 9,
             textTransform: "uppercase",
             letterSpacing: "0.18em",
-            color: "rgba(36,73,106,0.55)",
+            color: "rgba(255,255,255,0.3)",
           }}
           aria-hidden
         >

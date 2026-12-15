@@ -51,8 +51,8 @@ export function Header() {
     >
       <div className="qd-container flex items-stretch justify-between">
         {/* Logo lockup */}
-        <Link href="/" className="flex items-center shrink-0 py-3 pr-6" aria-label="Quality'Diag — Accueil">
-          <BrandLockup size="xl" />
+        <Link href="/" className="flex items-center shrink-0 py-2 pr-6" aria-label="Quality'Diag — Accueil">
+          <BrandLockup size="xl" className="!text-[64px]" />
         </Link>
 
         {/* Desktop nav cell-based */}
