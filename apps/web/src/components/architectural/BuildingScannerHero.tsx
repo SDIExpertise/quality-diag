@@ -87,7 +87,6 @@ function HotspotMarker({
           height: 10,
           background: hotspot.color,
           boxShadow: `0 0 0 2px rgba(0,0,0,0.6), 0 0 12px 2px ${hotspot.color}80`,
-          focusRingColor: hotspot.color,
         }}
         aria-label={`Diagnostic ${hotspot.label}`}
         aria-expanded={active}
