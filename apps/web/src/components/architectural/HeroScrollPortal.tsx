@@ -25,27 +25,27 @@ const reviews = [
 ]
 
 const clients = [
-  { name: 'ORPI', logo: '/images/partners/orpi.jpg' },
-  { name: 'Foncia', logo: '/images/partners/foncia.jpg' },
-  { name: 'Laforêt', logo: '/images/partners/la-foret.jpg' },
-  { name: 'IAD', logo: '/images/partners/iad.jpg' },
-  { name: 'Keller Williams', logo: '/images/partners/keller-williams.jpg' },
-  { name: 'Efficity', logo: '/images/partners/efficity.jpg' },
-  { name: 'eXp France', logo: '/images/partners/exp-france.jpg' },
-  { name: 'Esset', logo: '/images/partners/esset.jpg' },
-  { name: '3F', logo: '/images/partners/3f.jpg' },
-  { name: 'Sergic', logo: '/images/partners/sergic.jpg' },
-  { name: 'Inli', logo: '/images/partners/inli.jpg' },
-  { name: 'AFR Immo', logo: '/images/partners/afr-immo.jpg' },
-  { name: 'De Vallière', logo: '/images/partners/de-valliere.jpg' },
-  { name: 'Figa', logo: '/images/partners/figa.jpg' },
-  { name: 'Gennevilliers Habitat', logo: '/images/partners/gennevilliers-habitat.jpg' },
-  { name: 'La Résidence', logo: '/images/partners/la-residence.jpg' },
-  { name: 'Louer & Gérer', logo: '/images/partners/louer-et-gerer.jpg' },
-  { name: 'Plaza', logo: '/images/partners/plaza.jpg' },
-  { name: 'Toit & Joie', logo: '/images/partners/toit-et-joie.jpg' },
-  { name: 'Upside Capital', logo: '/images/partners/upside-capital.jpg' },
-  { name: 'Valdevy', logo: '/images/partners/valdevy.jpg' },
+  { name: 'ORPI',                logo: '/images/partners/orpi.jpg',                   h: 30 },
+  { name: 'Foncia',              logo: '/images/partners/foncia.jpg',                  h: 28 },
+  { name: 'Laforêt',             logo: '/images/partners/la-foret.jpg',                h: 30 },
+  { name: 'IAD',                 logo: '/images/partners/iad.jpg',                     h: 40 },
+  { name: 'Keller Williams',     logo: '/images/partners/keller-williams.jpg',         h: 32 },
+  { name: 'Efficity',            logo: '/images/partners/efficity.jpg',                h: 32 },
+  { name: 'eXp France',          logo: '/images/partners/exp-france.jpg',              h: 34 },
+  { name: 'Esset',               logo: '/images/partners/esset.jpg',                   h: 40 },
+  { name: '3F',                  logo: '/images/partners/3f.jpg',                      h: 34 },
+  { name: 'Sergic',              logo: '/images/partners/sergic.jpg',                  h: 28 },
+  { name: 'Inli',                logo: '/images/partners/inli.jpg',                    h: 30 },
+  { name: 'AFR Immo',            logo: '/images/partners/afr-immo.jpg',                h: 30 },
+  { name: 'De Vallière',         logo: '/images/partners/de-valliere.jpg',             h: 28 },
+  { name: 'Figa',                logo: '/images/partners/figa.jpg',                    h: 30 },
+  { name: 'Gennevilliers Habitat', logo: '/images/partners/gennevilliers-habitat.jpg', h: 36 },
+  { name: 'La Résidence',        logo: '/images/partners/la-residence.jpg',            h: 28 },
+  { name: 'Louer & Gérer',       logo: '/images/partners/louer-et-gerer.jpg',          h: 30 },
+  { name: 'Plaza',               logo: '/images/partners/plaza.jpg',                   h: 28 },
+  { name: 'Toit & Joie',         logo: '/images/partners/toit-et-joie.jpg',            h: 30 },
+  { name: 'Upside Capital',      logo: '/images/partners/upside-capital.jpg',          h: 28 },
+  { name: 'Valdevy',             logo: '/images/partners/valdevy.jpg',                 h: 28 },
 ]
 
 const BANDEAU_H = 88
@@ -305,20 +305,33 @@ export function HeroScrollPortal() {
               animation: qd-marquee 32s linear infinite;
             }
             .qd-marquee-track:hover { animation-play-state: paused; }
+            .qd-partner-cell .qd-partner-logo {
+              filter: grayscale(100%) contrast(1.2);
+              opacity: 0.72;
+              mix-blend-mode: multiply;
+              transition: filter 280ms ease, opacity 280ms ease;
+            }
+            .qd-partner-cell:hover .qd-partner-logo {
+              filter: grayscale(0%);
+              opacity: 1;
+            }
           `}</style>
           <div className="qd-marquee-track h-full">
             {[...clients, ...clients].map((client, i) => (
               <div
                 key={i}
-                className="flex items-center justify-center px-8 h-full"
-                style={{ width: '160px', borderRight: '1px dashed #1A1A1A' }}
+                className="qd-partner-cell flex items-center justify-center px-6 h-full"
+                style={{ width: '148px', borderRight: '1px dashed #1A1A1A' }}
               >
-                <div className="relative opacity-50 grayscale transition-all duration-300 hover:opacity-80 hover:grayscale-0" style={{ width: '100px', height: '32px', mixBlendMode: 'multiply' }}>
+                <div
+                  className="qd-partner-logo relative"
+                  style={{ width: '108px', height: `${client.h}px` }}
+                >
                   <Image
                     src={client.logo}
                     alt={client.name}
                     fill
-                    sizes="100px"
+                    sizes="108px"
                     className="object-contain"
                     draggable={false}
                   />
