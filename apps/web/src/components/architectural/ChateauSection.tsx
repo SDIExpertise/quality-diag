@@ -7,19 +7,27 @@ import { ArrowRight } from "lucide-react";
 
 const PIXEL_DELAYS: number[] = [0,15,30,45,60,75,90,20,35,50,10,25,40,55,70,5,20,35,50,65,15,30,45,60,8,22,38,54,68,12,28,44,58,72,3,18,33,48,63,78];
 
-function NavCta() {
+function ChateauCta() {
   return (
-    <Link href="/devis" className="qd-nav-cell qd-nav-cta" style={{ height: '52px', paddingLeft: '20px', paddingRight: '20px', gap: '10px' }}>
+    <Link
+      href="/devis"
+      className="qd-chateau-cta"
+      style={{ padding: '14px 24px', marginTop: '28px', gap: 0 }}
+    >
       <div className="qd-nav-pixel-grid" aria-hidden>
         {PIXEL_DELAYS.map((d, i) => (
-          <div key={i} className="qd-nav-pixel" style={{ '--nav-pixel-delay': `${d}ms` } as CSSProperties} />
+          <div key={i} className="qd-chateau-pixel" style={{ '--nav-pixel-delay': `${d}ms` } as CSSProperties} />
         ))}
       </div>
-      <span className="relative z-[1] flex items-center gap-2.5">
+      <span className="relative z-[1] flex items-center">
         <span className="qd-nav-text-wrap">
           <span className="qd-nav-text-top">Demander un devis</span>
           <span className="qd-nav-text-bot" aria-hidden>Demander un devis</span>
         </span>
+        <span
+          style={{ display: 'inline-block', width: '1px', height: '14px', backgroundColor: '#1A1A1A', margin: '0 10px', flexShrink: 0 }}
+          aria-hidden
+        />
         <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden />
       </span>
     </Link>
@@ -143,21 +151,23 @@ export function ChateauSection() {
       gsapCtx = gsap.context(() => {
         /*
          * One shared timeline — scroll drives both phases.
-         * Total duration: 1 unit → 100 % scroll progress.
+         * Section is 220 vh tall; inner grid is sticky top:0 / 100 vh.
+         * ScrollTrigger spans the full 220 vh (start "top top" → end "bottom bottom")
+         * giving 120 vh of effective scroll travel mapped to timeline progress 0→1.
          *
          * Phase 1 — text   : 0 → 0.75
          *   stagger.amount=0.5 + per-word duration=0.25 → ends at t=0.75
          *
-         * Phase 2 — illustration : 0.60 → 1.0
-         *   starts at t=0.60, lasts 0.40 units → ends at t=1.0
+         * Phase 2 — illustration : 0.45 → 1.0
+         *   starts at t=0.45, lasts 0.55 units → ends at t=1.0
          *
-         * Overlap 0.60–0.75: last two words reveal as illustration starts.
+         * Overlap 0.45–0.75: illustration reveal starts mid-cascade.
          */
         const tl = gsap.timeline({
           scrollTrigger: {
             trigger: section,
-            start: "top 85%",
-            end:   "bottom 25%",
+            start: "top top",
+            end:   "bottom bottom",
             scrub: 0.4,
           },
         });
@@ -180,11 +190,11 @@ export function ChateauSection() {
           maskProgress,
           {
             value:    1,
-            duration: 0.4,
+            duration: 0.55,
             ease:     "power2.in",
             onUpdate() { updateMask(maskProgress.value); },
           },
-          0.6, // start at 60 % of timeline
+          0.45, // start at 45 % of timeline
         );
       });
 
@@ -201,13 +211,16 @@ export function ChateauSection() {
   }, []);
 
   return (
+    /* Outer wrapper — 220 vh so the inner sticky panel has 120 vh of scroll travel */
     <section
       ref={sectionRef}
-      className="border-b border-[var(--color-border)] overflow-hidden"
+      className="border-b border-[var(--color-border)]"
+      style={{ height: '220vh' }}
     >
+      {/* Inner sticky panel — stays pinned at top:0 while outer section scrolls */}
       <div
         className="grid md:grid-cols-2 relative"
-        style={{ minHeight: "88vh" }}
+        style={{ position: 'sticky', top: 0, height: '100vh', overflow: 'hidden' }}
       >
         {/* + markers at column intersection (top & bottom of vertical divider) */}
         <span
@@ -224,7 +237,7 @@ export function ChateauSection() {
         {/* ── LEFT — 2-layer château, organic scroll-wipe ── */}
         <div
           ref={leftColRef}
-          className="relative min-h-[80vw] md:min-h-0 border-b md:border-b-0 md:border-r border-[var(--color-border)]"
+          className="relative min-h-[80vw] md:min-h-0 border-b md:border-b-0 md:border-r border-[#1A1A1A]"
         >
           {/* Hidden SVG with clipPath — updated via JS as scroll progresses */}
           <svg aria-hidden style={{ position: 'absolute', width: 0, height: 0, overflow: 'hidden' }}>
@@ -235,28 +248,34 @@ export function ChateauSection() {
             </defs>
           </svg>
 
-          {/* Layer 1 — sketch (always visible) */}
-          <Image
-            src="/architectural/chateau-sketch.jpg"
-            alt="Château — croquis architectural au trait"
-            fill
-            priority
-            sizes="(max-width: 768px) 100vw, 50vw"
-            className="object-cover mix-blend-multiply"
-            draggable={false}
-          />
-
-          {/* Layer 2 — inked (revealed by organic wavy clip-path) */}
-          <div ref={inkLayerRef} className="absolute inset-0" style={{ clipPath: 'url(#chateau-reveal-clip)' }}>
+          {/* Layer 1 — sketch (always visible), calée en bas à gauche, 84 % de hauteur */}
+          <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: '84%' }}>
             <Image
-              src="/architectural/chateau-inked.jpg"
-              alt="Château — illustration encrée avec ombres et disque rouge"
+              src="/architectural/chateau-sketch.jpg"
+              alt="Château — croquis architectural au trait"
               fill
               priority
               sizes="(max-width: 768px) 100vw, 50vw"
-              className="object-cover mix-blend-multiply"
+              className="object-contain mix-blend-multiply"
+              style={{ objectPosition: 'bottom left' }}
               draggable={false}
             />
+          </div>
+
+          {/* Layer 2 — inked (revealed by organic wavy clip-path) */}
+          <div ref={inkLayerRef} className="absolute inset-0" style={{ clipPath: 'url(#chateau-reveal-clip)' }}>
+            <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: '84%' }}>
+              <Image
+                src="/architectural/chateau-inked.jpg"
+                alt="Château — illustration encrée avec ombres et disque rouge"
+                fill
+                priority
+                sizes="(max-width: 768px) 100vw, 50vw"
+                className="object-contain mix-blend-multiply"
+                style={{ objectPosition: 'bottom left' }}
+                draggable={false}
+              />
+            </div>
           </div>
         </div>
 
@@ -265,7 +284,7 @@ export function ChateauSection() {
 
           {/* TOP — section label + GSAP word reveal + CTA */}
           <div className="flex flex-col justify-between flex-1 px-8 pt-10 pb-8 lg:px-12 lg:pt-14 lg:pb-10 gap-8">
-            <h2 className="qd-display-xl !text-[clamp(1.5rem,2.4vw,2.8rem)] uppercase">
+            <h2 className="qd-display-xl !text-[clamp(1.5rem,2.4vw,2.8rem)] uppercase" style={{ lineHeight: '1.08' }}>
               {segments.map((seg, i) => {
                 const inner = (
                   <span
@@ -286,7 +305,7 @@ export function ChateauSection() {
               })}
             </h2>
 
-            <NavCta />
+            <ChateauCta />
           </div>
 
           {/* Separator with + markers at both ends */}

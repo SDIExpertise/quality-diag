@@ -465,6 +465,41 @@
     transition-delay: var(--nav-pixel-delay, 0ms);
   }
 
+  /* Château section CTA — fond beige, pixels noirs au survol */
+  .qd-chateau-cta {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    overflow: hidden;
+    isolation: isolate;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--color-ink);
+    background-color: #F4F3EF;
+    border: 1px solid #1A1A1A;
+    transition: color 180ms var(--ease-out);
+    cursor: pointer;
+    text-decoration: none;
+  }
+  .qd-chateau-cta:hover {
+    color: var(--color-paper);
+  }
+  .qd-chateau-pixel {
+    opacity: 0;
+    background-color: #1A1A1A;
+    transition: opacity 120ms ease-out;
+  }
+  .qd-chateau-cta:hover .qd-chateau-pixel {
+    opacity: 1;
+    transition: opacity 150ms ease-out;
+    transition-delay: var(--nav-pixel-delay, 0ms);
+  }
+  .qd-chateau-cta:hover .qd-nav-text-top { transform: translateY(-100%); }
+  .qd-chateau-cta:hover .qd-nav-text-bot { transform: translateY(0); }
+
   /* Custom cursor Heron — rectangle dashed + petit carré rouge (le curseur OS reste visible) */
   .qd-cursor-wrap {
     position: fixed;
