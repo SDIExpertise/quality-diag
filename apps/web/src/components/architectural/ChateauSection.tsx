@@ -199,13 +199,7 @@ function ClientsPanel() {
         {visible.map((client, i) => (
           <div
             key={`${page}-${i}`}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              padding: '12px 8px',
-              borderRight: i < perPage - 1 ? '1px dashed #1A1A1A' : 'none',
-            }}
+            className="qd-client-cell"
           >
             <div
               style={{
@@ -220,12 +214,6 @@ function ClientsPanel() {
                 alt={client.name}
                 fill
                 sizes="80px"
-                style={{
-                  objectFit: 'contain',
-                  filter: 'grayscale(100%) contrast(1.2)',
-                  opacity: 0.72,
-                  mixBlendMode: 'multiply',
-                }}
                 draggable={false}
               />
             </div>
@@ -297,6 +285,7 @@ export function ChateauSection() {
             start: "top 85%",
             end:   "center 20%",
             scrub: 0.4,
+            invalidateOnRefresh: true,
           },
         });
 
@@ -372,7 +361,7 @@ export function ChateauSection() {
           </svg>
 
           {/* Layer 1 — sketch (always visible) */}
-          <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: '84%' }}>
+          <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: '85%' }}>
             <Image
               src="/architectural/chateau-sketch.jpg"
               alt="Château — croquis architectural au trait"
@@ -387,7 +376,7 @@ export function ChateauSection() {
 
           {/* Layer 2 — inked (revealed by organic wavy clip-path) */}
           <div ref={inkLayerRef} className="absolute inset-0" style={{ clipPath: 'url(#chateau-reveal-clip)' }}>
-            <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: '84%' }}>
+            <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: '85%' }}>
               <Image
                 src="/architectural/chateau-inked.jpg"
                 alt="Château — illustration encrée avec ombres et disque rouge"

@@ -500,6 +500,27 @@
   .qd-chateau-cta:hover .qd-nav-text-top { transform: translateY(-100%); }
   .qd-chateau-cta:hover .qd-nav-text-bot { transform: translateY(0); }
 
+  /* Château — cellule logo clients (grille droite) */
+  .qd-client-cell {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 8px;
+    border-right: 1px dashed #1A1A1A;
+  }
+  .qd-client-cell:last-child { border-right: none; }
+  .qd-client-cell img {
+    object-fit: contain;
+    filter: grayscale(100%) contrast(1.15);
+    mix-blend-mode: multiply;
+    opacity: 0.72;
+    transition: filter 280ms ease, opacity 280ms ease;
+  }
+  .qd-client-cell:hover img {
+    filter: grayscale(0%) contrast(1);
+    opacity: 1;
+  }
+
   /* Custom cursor Heron — rectangle dashed + petit carré rouge (le curseur OS reste visible) */
   .qd-cursor-wrap {
     position: fixed;
