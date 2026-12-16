@@ -313,12 +313,12 @@ export function HeroScrollPortal() {
                 className="flex items-center justify-center px-8 h-full"
                 style={{ width: '160px', borderRight: '1px dashed #1A1A1A' }}
               >
-                <div className="relative w-full h-10 opacity-40 grayscale transition-all duration-300 hover:opacity-75 hover:grayscale-0">
+                <div className="relative opacity-50 grayscale transition-all duration-300 hover:opacity-80 hover:grayscale-0" style={{ width: '100px', height: '32px', mixBlendMode: 'multiply' }}>
                   <Image
                     src={client.logo}
                     alt={client.name}
                     fill
-                    sizes="140px"
+                    sizes="100px"
                     className="object-contain"
                     draggable={false}
                   />
