@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
-import { ArrowUpRight, ChevronRight } from 'lucide-react'
+import { ChevronRight } from 'lucide-react'
 import { conseils, categoriesConseils, type CategorieConseil } from '@/data/conseils'
 
 const catGradient: Record<string, string> = {
@@ -14,7 +14,6 @@ const catGradient: Record<string, string> = {
   'Vente': 'linear-gradient(135deg, #2D5A27 0%, #3D7A36 50%, #24496A 100%)',
   'Réglementation': 'linear-gradient(135deg, #292D32 0%, #3D4349 50%, #24496A 100%)',
 }
-
 const catDefault = 'linear-gradient(135deg, #24496A 0%, #292D32 100%)'
 
 export default function ConseilsPage() {
@@ -31,7 +30,7 @@ export default function ConseilsPage() {
             aria-label="Fil d'Ariane"
             className="flex items-center gap-2 font-[family-name:var(--font-plex-mono)] text-[11px] uppercase tracking-[0.18em] text-[var(--color-ink-muted)]"
           >
-            <Link href="/" className="hover:text-[var(--color-brand-blue)]">Accueil</Link>
+            <Link href="/" className="hover:text-[var(--color-brand-blue)] transition-colors">Accueil</Link>
             <ChevronRight className="h-3 w-3" />
             <span className="text-[var(--color-brand-blue)]">Conseils & actualités</span>
           </nav>
@@ -49,9 +48,9 @@ export default function ConseilsPage() {
           </p>
         </div>
 
-        {/* ── FILTER TABS ──────────────────────────────────────────── */}
-        <div className="border-t border-[var(--color-border)]">
-          <div className="flex items-center justify-center flex-wrap gap-0">
+        {/* ── FILTER TABS ──────────────────────────────────────────────── */}
+        <div className="border-t border-[var(--color-border)] overflow-x-auto scrollbar-none">
+          <div className="flex items-stretch min-w-max mx-auto">
             {categoriesConseils.map((c) => {
               const count = c === 'Tous' ? conseils.length : conseils.filter((a) => a.categorie === c).length
               const active = cat === c
@@ -59,16 +58,32 @@ export default function ConseilsPage() {
                 <button
                   key={c}
                   onClick={() => setCat(c)}
-                  className={`px-6 py-4 font-[family-name:var(--font-plex-mono)] text-[11px] uppercase tracking-[0.2em] transition-colors border-r border-[var(--color-border)] last:border-r-0 ${
+                  className={[
+                    'relative px-7 py-4 flex items-center gap-1.5',
+                    'font-[family-name:var(--font-plex-mono)] text-[11px] uppercase tracking-[0.2em]',
+                    'border-r border-[var(--color-border)] last:border-r-0',
+                    'transition-colors duration-200',
                     active
                       ? 'text-[var(--color-brand-red)]'
-                      : 'text-[var(--color-ink-muted)] hover:text-[var(--color-ink)]'
-                  }`}
+                      : 'text-[var(--color-ink-muted)] hover:text-[var(--color-ink)]',
+                  ].join(' ')}
                 >
-                  {c}{' '}
-                  <span className={active ? 'text-[var(--color-brand-red)]' : 'text-[var(--color-ink-muted)] opacity-60'}>
+                  {c}
+                  <sup className={[
+                    'ml-0.5 text-[9px] leading-none font-[family-name:var(--font-plex-mono)]',
+                    active ? 'text-[var(--color-brand-red)]' : 'text-[var(--color-ink-muted)] opacity-60',
+                  ].join(' ')}>
                     [{count}]
-                  </span>
+                  </sup>
+                  {/* active underline */}
+                  <span
+                    aria-hidden
+                    className={[
+                      'absolute bottom-0 left-0 right-0 h-[2px] bg-[var(--color-brand-red)]',
+                      'transition-transform duration-300 origin-left',
+                      active ? 'scale-x-100' : 'scale-x-0',
+                    ].join(' ')}
+                  />
                 </button>
               )
             })}
@@ -83,58 +98,35 @@ export default function ConseilsPage() {
         </div>
       ) : (
         <ul
-          className="grid border-b border-[var(--color-border)]"
+          key={cat}
+          className="qd-grid-in grid border-b border-[var(--color-border)]"
           style={{ gridTemplateColumns: `repeat(${Math.min(list.length, 4)}, 1fr)` }}
         >
-          {list.map((a, i) => {
-            const isFirst = i === 0
+          {list.map((a) => {
             const bg = catGradient[a.categorie] ?? catDefault
-
             return (
               <li
                 key={a.slug}
-                className={`border-r border-[var(--color-border)] last:border-r-0 ${
-                  isFirst ? 'bg-[var(--color-brand-blue)]' : 'bg-[var(--color-paper)]'
-                }`}
+                className="border-r border-[var(--color-border)] last:border-r-0 bg-[var(--color-paper)]"
               >
                 <Link href={`/conseils/${a.slug}`} className="group block h-full relative">
-                  {/* corner marks — first card only */}
-                  {isFirst && (
-                    <>
-                      <span className="absolute top-3 left-3 font-[family-name:var(--font-plex-mono)] text-[var(--color-paper)] opacity-40 text-sm leading-none z-10">+</span>
-                      <span className="absolute top-3 right-3 font-[family-name:var(--font-plex-mono)] text-[var(--color-paper)] opacity-40 text-sm leading-none z-10">+</span>
-                    </>
-                  )}
 
-                  {/* image */}
-                  <div
-                    className="w-full overflow-hidden relative"
-                    style={{ aspectRatio: '4/3' }}
-                  >
+                  {/* ── image ── */}
+                  <div className="w-full overflow-hidden relative" style={{ aspectRatio: '4/3' }}>
                     {a.image ? (
                       <Image
                         src={a.image}
                         alt={a.altImage ?? `Illustration ${a.categorie} — ${a.titre}`}
                         fill
-                        className="object-cover group-hover:scale-105 transition-transform duration-500"
+                        className="object-cover transition-transform duration-500 group-hover:scale-105"
                         sizes="(max-width: 768px) 100vw, 25vw"
                       />
                     ) : (
-                      <div
-                        className="w-full h-full"
-                        style={{ background: isFirst ? 'rgba(255,255,255,0.05)' : bg }}
-                      >
-                        {isFirst && (
-                          <div
-                            className="absolute inset-4 border border-[rgba(255,255,255,0.15)]"
-                            style={{ background: bg }}
-                          />
-                        )}
+                      <div className="w-full h-full" style={{ background: bg }}>
                         <div
                           className="absolute bottom-0 right-0 opacity-20"
                           style={{
-                            width: '60%',
-                            height: '60%',
+                            width: '60%', height: '60%',
                             background: 'radial-gradient(circle, rgba(255,255,255,0.3) 0%, transparent 70%)',
                           }}
                         />
@@ -142,36 +134,38 @@ export default function ConseilsPage() {
                     )}
                   </div>
 
-                  {/* card body */}
-                  <div className={`p-5 ${isFirst ? 'pb-7' : ''}`}>
-                    <div className="flex items-center gap-2 font-[family-name:var(--font-plex-mono)] text-[10px] uppercase tracking-[0.2em] mb-3">
-                      <span className="text-[var(--color-brand-red)]">{a.categorie}</span>
-                      <span className={`${isFirst ? 'text-[rgba(255,255,255,0.3)]' : 'text-[var(--color-border)]'}`}>|</span>
-                      <span className={isFirst ? 'text-[rgba(255,255,255,0.5)]' : 'text-[var(--color-ink-muted)]'}>{a.date}</span>
+                  {/* ── card body with curtain ── */}
+                  <div className="relative overflow-hidden">
+                    {/* curtain overlay — rises from bottom on hover */}
+                    <span
+                      aria-hidden
+                      className="absolute inset-0 bg-[#1A1A1A] translate-y-full group-hover:translate-y-0 transition-transform duration-[350ms] ease-[cubic-bezier(0.16,1,0.3,1)] z-0"
+                    />
+
+                    <div className="relative z-10 p-5">
+                      {/* meta */}
+                      <div className="flex items-center gap-2 font-[family-name:var(--font-plex-mono)] text-[10px] uppercase tracking-[0.2em] mb-3">
+                        <span className="text-[var(--color-brand-red)] group-hover:text-[#F87171] transition-colors duration-200">
+                          {a.categorie}
+                        </span>
+                        <span className="text-[var(--color-border)] group-hover:text-[rgba(255,255,255,0.2)] transition-colors duration-200">|</span>
+                        <span className="text-[var(--color-ink-muted)] group-hover:text-[rgba(255,255,255,0.45)] transition-colors duration-200">
+                          {a.date}
+                        </span>
+                      </div>
+
+                      {/* title */}
+                      <h2 className="font-[family-name:var(--font-space-grotesk)] font-bold uppercase text-base leading-tight tracking-tight line-clamp-3 text-[var(--color-ink)] group-hover:text-white transition-colors duration-200">
+                        {a.titre}
+                      </h2>
+
+                      {/* excerpt */}
+                      <p className="mt-2 text-sm leading-snug line-clamp-2 text-[var(--color-ink-muted)] group-hover:text-[rgba(255,255,255,0.55)] transition-colors duration-200">
+                        {a.extrait}
+                      </p>
                     </div>
-
-                    <h2
-                      className={`font-[family-name:var(--font-space-grotesk)] font-bold uppercase text-base leading-tight tracking-tight line-clamp-3 group-hover:opacity-80 transition-opacity ${
-                        isFirst ? 'text-[var(--color-paper)]' : 'text-[var(--color-ink)]'
-                      }`}
-                    >
-                      {a.titre}
-                    </h2>
-
-                    <p
-                      className={`mt-2 text-sm leading-snug line-clamp-2 ${
-                        isFirst ? 'text-[rgba(255,255,255,0.55)]' : 'text-[var(--color-ink-muted)]'
-                      }`}
-                    >
-                      {a.extrait}
-                    </p>
-
-                    {isFirst && (
-                      <span className="mt-4 inline-flex items-center gap-1.5 font-[family-name:var(--font-plex-mono)] text-[10px] uppercase tracking-[0.18em] text-[var(--color-brand-red)] group-hover:gap-2.5 transition-all">
-                        Lire <ArrowUpRight className="h-3 w-3" />
-                      </span>
-                    )}
                   </div>
+
                 </Link>
               </li>
             )
