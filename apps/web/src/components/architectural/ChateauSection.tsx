@@ -65,12 +65,28 @@ const segments = [
   { text: "libre.",          lineBreakAfter: false, italic: true  },
 ];
 
-const clients = [
-  { name: "COFRAC",         sub: "Accréditation", logo: null,                        href: null },
-  { name: "BUREAU VERITAS", sub: "Certification", logo: null,                        href: null },
-  { name: "GALIAN",         sub: "Assurance RCP", logo: null,                        href: null },
-  { name: "SDI EXPERTISE",  sub: "Groupe",        logo: "/partners/sdi-expertise.png", href: "https://www.sdiexpertise.fr/" },
-  { name: "CDI-FNAIM",      sub: "Chambre",       logo: null,                        href: null },
+const agencyClients = [
+  { name: 'ORPI',                    logo: '/images/partners/orpi.jpg',                   h: 30 },
+  { name: 'Foncia',                  logo: '/images/partners/foncia.jpg',                  h: 28 },
+  { name: 'Laforêt',                 logo: '/images/partners/la-foret.jpg',                h: 30 },
+  { name: 'IAD',                     logo: '/images/partners/iad.jpg',                     h: 40 },
+  { name: 'Keller Williams',         logo: '/images/partners/keller-williams.jpg',         h: 32 },
+  { name: 'Efficity',                logo: '/images/partners/efficity.jpg',                h: 32 },
+  { name: 'eXp France',              logo: '/images/partners/exp-france.jpg',              h: 34 },
+  { name: 'Esset',                   logo: '/images/partners/esset.jpg',                   h: 40 },
+  { name: '3F',                      logo: '/images/partners/3f.jpg',                      h: 34 },
+  { name: 'Sergic',                  logo: '/images/partners/sergic.jpg',                  h: 28 },
+  { name: 'Inli',                    logo: '/images/partners/inli.jpg',                    h: 30 },
+  { name: 'AFR Immo',                logo: '/images/partners/afr-immo.jpg',                h: 30 },
+  { name: 'De Vallière',             logo: '/images/partners/de-valliere.jpg',             h: 28 },
+  { name: 'Figa',                    logo: '/images/partners/figa.jpg',                    h: 30 },
+  { name: 'Gennevilliers Habitat',   logo: '/images/partners/gennevilliers-habitat.jpg',   h: 36 },
+  { name: 'La Résidence',            logo: '/images/partners/la-residence.jpg',            h: 28 },
+  { name: 'Louer & Gérer',           logo: '/images/partners/louer-et-gerer.jpg',          h: 30 },
+  { name: 'Plaza',                   logo: '/images/partners/plaza.jpg',                   h: 28 },
+  { name: 'Toit & Joie',             logo: '/images/partners/toit-et-joie.jpg',            h: 30 },
+  { name: 'Upside Capital',          logo: '/images/partners/upside-capital.jpg',          h: 28 },
+  { name: 'Valdevy',                 logo: '/images/partners/valdevy.jpg',                 h: 28 },
 ];
 
 const BASE_COLOR   = "#B8B7B2";
@@ -217,10 +233,11 @@ export function ChateauSection() {
       className="border-b border-[var(--color-border)]"
       style={{ height: '220vh' }}
     >
-      {/* Inner sticky panel — stays pinned at top:0 while outer section scrolls */}
+      {/* Inner sticky panel — flex column: grid (flex-1) + carousel (88px) */}
+      <div style={{ position: 'sticky', top: 0, height: '100vh', overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
       <div
         className="grid md:grid-cols-2 relative"
-        style={{ position: 'sticky', top: 0, height: '100vh', overflow: 'hidden' }}
+        style={{ flex: 1, minHeight: 0 }}
       >
         {/* + markers at column intersection (top & bottom of vertical divider) */}
         <span
@@ -308,76 +325,62 @@ export function ChateauSection() {
             <ChateauCta />
           </div>
 
-          {/* Separator with + markers at both ends */}
-          <div
-            className="relative shrink-0"
-            style={{ borderTop: "1px solid #1A1A1A" }}
-          >
-            <span className="qd-tick-plus" style={{ position: "absolute", top: -7, left:  -7 }} aria-hidden />
-            <span className="qd-tick-plus" style={{ position: "absolute", top: -7, right: -7 }} aria-hidden />
-          </div>
+        </div>
+      </div>
 
-          {/* BOTTOM — 5 partner columns (1px dashed between) */}
-          <div
-            className="shrink-0"
-            style={{ display: "grid", gridTemplateColumns: "repeat(5, 1fr)" }}
-            aria-label="Partenaires et certifications"
-          >
-            {clients.map((c, i) => {
-              const logoContent = c.logo ? (
-                <div className="relative h-7 w-full">
+        {/* ── Full-width agency carousel ── */}
+        <div
+          className="shrink-0 overflow-hidden bg-[var(--color-paper)]"
+          style={{ height: '88px', borderTop: '1px solid #1A1A1A' }}
+          aria-label="Agences partenaires"
+        >
+          <style>{`
+            @keyframes qd-chateau-marquee {
+              from { transform: translateX(0); }
+              to   { transform: translateX(-50%); }
+            }
+            .qd-chateau-marquee-track {
+              display: flex;
+              width: max-content;
+              animation: qd-chateau-marquee 32s linear infinite;
+            }
+            .qd-chateau-marquee-track:hover { animation-play-state: paused; }
+            .qd-chateau-partner-cell .qd-chateau-partner-logo {
+              filter: grayscale(100%) contrast(1.2);
+              opacity: 0.72;
+              mix-blend-mode: multiply;
+              transition: filter 280ms ease, opacity 280ms ease;
+            }
+            .qd-chateau-partner-cell:hover .qd-chateau-partner-logo {
+              filter: grayscale(0%);
+              opacity: 1;
+            }
+          `}</style>
+          <div className="qd-chateau-marquee-track h-full">
+            {[...agencyClients, ...agencyClients].map((client, i) => (
+              <div
+                key={i}
+                className="qd-chateau-partner-cell flex items-center justify-center px-6 h-full"
+                style={{ width: '148px', borderRight: '1px dashed #1A1A1A' }}
+              >
+                <div
+                  className="qd-chateau-partner-logo relative"
+                  style={{ width: '108px', height: `${client.h}px` }}
+                >
                   <Image
-                    src={c.logo}
-                    alt={c.name}
+                    src={client.logo}
+                    alt={client.name}
                     fill
-                    className="object-contain mix-blend-multiply grayscale transition-[filter] duration-300 group-hover:grayscale-0"
-                    sizes="(max-width: 768px) 20vw, 10vw"
+                    sizes="108px"
+                    className="object-contain"
+                    draggable={false}
                   />
                 </div>
-              ) : (
-                <>
-                  <span
-                    className="font-[family-name:var(--font-space-grotesk)] text-[10px] font-semibold
-                               uppercase tracking-[0.1em] leading-tight
-                               transition-colors duration-200
-                               text-[#B0AEA9] group-hover:text-[var(--color-brand-blue)]"
-                  >
-                    {c.name}
-                  </span>
-                  <span
-                    className="font-[family-name:var(--font-plex-mono)] text-[8px] uppercase
-                               tracking-[0.12em] transition-colors duration-200
-                               text-[#D4D2CC] group-hover:text-[var(--color-ink-muted)]"
-                  >
-                    {c.sub}
-                  </span>
-                </>
-              );
-
-              const cellClass = `group flex flex-col items-center justify-center gap-1 px-3 py-5
-                                 transition-colors duration-200 hover:bg-[var(--color-stone)]
-                                 ${c.href ? "cursor-pointer" : "cursor-default"}`;
-              const cellStyle = i < clients.length - 1 ? { borderRight: "1px dashed #1A1A1A" } : {};
-
-              return c.href ? (
-                <a
-                  key={c.name}
-                  href={c.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={cellClass}
-                  style={cellStyle}
-                >
-                  {logoContent}
-                </a>
-              ) : (
-                <div key={c.name} className={cellClass} style={cellStyle}>
-                  {logoContent}
-                </div>
-              );
-            })}
+              </div>
+            ))}
           </div>
         </div>
+
       </div>
     </section>
   );
