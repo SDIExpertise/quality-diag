@@ -270,12 +270,12 @@ function Hero() {
         {/* RIGHT — illustration blendée sur fond papier */}
         <div className="relative min-h-[280px] lg:min-h-0 order-first lg:order-last">
           <Image
-            src="/architectural/hero-maison-architecturale.jpg"
+            src="/architectural/hero-maison-architecturale.png"
             alt="Illustration architecturale — couple devant une maison moderne"
             fill
             priority
             sizes="(max-width: 1024px) 100vw, 58vw"
-            className="object-contain object-center mix-blend-multiply"
+            className="object-contain object-center"
             draggable={false}
           />
 
