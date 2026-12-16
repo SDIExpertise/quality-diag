@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import Image from 'next/image'
 import { Phone, MapPin, Clock, Mail } from 'lucide-react'
 import { QualityDiagLogo } from '@/components/brand/QualityDiagLogo'
 import { CookieResetLink } from '@/components/CookieResetLink'
@@ -61,7 +62,7 @@ export function Footer() {
 
               <div className="space-y-3 pt-2">
                 <div className="flex items-start gap-3 text-sm">
-                  <MapPin className="h-4 w-4 text-[var(--color-brand-red)] mt-0.5 shrink-0" aria-hidden />
+                  <MapPin className="h-4 w-4 text-[#F4F3EF] opacity-60 mt-0.5 shrink-0" aria-hidden />
                   <span className="text-[rgba(243,241,236,0.82)]">
                     21 bd Robert Thiboust
                     <br />
@@ -69,15 +70,15 @@ export function Footer() {
                   </span>
                 </div>
                 <a href="tel:0160434829" className="flex items-center gap-3 text-sm hover:text-white">
-                  <Phone className="h-4 w-4 text-[var(--color-brand-red)] shrink-0" aria-hidden />
+                  <Phone className="h-4 w-4 text-[#F4F3EF] opacity-60 shrink-0" aria-hidden />
                   <span className="text-[rgba(243,241,236,0.82)]">01 60 43 48 29</span>
                 </a>
                 <a href="mailto:contact@qualitydiag.fr" className="flex items-center gap-3 text-sm hover:text-white">
-                  <Mail className="h-4 w-4 text-[var(--color-brand-red)] shrink-0" aria-hidden />
+                  <Mail className="h-4 w-4 text-[#F4F3EF] opacity-60 shrink-0" aria-hidden />
                   <span className="text-[rgba(243,241,236,0.82)]">contact@qualitydiag.fr</span>
                 </a>
                 <div className="flex items-center gap-3 text-sm">
-                  <Clock className="h-4 w-4 text-[var(--color-brand-red)] shrink-0" aria-hidden />
+                  <Clock className="h-4 w-4 text-[#F4F3EF] opacity-60 shrink-0" aria-hidden />
                   <span className="text-[rgba(243,241,236,0.82)]">Lun – Ven, 9h – 18h</span>
                 </div>
               </div>
@@ -107,18 +108,29 @@ export function Footer() {
           </div>
         </div>
 
-        {/* Grand texte marque — façon Heron AI */}
-        <div className="overflow-hidden border-t border-white/[0.06] pt-10 pb-2">
-          <p
-            aria-hidden
-            className="select-none font-[family-name:var(--font-space-grotesk)] font-bold leading-[0.85] tracking-[-0.04em] uppercase whitespace-nowrap text-transparent px-6 lg:px-10"
+        {/* Cityscape panorama — blended over blue via screen */}
+        <div
+          className="relative overflow-hidden border-t border-white/[0.06]"
+          style={{
+            height: 'clamp(120px, 16vw, 220px)',
+            mixBlendMode: 'screen',
+            backgroundColor: '#000',
+            maskImage: 'linear-gradient(to bottom, transparent 0%, black 55%)',
+            WebkitMaskImage: 'linear-gradient(to bottom, transparent 0%, black 55%)',
+          }}
+          aria-hidden
+        >
+          <Image
+            src="/architectural/cityscape-77-panorama.jpg"
+            alt=""
+            fill
+            className="object-cover object-bottom"
             style={{
-              fontSize: 'clamp(5rem, 16vw, 18rem)',
-              WebkitTextStroke: '1px rgba(243,241,236,0.15)',
+              filter: 'invert(1) grayscale(1) brightness(0.45) contrast(1.6)',
+              opacity: 0.72,
             }}
-          >
-            Quality&apos;Diag
-          </p>
+            sizes="100vw"
+          />
         </div>
       </footer>
     </>
@@ -139,7 +151,7 @@ function FooterCol({
   return (
     <div className={className}>
       <div className="flex items-center gap-3 mb-5">
-        <span className="font-[family-name:var(--font-plex-mono)] text-[10px] uppercase tracking-[0.22em] text-[var(--color-brand-red)]">
+        <span className="font-[family-name:var(--font-plex-mono)] text-[10px] uppercase tracking-[0.22em] text-[#F4F3EF] opacity-50">
           [{number}]
         </span>
         <span className="font-[family-name:var(--font-plex-mono)] text-[11px] uppercase tracking-[0.14em] text-white">

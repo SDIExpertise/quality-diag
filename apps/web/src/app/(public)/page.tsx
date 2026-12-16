@@ -13,7 +13,6 @@ import { UppercaseDisplay } from '@/components/architectural/UppercaseDisplay'
 import { AnimatedButton } from '@/components/architectural/AnimatedButton'
 import { ChateauSection } from '@/components/architectural/ChateauSection'
 import { DiagnosticsOrbitSection } from '@/components/architectural/DiagnosticsOrbitSection'
-import { ProfessionnelsModeNuit } from '@/components/architectural/ProfessionnelsModeNuit'
 import { MethodeRailSection } from '@/components/architectural/MethodeRailSection'
 import { JsonLd, organization, webSite } from '@/lib/jsonld'
 
@@ -81,7 +80,6 @@ export default function HomePage() {
       <PourquoiQD />
       <AvisClients />
       <HomeFaq />
-      <ProfessionnelsModeNuit />
     </div>
   )
 }
