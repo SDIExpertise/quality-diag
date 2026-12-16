@@ -147,7 +147,7 @@ function ClientsPanel() {
             color: '#1A1A1A',
           }}
         >
-          Clients
+          Partenaires
         </span>
         <div style={{ display: 'flex', gap: '4px' }}>
           <button
@@ -282,9 +282,9 @@ export function ChateauSection() {
         const tl = gsap.timeline({
           scrollTrigger: {
             trigger: section,
-            start: "top 85%",
-            end:   "center 20%",
-            scrub: 0.4,
+            start: "top 80%",
+            end:   "top 20%",
+            scrub: 0.25,
             invalidateOnRefresh: true,
           },
         });
@@ -294,8 +294,8 @@ export function ChateauSection() {
           { color: BASE_COLOR },
           {
             color:    REVEAL_COLOR,
-            stagger:  { amount: 0.5, from: "start" },
-            duration: 0.25,
+            stagger:  { amount: 0.35, from: "start" },
+            duration: 0.2,
             ease:     "power1.inOut",
           },
           0,
@@ -305,11 +305,11 @@ export function ChateauSection() {
           maskProgress,
           {
             value:    1,
-            duration: 0.55,
-            ease:     "power2.in",
+            duration: 0.45,
+            ease:     "power2.inOut",
             onUpdate() { updateMask(maskProgress.value); },
           },
-          0.45,
+          0.3,
         );
       });
 
@@ -332,7 +332,7 @@ export function ChateauSection() {
     >
       <div
         className="grid md:grid-cols-2 relative"
-        style={{ minHeight: '100vh' }}
+        style={{ minHeight: '70vh' }}
       >
         {/* + markers at column intersection */}
         <span
@@ -360,32 +360,34 @@ export function ChateauSection() {
             </defs>
           </svg>
 
-          {/* Layer 1 — sketch (always visible), transparent WebP fills full column */}
-          <div className="absolute inset-0">
-            <Image
-              src="/architectural/chateau-sketch-transparent.webp"
-              alt="Château — croquis architectural au trait"
-              fill
-              priority
-              sizes="(max-width: 768px) 100vw, 50vw"
-              className="object-cover"
-              style={{ objectPosition: 'center bottom' }}
-              draggable={false}
-            />
+          {/* Layer 1 — carte Seine-et-Marne (trait noir, toujours visible) */}
+          <div className="absolute inset-0 flex items-center justify-center p-6 md:p-10">
+            <div className="relative w-full h-full">
+              <Image
+                src="/architectural/carte-77-sketch.jpg"
+                alt="Carte Seine-et-Marne — dessin au trait"
+                fill
+                priority
+                sizes="(max-width: 768px) 100vw, 50vw"
+                className="object-contain"
+                draggable={false}
+              />
+            </div>
           </div>
 
-          {/* Layer 2 — inked (revealed by organic wavy clip-path) */}
-          <div ref={inkLayerRef} className="absolute inset-0" style={{ clipPath: 'url(#chateau-reveal-clip)' }}>
-            <Image
-              src="/architectural/chateau-inked-transparent.webp"
-              alt="Château — illustration encrée avec ombres et disque rouge"
-              fill
-              priority
-              sizes="(max-width: 768px) 100vw, 50vw"
-              className="object-cover"
-              style={{ objectPosition: 'center bottom' }}
-              draggable={false}
-            />
+          {/* Layer 2 — carte colorée aquarelle (révélée au scroll) */}
+          <div ref={inkLayerRef} className="absolute inset-0 flex items-center justify-center p-6 md:p-10" style={{ clipPath: 'url(#chateau-reveal-clip)' }}>
+            <div className="relative w-full h-full">
+              <Image
+                src="/architectural/carte-77-inked.jpg"
+                alt="Carte Seine-et-Marne — illustration aquarelle"
+                fill
+                priority
+                sizes="(max-width: 768px) 100vw, 50vw"
+                className="object-contain"
+                draggable={false}
+              />
+            </div>
           </div>
         </div>
 
@@ -394,8 +396,8 @@ export function ChateauSection() {
 
           {/* TOP — manifesto text + CTA */}
           <div
-            className="px-8 pt-10 pb-8 lg:px-12 lg:pt-14 lg:pb-10"
-            style={{ flex: 1, display: 'flex', flexDirection: 'column' }}
+            className="px-8 pt-10 pb-6 lg:px-12 lg:pt-14 lg:pb-8"
+            style={{ display: 'flex', flexDirection: 'column' }}
           >
             <h2 className="qd-display-xl !text-[clamp(1.5rem,2.4vw,2.8rem)] uppercase" style={{ lineHeight: '1.08' }}>
               {segments.map((seg, i) => {
@@ -425,7 +427,7 @@ export function ChateauSection() {
           <div
             style={{
               borderTop: '1px solid #1A1A1A',
-              height: '176px',
+              height: '160px',
               flexShrink: 0,
             }}
             aria-label="Agences partenaires"
