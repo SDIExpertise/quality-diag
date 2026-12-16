@@ -411,7 +411,7 @@
   }
   .qd-nav-pixel {
     opacity: 0;
-    background-color: #1A1A1A;
+    background-color: var(--color-brand-blue);
     transition: opacity 120ms ease-out;
   }
   .qd-nav-pixel--red {
