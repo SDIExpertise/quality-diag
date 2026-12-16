@@ -10,7 +10,6 @@ import { HomeFaq } from '@/components/sections/HomeFaq'
 import { HeroDevisForm } from '@/components/sections/HeroDevisForm'
 import { BuildingExplorer } from '@/components/architectural/BuildingExplorer'
 import { UppercaseDisplay } from '@/components/architectural/UppercaseDisplay'
-import { CornerMarkers } from '@/components/architectural/CornerMarkers'
 import { InkReveal } from '@/components/architectural/InkReveal'
 import { BuildingScannerHero } from '@/components/architectural/BuildingScannerHero'
 import { PartnersStrip } from '@/components/architectural/PartnersStrip'
@@ -246,34 +245,35 @@ export default function HomePage() {
 
 function Hero() {
   return (
-    <section className="relative qd-bg-paper border-b border-[var(--color-border)]">
-      {/* Scanner building full-width */}
-      <BuildingScannerHero />
+    <section className="relative border-b border-[var(--color-border)] overflow-hidden">
+      <div className="grid lg:grid-cols-[5fr_7fr] min-h-[600px] lg:min-h-[680px]">
 
-      {/* Title + lead + devis form below the image */}
-      <CornerMarkers size="lg" className="qd-container relative pt-8 pb-12 lg:pt-10 lg:pb-16">
-        <div className="grid lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-          <div className="lg:col-span-7">
-            <UppercaseDisplay as="h1" scale="xxl" className="!text-[clamp(2.25rem,6vw,5.5rem)]">
-              Vos diagnostics immobiliers.<br /><em>En toute sérénité.</em>
-            </UppercaseDisplay>
-          </div>
-          <div className="lg:col-span-5 lg:border-l lg:border-[var(--color-border)] lg:pl-8 flex flex-col">
-            <p className="qd-editorial-lead">
-              Vente, location ou travaux&nbsp;: Quality&rsquo;Diag vous accompagne avec des experts
-              certifiés pour réaliser vos diagnostics immobiliers en Seine-et-Marne.
-            </p>
-            <HeroDevisForm />
-            <div className="mt-5 flex items-center gap-4">
-              <span className="h-[1px] flex-1 bg-[var(--color-border)]" />
-              <a href="tel:0160434829" className="qd-nav-item inline-flex items-center gap-2 text-[var(--color-ink)]">
-                <Phone className="h-3.5 w-3.5 text-[var(--color-brand-red)]" aria-hidden />
-                01 60 43 48 29
-              </a>
-            </div>
+        {/* LEFT — contenu éditorial */}
+        <div className="qd-bg-paper flex flex-col justify-center gap-6 px-8 py-12 lg:px-12 lg:py-16 border-b lg:border-b-0 lg:border-r border-[var(--color-border)] order-last lg:order-first">
+          <SectionLabel number="001">Seine-et-Marne</SectionLabel>
+          <UppercaseDisplay as="h1" scale="xxl" className="!text-[clamp(1.9rem,3vw,3.4rem)]">
+            Vos diagnostics immobiliers.<br /><em>En toute sérénité.</em>
+          </UppercaseDisplay>
+          <p className="qd-editorial-lead">
+            Vente, location ou travaux&nbsp;: Quality&rsquo;Diag vous accompagne avec des experts
+            certifiés pour réaliser vos diagnostics immobiliers en Seine-et-Marne.
+          </p>
+          <HeroDevisForm />
+          <div className="flex items-center gap-4">
+            <span className="h-[1px] flex-1 bg-[var(--color-border)]" />
+            <a href="tel:0160434829" className="qd-nav-item inline-flex items-center gap-2 text-[var(--color-ink)]">
+              <Phone className="h-3.5 w-3.5 text-[var(--color-brand-red)]" aria-hidden />
+              01 60 43 48 29
+            </a>
           </div>
         </div>
-      </CornerMarkers>
+
+        {/* RIGHT — blueprint interactif */}
+        <div className="relative min-h-[300px] lg:min-h-0 order-first lg:order-last">
+          <BuildingScannerHero containerClassName="absolute inset-0 w-full h-full overflow-hidden select-none" />
+        </div>
+
+      </div>
     </section>
   )
 }

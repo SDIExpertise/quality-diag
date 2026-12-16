@@ -188,7 +188,7 @@ function BlueprintGrid() {
 
 /* ─── BuildingScannerHero ──────────────────────────────────────────────────── */
 
-export function BuildingScannerHero() {
+export function BuildingScannerHero({ containerClassName }: { containerClassName?: string }) {
   const [activeId, setActiveId] = useState<string | null>(null);
 
   /* Close active tooltip when clicking outside */
@@ -222,7 +222,7 @@ export function BuildingScannerHero() {
       `}</style>
 
       <div
-        className="relative w-full overflow-hidden select-none aspect-[4/3] lg:aspect-[21/9]"
+        className={containerClassName ?? "relative w-full overflow-hidden select-none aspect-[4/3] lg:aspect-[21/9]"}
         aria-label="Carte interactive du bâtiment — cliquez sur un point pour accéder au diagnostic"
       >
         {/* Dark blueprint image */}
