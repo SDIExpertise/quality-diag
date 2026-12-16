@@ -108,30 +108,6 @@ export function Footer() {
           </div>
         </div>
 
-        {/* Cityscape panorama — blended over blue via screen */}
-        <div
-          className="relative overflow-hidden border-t border-white/[0.06]"
-          style={{
-            height: 'clamp(120px, 16vw, 220px)',
-            mixBlendMode: 'screen',
-            backgroundColor: '#000',
-            maskImage: 'linear-gradient(to bottom, transparent 0%, black 55%)',
-            WebkitMaskImage: 'linear-gradient(to bottom, transparent 0%, black 55%)',
-          }}
-          aria-hidden
-        >
-          <Image
-            src="/architectural/cityscape-77-panorama.jpg"
-            alt=""
-            fill
-            className="object-cover object-bottom"
-            style={{
-              filter: 'invert(1) grayscale(1) brightness(0.45) contrast(1.6)',
-              opacity: 0.72,
-            }}
-            sizes="100vw"
-          />
-        </div>
       </footer>
     </>
   )
