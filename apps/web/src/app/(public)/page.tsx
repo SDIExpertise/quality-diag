@@ -1,5 +1,4 @@
 import type { Metadata } from 'next'
-import Image from 'next/image'
 import Link from 'next/link'
 import {
   ArrowUpRight, Phone,
@@ -8,8 +7,8 @@ import {
 } from 'lucide-react'
 import { SectionLabel } from '@/components/architectural/SectionLabel'
 import { HomeFaq } from '@/components/sections/HomeFaq'
-import { HeroDevisForm } from '@/components/sections/HeroDevisForm'
 import { BuildingExplorer } from '@/components/architectural/BuildingExplorer'
+import { HeroScrollPortal } from '@/components/architectural/HeroScrollPortal'
 import { UppercaseDisplay } from '@/components/architectural/UppercaseDisplay'
 import { InkReveal } from '@/components/architectural/InkReveal'
 import { PartnersStrip } from '@/components/architectural/PartnersStrip'
@@ -222,7 +221,7 @@ export default function HomePage() {
     <div className="bg-[var(--color-paper)]">
       <JsonLd data={organization()} />
       <JsonLd data={webSite()} />
-      <Hero />
+      <HeroScrollPortal />
       <ChateauSection />
       <PartnersStrip />
       <Reassurance />
@@ -241,64 +240,7 @@ export default function HomePage() {
   )
 }
 
-/* ────────────────────── 01 — Hero ────────────────────── */
-
-const heroBadges = [
-  { num: '01', label: 'Devis en 2 minutes' },
-  { num: '02', label: 'RDV en ligne 24h/24' },
-  { num: '03', label: 'Experts certifiés' },
-]
-
-function Hero() {
-  return (
-    <section className="relative border-b border-[var(--color-border)] overflow-hidden">
-      <div className="grid lg:grid-cols-[5fr_7fr] min-h-[600px] lg:min-h-[680px]">
-
-        {/* LEFT — headline + form */}
-        <div className="qd-bg-paper flex flex-col justify-center px-8 py-14 lg:px-12 lg:py-16 order-last lg:order-first">
-          <UppercaseDisplay as="h1" scale="xxl" className="!text-[clamp(2.4rem,3.5vw,4rem)]">
-            Votre diagnostic<br />immobilier,<br /><em>simplement.</em>
-          </UppercaseDisplay>
-          <p className="mt-5 text-[15px] leading-relaxed text-[var(--color-ink-muted)] max-w-sm">
-            Obtenez un devis en 2&nbsp;minutes et réservez votre intervention en ligne, au meilleur prix.
-          </p>
-          <div className="mt-8">
-            <HeroDevisForm />
-          </div>
-        </div>
-
-        {/* RIGHT — illustration blendée sur fond papier */}
-        <div className="relative min-h-[280px] lg:min-h-0 order-first lg:order-last">
-          <Image
-            src="/architectural/hero-maison-architecturale.png"
-            alt="Illustration architecturale — couple devant une maison moderne"
-            fill
-            priority
-            sizes="(max-width: 1024px) 100vw, 58vw"
-            className="object-contain object-center"
-            draggable={false}
-          />
-
-          {/* Trust badges */}
-          <div className="absolute bottom-5 right-5 flex flex-col items-end gap-1.5 pointer-events-none" aria-hidden>
-            {heroBadges.map(b => (
-              <div
-                key={b.num}
-                className="flex items-center gap-3 px-4 py-2 border border-[var(--color-border)] bg-[var(--color-paper)]/90"
-                style={{ fontFamily: 'var(--font-plex-mono)' }}
-              >
-                <span className="text-[9px] uppercase tracking-[0.2em] tabular-nums text-[var(--color-brand-red)]">{b.num}</span>
-                <span className="text-[var(--color-ink-muted)] text-[10px]">/</span>
-                <span className="text-[10px] uppercase tracking-[0.17em] text-[var(--color-ink)]">{b.label}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-
-      </div>
-    </section>
-  )
-}
+/* ────────────────────── 01 — Hero (see HeroScrollPortal) ────────────────────── */
 
 /* ────────────────────── 01b — Château section ────────────────────── */
 

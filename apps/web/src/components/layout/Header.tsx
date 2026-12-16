@@ -78,7 +78,7 @@ export function Header() {
       }`}
       onMouseLeave={() => setOpenMenu(null)}
     >
-      <div className="qd-container flex items-stretch justify-between h-[60px] !pr-0">
+      <div className="qd-container flex items-stretch justify-between h-[60px] !pr-0 !max-w-none">
         {/* Logo lockup */}
         <Link href="/" className="flex items-center shrink-0 px-6" aria-label="Quality'Diag — Accueil">
           <BrandLockup size="xl" className="!text-[36px]" />

@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef } from 'react'
 import { useRouter } from 'next/navigation'
-import { Search, ChevronRight, Loader2 } from 'lucide-react'
+import { ChevronRight, Loader2 } from 'lucide-react'
 
 type ProjectType = 'vente' | 'location' | 'carte'
 type PropertyType = 'appartement' | 'maison' | 'autre'
@@ -117,11 +117,12 @@ export function HeroDevisForm() {
             key={t.key}
             type="button"
             onClick={() => setProject(t.key)}
-            className={`flex-1 py-3 font-[family-name:var(--font-plex-mono)] text-[10px] uppercase tracking-[0.18em] transition-colors border-b-2 -mb-px ${
+            className={`flex-1 py-3 font-[family-name:var(--font-plex-mono)] text-[12px] uppercase tracking-[0.14em] transition-colors border-b-2 -mb-px ${
               project === t.key
-                ? 'text-[var(--color-brand-blue)] border-[var(--color-brand-blue)]'
-                : 'text-[var(--color-ink-muted)] border-transparent hover:text-[var(--color-brand-blue)]'
+                ? 'border-[#E63900]'
+                : 'text-[var(--color-ink-muted)] border-transparent hover:text-[#1A1A1A]'
             }`}
+            style={project === t.key ? { color: '#1A1A1A' } : {}}
           >
             {t.label}
           </button>
@@ -139,9 +140,10 @@ export function HeroDevisForm() {
               onClick={() => setProperty(p.key)}
               className={`flex-1 py-2 font-[family-name:var(--font-plex-mono)] text-[10px] uppercase tracking-[0.14em] border transition-colors ${
                 property === p.key
-                  ? 'bg-[var(--color-brand-blue)] text-white border-[var(--color-brand-blue)]'
-                  : 'bg-transparent border-[var(--color-border)] text-[var(--color-ink-muted)] hover:border-[var(--color-brand-blue)] hover:text-[var(--color-brand-blue)]'
+                  ? 'text-white border-[#1A1A1A]'
+                  : 'bg-transparent border-[var(--color-border)] text-[var(--color-ink-muted)] hover:border-[#1A1A1A] hover:text-[#1A1A1A]'
               }`}
+              style={property === p.key ? { backgroundColor: '#1A1A1A' } : {}}
             >
               {p.label}
             </button>
@@ -151,7 +153,6 @@ export function HeroDevisForm() {
         {/* Autocomplete ville + CP */}
         <div className="relative">
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[var(--color-ink-muted)] pointer-events-none" aria-hidden />
             {loading && (
               <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[var(--color-ink-muted)] animate-spin pointer-events-none" aria-hidden />
             )}
@@ -173,7 +174,7 @@ export function HeroDevisForm() {
               aria-label="Ville ou code postal"
               aria-autocomplete="list"
               aria-expanded={showDropdown}
-              className="w-full pl-9 pr-8 py-2.5 text-sm border border-[var(--color-border)] bg-[var(--color-paper)] text-[var(--color-ink)] placeholder:text-[var(--color-ink-muted)] focus:outline-none focus:border-[var(--color-brand-blue)]"
+              className="w-full px-3 pr-8 py-2.5 text-sm border border-[var(--color-border)] bg-[var(--color-paper)] text-[var(--color-ink)] placeholder:text-[var(--color-ink-muted)] focus:outline-none focus:border-[#1A1A1A]"
             />
           </div>
 
@@ -216,7 +217,10 @@ export function HeroDevisForm() {
         {/* CTA */}
         <button
           type="submit"
-          className="w-full flex items-center justify-center gap-2 py-3 bg-[var(--color-ink)] text-[var(--color-paper)] font-[family-name:var(--font-plex-mono)] text-xs uppercase tracking-[0.16em] hover:bg-[var(--color-brand-blue)] transition-colors"
+          className="w-full flex items-center justify-center gap-2 py-3 text-white font-[family-name:var(--font-plex-mono)] text-xs uppercase tracking-[0.16em] transition-colors"
+          style={{ backgroundColor: '#E63900' }}
+          onMouseEnter={e => { (e.currentTarget as HTMLButtonElement).style.backgroundColor = '#C53100' }}
+          onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.backgroundColor = '#E63900' }}
         >
           Démarrer
           <ChevronRight className="h-3.5 w-3.5" aria-hidden />

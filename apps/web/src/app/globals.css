@@ -11,9 +11,9 @@
   --color-brand-blue-hover: #193750;
   --color-brand-blue-soft: #E8EDF1;
 
-  --color-brand-red: #C65358;
-  --color-brand-red-hover: #A94349;
-  --color-brand-red-soft: #F5E9E8;
+  --color-brand-red: #E63900;
+  --color-brand-red-hover: #C53100;
+  --color-brand-red-soft: #FCEEE8;
 
   /* SDI Expertise — signature */
   --color-sdi-purple: #78658F;
@@ -387,9 +387,9 @@
     right: 6px;
     width: 10px;
     height: 10px;
-    border-bottom: 1px solid #9E9E9E;
-    border-right: 1px solid #9E9E9E;
-    opacity: 0.6;
+    border-bottom: 1px solid #6B6B6B;
+    border-right: 1px solid #6B6B6B;
+    opacity: 0.85;
     transition: opacity 150ms var(--ease-out);
     pointer-events: none;
     z-index: 2;
