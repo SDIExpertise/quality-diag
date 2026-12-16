@@ -250,7 +250,7 @@ export function ChateauSection() {
               href="/devis"
               label="Demander un devis"
               hoverLabel="→ Simulateur"
-              variant="editorial"
+              variant="fill"
               pixelReveal
             />
           </div>
