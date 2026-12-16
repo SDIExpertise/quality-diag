@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import Image from 'next/image'
 import Link from 'next/link'
 import {
   ArrowUpRight, Phone,
@@ -11,7 +12,6 @@ import { HeroDevisForm } from '@/components/sections/HeroDevisForm'
 import { BuildingExplorer } from '@/components/architectural/BuildingExplorer'
 import { UppercaseDisplay } from '@/components/architectural/UppercaseDisplay'
 import { InkReveal } from '@/components/architectural/InkReveal'
-import { BuildingScannerHero } from '@/components/architectural/BuildingScannerHero'
 import { PartnersStrip } from '@/components/architectural/PartnersStrip'
 import { AnimatedButton } from '@/components/architectural/AnimatedButton'
 import { MonoMarquee } from '@/components/architectural/MonoMarquee'
@@ -267,21 +267,29 @@ function Hero() {
           </div>
         </div>
 
-        {/* RIGHT — blueprint interactif + badges */}
-        <div className="relative min-h-[300px] lg:min-h-0 order-first lg:order-last">
-          <BuildingScannerHero containerClassName="absolute inset-0 w-full h-full overflow-hidden select-none" />
+        {/* RIGHT — illustration maison + couple */}
+        <div className="relative min-h-[300px] lg:min-h-0 order-first lg:order-last overflow-hidden">
+          <Image
+            src="/architectural/hero-maison-couple.png"
+            alt="Illustration architecturale — couple devant une maison"
+            fill
+            priority
+            sizes="(max-width: 1024px) 100vw, 58vw"
+            className="object-cover object-top"
+            draggable={false}
+          />
 
           {/* Trust badges — bas droite sur l'illustration */}
           <div className="absolute bottom-5 right-5 flex flex-col items-end gap-1.5 pointer-events-none" aria-hidden>
             {heroBadges.map(b => (
               <div
                 key={b.num}
-                className="flex items-center gap-3 px-4 py-2 border border-white/15 bg-black/50 backdrop-blur-sm"
+                className="flex items-center gap-3 px-4 py-2 border border-[var(--color-border)] bg-[var(--color-paper)]/90 backdrop-blur-sm"
                 style={{ fontFamily: 'var(--font-plex-mono)' }}
               >
-                <span className="text-[9px] uppercase tracking-[0.2em] tabular-nums text-white/35">{b.num}</span>
-                <span className="text-white/20 text-[10px]">/</span>
-                <span className="text-[10px] uppercase tracking-[0.17em] text-white/75">{b.label}</span>
+                <span className="text-[9px] uppercase tracking-[0.2em] tabular-nums text-[var(--color-brand-red)]">{b.num}</span>
+                <span className="text-[var(--color-ink-muted)] text-[10px]">/</span>
+                <span className="text-[10px] uppercase tracking-[0.17em] text-[var(--color-ink)]">{b.label}</span>
               </div>
             ))}
           </div>
