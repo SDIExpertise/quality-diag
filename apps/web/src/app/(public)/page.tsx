@@ -14,6 +14,7 @@ import { UppercaseDisplay } from '@/components/architectural/UppercaseDisplay'
 import { AnimatedButton } from '@/components/architectural/AnimatedButton'
 import { ChateauSection } from '@/components/architectural/ChateauSection'
 import { DiagnosticsGrid } from '@/components/architectural/DiagnosticsGrid'
+import { ProfessionnelsModeNuit } from '@/components/architectural/ProfessionnelsModeNuit'
 import { JsonLd, organization, webSite } from '@/lib/jsonld'
 
 export const metadata: Metadata = {
@@ -89,23 +90,6 @@ const agences = [
   },
 ]
 
-const proTypes = [
-  { num: '01', label: 'Agences immobilières' },
-  { num: '02', label: 'Notaires' },
-  { num: '03', label: 'Administrateurs de biens' },
-  { num: '04', label: 'Syndics de copropriété' },
-  { num: '05', label: 'Bailleurs institutionnels' },
-  { num: '06', label: 'Promoteurs & constructeurs' },
-  { num: '07', label: 'Entreprises du bâtiment' },
-]
-
-const proAvantages = [
-  'Interlocuteur commercial dédié',
-  'Gestion multi-dossiers centralisée',
-  'Tarification adaptée aux volumes',
-  'Délais de livraison maîtrisés',
-  'Rapports conformes aux attentes notariales',
-]
 
 const avisClients = [
   {
@@ -173,7 +157,7 @@ export default function HomePage() {
       <EngagementsSection />
       <Expertises />
       <Interventions />
-      <Professionnels />
+      <ProfessionnelsModeNuit />
       <Methode />
       <PourquoiQD />
       <BuildingExplorer />
@@ -273,65 +257,6 @@ function Interventions() {
   )
 }
 
-/* ────────────────────── 06 — Professionnels ────────────────────── */
-
-function Professionnels() {
-  return (
-    <section className="bg-[var(--color-stone)] border-t border-[var(--color-border)]">
-      <div className="qd-container py-24 lg:py-32">
-        <div className="grid lg:grid-cols-12 gap-10 lg:gap-16">
-
-          {/* LEFT — pitch + avantages + CTA */}
-          <div className="lg:col-span-5">
-            <SectionLabel number="006">Espace professionnels</SectionLabel>
-            <UppercaseDisplay as="h2" scale="l" className="mt-5">
-              Un partenaire<br />
-              <em>pour vos dossiers.</em>
-            </UppercaseDisplay>
-            <p className="mt-6 text-base leading-relaxed text-[var(--color-ink-muted)] max-w-sm">
-              Quality'Diag accompagne les professionnels de l'immobilier et du bâtiment avec une offre
-              dédiée : interlocuteur unique, gestion de volumes et réactivité garantie.
-            </p>
-            <ul className="mt-8 flex flex-col gap-3">
-              {proAvantages.map((a) => (
-                <li key={a} className="flex items-start gap-3 text-sm text-[var(--color-ink-muted)]">
-                  <span className="mt-[3px] shrink-0 h-3.5 w-3.5 rounded-full border-2 border-[var(--color-brand-red)]" aria-hidden />
-                  {a}
-                </li>
-              ))}
-            </ul>
-            <div className="mt-10 flex flex-wrap gap-3">
-              <AnimatedButton href="/professionnels" label="Devenir partenaire" hoverLabel="→ Voir l'offre" variant="fill" />
-              <AnimatedButton
-                href="tel:0160434829"
-                label="01 60 43 48 29"
-                icon={<Phone className="h-3.5 w-3.5" aria-hidden />}
-                variant="outline"
-              />
-            </div>
-          </div>
-
-          {/* RIGHT — types de partenaires */}
-          <div className="lg:col-span-7 lg:pt-1">
-            <ul className="border-t border-[var(--color-border)]">
-              {proTypes.map((t) => (
-                <li key={t.num} className="flex items-center gap-6 py-5 border-b border-[var(--color-border)]">
-                  <span className="font-[family-name:var(--font-plex-mono)] text-xs uppercase tracking-[0.22em] text-[var(--color-brand-red)] tabular-nums w-6 shrink-0">
-                    {t.num}
-                  </span>
-                  <span className="font-[family-name:var(--font-space-grotesk)] text-lg font-medium text-[var(--color-brand-blue)]">
-                    {t.label}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-        </div>
-      </div>
-    </section>
-  )
-}
 
 /* ────────────────────── 07 — Méthode ────────────────────── */
 

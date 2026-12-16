@@ -500,6 +500,41 @@
   .qd-chateau-cta:hover .qd-nav-text-top { transform: translateY(-100%); }
   .qd-chateau-cta:hover .qd-nav-text-bot { transform: translateY(0); }
 
+  /* ── Pro section — pixel reveal (paper over ink) ── */
+  .qd-pro-pixel-grid {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template-columns: repeat(14, 1fr);
+    grid-template-rows: repeat(6, 1fr);
+    pointer-events: none;
+    z-index: 0;
+  }
+  .qd-pro-pixel {
+    opacity: 0;
+    background-color: #F4F3EF;
+    transition: opacity 120ms ease-out;
+  }
+  .qd-pro-card:hover .qd-pro-pixel {
+    opacity: 1;
+    transition: opacity 150ms ease-out;
+    transition-delay: var(--pro-pixel-delay, 0ms);
+  }
+  /* Text colour inversions on hover */
+  .qd-pro-card:hover .qd-pro-title {
+    color: #1A1A1A !important;
+  }
+  .qd-pro-card:hover .qd-pro-desc {
+    color: rgba(26,26,26,0.65) !important;
+  }
+  .qd-pro-card:hover .qd-pro-cta {
+    color: #1A1A1A !important;
+    letter-spacing: 0.22em;
+  }
+  .qd-pro-card:hover {
+    border-color: rgba(244,243,239,0.15) !important;
+  }
+
   /* Château — cellule logo clients (grille droite) */
   .qd-client-cell {
     display: flex;
