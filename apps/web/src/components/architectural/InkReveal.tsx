@@ -202,8 +202,8 @@ export function InkReveal({
 
   /* ── Render commun ────────────────────────────────────────── */
   const wrapClass = fillMode
-    ? `absolute inset-0 overflow-hidden select-none ${mode === "hover" ? "cursor-crosshair" : ""} ${className}`
-    : `relative ${aspect} w-full overflow-hidden select-none ${mode === "hover" ? "cursor-crosshair" : ""} ${className}`;
+    ? `absolute inset-0 overflow-hidden select-none isolate ${mode === "hover" ? "cursor-crosshair" : ""} ${className}`
+    : `relative ${aspect} w-full overflow-hidden select-none isolate ${mode === "hover" ? "cursor-crosshair" : ""} ${className}`;
 
   return (
     <div ref={containerRef} className={wrapClass}>
@@ -249,7 +249,7 @@ export function InkReveal({
         fill
         priority={priority}
         sizes="(max-width: 1024px) 100vw, 80vw"
-        className="object-cover"
+        className="object-cover mix-blend-multiply"
         draggable={false}
       />
 
@@ -265,7 +265,7 @@ export function InkReveal({
             fill
             priority={priority}
             sizes="(max-width: 1024px) 100vw, 80vw"
-            className="object-cover"
+            className="object-cover mix-blend-multiply"
             draggable={false}
           />
         </div>
@@ -281,7 +281,7 @@ export function InkReveal({
             fill
             priority={priority}
             sizes="(max-width: 1024px) 100vw, 80vw"
-            className="object-cover"
+            className="object-cover mix-blend-multiply"
             draggable={false}
           />
         </div>
