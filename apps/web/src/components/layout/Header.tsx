@@ -1,78 +1,38 @@
 'use client'
 
-import { useState, useEffect, useRef, useCallback } from 'react'
+import { useState, useEffect, useMemo, type CSSProperties } from 'react'
 import Link from 'next/link'
 import { Menu, X, Phone } from 'lucide-react'
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet'
 import { BrandLockup } from '@/components/brand/BrandLockup'
-import { CharWave } from '@/components/architectural/CharWave'
 
-function useDitherHover() {
-  const canvasRef = useRef<HTMLCanvasElement>(null)
-  const rafRef = useRef<number | undefined>(undefined)
-  const clearTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+// 10×4 grid of pixel tiles with randomised stagger delays (0–250 ms)
+function PixelGrid({ variant = 'dark' }: { variant?: 'dark' | 'red' }) {
+  const delays = useMemo(
+    () => Array.from({ length: 40 }, () => Math.floor(Math.random() * 251)),
+    [],
+  )
+  return (
+    <div className="qd-nav-pixel-grid" aria-hidden>
+      {delays.map((d, i) => (
+        <div
+          key={i}
+          className={variant === 'red' ? 'qd-nav-pixel qd-nav-pixel--red' : 'qd-nav-pixel'}
+          style={{ '--nav-pixel-delay': `${d}ms` } as CSSProperties}
+        />
+      ))}
+    </div>
+  )
+}
 
-  const startDither = useCallback(() => {
-    if (clearTimerRef.current !== undefined) clearTimeout(clearTimerRef.current)
-    if (rafRef.current !== undefined) cancelAnimationFrame(rafRef.current)
-    window.dispatchEvent(new CustomEvent('qd:cursor:hide'))
-
-    const canvas = canvasRef.current
-    if (!canvas) return
-    const W = canvas.offsetWidth
-    const H = canvas.offsetHeight
-    if (!W || !H) return
-    canvas.width = W
-    canvas.height = H
-    const ctx = canvas.getContext('2d')!
-
-    const PS = 3
-    const cols = Math.ceil(W / PS)
-    const rows = Math.ceil(H / PS)
-    const pixels: { x: number; y: number; delay: number; gray: number }[] = []
-
-    for (let c = 0; c < cols; c++) {
-      for (let r = 0; r < rows; r++) {
-        pixels.push({
-          x: c * PS,
-          y: r * PS,
-          delay: c * 2.8 + Math.random() * 14,
-          gray: Math.round(28 + (c / Math.max(cols - 1, 1)) * 182),
-        })
-      }
-    }
-
-    const start = performance.now()
-    const totalDuration = cols * 2.8 + 20
-
-    const tick = (now: number) => {
-      const elapsed = now - start
-      ctx.clearRect(0, 0, W, H)
-      for (const p of pixels) {
-        if (elapsed > p.delay) {
-          ctx.fillStyle = `rgb(${p.gray},${p.gray},${p.gray})`
-          ctx.fillRect(p.x, p.y, PS, PS)
-        }
-      }
-      if (elapsed < totalDuration) {
-        rafRef.current = requestAnimationFrame(tick)
-      }
-    }
-
-    rafRef.current = requestAnimationFrame(tick)
-  }, [])
-
-  const stopDither = useCallback(() => {
-    if (rafRef.current !== undefined) cancelAnimationFrame(rafRef.current)
-    window.dispatchEvent(new CustomEvent('qd:cursor:show'))
-    clearTimerRef.current = setTimeout(() => {
-      const canvas = canvasRef.current
-      if (!canvas) return
-      canvas.getContext('2d')?.clearRect(0, 0, canvas.width, canvas.height)
-    }, 160)
-  }, [])
-
-  return { canvasRef, startDither, stopDither }
+// Vertical text roll: ink top slides up, paper bottom enters from below
+function TextSwap({ label }: { label: string }) {
+  return (
+    <span className="qd-nav-text-wrap">
+      <span className="qd-nav-text-top">{label}</span>
+      <span className="qd-nav-text-bot" aria-hidden>{label}</span>
+    </span>
+  )
 }
 
 const diagnosticsLinks = [
@@ -138,25 +98,19 @@ export function Header() {
           />
           <NavLink href="/le-cabinet" label="Le cabinet" />
           <NavLink href="/conseils" label="Conseils" />
-          <NavLink href="/contact" label="Contact" accent />
+          <NavLink href="/contact" label="Contact" />
         </nav>
 
         {/* Right cluster */}
         <div className="hidden lg:flex items-stretch">
-          <a
-            href="tel:0160434829"
-            className="qd-nav-cell gap-2"
-          >
-            <Phone className="h-3.5 w-3.5" aria-hidden />
-            01 60 43 48 29
+          <a href="tel:0160434829" className="qd-nav-cell items-center gap-2">
+            <PixelGrid />
+            <span className="relative z-[1] flex items-center gap-2">
+              <Phone className="h-3.5 w-3.5" aria-hidden />
+              01 60 43 48 29
+            </span>
           </a>
-          <Link
-            href="/devis"
-            className="qd-nav-cell gap-3 !bg-[var(--color-brand-red)] !text-[var(--color-paper)] hover:!bg-[var(--color-ink)] hover:!text-[var(--color-paper)] group"
-          >
-            Demander un devis
-            <span className="text-base leading-none inline-block transition-transform duration-150 group-hover:translate-x-1" aria-hidden>→</span>
-          </Link>
+          <NavCtaButton />
         </div>
 
         {/* Mobile trigger */}
@@ -232,7 +186,7 @@ export function Header() {
                   onClick={() => setMobileOpen(false)}
                   className="qd-nav-item flex items-center justify-center w-full bg-[var(--color-brand-red)] px-4 py-3 text-white"
                 >
-                  Demander un devis →
+                  Demander un devis
                 </Link>
               </div>
             </div>
@@ -255,25 +209,11 @@ export function Header() {
   )
 }
 
-function NavLink({ href, label, accent = false }: { href: string; label: string; accent?: boolean }) {
-  const { canvasRef, startDither, stopDither } = useDitherHover()
-
+function NavLink({ href, label }: { href: string; label: string }) {
   return (
-    <Link
-      href={href}
-      className={`qd-nav-cell ${accent ? '!text-[var(--color-brand-red)] hover:!text-[var(--color-paper)]' : ''}`}
-      onMouseEnter={startDither}
-      onMouseLeave={stopDither}
-    >
-      <canvas ref={canvasRef} className="absolute inset-0 w-full h-full" style={{ zIndex: -1, pointerEvents: 'none' }} aria-hidden />
-      {accent ? label : (
-        <CharWave
-          text={label}
-          fromColor="var(--color-ink)"
-          toColor="var(--color-brand-red)"
-          waveColor="rgba(26,26,26,0.35)"
-        />
-      )}
+    <Link href={href} className="qd-nav-cell">
+      <PixelGrid />
+      <TextSwap label={label} />
     </Link>
   )
 }
@@ -287,17 +227,9 @@ function NavButton({
   active: boolean
   onEnter: () => void
 }) {
-  const { canvasRef, startDither, stopDither } = useDitherHover()
-
-  const handleEnter = useCallback(() => {
-    startDither()
-    onEnter()
-  }, [startDither, onEnter])
-
   return (
     <button
-      onMouseEnter={handleEnter}
-      onMouseLeave={stopDither}
+      onMouseEnter={onEnter}
       onFocus={onEnter}
       data-active={active || undefined}
       data-has-menu
@@ -305,10 +237,22 @@ function NavButton({
       aria-expanded={active}
       aria-haspopup="true"
     >
-      <canvas ref={canvasRef} className="absolute inset-0 w-full h-full" style={{ zIndex: -1, pointerEvents: 'none' }} aria-hidden />
-      {label}
-      {active && <span className="qd-nav-active-dot" aria-hidden />}
+      <PixelGrid />
+      <TextSwap label={label} />
     </button>
+  )
+}
+
+function NavCtaButton() {
+  return (
+    <Link
+      href="/devis"
+      className="qd-nav-cell"
+      style={{ color: 'var(--color-brand-red)' }}
+    >
+      <PixelGrid variant="red" />
+      <TextSwap label="Demander un devis" />
+    </Link>
   )
 }
 
@@ -337,16 +281,21 @@ function MegaDiag() {
           <Link
             key={d.slug}
             href={`/diagnostics/${d.slug}`}
-            className="group flex items-start gap-3 px-3 py-3 hover:bg-[var(--color-stone)] transition-colors"
+            className="qd-mega-cell group flex items-start gap-3 px-3 py-3"
           >
-            <span className="font-[family-name:var(--font-plex-mono)] text-[11px] uppercase tracking-[0.14em] text-[var(--color-brand-red)] mt-1 tabular-nums">
-              {String(i + 1).padStart(2, '0')}
-            </span>
-            <span className="flex-1">
-              <span className="qd-nav-item block text-[var(--color-brand-blue)]">
-                {d.name}
+            <PixelGrid />
+            <span className="relative z-[1] flex items-start gap-3 w-full">
+              <span className="font-[family-name:var(--font-plex-mono)] text-[11px] uppercase tracking-[0.14em] text-[var(--color-brand-red)] mt-1 tabular-nums transition-colors duration-150 group-hover:text-[var(--color-paper)]">
+                {String(i + 1).padStart(2, '0')}
               </span>
-              <span className="block text-xs text-[var(--color-ink-muted)] mt-1">{d.hint}</span>
+              <span className="flex-1">
+                <span className="qd-nav-item block text-[var(--color-brand-blue)] transition-colors duration-150 group-hover:text-[var(--color-paper)]">
+                  {d.name}
+                </span>
+                <span className="block text-xs text-[var(--color-ink-muted)] mt-1 transition-colors duration-150 group-hover:text-[var(--color-paper)]/70">
+                  {d.hint}
+                </span>
+              </span>
             </span>
           </Link>
         ))}
@@ -369,15 +318,20 @@ function MegaInterventions() {
           <Link
             key={i.href}
             href={i.href}
-            className="group flex flex-col gap-2 border border-[var(--color-border)] p-5 hover:border-[var(--color-brand-blue)] transition-colors"
+            className="qd-mega-cell group flex flex-col gap-2 border border-[var(--color-border)] p-5"
           >
-            <span className="font-[family-name:var(--font-plex-mono)] text-[11px] uppercase tracking-[0.14em] text-[var(--color-brand-red)] tabular-nums">
-              {String(idx + 1).padStart(2, '0')}
+            <PixelGrid />
+            <span className="relative z-[1] flex flex-col gap-2">
+              <span className="font-[family-name:var(--font-plex-mono)] text-[11px] uppercase tracking-[0.14em] text-[var(--color-brand-red)] tabular-nums transition-colors duration-150 group-hover:text-[var(--color-paper)]">
+                {String(idx + 1).padStart(2, '0')}
+              </span>
+              <span className="qd-nav-item text-[var(--color-brand-blue)] text-sm transition-colors duration-150 group-hover:text-[var(--color-paper)]">
+                {i.name}
+              </span>
+              <span className="text-sm text-[var(--color-ink-muted)] transition-colors duration-150 group-hover:text-[var(--color-paper)]/70">
+                {i.hint}
+              </span>
             </span>
-            <span className="qd-nav-item text-[var(--color-brand-blue)] text-sm">
-              {i.name}
-            </span>
-            <span className="text-sm text-[var(--color-ink-muted)]">{i.hint}</span>
           </Link>
         ))}
       </div>
