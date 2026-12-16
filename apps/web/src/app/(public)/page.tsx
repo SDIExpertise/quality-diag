@@ -102,6 +102,51 @@ const agences = [
   },
 ]
 
+const proTypes = [
+  { num: '01', label: 'Agences immobilières' },
+  { num: '02', label: 'Notaires' },
+  { num: '03', label: 'Administrateurs de biens' },
+  { num: '04', label: 'Syndics de copropriété' },
+  { num: '05', label: 'Bailleurs institutionnels' },
+  { num: '06', label: 'Promoteurs & constructeurs' },
+  { num: '07', label: 'Entreprises du bâtiment' },
+]
+
+const proAvantages = [
+  'Interlocuteur commercial dédié',
+  'Gestion multi-dossiers centralisée',
+  'Tarification adaptée aux volumes',
+  'Délais de livraison maîtrisés',
+  'Rapports conformes aux attentes notariales',
+]
+
+const avisClients = [
+  {
+    note: 5,
+    commentaire: "Intervention rapide et sérieuse pour notre vente. Le rapport DPE était clair et prêt pour le notaire en moins de 48 h. Je recommande.",
+    prenom: "Marie-Christine",
+    ville: "Bussy-Saint-Georges",
+    date: "oct. 2026",
+    source: "Google",
+  },
+  {
+    note: 5,
+    commentaire: "Professionnel, ponctuel et pédagogue. Il a pris le temps d'expliquer les résultats du diagnostic amiante. Dossier complet et bien présenté.",
+    prenom: "Laurent",
+    ville: "Chessy",
+    date: "sep. 2026",
+    source: "Google",
+  },
+  {
+    note: 5,
+    commentaire: "Cabinet très réactif. J'avais un délai serré pour la signature chez le notaire, ils ont réussi à intervenir sous 24 h. Merci pour le professionnalisme.",
+    prenom: "Sophie",
+    ville: "Serris",
+    date: "août 2026",
+    source: "Google",
+  },
+]
+
 const actualites = [
   {
     categorie: 'DPE',
@@ -142,9 +187,11 @@ export default function HomePage() {
       <Reassurance />
       <Expertises />
       <Interventions />
+      <Professionnels />
       <Methode />
       <BuildingExplorer />
       <Implantations />
+      <AvisClients />
       <Filiation />
       <Actualites />
       <HomeFaq />
@@ -320,7 +367,7 @@ function Reassurance() {
       <div className="qd-container py-16 lg:py-20">
         <div className="grid lg:grid-cols-12 gap-10 items-start">
           <div className="lg:col-span-4">
-            <SectionLabel number="002">Nos engagements</SectionLabel>
+            <SectionLabel number="003">Nos engagements</SectionLabel>
             <h2 className="mt-5 font-[family-name:var(--font-space-grotesk)] text-3xl lg:text-4xl font-semibold text-[var(--color-brand-blue)] leading-tight">
               Trois principes qui tiennent nos interventions.
             </h2>
@@ -350,7 +397,7 @@ function Expertises() {
       <div className="qd-container py-24 lg:py-32">
         <div className="grid lg:grid-cols-12 gap-10 items-end mb-14">
           <div className="lg:col-span-7">
-            <SectionLabel number="003">Expertises</SectionLabel>
+            <SectionLabel number="004">Expertises</SectionLabel>
             <UppercaseDisplay as="h2" scale="l" className="mt-5">
               Douze diagnostics<br />
               <em>réglementaires.</em>
@@ -406,7 +453,7 @@ function Interventions() {
     <section className="bg-[var(--color-stone)]">
       <div className="qd-container py-24 lg:py-32">
         <div className="max-w-2xl">
-          <SectionLabel number="004">Nos interventions</SectionLabel>
+          <SectionLabel number="005">Nos interventions</SectionLabel>
           <UppercaseDisplay as="h2" scale="l" className="mt-5">
             À chaque projet,<br />
             son <em>diagnostic.</em>
@@ -445,7 +492,67 @@ function Interventions() {
   )
 }
 
-/* ────────────────────── 05 — Méthode ────────────────────── */
+/* ────────────────────── 06 — Professionnels ────────────────────── */
+
+function Professionnels() {
+  return (
+    <section className="bg-[var(--color-stone)] border-t border-[var(--color-border)]">
+      <div className="qd-container py-24 lg:py-32">
+        <div className="grid lg:grid-cols-12 gap-10 lg:gap-16">
+
+          {/* LEFT — pitch + avantages + CTA */}
+          <div className="lg:col-span-5">
+            <SectionLabel number="006">Espace professionnels</SectionLabel>
+            <UppercaseDisplay as="h2" scale="l" className="mt-5">
+              Un partenaire<br />
+              <em>pour vos dossiers.</em>
+            </UppercaseDisplay>
+            <p className="mt-6 text-base leading-relaxed text-[var(--color-ink-muted)] max-w-sm">
+              Quality'Diag accompagne les professionnels de l'immobilier et du bâtiment avec une offre
+              dédiée : interlocuteur unique, gestion de volumes et réactivité garantie.
+            </p>
+            <ul className="mt-8 flex flex-col gap-3">
+              {proAvantages.map((a) => (
+                <li key={a} className="flex items-start gap-3 text-sm text-[var(--color-ink-muted)]">
+                  <span className="mt-[3px] shrink-0 h-3.5 w-3.5 rounded-full border-2 border-[var(--color-brand-red)]" aria-hidden />
+                  {a}
+                </li>
+              ))}
+            </ul>
+            <div className="mt-10 flex flex-wrap gap-3">
+              <AnimatedButton href="/professionnels" label="Devenir partenaire" hoverLabel="→ Voir l'offre" variant="fill" />
+              <AnimatedButton
+                href="tel:0160434829"
+                label="01 60 43 48 29"
+                icon={<Phone className="h-3.5 w-3.5" aria-hidden />}
+                variant="outline"
+              />
+            </div>
+          </div>
+
+          {/* RIGHT — types de partenaires */}
+          <div className="lg:col-span-7 lg:pt-1">
+            <ul className="border-t border-[var(--color-border)]">
+              {proTypes.map((t) => (
+                <li key={t.num} className="flex items-center gap-6 py-5 border-b border-[var(--color-border)]">
+                  <span className="font-[family-name:var(--font-plex-mono)] text-xs uppercase tracking-[0.22em] text-[var(--color-brand-red)] tabular-nums w-6 shrink-0">
+                    {t.num}
+                  </span>
+                  <span className="font-[family-name:var(--font-space-grotesk)] text-lg font-medium text-[var(--color-brand-blue)]">
+                    {t.label}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+        </div>
+      </div>
+    </section>
+  )
+}
+
+/* ────────────────────── 07 — Méthode ────────────────────── */
 
 function Methode() {
   return (
@@ -453,7 +560,7 @@ function Methode() {
       <div className="qd-container py-24 lg:py-32">
         <div className="grid lg:grid-cols-12 gap-10">
           <div className="lg:col-span-4">
-            <SectionLabel number="005">Notre méthode</SectionLabel>
+            <SectionLabel number="007">Notre méthode</SectionLabel>
             <UppercaseDisplay as="h2" scale="l" className="mt-5">
               Quatre étapes,<br />
               zéro <em>zone d&rsquo;ombre.</em>
@@ -505,7 +612,7 @@ function Implantations() {
       <div className="qd-container py-24 lg:py-32">
         <div className="grid lg:grid-cols-12 gap-10 mb-14">
           <div className="lg:col-span-7">
-            <SectionLabel number="006">Implantations</SectionLabel>
+            <SectionLabel number="008">Implantations</SectionLabel>
             <UppercaseDisplay as="h2" scale="l" className="mt-5">
               Un ancrage<br />
               <em>local et accessible.</em>
@@ -566,7 +673,81 @@ function Implantations() {
   )
 }
 
-/* ────────────────────── 07 — Quality'Diag by SDI Expertise ────────────────────── */
+/* ────────────────────── 09 — Avis clients ────────────────────── */
+
+function AvisClients() {
+  return (
+    <section className="qd-bg-paper border-t border-[var(--color-border)]">
+      <div className="qd-container py-24 lg:py-32">
+        <div className="grid lg:grid-cols-12 gap-10 items-end mb-14">
+          <div className="lg:col-span-7">
+            <SectionLabel number="009">Avis clients</SectionLabel>
+            <UppercaseDisplay as="h2" scale="l" className="mt-5">
+              La confiance de<br />
+              <em>nos clients.</em>
+            </UppercaseDisplay>
+          </div>
+          <div className="lg:col-span-5 flex items-end">
+            <div className="flex items-center gap-5">
+              <div>
+                <span className="font-[family-name:var(--font-space-grotesk)] text-5xl font-bold text-[var(--color-brand-blue)] leading-none">
+                  5,0
+                </span>
+                <div className="flex gap-0.5 mt-2" aria-label="5 étoiles sur 5">
+                  {[1, 2, 3, 4, 5].map((i) => (
+                    <span key={i} className="text-[var(--color-brand-red)] text-base leading-none" aria-hidden>★</span>
+                  ))}
+                </div>
+              </div>
+              <div className="border-l border-[var(--color-border)] pl-5">
+                <p className="text-sm text-[var(--color-ink-muted)] leading-snug">
+                  <span className="font-medium text-[var(--color-ink)]">Google My Business</span><br />
+                  Avis vérifiés
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="grid lg:grid-cols-3 gap-6">
+          {avisClients.map((avis, i) => (
+            <div key={i} className="border border-[var(--color-border)] bg-white p-8 flex flex-col gap-5">
+              <div className="flex gap-0.5" aria-label={`${avis.note} étoiles`}>
+                {[1, 2, 3, 4, 5].map((j) => (
+                  <span
+                    key={j}
+                    className={j <= avis.note ? 'text-[var(--color-brand-red)]' : 'text-[var(--color-border)]'}
+                    aria-hidden
+                  >
+                    ★
+                  </span>
+                ))}
+              </div>
+              <p className="text-sm leading-relaxed text-[var(--color-ink)] flex-1">
+                «&nbsp;{avis.commentaire}&nbsp;»
+              </p>
+              <div className="border-t border-[var(--color-border)] pt-4 flex items-end justify-between">
+                <div>
+                  <span className="font-[family-name:var(--font-space-grotesk)] text-sm font-medium text-[var(--color-brand-blue)] block">
+                    {avis.prenom}
+                  </span>
+                  <span className="font-[family-name:var(--font-plex-mono)] text-[10px] uppercase tracking-[0.12em] text-[var(--color-ink-muted)]">
+                    {avis.ville} · {avis.date}
+                  </span>
+                </div>
+                <span className="font-[family-name:var(--font-plex-mono)] text-[10px] uppercase tracking-[0.14em] text-[var(--color-ink-muted)]">
+                  {avis.source}
+                </span>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+/* ────────────────────── 10 — Quality'Diag by SDI Expertise ────────────────────── */
 
 function Filiation() {
   return (
@@ -575,7 +756,7 @@ function Filiation() {
       <div className="qd-container relative py-24 lg:py-32">
         <div className="grid lg:grid-cols-12 gap-10 items-start">
           <div className="lg:col-span-5">
-            <SectionLabel number="007" variant="paper">
+            <SectionLabel number="010" variant="paper">
               Groupe SDI Expertise
             </SectionLabel>
             <UppercaseDisplay as="h2" scale="l" className="mt-5 !text-[var(--color-paper)]">
@@ -634,7 +815,7 @@ function Actualites() {
       <div className="qd-container py-24 lg:py-32">
         <div className="grid lg:grid-cols-12 gap-10 items-end mb-14">
           <div className="lg:col-span-7">
-            <SectionLabel number="008">Conseils & actualités</SectionLabel>
+            <SectionLabel number="011">Conseils & actualités</SectionLabel>
             <UppercaseDisplay as="h2" scale="l" className="mt-5">
               Comprendre<br />
               <em>la réglementation.</em>
@@ -686,7 +867,7 @@ function FinalCTA() {
     <section className="bg-[var(--color-brand-blue)] text-[var(--color-paper)] relative overflow-hidden">
       <div className="qd-blueprint-grid absolute inset-0 opacity-10 pointer-events-none" aria-hidden />
       <div className="qd-container relative py-24 lg:py-28 text-center">
-        <SectionLabel number="010" variant="paper" className="!justify-center">
+        <SectionLabel number="012" variant="paper" className="!justify-center">
           On commence
         </SectionLabel>
         <UppercaseDisplay as="h2" scale="xxl" className="mt-8 !text-[var(--color-paper)] max-w-5xl mx-auto">
