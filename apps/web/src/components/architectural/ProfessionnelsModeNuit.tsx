@@ -75,13 +75,6 @@ export function ProfessionnelsModeNuit() {
 
         {/* Header */}
         <div className="max-w-4xl">
-          <span
-            className="font-[family-name:var(--font-plex-mono)] text-[10px] uppercase tracking-[0.28em] tabular-nums"
-            style={{ color: 'var(--color-brand-red)' }}
-          >
-            006 // Espace professionnels
-          </span>
-
           <h2
             id="pro-heading"
             className="mt-5 font-[family-name:var(--font-space-grotesk)] font-bold leading-[1.05] tracking-tight"

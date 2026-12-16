@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import {
-  ArrowUpRight, Phone,
+  ArrowUpRight,
   MapPin,
   Award, Users, CheckCircle, Clock, Shield,
 } from 'lucide-react'
@@ -137,7 +137,6 @@ export default function HomePage() {
       <EngagementsSection />
       <Expertises />
       <Interventions />
-      <ProfessionnelsModeNuit />
       <MethodeRailSection />
       <PourquoiQD />
       <BuildingExplorer />
@@ -145,7 +144,7 @@ export default function HomePage() {
       <AvisClients />
       <Actualites />
       <HomeFaq />
-      <FinalCTA />
+      <ProfessionnelsModeNuit />
     </div>
   )
 }
@@ -510,40 +509,3 @@ function Actualites() {
   )
 }
 
-/* ────────────────────── 13 — CTA final ────────────────────── */
-
-function FinalCTA() {
-  return (
-    <section className="bg-[var(--color-brand-blue)] text-[var(--color-paper)] relative overflow-hidden">
-      <div className="qd-blueprint-grid absolute inset-0 opacity-10 pointer-events-none" aria-hidden />
-      <div className="qd-container relative py-24 lg:py-28 text-center">
-        <SectionLabel number="013" variant="paper" className="!justify-center">
-          On commence
-        </SectionLabel>
-        <UppercaseDisplay as="h2" scale="xxl" className="mt-8 !text-[var(--color-paper)] max-w-5xl mx-auto">
-          Votre projet immobilier<br />
-          <em style={{ color: 'var(--color-brand-red)' }}>commence ici.</em>
-        </UppercaseDisplay>
-        <p className="mt-6 max-w-xl mx-auto text-[rgba(243,241,236,0.78)] leading-relaxed">
-          Décrivez votre bien et votre projet — nous vous recontactons rapidement avec une proposition adaptée.
-        </p>
-        <div className="mt-12 flex flex-wrap justify-center items-stretch gap-3">
-          <AnimatedButton
-            href="/devis"
-            label="Obtenir mon devis"
-            hoverLabel="→ Lancer le simulateur"
-            variant="fill"
-            pixelReveal
-          />
-          <AnimatedButton
-            href="tel:0160434829"
-            label="01 60 43 48 29"
-            hoverLabel="Appeler le cabinet"
-            icon={<Phone className="h-3.5 w-3.5" aria-hidden />}
-            variant="ghost"
-          />
-        </div>
-      </div>
-    </section>
-  )
-}
