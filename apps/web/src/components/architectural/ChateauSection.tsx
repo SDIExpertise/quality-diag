@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useRef, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 
 const PIXEL_DELAYS: number[] = [0,15,30,45,60,75,90,20,35,50,10,25,40,55,70,5,20,35,50,65,15,30,45,60,8,22,38,54,68,12,28,44,58,72,3,18,33,48,63,78];
 
@@ -12,7 +12,7 @@ function ChateauCta() {
     <Link
       href="/devis"
       className="qd-chateau-cta"
-      style={{ padding: '14px 24px', marginTop: '28px', gap: 0 }}
+      style={{ padding: '12px 20px', marginTop: '28px', gap: 0, alignSelf: 'flex-start' }}
     >
       <div className="qd-nav-pixel-grid" aria-hidden>
         {PIXEL_DELAYS.map((d, i) => (
@@ -94,8 +94,6 @@ const REVEAL_COLOR = "#1A1A1A";
 
 /* ── Helpers ──────────────────────────────────────────────────────── */
 
-/* Wavy clip-path using a DOM <clipPath> SVG element (works in Chrome/Safari/Firefox).
-   mask-image with SVG data URL + feTurbulence filter is ignored by Chrome — this avoids that. */
 function buildWavyPath(progress: number, w: number, h: number): string {
   if (progress <= 0 || !w || !h) return "M 0 0";
   const revealY = progress * (h + 60) - 10;
@@ -116,16 +114,137 @@ function buildWavyPath(progress: number, w: number, h: number): string {
   return d;
 }
 
+/* ── Clients panel (right column bottom) ─────────────────────────── */
+
+function ClientsPanel() {
+  const [page, setPage] = useState(0);
+  const perPage   = 5;
+  const pageCount = Math.ceil(agencyClients.length / perPage);
+
+  const visible = agencyClients.slice(page * perPage, (page + 1) * perPage);
+  /* pad to 5 so the grid stays stable */
+  while (visible.length < perPage) visible.push(visible[0]);
+
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
+      {/* Header row */}
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          padding: '7px 16px',
+          borderBottom: '1px dashed #1A1A1A',
+          flexShrink: 0,
+        }}
+      >
+        <span
+          style={{
+            fontSize: '9px',
+            letterSpacing: '0.18em',
+            textTransform: 'uppercase',
+            fontFamily: 'var(--font-mono)',
+            color: '#1A1A1A',
+          }}
+        >
+          Clients
+        </span>
+        <div style={{ display: 'flex', gap: '4px' }}>
+          <button
+            onClick={() => setPage(p => Math.max(0, p - 1))}
+            disabled={page === 0}
+            aria-label="Précédent"
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              padding: '3px',
+              opacity: page === 0 ? 0.25 : 0.7,
+              cursor: page === 0 ? 'default' : 'pointer',
+              background: 'none',
+              border: 'none',
+            }}
+          >
+            <ChevronLeft size={11} />
+          </button>
+          <button
+            onClick={() => setPage(p => Math.min(pageCount - 1, p + 1))}
+            disabled={page === pageCount - 1}
+            aria-label="Suivant"
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              padding: '3px',
+              opacity: page === pageCount - 1 ? 0.25 : 0.7,
+              cursor: page === pageCount - 1 ? 'default' : 'pointer',
+              background: 'none',
+              border: 'none',
+            }}
+          >
+            <ChevronRight size={11} />
+          </button>
+        </div>
+      </div>
+
+      {/* 5-column logo grid */}
+      <div
+        style={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(5, 1fr)',
+          flex: 1,
+          minHeight: 0,
+        }}
+      >
+        {visible.map((client, i) => (
+          <div
+            key={`${page}-${i}`}
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              padding: '12px 8px',
+              borderRight: i < perPage - 1 ? '1px dashed #1A1A1A' : 'none',
+            }}
+          >
+            <div
+              style={{
+                position: 'relative',
+                width: '80px',
+                height: `${client.h}px`,
+                flexShrink: 0,
+              }}
+            >
+              <Image
+                src={client.logo}
+                alt={client.name}
+                fill
+                sizes="80px"
+                style={{
+                  objectFit: 'contain',
+                  filter: 'grayscale(100%) contrast(1.2)',
+                  opacity: 0.72,
+                  mixBlendMode: 'multiply',
+                }}
+                draggable={false}
+              />
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 /* ── Component ───────────────────────────────────────────────────── */
 
 export function ChateauSection() {
-  const sectionRef    = useRef<HTMLElement>(null);
-  const leftColRef    = useRef<HTMLDivElement>(null);
-  const inkLayerRef   = useRef<HTMLDivElement>(null);
-  const clipPathRef   = useRef<SVGPathElement>(null);
-  const wordRefs      = useRef<(HTMLSpanElement | null)[]>([]);
+  const sectionRef  = useRef<HTMLElement>(null);
+  const leftColRef  = useRef<HTMLDivElement>(null);
+  const inkLayerRef = useRef<HTMLDivElement>(null);
+  const clipPathRef = useRef<SVGPathElement>(null);
+  const wordRefs    = useRef<(HTMLSpanElement | null)[]>([]);
 
-  /* Set initial word colors synchronously on mount */
   useEffect(() => {
     wordRefs.current.forEach((w) => { if (w) w.style.color = BASE_COLOR; });
   }, []);
@@ -153,12 +272,10 @@ export function ChateauSection() {
     }
 
     function onResize() { updateMask(maskProgress.value); }
-
-    /* Init clip-path to hidden (progress = 0) */
     updateMask(0);
 
     async function init() {
-      const { gsap }         = await import("gsap");
+      const { gsap }          = await import("gsap");
       const { ScrollTrigger } = await import("gsap/ScrollTrigger");
       if (killed) return;
 
@@ -166,42 +283,35 @@ export function ChateauSection() {
 
       gsapCtx = gsap.context(() => {
         /*
-         * One shared timeline — scroll drives both phases.
-         * Section is 220 vh tall; inner grid is sticky top:0 / 100 vh.
-         * ScrollTrigger spans the full 220 vh (start "top top" → end "bottom bottom")
-         * giving 120 vh of effective scroll travel mapped to timeline progress 0→1.
+         * No pin — section scrolls normally with the page.
+         * ScrollTrigger fires as the section enters the viewport:
+         *   start: top of section at 85 % from viewport top  (just visible)
+         *   end:   center of section at 20 % from viewport top (well past mid)
          *
-         * Phase 1 — text   : 0 → 0.75
-         *   stagger.amount=0.5 + per-word duration=0.25 → ends at t=0.75
-         *
-         * Phase 2 — illustration : 0.45 → 1.0
-         *   starts at t=0.45, lasts 0.55 units → ends at t=1.0
-         *
-         * Overlap 0.45–0.75: illustration reveal starts mid-cascade.
+         * Phase 1 — word colour cascade : timeline 0 → 0.75
+         * Phase 2 — ink mask reveal     : timeline 0.45 → 1.0
          */
         const tl = gsap.timeline({
           scrollTrigger: {
             trigger: section,
-            start: "top top",
-            end:   "bottom bottom",
+            start: "top 85%",
+            end:   "center 20%",
             scrub: 0.4,
           },
         });
 
-        /* Phase 1 — word-by-word colour cascade */
         tl.fromTo(
           words,
           { color: BASE_COLOR },
           {
-            color:   REVEAL_COLOR,
-            stagger: { amount: 0.5, from: "start" },
+            color:    REVEAL_COLOR,
+            stagger:  { amount: 0.5, from: "start" },
             duration: 0.25,
-            ease:    "power1.inOut",
+            ease:     "power1.inOut",
           },
-          0, // start at beginning of timeline
+          0,
         );
 
-        /* Phase 2 — organic mask reveal (illustration) */
         tl.to(
           maskProgress,
           {
@@ -210,7 +320,7 @@ export function ChateauSection() {
             ease:     "power2.in",
             onUpdate() { updateMask(maskProgress.value); },
           },
-          0.45, // start at 45 % of timeline
+          0.45,
         );
       });
 
@@ -227,19 +337,15 @@ export function ChateauSection() {
   }, []);
 
   return (
-    /* Outer wrapper — 220 vh so the inner sticky panel has 120 vh of scroll travel */
     <section
       ref={sectionRef}
       className="border-b border-[var(--color-border)]"
-      style={{ height: '220vh' }}
     >
-      {/* Inner sticky panel — flex column: grid (flex-1) + carousel (88px) */}
-      <div style={{ position: 'sticky', top: 0, height: '100vh', overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
       <div
         className="grid md:grid-cols-2 relative"
-        style={{ flex: 1, minHeight: 0 }}
+        style={{ minHeight: '100vh' }}
       >
-        {/* + markers at column intersection (top & bottom of vertical divider) */}
+        {/* + markers at column intersection */}
         <span
           className="qd-tick-plus--lg hidden md:block"
           style={{ position: "absolute", top: -10, left: "50%", transform: "translateX(-50%)", zIndex: 10 }}
@@ -265,7 +371,7 @@ export function ChateauSection() {
             </defs>
           </svg>
 
-          {/* Layer 1 — sketch (always visible), calée en bas à gauche, 84 % de hauteur */}
+          {/* Layer 1 — sketch (always visible) */}
           <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: '84%' }}>
             <Image
               src="/architectural/chateau-sketch.jpg"
@@ -296,11 +402,14 @@ export function ChateauSection() {
           </div>
         </div>
 
-        {/* ── RIGHT — editorial text + partner strip ── */}
-        <div className="flex flex-col">
+        {/* ── RIGHT — editorial text + clients panel ── */}
+        <div style={{ display: 'flex', flexDirection: 'column' }}>
 
-          {/* TOP — section label + GSAP word reveal + CTA */}
-          <div className="flex flex-col justify-between flex-1 px-8 pt-10 pb-8 lg:px-12 lg:pt-14 lg:pb-10 gap-8">
+          {/* TOP — manifesto text + CTA */}
+          <div
+            className="px-8 pt-10 pb-8 lg:px-12 lg:pt-14 lg:pb-10"
+            style={{ flex: 1, display: 'flex', flexDirection: 'column' }}
+          >
             <h2 className="qd-display-xl !text-[clamp(1.5rem,2.4vw,2.8rem)] uppercase" style={{ lineHeight: '1.08' }}>
               {segments.map((seg, i) => {
                 const inner = (
@@ -325,62 +434,19 @@ export function ChateauSection() {
             <ChateauCta />
           </div>
 
-        </div>
-      </div>
-
-        {/* ── Full-width agency carousel ── */}
-        <div
-          className="shrink-0 overflow-hidden bg-[var(--color-paper)]"
-          style={{ height: '88px', borderTop: '1px solid #1A1A1A' }}
-          aria-label="Agences partenaires"
-        >
-          <style>{`
-            @keyframes qd-chateau-marquee {
-              from { transform: translateX(0); }
-              to   { transform: translateX(-50%); }
-            }
-            .qd-chateau-marquee-track {
-              display: flex;
-              width: max-content;
-              animation: qd-chateau-marquee 32s linear infinite;
-            }
-            .qd-chateau-marquee-track:hover { animation-play-state: paused; }
-            .qd-chateau-partner-cell .qd-chateau-partner-logo {
-              filter: grayscale(100%) contrast(1.2);
-              opacity: 0.72;
-              mix-blend-mode: multiply;
-              transition: filter 280ms ease, opacity 280ms ease;
-            }
-            .qd-chateau-partner-cell:hover .qd-chateau-partner-logo {
-              filter: grayscale(0%);
-              opacity: 1;
-            }
-          `}</style>
-          <div className="qd-chateau-marquee-track h-full">
-            {[...agencyClients, ...agencyClients].map((client, i) => (
-              <div
-                key={i}
-                className="qd-chateau-partner-cell flex items-center justify-center px-6 h-full"
-                style={{ width: '148px', borderRight: '1px dashed #1A1A1A' }}
-              >
-                <div
-                  className="qd-chateau-partner-logo relative"
-                  style={{ width: '108px', height: `${client.h}px` }}
-                >
-                  <Image
-                    src={client.logo}
-                    alt={client.name}
-                    fill
-                    sizes="108px"
-                    className="object-contain"
-                    draggable={false}
-                  />
-                </div>
-              </div>
-            ))}
+          {/* BOTTOM — clients panel (right column only) */}
+          <div
+            style={{
+              borderTop: '1px solid #1A1A1A',
+              height: '176px',
+              flexShrink: 0,
+            }}
+            aria-label="Agences partenaires"
+          >
+            <ClientsPanel />
           </div>
-        </div>
 
+        </div>
       </div>
     </section>
   );
