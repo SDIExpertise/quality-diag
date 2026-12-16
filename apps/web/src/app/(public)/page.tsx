@@ -217,10 +217,10 @@ const chateauSegments: TextSegment[] = [
 function ChateauSection() {
   return (
     <section className="border-b border-[var(--color-border)] overflow-hidden">
-      <div className="grid lg:grid-cols-[57fr_43fr]" style={{ minHeight: '85vh' }}>
+      <div className="grid md:grid-cols-[57fr_43fr]" style={{ minHeight: '85vh' }}>
 
         {/* LEFT — château pixel-wipe scroll */}
-        <div className="relative min-h-[72vw] lg:min-h-0 border-b lg:border-b-0 lg:border-r border-[var(--color-border)]">
+        <div className="relative h-full min-h-[72vw] md:min-h-0 border-b md:border-b-0 md:border-r border-[var(--color-border)]">
           <InkReveal
             srcSketch="/architectural/chateau-sketch.jpg"
             srcInked="/architectural/chateau-inked.jpg"
