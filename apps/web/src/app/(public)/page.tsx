@@ -12,7 +12,7 @@ import { HeroScrollPortal } from '@/components/architectural/HeroScrollPortal'
 import { UppercaseDisplay } from '@/components/architectural/UppercaseDisplay'
 import { AnimatedButton } from '@/components/architectural/AnimatedButton'
 import { ChateauSection } from '@/components/architectural/ChateauSection'
-import { DiagnosticsGrid } from '@/components/architectural/DiagnosticsGrid'
+import { DiagnosticsOrbitSection } from '@/components/architectural/DiagnosticsOrbitSection'
 import { ProfessionnelsModeNuit } from '@/components/architectural/ProfessionnelsModeNuit'
 import { MethodeRailSection } from '@/components/architectural/MethodeRailSection'
 import { JsonLd, organization, webSite } from '@/lib/jsonld'
@@ -35,26 +35,6 @@ export const metadata: Metadata = {
 /* ─────────────────────────────── Data ─────────────────────────────── */
 
 
-const interventions = [
-  {
-    num: '01',
-    title: 'Vendre un bien',
-    href: '/interventions/vente',
-    desc: 'Constitution du Dossier de Diagnostics Techniques (DDT) à remettre au notaire.',
-  },
-  {
-    num: '02',
-    title: 'Mettre en location',
-    href: '/interventions/location',
-    desc: 'DDT locatif adapté à la nature et à la date du bail.',
-  },
-  {
-    num: '03',
-    title: 'Préparer un chantier',
-    href: '/interventions/travaux',
-    desc: 'Repérages amiante et plomb avant travaux pour sécuriser le chantier.',
-  },
-]
 
 
 
@@ -97,7 +77,6 @@ export default function HomePage() {
       <ChateauSection />
       <EngagementsSection />
       <Expertises />
-      <Interventions />
       <MethodeRailSection />
       <PourquoiQD />
       <AvisClients />
@@ -142,57 +121,12 @@ function Expertises() {
           </div>
         </div>
 
-        <DiagnosticsGrid />
+        <DiagnosticsOrbitSection />
       </div>
     </section>
   )
 }
 
-/* ────────────────────── 04 — Interventions ────────────────────── */
-
-function Interventions() {
-  return (
-    <section className="bg-[var(--color-stone)]">
-      <div className="qd-container py-24 lg:py-32">
-        <div className="max-w-2xl">
-          <SectionLabel number="005">Nos interventions</SectionLabel>
-          <UppercaseDisplay as="h2" scale="l" className="mt-5">
-            À chaque projet,<br />
-            son <em>diagnostic.</em>
-          </UppercaseDisplay>
-          <p className="mt-6 text-base leading-relaxed text-[var(--color-ink-muted)]">
-            Vente, location, travaux : nous constituons votre dossier technique sur mesure, en fonction de la nature,
-            de l'âge et de l'usage du bien.
-          </p>
-        </div>
-
-        <div className="mt-14 grid lg:grid-cols-3 gap-6">
-          {interventions.map((it) => (
-            <Link
-              key={it.href}
-              href={it.href}
-              className="group relative flex flex-col justify-between rounded-md border border-[var(--color-border)] bg-[var(--color-paper)] p-8 min-h-[280px] transition-all hover:border-[var(--color-brand-blue)] hover:shadow-[0_20px_40px_-20px_rgba(36,73,106,0.15)]"
-            >
-              <div>
-                <span className="font-[family-name:var(--font-plex-mono)] text-[10px] uppercase tracking-[0.22em] text-[var(--color-brand-red)] tabular-nums">
-                  {it.num}
-                </span>
-                <h3 className="mt-5 font-[family-name:var(--font-space-grotesk)] text-2xl font-medium text-[var(--color-brand-blue)]">
-                  {it.title}
-                </h3>
-                <p className="mt-4 text-sm leading-relaxed text-[var(--color-ink-muted)]">{it.desc}</p>
-              </div>
-              <span className="mt-8 inline-flex items-center gap-2 text-sm font-medium text-[var(--color-brand-red)] group-hover:gap-3 transition-all">
-                Voir le parcours
-                <ArrowUpRight className="h-4 w-4" />
-              </span>
-            </Link>
-          ))}
-        </div>
-      </div>
-    </section>
-  )
-}
 
 
 
