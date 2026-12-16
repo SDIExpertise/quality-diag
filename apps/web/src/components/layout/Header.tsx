@@ -1,11 +1,79 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef, useCallback } from 'react'
 import Link from 'next/link'
 import { Menu, X, Phone } from 'lucide-react'
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet'
 import { BrandLockup } from '@/components/brand/BrandLockup'
 import { CharWave } from '@/components/architectural/CharWave'
+
+function useDitherHover() {
+  const canvasRef = useRef<HTMLCanvasElement>(null)
+  const rafRef = useRef<number | undefined>(undefined)
+  const clearTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+
+  const startDither = useCallback(() => {
+    if (clearTimerRef.current !== undefined) clearTimeout(clearTimerRef.current)
+    if (rafRef.current !== undefined) cancelAnimationFrame(rafRef.current)
+    window.dispatchEvent(new CustomEvent('qd:cursor:hide'))
+
+    const canvas = canvasRef.current
+    if (!canvas) return
+    const W = canvas.offsetWidth
+    const H = canvas.offsetHeight
+    if (!W || !H) return
+    canvas.width = W
+    canvas.height = H
+    const ctx = canvas.getContext('2d')!
+
+    const PS = 3
+    const cols = Math.ceil(W / PS)
+    const rows = Math.ceil(H / PS)
+    const pixels: { x: number; y: number; delay: number; gray: number }[] = []
+
+    for (let c = 0; c < cols; c++) {
+      for (let r = 0; r < rows; r++) {
+        pixels.push({
+          x: c * PS,
+          y: r * PS,
+          delay: c * 2.8 + Math.random() * 14,
+          gray: Math.round(28 + (c / Math.max(cols - 1, 1)) * 182),
+        })
+      }
+    }
+
+    const start = performance.now()
+    const totalDuration = cols * 2.8 + 20
+
+    const tick = (now: number) => {
+      const elapsed = now - start
+      ctx.clearRect(0, 0, W, H)
+      for (const p of pixels) {
+        if (elapsed > p.delay) {
+          ctx.fillStyle = `rgb(${p.gray},${p.gray},${p.gray})`
+          ctx.fillRect(p.x, p.y, PS, PS)
+        }
+      }
+      if (elapsed < totalDuration) {
+        rafRef.current = requestAnimationFrame(tick)
+      }
+    }
+
+    rafRef.current = requestAnimationFrame(tick)
+  }, [])
+
+  const stopDither = useCallback(() => {
+    if (rafRef.current !== undefined) cancelAnimationFrame(rafRef.current)
+    window.dispatchEvent(new CustomEvent('qd:cursor:show'))
+    clearTimerRef.current = setTimeout(() => {
+      const canvas = canvasRef.current
+      if (!canvas) return
+      canvas.getContext('2d')?.clearRect(0, 0, canvas.width, canvas.height)
+    }, 160)
+  }, [])
+
+  return { canvasRef, startDither, stopDither }
+}
 
 const diagnosticsLinks = [
   { name: 'DPE', slug: 'dpe', hint: 'Performance énergétique' },
@@ -84,10 +152,10 @@ export function Header() {
           </a>
           <Link
             href="/devis"
-            className="qd-nav-cell gap-3 !bg-[var(--color-brand-red)] !text-white hover:!bg-[var(--color-brand-red-hover)]"
+            className="qd-nav-cell gap-3 !bg-[var(--color-brand-red)] !text-[var(--color-paper)] hover:!bg-[var(--color-ink)] hover:!text-[var(--color-paper)] group"
           >
             Demander un devis
-            <span className="text-base leading-none">→</span>
+            <span className="text-base leading-none inline-block transition-transform duration-150 group-hover:translate-x-1" aria-hidden>→</span>
           </Link>
         </div>
 
@@ -188,11 +256,16 @@ export function Header() {
 }
 
 function NavLink({ href, label, accent = false }: { href: string; label: string; accent?: boolean }) {
+  const { canvasRef, startDither, stopDither } = useDitherHover()
+
   return (
     <Link
       href={href}
       className={`qd-nav-cell ${accent ? '!text-[var(--color-brand-red)] hover:!text-[var(--color-paper)]' : ''}`}
+      onMouseEnter={startDither}
+      onMouseLeave={stopDither}
     >
+      <canvas ref={canvasRef} className="absolute inset-0 w-full h-full" style={{ zIndex: -1, pointerEvents: 'none' }} aria-hidden />
       {accent ? label : (
         <CharWave
           text={label}
@@ -214,19 +287,27 @@ function NavButton({
   active: boolean
   onEnter: () => void
 }) {
+  const { canvasRef, startDither, stopDither } = useDitherHover()
+
+  const handleEnter = useCallback(() => {
+    startDither()
+    onEnter()
+  }, [startDither, onEnter])
+
   return (
     <button
-      onMouseEnter={onEnter}
+      onMouseEnter={handleEnter}
+      onMouseLeave={stopDither}
       onFocus={onEnter}
       data-active={active || undefined}
-      className="qd-nav-cell gap-2"
+      data-has-menu
+      className="qd-nav-cell"
       aria-expanded={active}
       aria-haspopup="true"
     >
+      <canvas ref={canvasRef} className="absolute inset-0 w-full h-full" style={{ zIndex: -1, pointerEvents: 'none' }} aria-hidden />
       {label}
-      <span className="tabular-nums" aria-hidden>
-        {active ? '[−]' : '[+]'}
-      </span>
+      {active && <span className="qd-nav-active-dot" aria-hidden />}
     </button>
   )
 }
