@@ -8,11 +8,24 @@ import { AnimatedButton } from "@/components/architectural/AnimatedButton";
 /* ── Static data ──────────────────────────────────────────────────── */
 
 const segments = [
-  { text: "L'expertise", lineBreakAfter: false, italic: false },
-  { text: "qui",         lineBreakAfter: true,  italic: false },
-  { text: "sécurise",   lineBreakAfter: false, italic: false },
-  { text: "votre",      lineBreakAfter: true,  italic: false },
-  { text: "transaction.", lineBreakAfter: false, italic: true  },
+  { text: "Du",            lineBreakAfter: false, italic: false },
+  { text: "studio",        lineBreakAfter: false, italic: false },
+  { text: "au",            lineBreakAfter: false, italic: false },
+  { text: "château",       lineBreakAfter: true,  italic: false },
+  { text: "dans",          lineBreakAfter: false, italic: false },
+  { text: "le",            lineBreakAfter: false, italic: false },
+  { text: "77,",           lineBreakAfter: true,  italic: false },
+  { text: "nous",          lineBreakAfter: false, italic: false },
+  { text: "gérons",        lineBreakAfter: false, italic: false },
+  { text: "vos",           lineBreakAfter: true,  italic: false },
+  { text: "diagnostics",   lineBreakAfter: false, italic: false },
+  { text: "immobiliers",   lineBreakAfter: true,  italic: false },
+  { text: "pour",          lineBreakAfter: false, italic: false },
+  { text: "que",           lineBreakAfter: false, italic: false },
+  { text: "vous",          lineBreakAfter: false, italic: false },
+  { text: "signiez",       lineBreakAfter: true,  italic: false },
+  { text: "l'esprit",      lineBreakAfter: false, italic: true  },
+  { text: "libre.",        lineBreakAfter: false, italic: true  },
 ];
 
 const clients = [
@@ -219,7 +232,7 @@ export function ChateauSection() {
             <SectionLabel number="002">Expertise · Immobilier</SectionLabel>
 
             <div className="flex flex-col gap-6">
-              <h2 className="qd-display-xl !text-[clamp(2rem,3.5vw,4rem)]">
+              <h2 className="qd-display-xl !text-[clamp(1.5rem,2.4vw,2.8rem)]">
                 {segments.map((seg, i) => {
                   const inner = (
                     <span
