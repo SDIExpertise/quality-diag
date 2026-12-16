@@ -10,10 +10,9 @@ import { HomeFaq } from '@/components/sections/HomeFaq'
 import { BuildingExplorer } from '@/components/architectural/BuildingExplorer'
 import { HeroScrollPortal } from '@/components/architectural/HeroScrollPortal'
 import { UppercaseDisplay } from '@/components/architectural/UppercaseDisplay'
-import { InkReveal } from '@/components/architectural/InkReveal'
 import { PartnersStrip } from '@/components/architectural/PartnersStrip'
 import { AnimatedButton } from '@/components/architectural/AnimatedButton'
-import { ScrollTextReveal, type TextSegment } from '@/components/architectural/ScrollTextReveal'
+import { ChateauSection } from '@/components/architectural/ChateauSection'
 import { JsonLd, organization, webSite } from '@/lib/jsonld'
 
 export const metadata: Metadata = {
@@ -241,115 +240,7 @@ export default function HomePage() {
 
 /* ────────────────────── 01 — Hero (see HeroScrollPortal) ────────────────────── */
 
-/* ────────────────────── 01b — Château section ────────────────────── */
-
-const chateauSegments: TextSegment[] = [
-  { text: "L'expertise", lineBreakAfter: false },
-  { text: 'qui', lineBreakAfter: true },
-  { text: 'sécurise', lineBreakAfter: false },
-  { text: 'votre', lineBreakAfter: true },
-  { text: 'transaction.', italic: true },
-]
-
-const chateauClients = [
-  { name: 'COFRAC', sub: 'Accréditation' },
-  { name: 'BUREAU VERITAS', sub: 'Certification' },
-  { name: 'GALIAN', sub: 'Assurance RCP' },
-  { name: 'SDI EXPERTISE', sub: 'Groupe' },
-  { name: 'CDI-FNAIM', sub: 'Chambre' },
-]
-
-function ChateauSection() {
-  return (
-    <section className="border-b border-[var(--color-border)] overflow-hidden">
-      {/* ── Grille 50 / 50 ── */}
-      <div className="grid md:grid-cols-2 relative" style={{ minHeight: '88vh' }}>
-
-        {/* Marqueurs + aux intersections colonne gauche / droite */}
-        <span className="qd-tick-plus--lg hidden md:block" style={{ position: 'absolute', top: -10, left: '50%', transform: 'translateX(-50%)', zIndex: 10, opacity: 0.7 }} aria-hidden />
-        <span className="qd-tick-plus--lg hidden md:block" style={{ position: 'absolute', bottom: -10, left: '50%', transform: 'translateX(-50%)', zIndex: 10, opacity: 0.7 }} aria-hidden />
-
-        {/* LEFT — château pixel-wipe scroll, pleine hauteur */}
-        <div className="relative min-h-[80vw] md:min-h-0 border-b md:border-b-0 md:border-r border-[var(--color-border)]">
-          <InkReveal
-            srcSketch="/architectural/chateau-sketch.jpg"
-            srcInked="/architectural/chateau-inked.jpg"
-            altSketch="Château — croquis architectural au trait"
-            altInked="Château — illustration architecturale encrée"
-            aspect=""
-            priority
-            mode="scroll-wipe"
-          />
-        </div>
-
-        {/* RIGHT — 68 % texte manifeste + 32 % bande clients */}
-        <div className="flex flex-col">
-
-          {/* RIGHT TOP — section label + titre scrubbed + CTA */}
-          <div className="flex flex-col justify-between flex-1 px-8 pt-10 pb-8 lg:px-12 lg:pt-14 lg:pb-10 gap-8">
-            <SectionLabel number="002">Expertise · Immobilier</SectionLabel>
-
-            <div className="flex flex-col gap-6">
-              <ScrollTextReveal
-                segments={chateauSegments}
-                as="h2"
-                displayClass="qd-display-xl"
-                className="!text-[clamp(2rem,3.5vw,4rem)]"
-              />
-
-              <p className="text-[15px] leading-relaxed text-[var(--color-ink-muted)] max-w-[38ch]">
-                Diagnostics obligatoires réalisés par des professionnels certifiés,
-                avec des rapports remis sous 24–48 h, prêts pour le notaire.
-              </p>
-            </div>
-
-            <AnimatedButton
-              href="/devis"
-              label="Demander un devis"
-              hoverLabel="→ Simulateur"
-              variant="fill"
-              pixelReveal
-            />
-          </div>
-
-          {/* Séparateur horizontal avec marqueurs + aux extrémités */}
-          <div className="relative border-t border-[var(--color-border)]">
-            <span className="qd-tick-plus" style={{ position: 'absolute', top: -7, left: -7, opacity: 0.65 }} aria-hidden />
-            <span className="qd-tick-plus" style={{ position: 'absolute', top: -7, right: -7, opacity: 0.65 }} aria-hidden />
-          </div>
-
-          {/* RIGHT BOTTOM — 5 colonnes clients / partenaires */}
-          <div
-            className="font-[family-name:var(--font-plex-mono)] text-[10px] uppercase tracking-[0.14em]"
-            style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)' }}
-            aria-label="Partenaires et certifications"
-          >
-            {chateauClients.map((c, i) => (
-              <div
-                key={c.name}
-                className={`group flex flex-col justify-center gap-1 px-4 py-6 cursor-default transition-colors duration-200 hover:bg-[var(--color-stone)]${i < chateauClients.length - 1 ? ' border-r border-[var(--color-border)]' : ''}`}
-              >
-                <span className="text-[var(--color-ink-muted)] group-hover:text-[var(--color-brand-blue)] transition-colors duration-200 font-semibold font-[family-name:var(--font-space-grotesk)] text-xs leading-tight">
-                  {c.name}
-                </span>
-                <span className="text-[var(--color-border)] group-hover:text-[var(--color-ink-muted)] transition-colors duration-200 text-[9px]">
-                  {c.sub}
-                </span>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      {/* Bottom ticker */}
-      <div className="border-t border-[var(--color-border)] py-3 px-6 overflow-hidden">
-        <p className="font-[family-name:var(--font-plex-mono)] text-[10px] uppercase tracking-[0.18em] text-[var(--color-ink-muted)] whitespace-nowrap">
-          DPE · AMIANTE · PLOMB · ÉLECTRICITÉ · GAZ · TERMITES · AUDIT ÉNERGÉTIQUE · ASSAINISSEMENT · LOI CARREZ · LOI BOUTIN · ERP · AMIANTE AVANT TRAVAUX &nbsp;—&nbsp; QUALITYDIAG · SEINE-ET-MARNE · CERTIFIÉS · SOUS 24–48 H
-        </p>
-      </div>
-    </section>
-  )
-}
+/* ────────────────────── 01b — Château section (see ChateauSection.tsx) ── */
 
 /* ────────────────────── 02 — Réassurance ────────────────────── */
 

@@ -630,6 +630,26 @@
     border-color: var(--color-ink);
   }
 
+  /* Editorial — fond papier, bordure encre, pixels noirs au hover */
+  .qd-btn-fill[data-variant="editorial"] {
+    background-color: #F4F3EF;
+    color: #1A1A1A;
+    border-color: #1A1A1A;
+  }
+  .qd-btn-fill[data-variant="editorial"]:hover {
+    background-color: #1A1A1A;
+    color: var(--color-paper);
+    border-color: #1A1A1A;
+  }
+  /* With pixel-reveal: keep paper bg so dark pixels build over it */
+  .qd-btn-fill[data-pixel-reveal][data-variant="editorial"] {
+    transition: color 180ms linear 120ms, border-color 500ms var(--ease-out);
+  }
+  .qd-btn-fill[data-pixel-reveal][data-variant="editorial"]:hover {
+    background-color: #F4F3EF;
+    color: var(--color-paper);
+  }
+
   .qd-btn-fill-label {
     position: relative;
     display: inline-block;

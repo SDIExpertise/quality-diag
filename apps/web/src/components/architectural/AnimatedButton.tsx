@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-type Variant = "fill" | "outline" | "ghost";
+type Variant = "fill" | "outline" | "ghost" | "editorial";
 
 interface AnimatedButtonProps {
   href?: string;
