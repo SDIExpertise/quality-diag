@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import Image from 'next/image'
 import {
   ArrowUpRight,
   MapPin,
@@ -190,9 +191,13 @@ function AvisClients() {
                     {avis.ville} · {avis.date}
                   </span>
                 </div>
-                <span className="font-[family-name:var(--font-plex-mono)] text-[10px] uppercase tracking-[0.14em] text-[var(--color-ink-muted)]">
-                  {avis.source}
-                </span>
+                <div className="flex items-center gap-1.5">
+                  <Image src="/images/logo-google.png" alt="Google" width={16} height={16} className="object-contain" />
+                  <span className="font-[family-name:var(--font-plex-mono)] text-[10px] uppercase tracking-[0.14em] text-[var(--color-ink-muted)]">
+                    {avis.source}
+                  </span>
+                  <Image src="/images/icon-verified.svg" alt="Avis vérifié" width={14} height={14} className="object-contain" />
+                </div>
               </div>
             </div>
           ))}
