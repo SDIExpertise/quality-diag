@@ -3,18 +3,15 @@ import Link from 'next/link'
 import Image from 'next/image'
 import {
   ArrowUpRight,
-  MapPin,
-  Award, Users, CheckCircle, Clock, Shield,
 } from 'lucide-react'
-import { EngagementsSection } from '@/components/architectural/EngagementsSection'
 import { SectionLabel } from '@/components/architectural/SectionLabel'
 import { HomeFaq } from '@/components/sections/HomeFaq'
 import { HeroScrollPortal } from '@/components/architectural/HeroScrollPortal'
 import { UppercaseDisplay } from '@/components/architectural/UppercaseDisplay'
-import { AnimatedButton } from '@/components/architectural/AnimatedButton'
 import { ChateauSection } from '@/components/architectural/ChateauSection'
 import { DiagnosticsOrbitSection } from '@/components/architectural/DiagnosticsOrbitSection'
 import { MethodeRailSection } from '@/components/architectural/MethodeRailSection'
+import { ValeurCabinetSection } from '@/components/architectural/ValeurCabinetSection'
 import { JsonLd, organization, webSite } from '@/lib/jsonld'
 
 export const metadata: Metadata = {
@@ -75,10 +72,9 @@ export default function HomePage() {
       <JsonLd data={webSite()} />
       <HeroScrollPortal />
       <ChateauSection />
-      <EngagementsSection />
+      <ValeurCabinetSection />
       <Expertises />
       <MethodeRailSection />
-      <PourquoiQD />
       <AvisClients />
       <HomeFaq />
     </div>
@@ -165,122 +161,57 @@ function AvisClients() {
           </div>
         </div>
 
-        <div className="grid lg:grid-cols-3 gap-6">
-          {avisClients.map((avis, i) => (
-            <div key={i} className="border border-[var(--color-border)] bg-white p-8 flex flex-col gap-5">
-              <div className="flex gap-0.5" aria-label={`${avis.note} étoiles`}>
-                {[1, 2, 3, 4, 5].map((j) => (
-                  <span
-                    key={j}
-                    className={j <= avis.note ? 'text-[var(--color-brand-red)]' : 'text-[var(--color-border)]'}
-                    aria-hidden
-                  >
-                    ★
-                  </span>
-                ))}
-              </div>
-              <p className="text-sm leading-relaxed text-[var(--color-ink)] flex-1">
-                «&nbsp;{avis.commentaire}&nbsp;»
-              </p>
-              <div className="border-t border-[var(--color-border)] pt-4 flex items-end justify-between">
-                <div>
-                  <span className="font-[family-name:var(--font-space-grotesk)] text-sm font-medium text-[var(--color-brand-blue)] block">
-                    {avis.prenom}
-                  </span>
-                  <span className="font-[family-name:var(--font-plex-mono)] text-[10px] uppercase tracking-[0.12em] text-[var(--color-ink-muted)]">
-                    {avis.ville} · {avis.date}
-                  </span>
+        {/* Grille architecturale 3 colonnes jointives */}
+        <div className="relative border border-[#1A1A1A]">
+          <span className="qd-tick-plus qd-tick-plus--sm absolute" style={{ top: -5, left: -5 }} aria-hidden />
+          <span className="qd-tick-plus qd-tick-plus--sm absolute" style={{ top: -5, right: -5 }} aria-hidden />
+          <span className="qd-tick-plus qd-tick-plus--sm absolute" style={{ bottom: -5, left: -5 }} aria-hidden />
+          <span className="qd-tick-plus qd-tick-plus--sm absolute" style={{ bottom: -5, right: -5 }} aria-hidden />
+
+          <div className="grid lg:grid-cols-3 gap-px bg-[#1A1A1A]">
+            {avisClients.map((avis, i) => (
+              <div key={i} className="bg-[var(--color-paper)] p-8 flex flex-col gap-5">
+                <div className="flex gap-0.5" aria-label={`${avis.note} étoiles`}>
+                  {[1, 2, 3, 4, 5].map((j) => (
+                    <span
+                      key={j}
+                      className={j <= avis.note ? 'text-[var(--color-brand-red)]' : 'text-[var(--color-border)]'}
+                      aria-hidden
+                    >
+                      ★
+                    </span>
+                  ))}
                 </div>
-                <div className="flex items-center gap-1.5">
-                  <Image src="/images/logo-google.png" alt="Google" width={16} height={16} className="object-contain" />
-                  <span className="font-[family-name:var(--font-plex-mono)] text-[10px] uppercase tracking-[0.14em] text-[var(--color-ink-muted)]">
-                    {avis.source}
-                  </span>
-                  <Image src="/images/icon-verified.svg" alt="Avis vérifié" width={14} height={14} className="object-contain" />
+                <p className="text-sm leading-relaxed text-[var(--color-ink)] flex-1">
+                  «&nbsp;{avis.commentaire}&nbsp;»
+                </p>
+                <div className="border-t border-[#1A1A1A] pt-4 flex items-end justify-between">
+                  <div>
+                    <div className="flex items-center gap-1.5">
+                      <span className="font-[family-name:var(--font-space-grotesk)] text-sm font-medium text-[#1A1A1A]">
+                        {avis.prenom}
+                      </span>
+                      <Image src="/images/icon-verified.svg" alt="Avis vérifié" width={14} height={14} className="object-contain" />
+                    </div>
+                    <span className="font-[family-name:var(--font-plex-mono)] text-[10px] uppercase tracking-[0.12em] text-[var(--color-ink-muted)]">
+                      {avis.ville} · {avis.date}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <Image src="/images/logo-google.png" alt="Google" width={16} height={16} className="object-contain" />
+                    <span className="font-[family-name:var(--font-plex-mono)] text-[10px] uppercase tracking-[0.14em] text-[var(--color-ink-muted)]">
+                      {avis.source}
+                    </span>
+                  </div>
                 </div>
               </div>
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
       </div>
     </section>
   )
 }
 
-/* ────────────────────── 08 — Pourquoi Quality'Diag ? ────────────────────── */
-
-const pourquois = [
-  {
-    icon: Award,
-    title: 'Expertise',
-    desc: 'Diagnostiqueurs formés et certifiés, avec une maîtrise approfondie des réglementations en vigueur.',
-  },
-  {
-    icon: Shield,
-    title: 'Certifications',
-    desc: "Certification COFRAC, assurance professionnelle, habilitations à jour — rien n'est laissé au hasard.",
-  },
-  {
-    icon: CheckCircle,
-    title: 'Qualité de service',
-    desc: 'Rapports lisibles, structurés et pédagogiques, prêts à être transmis à vos interlocuteurs sans délai.',
-  },
-  {
-    icon: MapPin,
-    title: 'Proximité régionale',
-    desc: 'Cabinet ancré en Seine-et-Marne, intervenants locaux réactifs qui connaissent votre territoire.',
-  },
-  {
-    icon: Clock,
-    title: 'Disponibilité',
-    desc: 'Prise en charge rapide, planification selon vos délais notariaux ou locatifs, disponible 6 j/7.',
-  },
-  {
-    icon: Users,
-    title: 'Accompagnement',
-    desc: 'Du devis initial à la remise des rapports, un suivi personnalisé et rigoureux à chaque étape.',
-  },
-]
-
-function PourquoiQD() {
-  return (
-    <section className="qd-bg-paper border-t border-[var(--color-border)]">
-      <div className="qd-container py-24 lg:py-32">
-        <div className="grid lg:grid-cols-12 gap-10 items-end mb-14">
-          <div className="lg:col-span-7">
-            <SectionLabel number="008">Pourquoi Quality&rsquo;Diag ?</SectionLabel>
-            <UppercaseDisplay as="h2" scale="l" className="mt-5">
-              La valeur d&rsquo;un cabinet<br />
-              <em>qui s&rsquo;engage.</em>
-            </UppercaseDisplay>
-          </div>
-          <div className="lg:col-span-5 flex items-end">
-            <p className="text-base leading-relaxed text-[var(--color-ink-muted)] max-w-md">
-              Choisir Quality&rsquo;Diag, c&rsquo;est choisir un prestataire certifié, local et disponible,
-              qui met la rigueur technique au service de votre projet immobilier.
-            </p>
-          </div>
-        </div>
-
-        <ul className="grid sm:grid-cols-2 lg:grid-cols-3 gap-px bg-[var(--color-border)]">
-          {pourquois.map((p) => (
-            <li key={p.title} className="bg-[var(--color-paper)] p-8 flex flex-col gap-4">
-              <p.icon className="h-6 w-6 text-[var(--color-brand-red)] shrink-0" strokeWidth={1.5} />
-              <h3 className="font-[family-name:var(--font-space-grotesk)] text-lg font-semibold text-[var(--color-brand-blue)]">
-                {p.title}
-              </h3>
-              <p className="text-sm leading-relaxed text-[var(--color-ink-muted)]">{p.desc}</p>
-            </li>
-          ))}
-        </ul>
-
-        <div className="mt-10 flex flex-wrap gap-3">
-          <AnimatedButton href="/le-cabinet" label="Découvrir le cabinet" variant="outline" />
-          <AnimatedButton href="/devis" label="Obtenir mon devis" hoverLabel="→ Lancer le simulateur" variant="fill" pixelReveal />
-        </div>
-      </div>
-    </section>
-  )
-}
 
 

@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { Plus } from 'lucide-react'
 import { SectionLabel } from '@/components/architectural/SectionLabel'
+import { UppercaseDisplay } from '@/components/architectural/UppercaseDisplay'
 
 const faqs = [
   {
@@ -34,17 +35,16 @@ export function HomeFaq() {
         <div className="grid lg:grid-cols-12 gap-10">
           <div className="lg:col-span-5">
             <SectionLabel number="009">Questions fréquentes</SectionLabel>
-            <h2 className="mt-5 font-[family-name:var(--font-space-grotesk)] text-4xl lg:text-5xl font-semibold text-[var(--color-brand-blue)] leading-[1.05] tracking-tight">
-              Les réponses,
-              <br />
-              <span className="italic font-light">sans détours.</span>
-            </h2>
+            <UppercaseDisplay as="h2" scale="l" className="mt-5">
+              Les réponses,<br />
+              <em>sans détours.</em>
+            </UppercaseDisplay>
             <p className="mt-6 text-base leading-relaxed text-[var(--color-ink-muted)] max-w-sm">
               Une sélection des questions les plus fréquentes. Pour un cas précis, l’équipe reste à votre disposition.
             </p>
           </div>
 
-          <ul className="lg:col-span-7 border-t border-[var(--color-brand-blue)]">
+          <ul className="lg:col-span-7 border-t border-[#1A1A1A]">
             {faqs.map((f, i) => (
               <FaqItem key={i} num={String(i + 1).padStart(2, '0')} q={f.q} a={f.a} />
             ))}
@@ -67,12 +67,12 @@ function FaqItem({ num, q, a }: { num: string; q: string; a: string }) {
         <span className="font-[family-name:var(--font-plex-mono)] text-[11px] uppercase tracking-[0.22em] text-[var(--color-brand-red)] tabular-nums mt-1.5 shrink-0">
           {num}
         </span>
-        <span className="flex-1 font-[family-name:var(--font-space-grotesk)] text-lg lg:text-xl font-medium text-[var(--color-brand-blue)]">
+        <span className="flex-1 font-[family-name:var(--font-space-grotesk)] text-lg lg:text-xl font-medium text-[#1A1A1A]">
           {q}
         </span>
         <span
           className={`shrink-0 mt-1.5 inline-flex h-7 w-7 items-center justify-center rounded-full border transition-transform duration-300 ${
-            open ? 'rotate-45 border-[var(--color-brand-red)] text-[var(--color-brand-red)]' : 'border-[var(--color-brand-blue)] text-[var(--color-brand-blue)]'
+            open ? 'rotate-45 border-[var(--color-brand-red)] text-[var(--color-brand-red)]' : 'border-[#1A1A1A] text-[#1A1A1A]'
           }`}
           aria-hidden
         >

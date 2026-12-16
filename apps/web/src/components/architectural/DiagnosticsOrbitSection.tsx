@@ -125,17 +125,26 @@ export function DiagnosticsOrbitSection() {
       <div className="lg:w-1/2 flex flex-col justify-between p-10 lg:p-12">
         {/* Index + titre + description */}
         <div>
-          <span
-            className="font-[family-name:var(--font-plex-mono)] text-[11px] uppercase tracking-[0.22em] tabular-nums"
-            style={{ color: "#E63900" }}
-          >
-            {String(displayIndex).padStart(2, "0")} /{" "}
-            {String(totalCount).padStart(2, "0")}
-          </span>
+          <div className="flex items-center gap-4">
+            <span
+              className="font-[family-name:var(--font-plex-mono)] text-[11px] uppercase tracking-[0.22em] tabular-nums"
+              style={{ color: "#E63900" }}
+            >
+              {String(displayIndex).padStart(2, "0")} /{" "}
+              {String(totalCount).padStart(2, "0")}
+            </span>
+            <span
+              className="font-[family-name:var(--font-plex-mono)] text-[10px] uppercase tracking-[0.18em] px-2 py-0.5"
+              style={{ color: "#F4F3EF", backgroundColor: "#163A6D" }}
+            >
+              {activeCategory === "vente" ? "VENTE & LOCATION" : "TRAVAUX & DÉMOLITION"}
+            </span>
+          </div>
 
           <h3
             key={`${activeCategory}-${activeIndex}-title`}
-            className="mt-4 font-[family-name:var(--font-space-grotesk)] text-3xl lg:text-4xl font-semibold text-[var(--color-brand-blue)] leading-tight"
+            className="mt-4 font-[family-name:var(--font-space-grotesk)] font-semibold leading-tight"
+            style={{ fontSize: "2rem", color: "#1A1A1A" }}
           >
             {currentDiag.name}
           </h3>
