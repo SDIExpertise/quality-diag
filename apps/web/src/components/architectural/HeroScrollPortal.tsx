@@ -25,11 +25,27 @@ const reviews = [
 ]
 
 const clients = [
-  { name: 'ORPI', color: '#C0392B' },
-  { name: 'CENTURY 21', color: '#8B6914' },
-  { name: 'GUY HOQUET', color: '#1A5FA8' },
-  { name: 'LAFORÊT', color: '#1A3C6E' },
-  { name: 'NEXITY', color: '#00704A' },
+  { name: 'ORPI', logo: '/images/partners/orpi.jpg' },
+  { name: 'Foncia', logo: '/images/partners/foncia.jpg' },
+  { name: 'Laforêt', logo: '/images/partners/la-foret.jpg' },
+  { name: 'IAD', logo: '/images/partners/iad.jpg' },
+  { name: 'Keller Williams', logo: '/images/partners/keller-williams.jpg' },
+  { name: 'Efficity', logo: '/images/partners/efficity.jpg' },
+  { name: 'eXp France', logo: '/images/partners/exp-france.jpg' },
+  { name: 'Esset', logo: '/images/partners/esset.jpg' },
+  { name: '3F', logo: '/images/partners/3f.jpg' },
+  { name: 'Sergic', logo: '/images/partners/sergic.jpg' },
+  { name: 'Inli', logo: '/images/partners/inli.jpg' },
+  { name: 'AFR Immo', logo: '/images/partners/afr-immo.jpg' },
+  { name: 'De Vallière', logo: '/images/partners/de-valliere.jpg' },
+  { name: 'Figa', logo: '/images/partners/figa.jpg' },
+  { name: 'Gennevilliers Habitat', logo: '/images/partners/gennevilliers-habitat.jpg' },
+  { name: 'La Résidence', logo: '/images/partners/la-residence.jpg' },
+  { name: 'Louer & Gérer', logo: '/images/partners/louer-et-gerer.jpg' },
+  { name: 'Plaza', logo: '/images/partners/plaza.jpg' },
+  { name: 'Toit & Joie', logo: '/images/partners/toit-et-joie.jpg' },
+  { name: 'Upside Capital', logo: '/images/partners/upside-capital.jpg' },
+  { name: 'Valdevy', logo: '/images/partners/valdevy.jpg' },
 ]
 
 const BANDEAU_H = 88
@@ -273,27 +289,43 @@ export function HeroScrollPortal() {
           </div>
         </div>
 
-        {/* ── Bandeau CLIENTS ── */}
+        {/* ── Bandeau CLIENTS carousel ── */}
         <div
-          className="shrink-0 flex bg-[var(--color-paper)]"
+          className="shrink-0 overflow-hidden bg-[var(--color-paper)]"
           style={{ height: `${BANDEAU_H}px`, borderTop: '1px solid #1A1A1A', borderBottom: '1px solid #1A1A1A' }}
         >
-          {clients.map((client, i) => (
-            <div
-              key={client.name}
-              className="group flex-1 flex items-center justify-center cursor-default"
-              style={i > 0 ? { borderLeft: '1px dashed #1A1A1A' } : {}}
-            >
-              <span
-                className="font-[family-name:var(--font-plex-mono)] text-[11px] uppercase tracking-[0.2em] transition-colors duration-250 select-none"
-                style={{ color: '#B0AEA9' }}
-                onMouseEnter={e => { (e.currentTarget as HTMLElement).style.color = client.color }}
-                onMouseLeave={e => { (e.currentTarget as HTMLElement).style.color = '#B0AEA9' }}
+          <style>{`
+            @keyframes qd-marquee {
+              from { transform: translateX(0); }
+              to   { transform: translateX(-50%); }
+            }
+            .qd-marquee-track {
+              display: flex;
+              width: max-content;
+              animation: qd-marquee 32s linear infinite;
+            }
+            .qd-marquee-track:hover { animation-play-state: paused; }
+          `}</style>
+          <div className="qd-marquee-track h-full">
+            {[...clients, ...clients].map((client, i) => (
+              <div
+                key={i}
+                className="flex items-center justify-center px-8 h-full"
+                style={{ width: '160px', borderRight: '1px dashed #1A1A1A' }}
               >
-                {client.name}
-              </span>
-            </div>
-          ))}
+                <div className="relative w-full h-10 opacity-40 grayscale transition-all duration-300 hover:opacity-75 hover:grayscale-0">
+                  <Image
+                    src={client.logo}
+                    alt={client.name}
+                    fill
+                    sizes="140px"
+                    className="object-contain"
+                    draggable={false}
+                  />
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
 
       </div>
