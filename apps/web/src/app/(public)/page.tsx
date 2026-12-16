@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import {
   ArrowUpRight, Phone,
-  Thermometer, AlertTriangle, Droplets, Zap, Flame, Bug, MapPin, Ruler, Home, HardHat,
+  MapPin,
   Award, Users, CheckCircle, Clock, Shield,
 } from 'lucide-react'
 import { EngagementsSection } from '@/components/architectural/EngagementsSection'
@@ -13,6 +13,7 @@ import { HeroScrollPortal } from '@/components/architectural/HeroScrollPortal'
 import { UppercaseDisplay } from '@/components/architectural/UppercaseDisplay'
 import { AnimatedButton } from '@/components/architectural/AnimatedButton'
 import { ChateauSection } from '@/components/architectural/ChateauSection'
+import { DiagnosticsGrid } from '@/components/architectural/DiagnosticsGrid'
 import { JsonLd, organization, webSite } from '@/lib/jsonld'
 
 export const metadata: Metadata = {
@@ -32,58 +33,6 @@ export const metadata: Metadata = {
 
 /* ─────────────────────────────── Data ─────────────────────────────── */
 
-const expertises = [
-  {
-    num: '01', slug: 'dpe', name: 'DPE', icon: Thermometer,
-    desc: 'Évaluation de la performance énergétique, classe A à G.',
-    utilite: 'Vente, location, annonce',
-  },
-  {
-    num: '02', slug: 'amiante', name: 'Amiante', icon: AlertTriangle,
-    desc: 'Recherche dans les constructions antérieures au 1er juillet 1997.',
-    utilite: 'Vente, avant travaux',
-  },
-  {
-    num: '03', slug: 'plomb', name: 'Plomb (CREP)', icon: Droplets,
-    desc: "Constat de risque d'exposition dans les logements antérieurs à 1949.",
-    utilite: 'Vente, location',
-  },
-  {
-    num: '04', slug: 'electricite', name: 'Électricité', icon: Zap,
-    desc: 'Conformité et sécurité des installations intérieures de plus de 15 ans.',
-    utilite: 'Vente, location',
-  },
-  {
-    num: '05', slug: 'gaz', name: 'Gaz', icon: Flame,
-    desc: 'État des installations intérieures de gaz de plus de 15 ans.',
-    utilite: 'Vente, location',
-  },
-  {
-    num: '06', slug: 'termites', name: 'Termites', icon: Bug,
-    desc: 'Présence de termites et insectes xylophages dans les zones réglementées.',
-    utilite: 'Vente en zone à risque',
-  },
-  {
-    num: '07', slug: 'erp', name: 'ERP', icon: MapPin,
-    desc: "État des risques naturels, miniers, technologiques et pollutions des sols.",
-    utilite: 'Vente, location',
-  },
-  {
-    num: '08', slug: 'loi-carrez', name: 'Mesurage Carrez', icon: Ruler,
-    desc: 'Surface privative des lots de copropriété à vendre.',
-    utilite: 'Vente en copropriété',
-  },
-  {
-    num: '09', slug: 'loi-boutin', name: 'Mesurage Boutin', icon: Home,
-    desc: "Surface habitable d'un logement mis en location.",
-    utilite: 'Location',
-  },
-  {
-    num: '10', slug: 'amiante-avant-travaux', name: 'Avant travaux', icon: HardHat,
-    desc: 'Repérages amiante et plomb avant démolition ou chantier de rénovation.',
-    utilite: 'Rénovation, chantier',
-  },
-]
 
 const interventions = [
   {
@@ -272,46 +221,7 @@ function Expertises() {
           </div>
         </div>
 
-        <ul className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-px bg-[var(--color-border)]">
-          {expertises.map((e) => (
-            <li key={e.slug} className="bg-[var(--color-paper)] flex flex-col">
-              <div className="flex flex-col flex-1 p-6 gap-4">
-                <div className="flex items-start justify-between">
-                  <e.icon className="h-5 w-5 text-[var(--color-brand-red)] shrink-0" strokeWidth={1.5} />
-                  <span className="font-[family-name:var(--font-plex-mono)] text-[10px] uppercase tracking-[0.2em] text-[var(--color-ink-muted)] tabular-nums">
-                    {e.num}
-                  </span>
-                </div>
-                <div className="flex-1 flex flex-col gap-2">
-                  <h3 className="font-[family-name:var(--font-space-grotesk)] text-base font-semibold text-[var(--color-brand-blue)] leading-snug">
-                    {e.name}
-                  </h3>
-                  <p className="text-xs leading-relaxed text-[var(--color-ink-muted)]">{e.desc}</p>
-                </div>
-                <div className="pt-2 border-t border-[var(--color-border)]">
-                  <span className="font-[family-name:var(--font-plex-mono)] text-[10px] uppercase tracking-[0.12em] text-[var(--color-brand-red)] block mb-3">
-                    {e.utilite}
-                  </span>
-                  <div className="flex items-center gap-3">
-                    <Link
-                      href={`/diagnostics/${e.slug}`}
-                      className="text-xs text-[var(--color-ink-muted)] hover:text-[var(--color-brand-blue)] inline-flex items-center gap-1 transition-colors"
-                    >
-                      Détails
-                      <ArrowUpRight className="h-3 w-3" />
-                    </Link>
-                    <Link
-                      href={`/devis?diag=${e.slug}`}
-                      className="ml-auto text-xs font-medium text-[var(--color-brand-red)] hover:text-[var(--color-brand-red-hover)] transition-colors"
-                    >
-                      Devis →
-                    </Link>
-                  </div>
-                </div>
-              </div>
-            </li>
-          ))}
-        </ul>
+        <DiagnosticsGrid />
       </div>
     </section>
   )
