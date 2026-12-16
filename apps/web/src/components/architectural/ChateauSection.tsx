@@ -1,9 +1,31 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type CSSProperties } from "react";
+import Link from "next/link";
 import Image from "next/image";
+import { ArrowRight } from "lucide-react";
 import { SectionLabel } from "@/components/architectural/SectionLabel";
-import { AnimatedButton } from "@/components/architectural/AnimatedButton";
+
+const PIXEL_DELAYS: number[] = [0,15,30,45,60,75,90,20,35,50,10,25,40,55,70,5,20,35,50,65,15,30,45,60,8,22,38,54,68,12,28,44,58,72,3,18,33,48,63,78];
+
+function NavCta() {
+  return (
+    <Link href="/devis" className="qd-nav-cell qd-nav-cta" style={{ height: '52px', paddingLeft: '20px', paddingRight: '20px', gap: '10px' }}>
+      <div className="qd-nav-pixel-grid" aria-hidden>
+        {PIXEL_DELAYS.map((d, i) => (
+          <div key={i} className="qd-nav-pixel" style={{ '--nav-pixel-delay': `${d}ms` } as CSSProperties} />
+        ))}
+      </div>
+      <span className="relative z-[1] flex items-center gap-2.5">
+        <span className="qd-nav-text-wrap">
+          <span className="qd-nav-text-top">Demander un devis</span>
+          <span className="qd-nav-text-bot" aria-hidden>Demander un devis</span>
+        </span>
+        <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden />
+      </span>
+    </Link>
+  );
+}
 
 /* ── Static data ──────────────────────────────────────────────────── */
 
@@ -41,29 +63,36 @@ const REVEAL_COLOR = "#1A1A1A";
 
 /* ── Helpers ──────────────────────────────────────────────────────── */
 
-function buildMaskSvg(progress: number, w: number, h: number): string {
-  /* Rect extends 300px above & beyond to avoid any top/side clipping.
-     Only the bottom edge is organic — that's where feTurbulence shows. */
-  const revealH = Math.max(0, progress * (h + 300) - 10);
-  return (
-    `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}">` +
-    `<defs>` +
-    `<filter id="f" x="-30%" y="-30%" width="160%" height="160%">` +
-    `<feTurbulence type="fractalNoise" baseFrequency="0.014 0.007" numOctaves="4" seed="5" result="noise"/>` +
-    `<feDisplacementMap in="SourceGraphic" in2="noise" scale="38" xChannelSelector="R" yChannelSelector="G"/>` +
-    `</filter></defs>` +
-    `<rect x="-300" y="-300" width="${w + 600}" height="${revealH + 300}" fill="white" filter="url(#f)"/>` +
-    `</svg>`
-  );
+/* Wavy clip-path using a DOM <clipPath> SVG element (works in Chrome/Safari/Firefox).
+   mask-image with SVG data URL + feTurbulence filter is ignored by Chrome — this avoids that. */
+function buildWavyPath(progress: number, w: number, h: number): string {
+  if (progress <= 0 || !w || !h) return "M 0 0";
+  const revealY = progress * (h + 60) - 10;
+  if (revealY <= 0) return "M 0 0";
+
+  const pad = 100;
+  const amp = 22 * Math.min(1, progress * 3.5);
+  const seg = 55;
+  const cols = Math.ceil((w + pad * 2) / seg) + 1;
+
+  let d = `M ${-pad} ${-pad} L ${w + pad} ${-pad} L ${w + pad} ${revealY}`;
+  for (let i = cols; i >= 0; i--) {
+    const x = w + pad - i * seg;
+    const wave = (i % 2 === 0 ? 1 : -1) * amp;
+    d += ` Q ${x + seg / 2} ${revealY + wave} ${x} ${revealY}`;
+  }
+  d += ` L ${-pad} ${revealY} Z`;
+  return d;
 }
 
 /* ── Component ───────────────────────────────────────────────────── */
 
 export function ChateauSection() {
-  const sectionRef  = useRef<HTMLElement>(null);
-  const leftColRef  = useRef<HTMLDivElement>(null);
-  const inkLayerRef = useRef<HTMLDivElement>(null);
-  const wordRefs    = useRef<(HTMLSpanElement | null)[]>([]);
+  const sectionRef    = useRef<HTMLElement>(null);
+  const leftColRef    = useRef<HTMLDivElement>(null);
+  const inkLayerRef   = useRef<HTMLDivElement>(null);
+  const clipPathRef   = useRef<SVGPathElement>(null);
+  const wordRefs      = useRef<(HTMLSpanElement | null)[]>([]);
 
   /* Set initial word colors synchronously on mount */
   useEffect(() => {
@@ -74,7 +103,8 @@ export function ChateauSection() {
     const section  = sectionRef.current;
     const inkLayer = inkLayerRef.current;
     const leftCol  = leftColRef.current;
-    if (!section || !inkLayer || !leftCol) return;
+    const clipEl   = clipPathRef.current;
+    if (!section || !inkLayer || !leftCol || !clipEl) return;
 
     const words = wordRefs.current.filter(Boolean) as HTMLSpanElement[];
     if (!words.length) return;
@@ -88,22 +118,12 @@ export function ChateauSection() {
     function updateMask(val: number) {
       const h = leftCol!.offsetHeight;
       const w = leftCol!.offsetWidth;
-      if (!w || !h) return;
-
-      const svg = buildMaskSvg(val, w, h);
-      const url = `url("data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}")`;
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const s = inkLayer!.style as any;
-      s.maskImage        = url;
-      s.webkitMaskImage  = url;
-      s.maskSize         = "100% 100%";
-      s.webkitMaskSize   = "100% 100%";
-      s.maskRepeat       = "no-repeat";
+      clipEl!.setAttribute("d", buildWavyPath(val, w, h));
     }
 
     function onResize() { updateMask(maskProgress.value); }
 
-    /* Hide inked layer immediately (progress = 0) */
+    /* Init clip-path to hidden (progress = 0) */
     updateMask(0);
 
     async function init() {
@@ -199,6 +219,15 @@ export function ChateauSection() {
           ref={leftColRef}
           className="relative min-h-[80vw] md:min-h-0 border-b md:border-b-0 md:border-r border-[var(--color-border)]"
         >
+          {/* Hidden SVG with clipPath — updated via JS as scroll progresses */}
+          <svg aria-hidden style={{ position: 'absolute', width: 0, height: 0, overflow: 'hidden' }}>
+            <defs>
+              <clipPath id="chateau-reveal-clip">
+                <path ref={clipPathRef} d="M 0 0" />
+              </clipPath>
+            </defs>
+          </svg>
+
           {/* Layer 1 — sketch (always visible) */}
           <Image
             src="/architectural/chateau-sketch.jpg"
@@ -210,8 +239,8 @@ export function ChateauSection() {
             draggable={false}
           />
 
-          {/* Layer 2 — inked (revealed by organic descending mask) */}
-          <div ref={inkLayerRef} className="absolute inset-0">
+          {/* Layer 2 — inked (revealed by organic wavy clip-path) */}
+          <div ref={inkLayerRef} className="absolute inset-0" style={{ clipPath: 'url(#chateau-reveal-clip)' }}>
             <Image
               src="/architectural/chateau-inked.jpg"
               alt="Château — illustration encrée avec ombres et disque rouge"
@@ -259,13 +288,7 @@ export function ChateauSection() {
               </p>
             </div>
 
-            <AnimatedButton
-              href="/devis"
-              label="Demander un devis"
-              hoverLabel="→ Simulateur"
-              variant="fill"
-              pixelReveal
-            />
+            <NavCta />
           </div>
 
           {/* Separator with + markers at both ends */}
