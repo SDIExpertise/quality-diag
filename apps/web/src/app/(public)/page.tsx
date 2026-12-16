@@ -255,7 +255,7 @@ function Hero() {
       <div className="grid lg:grid-cols-[5fr_7fr] min-h-[600px] lg:min-h-[680px]">
 
         {/* LEFT — headline + form */}
-        <div className="qd-bg-paper flex flex-col justify-center px-8 py-14 lg:px-12 lg:py-16 border-b lg:border-b-0 lg:border-r border-[var(--color-border)] order-last lg:order-first">
+        <div className="qd-bg-paper flex flex-col justify-center px-8 py-14 lg:px-12 lg:py-16 order-last lg:order-first">
           <UppercaseDisplay as="h1" scale="xxl" className="!text-[clamp(2.4rem,3.5vw,4rem)]">
             Votre diagnostic<br />immobilier,<br /><em>simplement.</em>
           </UppercaseDisplay>
@@ -267,24 +267,24 @@ function Hero() {
           </div>
         </div>
 
-        {/* RIGHT — illustration maison + couple */}
-        <div className="relative min-h-[300px] lg:min-h-0 order-first lg:order-last overflow-hidden">
+        {/* RIGHT — illustration blendée sur fond papier */}
+        <div className="relative min-h-[280px] lg:min-h-0 order-first lg:order-last">
           <Image
-            src="/architectural/hero-maison-couple.png"
-            alt="Illustration architecturale — couple devant une maison"
+            src="/architectural/hero-maison-architecturale.jpg"
+            alt="Illustration architecturale — couple devant une maison moderne"
             fill
             priority
             sizes="(max-width: 1024px) 100vw, 58vw"
-            className="object-cover object-top"
+            className="object-contain object-center mix-blend-multiply"
             draggable={false}
           />
 
-          {/* Trust badges — bas droite sur l'illustration */}
+          {/* Trust badges */}
           <div className="absolute bottom-5 right-5 flex flex-col items-end gap-1.5 pointer-events-none" aria-hidden>
             {heroBadges.map(b => (
               <div
                 key={b.num}
-                className="flex items-center gap-3 px-4 py-2 border border-[var(--color-border)] bg-[var(--color-paper)]/90 backdrop-blur-sm"
+                className="flex items-center gap-3 px-4 py-2 border border-[var(--color-border)] bg-[var(--color-paper)]/90"
                 style={{ fontFamily: 'var(--font-plex-mono)' }}
               >
                 <span className="text-[9px] uppercase tracking-[0.2em] tabular-nums text-[var(--color-brand-red)]">{b.num}</span>
