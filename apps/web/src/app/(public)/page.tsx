@@ -13,7 +13,6 @@ import { UppercaseDisplay } from '@/components/architectural/UppercaseDisplay'
 import { InkReveal } from '@/components/architectural/InkReveal'
 import { PartnersStrip } from '@/components/architectural/PartnersStrip'
 import { AnimatedButton } from '@/components/architectural/AnimatedButton'
-import { MonoMarquee } from '@/components/architectural/MonoMarquee'
 import { ScrollTextReveal, type TextSegment } from '@/components/architectural/ScrollTextReveal'
 import { JsonLd, organization, webSite } from '@/lib/jsonld'
 
@@ -244,16 +243,6 @@ export default function HomePage() {
 
 /* ────────────────────── 01b — Château section ────────────────────── */
 
-const chateauMarqueeItems = [
-  'Certifiés COFRAC',
-  'Rapports 24–48 h',
-  'Intervenants certifiés',
-  "Zéro zone d'ombre",
-  'Seine-et-Marne',
-  'DDT complet',
-  'Experts réglementaires',
-]
-
 const chateauSegments: TextSegment[] = [
   { text: "L'expertise", lineBreakAfter: false },
   { text: 'qui', lineBreakAfter: true },
@@ -262,13 +251,26 @@ const chateauSegments: TextSegment[] = [
   { text: 'transaction.', italic: true },
 ]
 
+const chateauClients = [
+  { name: 'COFRAC', sub: 'Accréditation' },
+  { name: 'BUREAU VERITAS', sub: 'Certification' },
+  { name: 'GALIAN', sub: 'Assurance RCP' },
+  { name: 'SDI EXPERTISE', sub: 'Groupe' },
+  { name: 'CDI-FNAIM', sub: 'Chambre' },
+]
+
 function ChateauSection() {
   return (
     <section className="border-b border-[var(--color-border)] overflow-hidden">
-      <div className="grid md:grid-cols-[57fr_43fr]" style={{ minHeight: '85vh' }}>
+      {/* ── Grille 50 / 50 ── */}
+      <div className="grid md:grid-cols-2 relative" style={{ minHeight: '88vh' }}>
 
-        {/* LEFT — château pixel-wipe scroll */}
-        <div className="relative h-full min-h-[72vw] md:min-h-0 border-b md:border-b-0 md:border-r border-[var(--color-border)]">
+        {/* Marqueurs + aux intersections colonne gauche / droite */}
+        <span className="qd-tick-plus--lg hidden md:block" style={{ position: 'absolute', top: -10, left: '50%', transform: 'translateX(-50%)', zIndex: 10, opacity: 0.7 }} aria-hidden />
+        <span className="qd-tick-plus--lg hidden md:block" style={{ position: 'absolute', bottom: -10, left: '50%', transform: 'translateX(-50%)', zIndex: 10, opacity: 0.7 }} aria-hidden />
+
+        {/* LEFT — château pixel-wipe scroll, pleine hauteur */}
+        <div className="relative min-h-[80vw] md:min-h-0 border-b md:border-b-0 md:border-r border-[var(--color-border)]">
           <InkReveal
             srcSketch="/architectural/chateau-sketch.jpg"
             srcInked="/architectural/chateau-inked.jpg"
@@ -280,54 +282,61 @@ function ChateauSection() {
           />
         </div>
 
-        {/* RIGHT — marquee + contenu scrubbed */}
-        <div className="flex flex-col justify-between">
+        {/* RIGHT — 68 % texte manifeste + 32 % bande clients */}
+        <div className="flex flex-col">
 
-          {/* Bandeau défilant — full-width dans la colonne */}
-          <MonoMarquee items={chateauMarqueeItems} speed={32} />
-
-          {/* Contenu éditorial */}
-          <div className="flex flex-col gap-6 px-8 pt-8 pb-6 lg:px-12 lg:pt-10 lg:pb-8 flex-1">
+          {/* RIGHT TOP — section label + titre scrubbed + CTA */}
+          <div className="flex flex-col justify-between flex-1 px-8 pt-10 pb-8 lg:px-12 lg:pt-14 lg:pb-10 gap-8">
             <SectionLabel number="002">Expertise · Immobilier</SectionLabel>
 
-            {/* Titre révélé lettre par lettre au scroll */}
-            <ScrollTextReveal
-              segments={chateauSegments}
-              as="h2"
-              displayClass="qd-display-xl"
-              className="!text-[clamp(1.75rem,3vw,3.5rem)]"
-            />
+            <div className="flex flex-col gap-6">
+              <ScrollTextReveal
+                segments={chateauSegments}
+                as="h2"
+                displayClass="qd-display-xl"
+                className="!text-[clamp(2rem,3.5vw,4rem)]"
+              />
 
-            <p className="text-base leading-relaxed text-[var(--color-ink-muted)] max-w-sm">
-              Diagnostics obligatoires réalisés par des professionnels certifiés, avec des rapports remis
-              sous 24–48 h, prêts pour le notaire.
-            </p>
-            <AnimatedButton href="/devis" label="Demander un devis" hoverLabel="→ Simulateur" variant="fill" />
+              <p className="text-[15px] leading-relaxed text-[var(--color-ink-muted)] max-w-[38ch]">
+                Diagnostics obligatoires réalisés par des professionnels certifiés,
+                avec des rapports remis sous 24–48 h, prêts pour le notaire.
+              </p>
+            </div>
+
+            <AnimatedButton
+              href="/devis"
+              label="Demander un devis"
+              hoverLabel="→ Simulateur"
+              variant="fill"
+              pixelReveal
+            />
           </div>
 
-          {/* Partenaires */}
-          <div className="px-8 pb-10 lg:px-12 lg:pb-14 border-t border-[var(--color-border)] pt-8">
-            <span className="font-[family-name:var(--font-plex-mono)] text-[10px] uppercase tracking-[0.2em] text-[var(--color-ink-muted)]">
-              Partenaires &amp; Certifications
-            </span>
-            <ul className="mt-5 grid grid-cols-2 sm:grid-cols-3 gap-3">
-              {[
-                { name: 'COFRAC', sub: 'Accréditation' },
-                { name: 'BUREAU VERITAS', sub: 'Certification' },
-                { name: 'GALIAN', sub: 'Assurance RCP' },
-                { name: 'SDI EXPERTISE', sub: 'Groupe' },
-                { name: 'CDI-FNAIM', sub: 'Chambre' },
-              ].map(p => (
-                <li key={p.name} className="border border-[var(--color-border)] px-4 py-3">
-                  <span className="font-[family-name:var(--font-space-grotesk)] text-sm font-semibold text-[var(--color-brand-blue)] block">
-                    {p.name}
-                  </span>
-                  <span className="font-[family-name:var(--font-plex-mono)] text-[10px] uppercase tracking-[0.12em] text-[var(--color-ink-muted)] mt-1 block">
-                    {p.sub}
-                  </span>
-                </li>
-              ))}
-            </ul>
+          {/* Séparateur horizontal avec marqueurs + aux extrémités */}
+          <div className="relative border-t border-[var(--color-border)]">
+            <span className="qd-tick-plus" style={{ position: 'absolute', top: -7, left: -7, opacity: 0.65 }} aria-hidden />
+            <span className="qd-tick-plus" style={{ position: 'absolute', top: -7, right: -7, opacity: 0.65 }} aria-hidden />
+          </div>
+
+          {/* RIGHT BOTTOM — 5 colonnes clients / partenaires */}
+          <div
+            className="font-[family-name:var(--font-plex-mono)] text-[10px] uppercase tracking-[0.14em]"
+            style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)' }}
+            aria-label="Partenaires et certifications"
+          >
+            {chateauClients.map((c, i) => (
+              <div
+                key={c.name}
+                className={`group flex flex-col justify-center gap-1 px-4 py-6 cursor-default transition-colors duration-200 hover:bg-[var(--color-stone)]${i < chateauClients.length - 1 ? ' border-r border-[var(--color-border)]' : ''}`}
+              >
+                <span className="text-[var(--color-ink-muted)] group-hover:text-[var(--color-brand-blue)] transition-colors duration-200 font-semibold font-[family-name:var(--font-space-grotesk)] text-xs leading-tight">
+                  {c.name}
+                </span>
+                <span className="text-[var(--color-border)] group-hover:text-[var(--color-ink-muted)] transition-colors duration-200 text-[9px]">
+                  {c.sub}
+                </span>
+              </div>
+            ))}
           </div>
         </div>
       </div>
