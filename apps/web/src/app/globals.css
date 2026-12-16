@@ -83,21 +83,6 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     line-height: 1.55;
-    cursor: none;
-  }
-
-  /* Cache le curseur OS partout pour laisser place au curseur custom */
-  @media (pointer: fine) {
-    *, *::before, *::after {
-      cursor: none !important;
-    }
-    /* Pages fonctionnelles sans curseur custom (espace dossier) */
-    .qd-cursor-default *, .qd-cursor-default *::before, .qd-cursor-default *::after {
-      cursor: auto !important;
-    }
-    .qd-cursor-default a, .qd-cursor-default button {
-      cursor: pointer !important;
-    }
   }
 
   h1, h2, h3, h4, h5, h6 {
