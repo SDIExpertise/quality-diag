@@ -15,6 +15,7 @@ import { AnimatedButton } from '@/components/architectural/AnimatedButton'
 import { ChateauSection } from '@/components/architectural/ChateauSection'
 import { DiagnosticsGrid } from '@/components/architectural/DiagnosticsGrid'
 import { ProfessionnelsModeNuit } from '@/components/architectural/ProfessionnelsModeNuit'
+import { MethodeRailSection } from '@/components/architectural/MethodeRailSection'
 import { JsonLd, organization, webSite } from '@/lib/jsonld'
 
 export const metadata: Metadata = {
@@ -56,28 +57,7 @@ const interventions = [
   },
 ]
 
-const methode = [
-  {
-    num: '01',
-    title: 'Décrivez votre projet',
-    desc: "Vente, location ou travaux : renseignez votre bien et votre situation. Nous qualifions les diagnostics réellement applicables.",
-  },
-  {
-    num: '02',
-    title: 'Obtenez votre estimation',
-    desc: 'Recevez un devis détaillé, poste par poste, sans frais cachés. Adapté à votre bien et à vos échéances.',
-  },
-  {
-    num: '03',
-    title: 'Réservez votre créneau',
-    desc: "Choisissez le créneau d'intervention qui vous convient. Un diagnostiqueur certifié se déplace à l'adresse du bien.",
-  },
-  {
-    num: '04',
-    title: 'Recevez votre confirmation',
-    desc: "Vos rapports sont remis prêts à transmettre au notaire, au locataire ou à l'entreprise de travaux.",
-  },
-]
+
 
 const agences = [
   {
@@ -158,7 +138,7 @@ export default function HomePage() {
       <Expertises />
       <Interventions />
       <ProfessionnelsModeNuit />
-      <Methode />
+      <MethodeRailSection />
       <PourquoiQD />
       <BuildingExplorer />
       <Implantations />
@@ -257,58 +237,6 @@ function Interventions() {
   )
 }
 
-
-/* ────────────────────── 07 — Méthode ────────────────────── */
-
-function Methode() {
-  return (
-    <section className="qd-bg-paper">
-      <div className="qd-container py-24 lg:py-32">
-        <div className="grid lg:grid-cols-12 gap-10">
-          <div className="lg:col-span-4">
-            <SectionLabel number="007">Notre méthode</SectionLabel>
-            <UppercaseDisplay as="h2" scale="l" className="mt-5">
-              Quatre étapes,<br />
-              zéro <em>zone d&rsquo;ombre.</em>
-            </UppercaseDisplay>
-            <p className="mt-6 text-base leading-relaxed text-[var(--color-ink-muted)] max-w-sm">
-              Une méthode structurée, tracée et documentée — de la qualification initiale à la remise des rapports.
-            </p>
-          </div>
-
-          <ol className="lg:col-span-8 border-t border-[var(--color-border)]">
-            {methode.map((step, idx) => (
-              <li key={step.num} className="grid grid-cols-12 gap-6 py-8 border-b border-[var(--color-border)]">
-                <span className="col-span-12 sm:col-span-2 font-[family-name:var(--font-plex-mono)] text-xs uppercase tracking-[0.22em] text-[var(--color-brand-red)] tabular-nums">
-                  Étape {step.num}
-                </span>
-                <div className="col-span-12 sm:col-span-10 flex gap-6">
-                  <div className="shrink-0 mt-1">
-                    <span
-                      className="block h-6 w-6 rounded-full border-2"
-                      style={{
-                        borderColor: idx === 0 ? 'var(--color-brand-red)' : 'var(--color-brand-blue)',
-                        background: idx === 0 ? 'var(--color-brand-red)' : 'transparent',
-                      }}
-                    />
-                  </div>
-                  <div className="flex-1">
-                    <h3 className="font-[family-name:var(--font-space-grotesk)] text-xl font-medium text-[var(--color-brand-blue)]">
-                      {step.title}
-                    </h3>
-                    <p className="mt-3 text-[15px] leading-relaxed text-[var(--color-ink-muted)] max-w-xl">
-                      {step.desc}
-                    </p>
-                  </div>
-                </div>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </div>
-    </section>
-  )
-}
 
 /* ────────────────────── 06 — Implantations ────────────────────── */
 
