@@ -4,7 +4,6 @@ import { useEffect, useRef, type CSSProperties } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight } from "lucide-react";
-import { SectionLabel } from "@/components/architectural/SectionLabel";
 
 const PIXEL_DELAYS: number[] = [0,15,30,45,60,75,90,20,35,50,10,25,40,55,70,5,20,35,50,65,15,30,45,60,8,22,38,54,68,12,28,44,58,72,3,18,33,48,63,78];
 
@@ -30,32 +29,40 @@ function NavCta() {
 /* ── Static data ──────────────────────────────────────────────────── */
 
 const segments = [
-  { text: "Du",            lineBreakAfter: false, italic: false },
-  { text: "studio",        lineBreakAfter: false, italic: false },
-  { text: "au",            lineBreakAfter: false, italic: false },
-  { text: "château",       lineBreakAfter: true,  italic: false },
-  { text: "dans",          lineBreakAfter: false, italic: false },
-  { text: "le",            lineBreakAfter: false, italic: false },
-  { text: "77,",           lineBreakAfter: true,  italic: false },
-  { text: "nous",          lineBreakAfter: false, italic: false },
-  { text: "gérons",        lineBreakAfter: false, italic: false },
-  { text: "vos",           lineBreakAfter: true,  italic: false },
-  { text: "diagnostics",   lineBreakAfter: false, italic: false },
-  { text: "immobiliers",   lineBreakAfter: true,  italic: false },
-  { text: "pour",          lineBreakAfter: false, italic: false },
-  { text: "que",           lineBreakAfter: false, italic: false },
-  { text: "vous",          lineBreakAfter: false, italic: false },
-  { text: "signiez",       lineBreakAfter: true,  italic: false },
-  { text: "l'esprit",      lineBreakAfter: false, italic: true  },
-  { text: "libre.",        lineBreakAfter: false, italic: true  },
+  { text: "Du",              lineBreakAfter: false, italic: false },
+  { text: "studio",          lineBreakAfter: false, italic: false },
+  { text: "au",              lineBreakAfter: false, italic: false },
+  { text: "château",         lineBreakAfter: true,  italic: false },
+  { text: "dans",            lineBreakAfter: false, italic: false },
+  { text: "le",              lineBreakAfter: false, italic: false },
+  { text: "77,",             lineBreakAfter: true,  italic: false },
+  { text: "nous",            lineBreakAfter: false, italic: false },
+  { text: "gérons",          lineBreakAfter: false, italic: false },
+  { text: "l'intégralité",   lineBreakAfter: false, italic: false },
+  { text: "de",              lineBreakAfter: false, italic: false },
+  { text: "vos",             lineBreakAfter: true,  italic: false },
+  { text: "diagnostics",     lineBreakAfter: false, italic: false },
+  { text: "immobiliers",     lineBreakAfter: true,  italic: false },
+  { text: "sous",            lineBreakAfter: false, italic: false },
+  { text: "48 h,",           lineBreakAfter: true,  italic: false },
+  { text: "prêts",           lineBreakAfter: false, italic: false },
+  { text: "pour",            lineBreakAfter: false, italic: false },
+  { text: "le",              lineBreakAfter: false, italic: false },
+  { text: "notaire,",        lineBreakAfter: true,  italic: false },
+  { text: "pour",            lineBreakAfter: false, italic: false },
+  { text: "que",             lineBreakAfter: false, italic: false },
+  { text: "vous",            lineBreakAfter: false, italic: false },
+  { text: "signiez",         lineBreakAfter: true,  italic: false },
+  { text: "l'esprit",        lineBreakAfter: false, italic: true  },
+  { text: "libre.",          lineBreakAfter: false, italic: true  },
 ];
 
 const clients = [
-  { name: "COFRAC",         sub: "Accréditation" },
-  { name: "BUREAU VERITAS", sub: "Certification" },
-  { name: "GALIAN",         sub: "Assurance RCP" },
-  { name: "SDI EXPERTISE",  sub: "Groupe"        },
-  { name: "CDI-FNAIM",      sub: "Chambre"       },
+  { name: "COFRAC",         sub: "Accréditation", logo: null },
+  { name: "BUREAU VERITAS", sub: "Certification", logo: null },
+  { name: "GALIAN",         sub: "Assurance RCP", logo: null },
+  { name: "SDI EXPERTISE",  sub: "Groupe",        logo: "/partners/sdi-expertise.png" },
+  { name: "CDI-FNAIM",      sub: "Chambre",       logo: null },
 ];
 
 const BASE_COLOR   = "#B8B7B2";
@@ -258,35 +265,26 @@ export function ChateauSection() {
 
           {/* TOP — section label + GSAP word reveal + CTA */}
           <div className="flex flex-col justify-between flex-1 px-8 pt-10 pb-8 lg:px-12 lg:pt-14 lg:pb-10 gap-8">
-            <SectionLabel number="002">Expertise · Immobilier</SectionLabel>
-
-            <div className="flex flex-col gap-6">
-              <h2 className="qd-display-xl !text-[clamp(1.5rem,2.4vw,2.8rem)]">
-                {segments.map((seg, i) => {
-                  const inner = (
-                    <span
-                      key={i}
-                      ref={(el) => { wordRefs.current[i] = el; }}
-                      style={{ color: BASE_COLOR, display: "inline" }}
-                    >
-                      {seg.text}
-                    </span>
-                  );
-                  return (
-                    <span key={i}>
-                      {seg.italic ? <em>{inner}</em> : inner}
-                      {!seg.lineBreakAfter && i < segments.length - 1 && " "}
-                      {seg.lineBreakAfter && <br />}
-                    </span>
-                  );
-                })}
-              </h2>
-
-              <p className="text-[15px] leading-relaxed text-[var(--color-ink-muted)] max-w-[38ch]">
-                Diagnostics obligatoires réalisés par des professionnels certifiés,
-                avec des rapports remis sous 24–48&nbsp;h, prêts pour le notaire.
-              </p>
-            </div>
+            <h2 className="qd-display-xl !text-[clamp(1.5rem,2.4vw,2.8rem)] uppercase">
+              {segments.map((seg, i) => {
+                const inner = (
+                  <span
+                    key={i}
+                    ref={(el) => { wordRefs.current[i] = el; }}
+                    style={{ color: BASE_COLOR, display: "inline" }}
+                  >
+                    {seg.text}
+                  </span>
+                );
+                return (
+                  <span key={i}>
+                    {seg.italic ? <em>{inner}</em> : inner}
+                    {!seg.lineBreakAfter && i < segments.length - 1 && " "}
+                    {seg.lineBreakAfter && <br />}
+                  </span>
+                );
+              })}
+            </h2>
 
             <NavCta />
           </div>
@@ -309,25 +307,39 @@ export function ChateauSection() {
             {clients.map((c, i) => (
               <div
                 key={c.name}
-                className="group flex flex-col justify-center gap-1 px-3 py-5 cursor-default
+                className="group flex flex-col items-center justify-center gap-1 px-3 py-5 cursor-default
                            transition-colors duration-200 hover:bg-[var(--color-stone)]"
                 style={i < clients.length - 1 ? { borderRight: "1px dashed #1A1A1A" } : {}}
               >
-                <span
-                  className="font-[family-name:var(--font-space-grotesk)] text-[10px] font-semibold
-                             uppercase tracking-[0.1em] leading-tight
-                             transition-colors duration-200
-                             text-[#B0AEA9] group-hover:text-[var(--color-brand-blue)]"
-                >
-                  {c.name}
-                </span>
-                <span
-                  className="font-[family-name:var(--font-plex-mono)] text-[8px] uppercase
-                             tracking-[0.12em] transition-colors duration-200
-                             text-[#D4D2CC] group-hover:text-[var(--color-ink-muted)]"
-                >
-                  {c.sub}
-                </span>
+                {c.logo ? (
+                  <div className="relative h-7 w-full">
+                    <Image
+                      src={c.logo}
+                      alt={c.name}
+                      fill
+                      className="object-contain mix-blend-multiply"
+                      sizes="(max-width: 768px) 20vw, 10vw"
+                    />
+                  </div>
+                ) : (
+                  <>
+                    <span
+                      className="font-[family-name:var(--font-space-grotesk)] text-[10px] font-semibold
+                                 uppercase tracking-[0.1em] leading-tight
+                                 transition-colors duration-200
+                                 text-[#B0AEA9] group-hover:text-[var(--color-brand-blue)]"
+                    >
+                      {c.name}
+                    </span>
+                    <span
+                      className="font-[family-name:var(--font-plex-mono)] text-[8px] uppercase
+                                 tracking-[0.12em] transition-colors duration-200
+                                 text-[#D4D2CC] group-hover:text-[var(--color-ink-muted)]"
+                    >
+                      {c.sub}
+                    </span>
+                  </>
+                )}
               </div>
             ))}
           </div>

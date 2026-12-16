@@ -10,7 +10,6 @@ import { HomeFaq } from '@/components/sections/HomeFaq'
 import { BuildingExplorer } from '@/components/architectural/BuildingExplorer'
 import { HeroScrollPortal } from '@/components/architectural/HeroScrollPortal'
 import { UppercaseDisplay } from '@/components/architectural/UppercaseDisplay'
-import { PartnersStrip } from '@/components/architectural/PartnersStrip'
 import { AnimatedButton } from '@/components/architectural/AnimatedButton'
 import { ChateauSection } from '@/components/architectural/ChateauSection'
 import { JsonLd, organization, webSite } from '@/lib/jsonld'
@@ -221,7 +220,6 @@ export default function HomePage() {
       <JsonLd data={webSite()} />
       <HeroScrollPortal />
       <ChateauSection />
-      <PartnersStrip />
       <Reassurance />
       <Expertises />
       <Interventions />
