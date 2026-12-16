@@ -58,11 +58,11 @@ const segments = [
 ];
 
 const clients = [
-  { name: "COFRAC",         sub: "Accréditation", logo: null },
-  { name: "BUREAU VERITAS", sub: "Certification", logo: null },
-  { name: "GALIAN",         sub: "Assurance RCP", logo: null },
-  { name: "SDI EXPERTISE",  sub: "Groupe",        logo: "/partners/sdi-expertise.png" },
-  { name: "CDI-FNAIM",      sub: "Chambre",       logo: null },
+  { name: "COFRAC",         sub: "Accréditation", logo: null,                        href: null },
+  { name: "BUREAU VERITAS", sub: "Certification", logo: null,                        href: null },
+  { name: "GALIAN",         sub: "Assurance RCP", logo: null,                        href: null },
+  { name: "SDI EXPERTISE",  sub: "Groupe",        logo: "/partners/sdi-expertise.png", href: "https://www.sdiexpertise.fr/" },
+  { name: "CDI-FNAIM",      sub: "Chambre",       logo: null,                        href: null },
 ];
 
 const BASE_COLOR   = "#B8B7B2";
@@ -304,44 +304,59 @@ export function ChateauSection() {
             style={{ display: "grid", gridTemplateColumns: "repeat(5, 1fr)" }}
             aria-label="Partenaires et certifications"
           >
-            {clients.map((c, i) => (
-              <div
-                key={c.name}
-                className="group flex flex-col items-center justify-center gap-1 px-3 py-5 cursor-default
-                           transition-colors duration-200 hover:bg-[var(--color-stone)]"
-                style={i < clients.length - 1 ? { borderRight: "1px dashed #1A1A1A" } : {}}
-              >
-                {c.logo ? (
-                  <div className="relative h-7 w-full">
-                    <Image
-                      src={c.logo}
-                      alt={c.name}
-                      fill
-                      className="object-contain mix-blend-multiply"
-                      sizes="(max-width: 768px) 20vw, 10vw"
-                    />
-                  </div>
-                ) : (
-                  <>
-                    <span
-                      className="font-[family-name:var(--font-space-grotesk)] text-[10px] font-semibold
-                                 uppercase tracking-[0.1em] leading-tight
-                                 transition-colors duration-200
-                                 text-[#B0AEA9] group-hover:text-[var(--color-brand-blue)]"
-                    >
-                      {c.name}
-                    </span>
-                    <span
-                      className="font-[family-name:var(--font-plex-mono)] text-[8px] uppercase
-                                 tracking-[0.12em] transition-colors duration-200
-                                 text-[#D4D2CC] group-hover:text-[var(--color-ink-muted)]"
-                    >
-                      {c.sub}
-                    </span>
-                  </>
-                )}
-              </div>
-            ))}
+            {clients.map((c, i) => {
+              const logoContent = c.logo ? (
+                <div className="relative h-7 w-full">
+                  <Image
+                    src={c.logo}
+                    alt={c.name}
+                    fill
+                    className="object-contain mix-blend-multiply grayscale transition-[filter] duration-300 group-hover:grayscale-0"
+                    sizes="(max-width: 768px) 20vw, 10vw"
+                  />
+                </div>
+              ) : (
+                <>
+                  <span
+                    className="font-[family-name:var(--font-space-grotesk)] text-[10px] font-semibold
+                               uppercase tracking-[0.1em] leading-tight
+                               transition-colors duration-200
+                               text-[#B0AEA9] group-hover:text-[var(--color-brand-blue)]"
+                  >
+                    {c.name}
+                  </span>
+                  <span
+                    className="font-[family-name:var(--font-plex-mono)] text-[8px] uppercase
+                               tracking-[0.12em] transition-colors duration-200
+                               text-[#D4D2CC] group-hover:text-[var(--color-ink-muted)]"
+                  >
+                    {c.sub}
+                  </span>
+                </>
+              );
+
+              const cellClass = `group flex flex-col items-center justify-center gap-1 px-3 py-5
+                                 transition-colors duration-200 hover:bg-[var(--color-stone)]
+                                 ${c.href ? "cursor-pointer" : "cursor-default"}`;
+              const cellStyle = i < clients.length - 1 ? { borderRight: "1px dashed #1A1A1A" } : {};
+
+              return c.href ? (
+                <a
+                  key={c.name}
+                  href={c.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={cellClass}
+                  style={cellStyle}
+                >
+                  {logoContent}
+                </a>
+              ) : (
+                <div key={c.name} className={cellClass} style={cellStyle}>
+                  {logoContent}
+                </div>
+              );
+            })}
           </div>
         </div>
       </div>
