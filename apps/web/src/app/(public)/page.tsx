@@ -11,6 +11,8 @@ import { InkReveal } from '@/components/architectural/InkReveal'
 import { BuildingScannerHero } from '@/components/architectural/BuildingScannerHero'
 import { PartnersStrip } from '@/components/architectural/PartnersStrip'
 import { AnimatedButton } from '@/components/architectural/AnimatedButton'
+import { MonoMarquee } from '@/components/architectural/MonoMarquee'
+import { ScrollTextReveal, type TextSegment } from '@/components/architectural/ScrollTextReveal'
 import { JsonLd, organization, webSite } from '@/lib/jsonld'
 
 export const metadata: Metadata = {
@@ -194,12 +196,30 @@ function Hero() {
 
 /* ────────────────────── 01b — Château section ────────────────────── */
 
+const chateauMarqueeItems = [
+  'Certifiés COFRAC',
+  'Rapports 24–48 h',
+  'Intervenants certifiés',
+  "Zéro zone d’ombre",
+  'Seine-et-Marne',
+  'DDT complet',
+  'Experts réglementaires',
+]
+
+const chateauSegments: TextSegment[] = [
+  { text: "L'expertise", lineBreakAfter: false },
+  { text: 'qui', lineBreakAfter: true },
+  { text: 'sécurise', lineBreakAfter: false },
+  { text: 'votre', lineBreakAfter: true },
+  { text: 'transaction.', italic: true },
+]
+
 function ChateauSection() {
   return (
     <section className="border-b border-[var(--color-border)] overflow-hidden">
       <div className="grid lg:grid-cols-[57fr_43fr]" style={{ minHeight: '85vh' }}>
 
-        {/* LEFT — château InkReveal fill */}
+        {/* LEFT — château pixel-wipe scroll */}
         <div className="relative min-h-[72vw] lg:min-h-0 border-b lg:border-b-0 lg:border-r border-[var(--color-border)]">
           <InkReveal
             srcSketch="/architectural/chateau-sketch.jpg"
@@ -208,17 +228,28 @@ function ChateauSection() {
             altInked="Château — illustration architecturale encrée"
             aspect=""
             priority
+            mode="scroll-wipe"
           />
         </div>
 
-        {/* RIGHT — content + partenaires */}
-        <div className="flex flex-col justify-between px-8 py-10 lg:px-12 lg:py-14">
-          {/* Top content */}
-          <div className="flex flex-col gap-6">
+        {/* RIGHT — marquee + contenu scrubbed */}
+        <div className="flex flex-col justify-between">
+
+          {/* Bandeau défilant — full-width dans la colonne */}
+          <MonoMarquee items={chateauMarqueeItems} speed={32} />
+
+          {/* Contenu éditorial */}
+          <div className="flex flex-col gap-6 px-8 pt-8 pb-6 lg:px-12 lg:pt-10 lg:pb-8 flex-1">
             <SectionLabel number="002">Expertise · Immobilier</SectionLabel>
-            <UppercaseDisplay as="h2" scale="xl" className="!text-[clamp(1.75rem,3vw,3.5rem)]">
-              L&rsquo;expertise qui<br />sécurise votre<br /><em>transaction.</em>
-            </UppercaseDisplay>
+
+            {/* Titre révélé lettre par lettre au scroll */}
+            <ScrollTextReveal
+              segments={chateauSegments}
+              as="h2"
+              displayClass="qd-display-xl"
+              className="!text-[clamp(1.75rem,3vw,3.5rem)]"
+            />
+
             <p className="text-base leading-relaxed text-[var(--color-ink-muted)] max-w-sm">
               Diagnostics obligatoires réalisés par des professionnels certifiés, avec des rapports remis
               sous 24–48 h, prêts pour le notaire.
@@ -226,8 +257,8 @@ function ChateauSection() {
             <AnimatedButton href="/devis" label="Demander un devis" hoverLabel="→ Simulateur" variant="fill" />
           </div>
 
-          {/* Partenaires (style CLIENTS de heron.so) */}
-          <div className="mt-10 pt-8 border-t border-[var(--color-border)]">
+          {/* Partenaires */}
+          <div className="px-8 pb-10 lg:px-12 lg:pb-14 border-t border-[var(--color-border)] pt-8">
             <span className="font-[family-name:var(--font-plex-mono)] text-[10px] uppercase tracking-[0.2em] text-[var(--color-ink-muted)]">
               Partenaires &amp; Certifications
             </span>
