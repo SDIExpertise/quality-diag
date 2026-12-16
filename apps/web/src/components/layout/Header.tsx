@@ -59,7 +59,7 @@ const interventions = [
 
 export function Header() {
   const [scrolled, setScrolled] = useState(false)
-  const [openMenu, setOpenMenu] = useState<null | 'diag' | 'interv'>(null)
+  const [openMenu, setOpenMenu] = useState<null | 'diag'>(null)
   const [mobileOpen, setMobileOpen] = useState(false)
 
   useEffect(() => {
@@ -87,18 +87,14 @@ export function Header() {
         {/* Desktop nav cell-based */}
         <nav className="hidden lg:flex items-stretch" aria-label="Navigation principale">
           <NavButton
-            label="Expertises"
+            label="Nos diagnostics"
             active={openMenu === 'diag'}
             onEnter={() => setOpenMenu('diag')}
           />
-          <NavButton
-            label="Nos interventions"
-            active={openMenu === 'interv'}
-            onEnter={() => setOpenMenu('interv')}
-          />
-          <NavLink href="/le-cabinet" label="Le cabinet" />
-          <NavLink href="/conseils" label="Conseils" />
-          <NavLink href="/contact" label="Contact" />
+          <NavLink href="/interventions" label="Vente / Location" onEnter={() => setOpenMenu(null)} />
+          <NavLink href="/interventions/professionnels" label="Professionnels" onEnter={() => setOpenMenu(null)} />
+          <NavLink href="/le-cabinet" label="Le cabinet" onEnter={() => setOpenMenu(null)} />
+          <NavLink href="/conseils" label="Conseils" onEnter={() => setOpenMenu(null)} />
         </nav>
 
         {/* Right cluster */}
@@ -130,7 +126,7 @@ export function Header() {
               </div>
               <nav className="flex-1 overflow-y-auto px-6 py-4 space-y-6">
                 <div>
-                  <p className="qd-nav-item opacity-70 mb-3">[01] Expertises</p>
+                  <p className="qd-nav-item opacity-70 mb-3">[01] Nos diagnostics</p>
                   <ul className="space-y-1">
                     {diagnosticsLinks.map((d) => (
                       <li key={d.slug}>
@@ -145,31 +141,18 @@ export function Header() {
                     ))}
                   </ul>
                 </div>
-                <div>
-                  <p className="qd-nav-item opacity-70 mb-3">[02] Nos interventions</p>
-                  <ul className="space-y-1">
-                    {interventions.map((i) => (
-                      <li key={i.href}>
-                        <Link
-                          href={i.href}
-                          onClick={() => setMobileOpen(false)}
-                          className="qd-nav-item block py-1.5 hover:text-[var(--color-brand-blue)]"
-                        >
-                          {i.name}
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
                 <div className="space-y-1 pt-2 border-t border-[var(--color-border)]">
+                  <Link href="/interventions" onClick={() => setMobileOpen(false)} className="qd-nav-item block py-1.5">
+                    Vente / Location
+                  </Link>
+                  <Link href="/interventions/professionnels" onClick={() => setMobileOpen(false)} className="qd-nav-item block py-1.5">
+                    Professionnels
+                  </Link>
                   <Link href="/le-cabinet" onClick={() => setMobileOpen(false)} className="qd-nav-item block py-1.5">
                     Le cabinet
                   </Link>
                   <Link href="/conseils" onClick={() => setMobileOpen(false)} className="qd-nav-item block py-1.5">
                     Conseils
-                  </Link>
-                  <Link href="/contact" onClick={() => setMobileOpen(false)} className="qd-nav-item block py-1.5">
-                    Contact
                   </Link>
                 </div>
               </nav>
@@ -194,14 +177,14 @@ export function Header() {
         </Sheet>
       </div>
 
-      {/* Mega-menus */}
-      {openMenu && (
+      {/* Mega-menu diagnostics */}
+      {openMenu === 'diag' && (
         <div
           className="hidden lg:block absolute left-0 right-0 top-full bg-[var(--color-paper)] border-y border-[var(--color-border)] shadow-[0_20px_40px_-20px_rgba(36,73,106,0.15)]"
-          onMouseEnter={() => setOpenMenu(openMenu)}
+          onMouseEnter={() => setOpenMenu('diag')}
         >
           <div className="qd-container py-10">
-            {openMenu === 'diag' ? <MegaDiag /> : <MegaInterventions />}
+            <MegaDiag />
           </div>
         </div>
       )}
@@ -209,9 +192,9 @@ export function Header() {
   )
 }
 
-function NavLink({ href, label }: { href: string; label: string }) {
+function NavLink({ href, label, onEnter }: { href: string; label: string; onEnter?: () => void }) {
   return (
-    <Link href={href} className="qd-nav-cell">
+    <Link href={href} className="qd-nav-cell" onMouseEnter={onEnter} onFocus={onEnter}>
       <PixelGrid />
       <TextSwap label={label} />
     </Link>
@@ -261,7 +244,7 @@ function MegaDiag() {
     <div className="grid grid-cols-12 gap-8">
       <div className="col-span-3 flex flex-col justify-between">
         <div>
-          <p className="qd-nav-item opacity-70">[01] / EXPERTISES</p>
+          <p className="qd-nav-item opacity-70">[01] / NOS DIAGNOSTICS</p>
           <h3 className="qd-display-l mt-4" style={{ fontSize: 'clamp(1.75rem, 2.2vw, 2.5rem)' }}>
             Les diagnostics<br />immobiliers.
           </h3>

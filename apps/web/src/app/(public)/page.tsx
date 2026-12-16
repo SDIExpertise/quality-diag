@@ -1,9 +1,13 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { ArrowUpRight, Phone, Clock, FileCheck, HandCoins } from 'lucide-react'
+import {
+  ArrowUpRight, Phone,
+  Thermometer, AlertTriangle, Droplets, Zap, Flame, Bug, MapPin, Ruler, Home, HardHat,
+  Award, Users, CheckCircle, Clock, Shield, HeartHandshake,
+} from 'lucide-react'
 import { SectionLabel } from '@/components/architectural/SectionLabel'
-import { SDISignature } from '@/components/brand/SDISignature'
 import { HomeFaq } from '@/components/sections/HomeFaq'
+import { HeroDevisForm } from '@/components/sections/HeroDevisForm'
 import { BuildingExplorer } from '@/components/architectural/BuildingExplorer'
 import { UppercaseDisplay } from '@/components/architectural/UppercaseDisplay'
 import { CornerMarkers } from '@/components/architectural/CornerMarkers'
@@ -33,18 +37,56 @@ export const metadata: Metadata = {
 /* ─────────────────────────────── Data ─────────────────────────────── */
 
 const expertises = [
-  { num: '01', slug: 'dpe', name: 'DPE', desc: 'Évaluation de la performance énergétique du logement, classe A à G.' },
-  { num: '02', slug: 'audit-energetique', name: 'Audit énergétique', desc: 'Scénarios chiffrés de rénovation pour sortir des classes F et G.' },
-  { num: '03', slug: 'amiante', name: 'Amiante', desc: 'Recherche réglementaire dans les constructions antérieures à juillet 1997.' },
-  { num: '04', slug: 'plomb', name: 'Plomb (CREP)', desc: "Constat de risque d'exposition au plomb dans les logements antérieurs à 1949." },
-  { num: '05', slug: 'electricite', name: 'Électricité', desc: 'État des installations intérieures de plus de 15 ans.' },
-  { num: '06', slug: 'gaz', name: 'Gaz', desc: 'État des installations intérieures de gaz de plus de 15 ans.' },
-  { num: '07', slug: 'termites', name: 'Termites', desc: 'État relatif à la présence de termites dans les zones réglementées.' },
-  { num: '08', slug: 'erp', name: 'ERP', desc: "État des risques et pollutions, pour toute vente ou location." },
-  { num: '09', slug: 'loi-carrez', name: 'Loi Carrez', desc: 'Mesurage de la surface privative des lots de copropriété.' },
-  { num: '10', slug: 'loi-boutin', name: 'Loi Boutin', desc: 'Mesurage de la surface habitable pour la mise en location.' },
-  { num: '11', slug: 'amiante-avant-travaux', name: 'Amiante avant travaux', desc: "Repérage avant démolition ou chantier de rénovation." },
-  { num: '12', slug: 'assainissement', name: 'Assainissement', desc: 'Contrôle des installations autonomes avant vente.' },
+  {
+    num: '01', slug: 'dpe', name: 'DPE', icon: Thermometer,
+    desc: 'Évaluation de la performance énergétique, classe A à G.',
+    utilite: 'Vente, location, annonce',
+  },
+  {
+    num: '02', slug: 'amiante', name: 'Amiante', icon: AlertTriangle,
+    desc: 'Recherche dans les constructions antérieures au 1er juillet 1997.',
+    utilite: 'Vente, avant travaux',
+  },
+  {
+    num: '03', slug: 'plomb', name: 'Plomb (CREP)', icon: Droplets,
+    desc: "Constat de risque d'exposition dans les logements antérieurs à 1949.",
+    utilite: 'Vente, location',
+  },
+  {
+    num: '04', slug: 'electricite', name: 'Électricité', icon: Zap,
+    desc: 'Conformité et sécurité des installations intérieures de plus de 15 ans.',
+    utilite: 'Vente, location',
+  },
+  {
+    num: '05', slug: 'gaz', name: 'Gaz', icon: Flame,
+    desc: 'État des installations intérieures de gaz de plus de 15 ans.',
+    utilite: 'Vente, location',
+  },
+  {
+    num: '06', slug: 'termites', name: 'Termites', icon: Bug,
+    desc: 'Présence de termites et insectes xylophages dans les zones réglementées.',
+    utilite: 'Vente en zone à risque',
+  },
+  {
+    num: '07', slug: 'erp', name: 'ERP', icon: MapPin,
+    desc: "État des risques naturels, miniers, technologiques et pollutions des sols.",
+    utilite: 'Vente, location',
+  },
+  {
+    num: '08', slug: 'loi-carrez', name: 'Mesurage Carrez', icon: Ruler,
+    desc: 'Surface privative des lots de copropriété à vendre.',
+    utilite: 'Vente en copropriété',
+  },
+  {
+    num: '09', slug: 'loi-boutin', name: 'Mesurage Boutin', icon: Home,
+    desc: "Surface habitable d'un logement mis en location.",
+    utilite: 'Location',
+  },
+  {
+    num: '10', slug: 'amiante-avant-travaux', name: 'Avant travaux', icon: HardHat,
+    desc: 'Repérages amiante et plomb avant démolition ou chantier de rénovation.',
+    utilite: 'Rénovation, chantier',
+  },
 ]
 
 const interventions = [
@@ -71,23 +113,23 @@ const interventions = [
 const methode = [
   {
     num: '01',
-    title: 'Comprendre le projet',
-    desc: "On qualifie votre situation — vente, location, travaux — et les diagnostics réellement applicables.",
+    title: 'Décrivez votre projet',
+    desc: "Vente, location ou travaux : renseignez votre bien et votre situation. Nous qualifions les diagnostics réellement applicables.",
   },
   {
     num: '02',
-    title: 'Intervenir sur le bâtiment',
-    desc: 'Un diagnostiqueur certifié se déplace, inspecte et relève les éléments à contrôler.',
+    title: 'Obtenez votre estimation',
+    desc: 'Recevez un devis détaillé, poste par poste, sans frais cachés. Adapté à votre bien et à vos échéances.',
   },
   {
     num: '03',
-    title: 'Analyser et documenter',
-    desc: "Les constats sont consolidés, annotés et contextualisés dans des rapports lisibles.",
+    title: 'Réservez votre créneau',
+    desc: "Choisissez le créneau d'intervention qui vous convient. Un diagnostiqueur certifié se déplace à l'adresse du bien.",
   },
   {
     num: '04',
-    title: 'Remettre les rapports',
-    desc: "Vous recevez les documents prêts à transmettre au notaire, au locataire ou à l'entreprise de travaux.",
+    title: 'Recevez votre confirmation',
+    desc: "Vos rapports sont remis prêts à transmettre au notaire, au locataire ou à l'entreprise de travaux.",
   },
 ]
 
@@ -97,7 +139,7 @@ const agences = [
     adresse: '21 bd Robert Thiboust, 77700 Serris',
     tel: '01 60 43 48 29',
     horaires: 'Lun – Ven, 9h – 18h',
-    zone: 'Marne-la-Vallée, Chessy, Bussy-Saint-Georges, Val d’Europe',
+    zone: "Marne-la-Vallée, Chessy, Bussy-Saint-Georges, Val d'Europe",
     slug: 'serris',
   },
 ]
@@ -159,7 +201,7 @@ const actualites = [
   {
     categorie: 'Audit énergétique',
     date: '02 oct. 2026',
-    titre: 'Audit énergétique : différences avec le DPE et cas d’obligation',
+    titre: "Audit énergétique : différences avec le DPE et cas d'obligation",
     extrait:
       "L'audit énergétique propose des scénarios de rénovation chiffrés. Dans quels cas est-il obligatoire ?",
     slug: 'audit-energetique-differences-dpe',
@@ -189,10 +231,10 @@ export default function HomePage() {
       <Interventions />
       <Professionnels />
       <Methode />
+      <PourquoiQD />
       <BuildingExplorer />
       <Implantations />
       <AvisClients />
-      <Filiation />
       <Actualites />
       <HomeFaq />
       <FinalCTA />
@@ -208,26 +250,21 @@ function Hero() {
       {/* Scanner building full-width */}
       <BuildingScannerHero />
 
-      {/* Title + lead + CTA below the image */}
+      {/* Title + lead + devis form below the image */}
       <CornerMarkers size="lg" className="qd-container relative pt-8 pb-12 lg:pt-10 lg:pb-16">
-        <div className="grid lg:grid-cols-12 gap-8 lg:gap-12 items-end">
+        <div className="grid lg:grid-cols-12 gap-8 lg:gap-12 items-start">
           <div className="lg:col-span-7">
             <UppercaseDisplay as="h1" scale="xxl" className="!text-[clamp(2.25rem,6vw,5.5rem)]">
-              Le bâtiment sous un<br />autre <em>angle.</em>
+              Vos diagnostics immobiliers.<br /><em>En toute sérénité.</em>
             </UppercaseDisplay>
           </div>
-          <div className="lg:col-span-5 lg:border-l lg:border-[var(--color-border)] lg:pl-8 flex flex-col gap-6">
+          <div className="lg:col-span-5 lg:border-l lg:border-[var(--color-border)] lg:pl-8 flex flex-col">
             <p className="qd-editorial-lead">
-              Des diagnostics immobiliers précis pour vendre, louer et rénover en toute sérénité.
-              Une expertise technique conduite en Seine-et-Marne par Quality&rsquo;Diag,{' '}
-              <span className="whitespace-nowrap text-[var(--color-sdi-purple)]">cabinet du groupe SDI Expertise.</span>
+              Vente, location ou travaux&nbsp;: Quality&rsquo;Diag vous accompagne avec des experts
+              certifiés pour réaliser vos diagnostics immobiliers en Seine-et-Marne.
             </p>
-            <div className="flex flex-wrap items-stretch gap-3">
-              <AnimatedButton href="/devis" label="Demander un devis" hoverLabel="→ Simulateur" variant="fill" pixelReveal />
-              <AnimatedButton href="/diagnostics" label="Nos expertises" variant="outline" />
-            </div>
-            <div className="flex items-center gap-4 pt-2">
-              <SDISignature />
+            <HeroDevisForm />
+            <div className="mt-5 flex items-center gap-4">
               <span className="h-[1px] flex-1 bg-[var(--color-border)]" />
               <a href="tel:0160434829" className="qd-nav-item inline-flex items-center gap-2 text-[var(--color-ink)]">
                 <Phone className="h-3.5 w-3.5 text-[var(--color-brand-red)]" aria-hidden />
@@ -247,7 +284,7 @@ const chateauMarqueeItems = [
   'Certifiés COFRAC',
   'Rapports 24–48 h',
   'Intervenants certifiés',
-  "Zéro zone d’ombre",
+  "Zéro zone d'ombre",
   'Seine-et-Marne',
   'DDT complet',
   'Experts réglementaires',
@@ -345,19 +382,29 @@ function ChateauSection() {
 
 const engagements = [
   {
-    icon: Clock,
-    title: 'Disponibilité',
-    desc: 'Prise de contact rapide, interventions planifiées selon vos échéances notariales ou locatives.',
+    icon: Award,
+    title: 'Diagnostiqueurs certifiés',
+    desc: 'Certifiés par des organismes accrédités COFRAC, tous nos diagnostiqueurs disposent des habilitations réglementaires à jour.',
   },
   {
-    icon: FileCheck,
-    title: 'Rapports lisibles',
-    desc: 'Des documents clairs, structurés et pédagogiques, prêts à être transmis à vos interlocuteurs.',
+    icon: Shield,
+    title: 'Assurance professionnelle',
+    desc: 'Couverts par une assurance responsabilité civile professionnelle, pour votre sécurité et la nôtre.',
   },
   {
-    icon: HandCoins,
-    title: 'Transparence tarifaire',
-    desc: 'Un devis détaillé poste par poste, sans frais cachés, adapté à votre bien et à votre projet.',
+    icon: MapPin,
+    title: 'Expertise locale',
+    desc: 'Cabinet ancré en Seine-et-Marne, intervenants qui connaissent votre secteur et ses spécificités réglementaires.',
+  },
+  {
+    icon: HeartHandshake,
+    title: 'Accompagnement personnalisé',
+    desc: 'Un interlocuteur dédié, disponible du premier contact à la remise de vos rapports.',
+  },
+  {
+    icon: CheckCircle,
+    title: 'Zone couverte',
+    desc: "Vérifiez en quelques secondes si votre commune est dans notre périmètre d'intervention.",
   },
 ]
 
@@ -365,31 +412,29 @@ function Reassurance() {
   return (
     <section className="qd-bg-paper border-y border-[var(--color-border)]">
       <div className="qd-container py-16 lg:py-20">
-        <div className="grid lg:grid-cols-12 gap-10 items-start">
-          <div className="lg:col-span-4">
-            <SectionLabel number="003">Nos engagements</SectionLabel>
-            <h2 className="mt-5 font-[family-name:var(--font-space-grotesk)] text-3xl lg:text-4xl font-semibold text-[var(--color-brand-blue)] leading-tight">
-              Trois principes qui tiennent nos interventions.
-            </h2>
-          </div>
-          <ul className="lg:col-span-8 grid sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-[var(--color-border)]">
-            {engagements.map((e) => (
-              <li key={e.title} className="pt-6 sm:pt-0 pb-6 sm:px-6 first:sm:pl-0 last:sm:pr-0">
-                <e.icon className="h-6 w-6 text-[var(--color-brand-red)]" strokeWidth={1.5} />
-                <h3 className="mt-5 font-[family-name:var(--font-space-grotesk)] text-base font-medium text-[var(--color-brand-blue)]">
-                  {e.title}
-                </h3>
-                <p className="mt-3 text-sm leading-relaxed text-[var(--color-ink-muted)]">{e.desc}</p>
-              </li>
-            ))}
-          </ul>
+        <div className="mb-10">
+          <SectionLabel number="003">Nos engagements</SectionLabel>
+          <h2 className="mt-5 font-[family-name:var(--font-space-grotesk)] text-2xl lg:text-3xl font-semibold text-[var(--color-brand-blue)] leading-tight max-w-xl">
+            Ce qui distingue Quality&rsquo;Diag à chaque intervention.
+          </h2>
         </div>
+        <ul className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-px bg-[var(--color-border)]">
+          {engagements.map((e) => (
+            <li key={e.title} className="bg-[var(--color-paper)] p-6 flex flex-col gap-4">
+              <e.icon className="h-5 w-5 text-[var(--color-brand-red)] shrink-0" strokeWidth={1.5} />
+              <h3 className="font-[family-name:var(--font-space-grotesk)] text-sm font-semibold text-[var(--color-brand-blue)] leading-snug">
+                {e.title}
+              </h3>
+              <p className="text-xs leading-relaxed text-[var(--color-ink-muted)]">{e.desc}</p>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   )
 }
 
-/* ────────────────────── 03 — Expertises ────────────────────── */
+/* ────────────────────── 03 — Nos diagnostics ────────────────────── */
 
 function Expertises() {
   return (
@@ -397,47 +442,64 @@ function Expertises() {
       <div className="qd-container py-24 lg:py-32">
         <div className="grid lg:grid-cols-12 gap-10 items-end mb-14">
           <div className="lg:col-span-7">
-            <SectionLabel number="004">Expertises</SectionLabel>
+            <SectionLabel number="004">Nos diagnostics</SectionLabel>
             <UppercaseDisplay as="h2" scale="l" className="mt-5">
-              Douze diagnostics<br />
+              Dix diagnostics<br />
               <em>réglementaires.</em>
             </UppercaseDisplay>
           </div>
           <div className="lg:col-span-5">
             <p className="text-base leading-relaxed text-[var(--color-ink-muted)] max-w-md">
-              De la performance énergétique au repérage des matériaux à risque, Quality’Diag couvre
-              l’ensemble des diagnostics applicables à votre bien.
+              De la performance énergétique au repérage des matériaux à risque, Quality&rsquo;Diag
+              couvre l'ensemble des diagnostics applicables à votre bien.
             </p>
             <Link
               href="/diagnostics"
               className="mt-4 inline-flex items-center gap-2 text-sm font-medium text-[var(--color-brand-red)] hover:text-[var(--color-brand-red-hover)]"
             >
-              Toutes les expertises
+              Voir tout le catalogue
               <ArrowUpRight className="h-4 w-4" />
             </Link>
           </div>
         </div>
 
-        <ul className="border-t border-[var(--color-border)]">
+        <ul className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-px bg-[var(--color-border)]">
           {expertises.map((e) => (
-            <li key={e.slug} className="border-b border-[var(--color-border)]">
-              <Link
-                href={`/diagnostics/${e.slug}`}
-                className="group grid grid-cols-12 items-center gap-6 py-6 lg:py-7 transition-colors hover:bg-[var(--color-stone)]/50"
-              >
-                <span className="col-span-2 sm:col-span-1 font-[family-name:var(--font-plex-mono)] text-xs uppercase tracking-[0.22em] text-[var(--color-brand-red)] tabular-nums">
-                  {e.num}
-                </span>
-                <span className="col-span-10 sm:col-span-3 font-[family-name:var(--font-space-grotesk)] text-xl lg:text-2xl font-medium text-[var(--color-brand-blue)] transition-transform group-hover:translate-x-1">
-                  {e.name}
-                </span>
-                <span className="col-span-12 sm:col-span-7 text-sm lg:text-[15px] leading-relaxed text-[var(--color-ink-muted)]">
-                  {e.desc}
-                </span>
-                <span className="hidden sm:flex sm:col-span-1 justify-end">
-                  <ArrowUpRight className="h-5 w-5 text-[var(--color-ink-muted)] group-hover:text-[var(--color-brand-red)] transition-colors" />
-                </span>
-              </Link>
+            <li key={e.slug} className="bg-[var(--color-paper)] flex flex-col">
+              <div className="flex flex-col flex-1 p-6 gap-4">
+                <div className="flex items-start justify-between">
+                  <e.icon className="h-5 w-5 text-[var(--color-brand-red)] shrink-0" strokeWidth={1.5} />
+                  <span className="font-[family-name:var(--font-plex-mono)] text-[10px] uppercase tracking-[0.2em] text-[var(--color-ink-muted)] tabular-nums">
+                    {e.num}
+                  </span>
+                </div>
+                <div className="flex-1 flex flex-col gap-2">
+                  <h3 className="font-[family-name:var(--font-space-grotesk)] text-base font-semibold text-[var(--color-brand-blue)] leading-snug">
+                    {e.name}
+                  </h3>
+                  <p className="text-xs leading-relaxed text-[var(--color-ink-muted)]">{e.desc}</p>
+                </div>
+                <div className="pt-2 border-t border-[var(--color-border)]">
+                  <span className="font-[family-name:var(--font-plex-mono)] text-[10px] uppercase tracking-[0.12em] text-[var(--color-brand-red)] block mb-3">
+                    {e.utilite}
+                  </span>
+                  <div className="flex items-center gap-3">
+                    <Link
+                      href={`/diagnostics/${e.slug}`}
+                      className="text-xs text-[var(--color-ink-muted)] hover:text-[var(--color-brand-blue)] inline-flex items-center gap-1 transition-colors"
+                    >
+                      Détails
+                      <ArrowUpRight className="h-3 w-3" />
+                    </Link>
+                    <Link
+                      href={`/devis?diag=${e.slug}`}
+                      className="ml-auto text-xs font-medium text-[var(--color-brand-red)] hover:text-[var(--color-brand-red-hover)] transition-colors"
+                    >
+                      Devis →
+                    </Link>
+                  </div>
+                </div>
+              </div>
             </li>
           ))}
         </ul>
@@ -460,7 +522,7 @@ function Interventions() {
           </UppercaseDisplay>
           <p className="mt-6 text-base leading-relaxed text-[var(--color-ink-muted)]">
             Vente, location, travaux : nous constituons votre dossier technique sur mesure, en fonction de la nature,
-            de l’âge et de l’usage du bien.
+            de l'âge et de l'usage du bien.
           </p>
         </div>
 
@@ -620,7 +682,7 @@ function Implantations() {
           </div>
           <div className="lg:col-span-5 flex items-end">
             <p className="text-base leading-relaxed text-[var(--color-ink-muted)] max-w-md">
-              Quality’Diag intervient en Seine-et-Marne et en Île-de-France Est, depuis son agence de Serris.
+              Quality'Diag intervient en Seine-et-Marne et en Île-de-France Est, depuis son agence de Serris.
             </p>
           </div>
         </div>
@@ -747,60 +809,76 @@ function AvisClients() {
   )
 }
 
-/* ────────────────────── 10 — Quality'Diag by SDI Expertise ────────────────────── */
+/* ────────────────────── 08 — Pourquoi Quality'Diag ? ────────────────────── */
 
-function Filiation() {
+const pourquois = [
+  {
+    icon: Award,
+    title: 'Expertise',
+    desc: 'Diagnostiqueurs formés et certifiés, avec une maîtrise approfondie des réglementations en vigueur.',
+  },
+  {
+    icon: Shield,
+    title: 'Certifications',
+    desc: "Certification COFRAC, assurance professionnelle, habilitations à jour — rien n'est laissé au hasard.",
+  },
+  {
+    icon: CheckCircle,
+    title: 'Qualité de service',
+    desc: 'Rapports lisibles, structurés et pédagogiques, prêts à être transmis à vos interlocuteurs sans délai.',
+  },
+  {
+    icon: MapPin,
+    title: 'Proximité régionale',
+    desc: 'Cabinet ancré en Seine-et-Marne, intervenants locaux réactifs qui connaissent votre territoire.',
+  },
+  {
+    icon: Clock,
+    title: 'Disponibilité',
+    desc: 'Prise en charge rapide, planification selon vos délais notariaux ou locatifs, disponible 6 j/7.',
+  },
+  {
+    icon: Users,
+    title: 'Accompagnement',
+    desc: 'Du devis initial à la remise des rapports, un suivi personnalisé et rigoureux à chaque étape.',
+  },
+]
+
+function PourquoiQD() {
   return (
-    <section className="bg-[var(--color-brand-blue)] text-[var(--color-paper)] relative overflow-hidden">
-      <div className="qd-blueprint-grid absolute inset-0 opacity-10 pointer-events-none" aria-hidden />
-      <div className="qd-container relative py-24 lg:py-32">
-        <div className="grid lg:grid-cols-12 gap-10 items-start">
-          <div className="lg:col-span-5">
-            <SectionLabel number="010" variant="paper">
-              Groupe SDI Expertise
-            </SectionLabel>
-            <UppercaseDisplay as="h2" scale="l" className="mt-5 !text-[var(--color-paper)]">
-              Une expertise<br />
-              <em style={{ color: 'var(--color-sdi-purple)' }}>qui s&rsquo;inscrit</em><br />
-              dans un groupe.
+    <section className="qd-bg-paper border-t border-[var(--color-border)]">
+      <div className="qd-container py-24 lg:py-32">
+        <div className="grid lg:grid-cols-12 gap-10 items-end mb-14">
+          <div className="lg:col-span-7">
+            <SectionLabel number="008">Pourquoi Quality&rsquo;Diag ?</SectionLabel>
+            <UppercaseDisplay as="h2" scale="l" className="mt-5">
+              La valeur d&rsquo;un cabinet<br />
+              <em>qui s&rsquo;engage.</em>
             </UppercaseDisplay>
           </div>
-
-          <div className="lg:col-span-7 lg:pl-12">
-            <p className="text-lg leading-relaxed text-[rgba(243,241,236,0.82)] max-w-2xl">
-              Quality’Diag est le cabinet de diagnostic immobilier du groupe SDI Expertise. Cette filiation apporte
-              une structure, des méthodes partagées et un maillage de compétences techniques — sans jamais altérer
-              notre proximité locale.
+          <div className="lg:col-span-5 flex items-end">
+            <p className="text-base leading-relaxed text-[var(--color-ink-muted)] max-w-md">
+              Choisir Quality&rsquo;Diag, c&rsquo;est choisir un prestataire certifié, local et disponible,
+              qui met la rigueur technique au service de votre projet immobilier.
             </p>
-
-            <div className="mt-10 grid sm:grid-cols-3 gap-6">
-              {[
-                { label: 'Cabinet du groupe', value: 'Quality’Diag' },
-                { label: 'Maison-mère', value: 'SDI Expertise' },
-                { label: 'Champ d’intervention', value: 'Diagnostic immobilier' },
-              ].map((item) => (
-                <div key={item.label} className="border-l-2 border-[var(--color-sdi-purple)] pl-4">
-                  <span className="font-[family-name:var(--font-plex-mono)] text-[10px] uppercase tracking-[0.22em] text-[var(--color-sdi-purple)]">
-                    {item.label}
-                  </span>
-                  <p className="mt-2 font-[family-name:var(--font-space-grotesk)] text-base font-medium text-white">
-                    {item.value}
-                  </p>
-                </div>
-              ))}
-            </div>
-
-            <div className="mt-10 flex items-center gap-4">
-              <Link
-                href="/le-cabinet#sdi"
-                className="inline-flex items-center gap-2 rounded-md border border-[rgba(243,241,236,0.3)] px-5 py-2.5 text-sm font-medium text-[var(--color-paper)] hover:border-[var(--color-paper)]"
-              >
-                En savoir plus sur SDI Expertise
-                <ArrowUpRight className="h-4 w-4" />
-              </Link>
-              <SDISignature variant="paper" />
-            </div>
           </div>
+        </div>
+
+        <ul className="grid sm:grid-cols-2 lg:grid-cols-3 gap-px bg-[var(--color-border)]">
+          {pourquois.map((p) => (
+            <li key={p.title} className="bg-[var(--color-paper)] p-8 flex flex-col gap-4">
+              <p.icon className="h-6 w-6 text-[var(--color-brand-red)] shrink-0" strokeWidth={1.5} />
+              <h3 className="font-[family-name:var(--font-space-grotesk)] text-lg font-semibold text-[var(--color-brand-blue)]">
+                {p.title}
+              </h3>
+              <p className="text-sm leading-relaxed text-[var(--color-ink-muted)]">{p.desc}</p>
+            </li>
+          ))}
+        </ul>
+
+        <div className="mt-10 flex flex-wrap gap-3">
+          <AnimatedButton href="/le-cabinet" label="Découvrir le cabinet" variant="outline" />
+          <AnimatedButton href="/devis" label="Obtenir mon devis" hoverLabel="→ Lancer le simulateur" variant="fill" pixelReveal />
         </div>
       </div>
     </section>
@@ -849,7 +927,7 @@ function Actualites() {
               </h3>
               <p className="text-sm leading-relaxed text-[var(--color-ink-muted)]">{a.extrait}</p>
               <span className="mt-2 inline-flex items-center gap-2 text-xs font-medium text-[var(--color-brand-red)] group-hover:gap-3 transition-all">
-                Lire l’article
+                Lire l'article
                 <ArrowUpRight className="h-3.5 w-3.5" />
               </span>
             </Link>
@@ -860,20 +938,19 @@ function Actualites() {
   )
 }
 
-/* ────────────────────── 10 — CTA final ────────────────────── */
+/* ────────────────────── 13 — CTA final ────────────────────── */
 
 function FinalCTA() {
   return (
     <section className="bg-[var(--color-brand-blue)] text-[var(--color-paper)] relative overflow-hidden">
       <div className="qd-blueprint-grid absolute inset-0 opacity-10 pointer-events-none" aria-hidden />
       <div className="qd-container relative py-24 lg:py-28 text-center">
-        <SectionLabel number="012" variant="paper" className="!justify-center">
+        <SectionLabel number="013" variant="paper" className="!justify-center">
           On commence
         </SectionLabel>
         <UppercaseDisplay as="h2" scale="xxl" className="mt-8 !text-[var(--color-paper)] max-w-5xl mx-auto">
-          Un projet immobilier ?<br />
-          Commençons par le<br />
-          <em style={{ color: 'var(--color-brand-red)' }}>bon diagnostic.</em>
+          Votre projet immobilier<br />
+          <em style={{ color: 'var(--color-brand-red)' }}>commence ici.</em>
         </UppercaseDisplay>
         <p className="mt-6 max-w-xl mx-auto text-[rgba(243,241,236,0.78)] leading-relaxed">
           Décrivez votre bien et votre projet — nous vous recontactons rapidement avec une proposition adaptée.
@@ -881,7 +958,7 @@ function FinalCTA() {
         <div className="mt-12 flex flex-wrap justify-center items-stretch gap-3">
           <AnimatedButton
             href="/devis"
-            label="Demander un devis"
+            label="Obtenir mon devis"
             hoverLabel="→ Lancer le simulateur"
             variant="fill"
             pixelReveal
