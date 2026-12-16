@@ -3,8 +3,9 @@ import Link from 'next/link'
 import {
   ArrowUpRight, Phone,
   Thermometer, AlertTriangle, Droplets, Zap, Flame, Bug, MapPin, Ruler, Home, HardHat,
-  Award, Users, CheckCircle, Clock, Shield, HeartHandshake,
+  Award, Users, CheckCircle, Clock, Shield,
 } from 'lucide-react'
+import { EngagementsSection } from '@/components/architectural/EngagementsSection'
 import { SectionLabel } from '@/components/architectural/SectionLabel'
 import { HomeFaq } from '@/components/sections/HomeFaq'
 import { BuildingExplorer } from '@/components/architectural/BuildingExplorer'
@@ -220,7 +221,7 @@ export default function HomePage() {
       <JsonLd data={webSite()} />
       <HeroScrollPortal />
       <ChateauSection />
-      <Reassurance />
+      <EngagementsSection />
       <Expertises />
       <Interventions />
       <Professionnels />
@@ -240,61 +241,7 @@ export default function HomePage() {
 
 /* ────────────────────── 01b — Château section (see ChateauSection.tsx) ── */
 
-/* ────────────────────── 02 — Réassurance ────────────────────── */
-
-const engagements = [
-  {
-    icon: Award,
-    title: 'Diagnostiqueurs certifiés',
-    desc: 'Certifiés par des organismes accrédités COFRAC, tous nos diagnostiqueurs disposent des habilitations réglementaires à jour.',
-  },
-  {
-    icon: Shield,
-    title: 'Assurance professionnelle',
-    desc: 'Couverts par une assurance responsabilité civile professionnelle, pour votre sécurité et la nôtre.',
-  },
-  {
-    icon: MapPin,
-    title: 'Expertise locale',
-    desc: 'Cabinet ancré en Seine-et-Marne, intervenants qui connaissent votre secteur et ses spécificités réglementaires.',
-  },
-  {
-    icon: HeartHandshake,
-    title: 'Accompagnement personnalisé',
-    desc: 'Un interlocuteur dédié, disponible du premier contact à la remise de vos rapports.',
-  },
-  {
-    icon: CheckCircle,
-    title: 'Zone couverte',
-    desc: "Vérifiez en quelques secondes si votre commune est dans notre périmètre d'intervention.",
-  },
-]
-
-function Reassurance() {
-  return (
-    <section className="qd-bg-paper border-y border-[var(--color-border)]">
-      <div className="qd-container py-16 lg:py-20">
-        <div className="mb-10">
-          <SectionLabel number="003">Nos engagements</SectionLabel>
-          <h2 className="mt-5 font-[family-name:var(--font-space-grotesk)] text-2xl lg:text-3xl font-semibold text-[var(--color-brand-blue)] leading-tight max-w-xl">
-            Ce qui distingue Quality&rsquo;Diag à chaque intervention.
-          </h2>
-        </div>
-        <ul className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-px bg-[var(--color-border)]">
-          {engagements.map((e) => (
-            <li key={e.title} className="bg-[var(--color-paper)] p-6 flex flex-col gap-4">
-              <e.icon className="h-5 w-5 text-[var(--color-brand-red)] shrink-0" strokeWidth={1.5} />
-              <h3 className="font-[family-name:var(--font-space-grotesk)] text-sm font-semibold text-[var(--color-brand-blue)] leading-snug">
-                {e.title}
-              </h3>
-              <p className="text-xs leading-relaxed text-[var(--color-ink-muted)]">{e.desc}</p>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </section>
-  )
-}
+/* ────────────────────── 02 — Réassurance → voir EngagementsSection.tsx ── */
 
 /* ────────────────────── 03 — Nos diagnostics ────────────────────── */
 
