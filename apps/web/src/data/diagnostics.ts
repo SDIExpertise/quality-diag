@@ -9,6 +9,8 @@ export type Diagnostic = {
   validity: string | null
   requiredDocuments: string[]
   faqs: { question: string; answer: string }[]
+  illustration?: string
+  illustrationAlt?: string
 }
 
 export const diagnostics: Diagnostic[] = [
@@ -114,6 +116,8 @@ export const diagnostics: Diagnostic[] = [
     slug: 'termites',
     name: 'Termites',
     category: 'vente',
+    illustration: '/images/diagnostics/termites.jpeg',
+    illustrationAlt: 'Inspection de charpente — recherche de termites et insectes xylophages',
     shortDescription: 'Le diagnostic termites recherche la présence d\'insectes xylophages (termites et autres) pouvant dégrader les structures en bois d\'un bâtiment.',
     fullDescription: 'L\'état relatif à la présence de termites (communément appelé "diagnostic termites") est obligatoire dans les zones définies par arrêté préfectoral comme étant infestées ou susceptibles de l\'être. Les termites peuvent causer des dégâts structurels importants en s\'attaquant aux boiseries, parquets et charpentes.',
     useCases: [

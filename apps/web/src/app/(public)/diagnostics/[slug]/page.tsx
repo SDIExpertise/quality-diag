@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import Image from 'next/image'
 import { notFound } from 'next/navigation'
 import { ChevronRight, ArrowUpRight, ArrowRight, Phone } from 'lucide-react'
 import type { Metadata } from 'next'
@@ -121,7 +122,38 @@ export default async function DiagnosticPage({ params }: Props) {
             </div>
 
             <div className="lg:col-span-5">
-              <BuildingIllustration className="w-full h-auto" />
+              {diag.illustration ? (
+                <div className="group relative" style={{ aspectRatio: '4/3' }}>
+                  {/* cadre architectural — padding + fond sombre au hover */}
+                  <div className="relative w-full h-full overflow-hidden border border-[var(--color-border)] group-hover:border-[var(--color-brand-blue)] transition-colors duration-300">
+                    <Image
+                      src={diag.illustration}
+                      alt={diag.illustrationAlt ?? diag.name}
+                      fill
+                      className="object-cover"
+                      sizes="(max-width: 1024px) 100vw, 40vw"
+                      priority
+                    />
+                    {/* coin de repérage */}
+                    {(['top-0 left-0', 'top-0 right-0', 'bottom-0 left-0', 'bottom-0 right-0'] as const).map((pos) => (
+                      <span
+                        key={pos}
+                        aria-hidden
+                        className={`absolute ${pos} flex items-center justify-center w-5 h-5 font-[family-name:var(--font-plex-mono)] text-white text-sm font-extralight leading-none select-none opacity-30 group-hover:opacity-100 transition-opacity duration-200`}
+                      >
+                        +
+                      </span>
+                    ))}
+                    {/* accent rouge */}
+                    <span
+                      aria-hidden
+                      className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-2 h-2 bg-[var(--color-brand-red)] opacity-0 group-hover:opacity-100 transition-opacity duration-300 delay-100"
+                    />
+                  </div>
+                </div>
+              ) : (
+                <BuildingIllustration className="w-full h-auto" />
+              )}
             </div>
           </div>
         </div>
