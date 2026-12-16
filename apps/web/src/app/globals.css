@@ -355,23 +355,6 @@
     background-color: var(--color-ink);
     color: var(--color-paper);
   }
-  /* Petit carré rouge indicateur centré sous l'item actif/hover */
-  .qd-nav-cell::after {
-    content: "";
-    position: absolute;
-    bottom: -3px;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 6px;
-    height: 6px;
-    background-color: var(--color-brand-red);
-    opacity: 0;
-    transition: opacity 180ms var(--ease-out);
-  }
-  .qd-nav-cell:hover::after,
-  .qd-nav-cell[data-active="true"]::after {
-    opacity: 1;
-  }
   /* Angle bracket "┐" en top-right du cell au hover/active */
   .qd-nav-cell::before {
     content: "";
@@ -532,23 +515,7 @@
     pointer-events: none;
     z-index: 2;
   }
-  /* Petit carré orange centré bottom au hover */
-  .qd-btn-fill::after {
-    content: "";
-    position: absolute;
-    bottom: -3px;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 6px;
-    height: 6px;
-    background-color: var(--color-brand-red);
-    opacity: 0;
-    transition: opacity 220ms var(--ease-out) 180ms;
-    pointer-events: none;
-    z-index: 2;
-  }
-  .qd-btn-fill:hover::before,
-  .qd-btn-fill:hover::after { opacity: 1; }
+  .qd-btn-fill:hover::before { opacity: 1; }
 
   .qd-btn-fill[data-variant="outline"] {
     background-color: transparent;
@@ -659,7 +626,7 @@
   .qd-btn-pixel {
     opacity: 0;
     background-color: var(--color-ink);
-    transition: opacity 50ms linear;
+    transition: opacity 30ms linear;
     /* reverse (hover-out) has no delay → all pixels clear simultaneously */
   }
   .qd-btn-fill[data-pixel-reveal]:hover .qd-btn-pixel {

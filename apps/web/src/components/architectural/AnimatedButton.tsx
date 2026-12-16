@@ -28,8 +28,8 @@ function PixelGrid() {
     <span className="qd-btn-pixel-grid" aria-hidden>
       {Array.from({ length: PIXEL_COLS * PIXEL_ROWS }, (_, i) => {
         const col = i % PIXEL_COLS
-        const baseDelay = (col / PIXEL_COLS) * 260
-        const delay = Math.round(baseDelay + seededRand(i) * 80)
+        const baseDelay = (col / PIXEL_COLS) * 120
+        const delay = Math.round(baseDelay + seededRand(i) * 40)
         return (
           <span
             key={i}
