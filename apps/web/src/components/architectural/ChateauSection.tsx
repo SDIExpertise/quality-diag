@@ -360,34 +360,32 @@ export function ChateauSection() {
             </defs>
           </svg>
 
-          {/* Layer 1 — sketch (always visible) */}
-          <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: '85%' }}>
+          {/* Layer 1 — sketch (always visible), transparent WebP fills full column */}
+          <div className="absolute inset-0">
             <Image
-              src="/architectural/chateau-sketch.jpg"
+              src="/architectural/chateau-sketch-transparent.webp"
               alt="Château — croquis architectural au trait"
               fill
               priority
               sizes="(max-width: 768px) 100vw, 50vw"
-              className="object-contain mix-blend-multiply"
-              style={{ objectPosition: 'bottom left' }}
+              className="object-cover"
+              style={{ objectPosition: 'center bottom' }}
               draggable={false}
             />
           </div>
 
           {/* Layer 2 — inked (revealed by organic wavy clip-path) */}
           <div ref={inkLayerRef} className="absolute inset-0" style={{ clipPath: 'url(#chateau-reveal-clip)' }}>
-            <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: '85%' }}>
-              <Image
-                src="/architectural/chateau-inked.jpg"
-                alt="Château — illustration encrée avec ombres et disque rouge"
-                fill
-                priority
-                sizes="(max-width: 768px) 100vw, 50vw"
-                className="object-contain mix-blend-multiply"
-                style={{ objectPosition: 'bottom left' }}
-                draggable={false}
-              />
-            </div>
+            <Image
+              src="/architectural/chateau-inked-transparent.webp"
+              alt="Château — illustration encrée avec ombres et disque rouge"
+              fill
+              priority
+              sizes="(max-width: 768px) 100vw, 50vw"
+              className="object-cover"
+              style={{ objectPosition: 'center bottom' }}
+              draggable={false}
+            />
           </div>
         </div>
 
