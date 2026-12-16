@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 
 const LERP = 0.12;
+const SCALE_LERP = 0.18;
 const SQUARE_PX = 10;
 const RED = "198, 83, 88"; // var(--color-brand-red) as RGB
 
@@ -31,10 +32,13 @@ export function CustomCursor() {
     let cx = -200, cy = -200;
     let px = -200, py = -200;
     let visible = false;
+    let targetScale = 1;
+    let currentScale = 1;
 
     const tick = () => {
       cx += (tx - cx) * LERP;
       cy += (ty - cy) * LERP;
+      currentScale += (targetScale - currentScale) * SCALE_LERP;
 
       const vel = Math.hypot(cx - px, cy - py);
 
@@ -56,7 +60,7 @@ export function CustomCursor() {
         ctx.stroke();
       }
 
-      sq.style.transform = `translate(${Math.round(cx - SQUARE_PX / 2)}px,${Math.round(cy - SQUARE_PX / 2)}px)`;
+      sq.style.transform = `translate(${Math.round(cx - SQUARE_PX / 2)}px,${Math.round(cy - SQUARE_PX / 2)}px) scale(${currentScale.toFixed(3)})`;
       sq.style.opacity = visible ? "1" : "0";
 
       px = cx;
@@ -77,11 +81,15 @@ export function CustomCursor() {
 
     const onLeave = () => { visible = false; };
     const onEnter = () => { visible = true; };
+    const onCursorHide = () => { targetScale = 0; };
+    const onCursorShow = () => { targetScale = 1; };
 
     window.addEventListener("mousemove", onMove, { passive: true });
     document.addEventListener("mouseleave", onLeave);
     document.addEventListener("mouseenter", onEnter);
     window.addEventListener("resize", resize);
+    window.addEventListener("qd:cursor:hide", onCursorHide);
+    window.addEventListener("qd:cursor:show", onCursorShow);
     rafRef.current = requestAnimationFrame(tick);
 
     return () => {
@@ -89,6 +97,8 @@ export function CustomCursor() {
       document.removeEventListener("mouseleave", onLeave);
       document.removeEventListener("mouseenter", onEnter);
       window.removeEventListener("resize", resize);
+      window.removeEventListener("qd:cursor:hide", onCursorHide);
+      window.removeEventListener("qd:cursor:show", onCursorShow);
       if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
     };
   }, []);

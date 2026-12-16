@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { Menu, X, Phone } from 'lucide-react'
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet'
 import { BrandLockup } from '@/components/brand/BrandLockup'
+import { CharWave } from '@/components/architectural/CharWave'
 
 const diagnosticsLinks = [
   { name: 'DPE', slug: 'dpe', hint: 'Performance énergétique' },
@@ -67,9 +68,9 @@ export function Header() {
             active={openMenu === 'interv'}
             onEnter={() => setOpenMenu('interv')}
           />
-          <NavLink href="/le-cabinet">Le cabinet</NavLink>
-          <NavLink href="/conseils">Conseils</NavLink>
-          <NavLink href="/contact" accent>Contact</NavLink>
+          <NavLink href="/le-cabinet" label="Le cabinet" />
+          <NavLink href="/conseils" label="Conseils" />
+          <NavLink href="/contact" label="Contact" accent />
         </nav>
 
         {/* Right cluster */}
@@ -186,13 +187,20 @@ export function Header() {
   )
 }
 
-function NavLink({ href, children, accent = false }: { href: string; children: React.ReactNode; accent?: boolean }) {
+function NavLink({ href, label, accent = false }: { href: string; label: string; accent?: boolean }) {
   return (
     <Link
       href={href}
       className={`qd-nav-cell ${accent ? '!text-[var(--color-brand-red)] hover:!text-[var(--color-paper)]' : ''}`}
     >
-      {children}
+      {accent ? label : (
+        <CharWave
+          text={label}
+          fromColor="var(--color-ink)"
+          toColor="var(--color-brand-red)"
+          waveColor="rgba(26,26,26,0.35)"
+        />
+      )}
     </Link>
   )
 }
