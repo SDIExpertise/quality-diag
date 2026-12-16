@@ -1,7 +1,8 @@
 'use client'
 
 import { useState } from 'react'
-import { Award, Users, CheckCircle, Clock, Shield, MapPin } from 'lucide-react'
+import Link from 'next/link'
+import { Award, Users, CheckCircle, Clock, Shield, MapPin, ChevronLeft, ChevronRight } from 'lucide-react'
 import { SectionLabel } from '@/components/architectural/SectionLabel'
 import { UppercaseDisplay } from '@/components/architectural/UppercaseDisplay'
 import { AnimatedButton } from '@/components/architectural/AnimatedButton'
@@ -46,81 +47,38 @@ const CELLS = [
   },
 ]
 
-/* ── Données citations dirigeants ───────────────────────────── */
-const CITATIONS = [
-  {
-    id: 'A',
-    quote: "Cabinet 100 % indépendant : aucun lien avec une agence ou une entreprise de travaux. Nos diagnostics sont strictement impartiaux.",
-    name: 'S. Durand',
-    role: 'Co-fondateur',
-  },
-  {
-    id: 'B',
-    quote: "Zéro sous-traitance : chaque bien en Seine-et-Marne est contrôlé par nos propres diagnostiqueurs certifiés COFRAC, avec un suivi direct jusqu'au notaire.",
-    name: 'M. Leroy',
-    role: 'Associé · Responsable technique',
-  },
-]
-
 /* ── Données équipe ─────────────────────────────────────────── */
 const TEAM = [
-  { initials: 'SD', name: 'S. Durand',  role: 'Co-fondateur',           tag: 'COFRAC · DPE · AMIANTE · PLOMB' },
-  { initials: 'ML', name: 'M. Leroy',   role: 'Responsable technique',  tag: 'COFRAC · GAZ · ÉLEC · TERMITES' },
-  { initials: 'AB', name: 'A. Bernard', role: 'Diagnostiqueur senior',  tag: 'COFRAC · DPE · CARREZ · ERP' },
-  { initials: 'CV', name: 'C. Vidal',   role: 'Diagnostiqueur',         tag: 'COFRAC · AMIANTE · PLOMB · GAZ' },
+  { initials: 'SD', name: 'S. Durand',  role: 'Co-fondateur',           tag: 'COFRAC · DPE · AMIANTE · PLOMB',  gender: 'M' },
+  { initials: 'ML', name: 'M. Leroy',   role: 'Responsable technique',  tag: 'COFRAC · GAZ · ÉLEC · TERMITES',  gender: 'M' },
+  { initials: 'AB', name: 'A. Bernard', role: 'Diagnostiqueur senior',  tag: 'COFRAC · DPE · CARREZ · ERP',     gender: 'F' },
+  { initials: 'CV', name: 'C. Vidal',   role: 'Diagnostiqueur',         tag: 'COFRAC · AMIANTE · PLOMB · GAZ',  gender: 'M' },
+  { initials: 'EM', name: 'E. Martin',  role: 'Diagnostiqueur',         tag: 'COFRAC · DPE · ÉLEC · CARREZ',    gender: 'F' },
+  { initials: 'PB', name: 'P. Benoît',  role: 'Diagnostiqueur',         tag: 'COFRAC · GAZ · PLOMB · ERP',      gender: 'M' },
+  { initials: 'JR', name: 'J. Richard', role: 'Diagnostiqueur',         tag: 'COFRAC · AMIANTE · DPE · GAZ',    gender: 'M' },
+  { initials: 'TN', name: 'T. Nicolas', role: 'Diagnostiqueur',         tag: 'COFRAC · ÉLEC · TERMITES · ERP',  gender: 'M' },
+  { initials: 'FL', name: 'F. Laurent', role: 'Diagnostiqueur junior',  tag: 'COFRAC · DPE · CARREZ · PLOMB',   gender: 'M' },
 ]
 
 /* ─────────────────────────── SVG portraits ──────────────────── */
 
-/* Portrait au trait fin (blocs citations, lignes beige sur fond bleu) */
-function PortraitLineSvg({ variant = 'A', stroke = PAPER }: { variant?: 'A' | 'B'; stroke?: string }) {
-  const sw = 0.75
-  return (
-    <svg viewBox="0 0 90 112" fill="none" aria-hidden className="w-full h-full">
-      {/* Tête */}
-      <ellipse cx="45" cy="30" rx="16" ry="19" stroke={stroke} strokeWidth={sw} />
-      {/* Cheveux — variante A (trait droit-souple) */}
-      {variant === 'A' && (
-        <path d="M29 26 Q32 10 45 11 Q58 10 61 26" stroke={stroke} strokeWidth={sw} />
-      )}
-      {/* Cheveux — variante B (légèrement ondulé) */}
-      {variant === 'B' && (
-        <path d="M30 28 Q30 10 45 11 Q62 10 61 24" stroke={stroke} strokeWidth={sw} />
-      )}
-      {/* Yeux — 2 tirets horizontaux */}
-      <line x1="36" y1="29" x2="40" y2="29" stroke={stroke} strokeWidth={sw} />
-      <line x1="50" y1="29" x2="54" y2="29" stroke={stroke} strokeWidth={sw} />
-      {/* Bouche */}
-      <path d="M40 38 Q45 41 50 38" stroke={stroke} strokeWidth={sw} />
-      {/* Cou */}
-      <line x1="40" y1="49" x2="38" y2="60" stroke={stroke} strokeWidth={sw} />
-      <line x1="50" y1="49" x2="52" y2="60" stroke={stroke} strokeWidth={sw} />
-      {/* Épaules */}
-      <path d="M8 100 Q22 68 38 60 L52 60 Q68 68 82 100" stroke={stroke} strokeWidth={sw} />
-      {/* Col costume en V */}
-      <path d="M38 60 L44 72 L45 70 L46 72 L52 60" stroke={stroke} strokeWidth={sw} />
-      {/* Ligne centrale veste */}
-      <line x1="45" y1="72" x2="45" y2="100" stroke={stroke} strokeWidth={sw} strokeDasharray="2 2" opacity="0.5" />
-      {/* Revers gauche */}
-      <path d="M38 60 L30 75 L40 80" stroke={stroke} strokeWidth={sw} opacity="0.6" />
-      {/* Revers droit */}
-      <path d="M52 60 L60 75 L50 80" stroke={stroke} strokeWidth={sw} opacity="0.6" />
-      {/* Poche gauche */}
-      {variant === 'A' && (
-        <rect x="22" y="84" width="10" height="6" rx="0" stroke={stroke} strokeWidth={sw} opacity="0.4" />
-      )}
-    </svg>
-  )
-}
-
-/* Avatar équipe (couleur bleue → greyscale par filtre CSS) */
-function TeamAvatarSvg({ initials }: { initials: string }) {
+/* Avatar équipe — couleur bleue, variant homme / femme */
+function TeamAvatarSvg({ initials, gender = 'M' }: { initials: string; gender?: string }) {
   return (
     <svg viewBox="0 0 100 120" fill="none" aria-hidden className="w-full h-full">
-      {/* Fond bleu */}
       <rect width="100" height="120" fill={BLUE} />
       {/* Tête */}
       <ellipse cx="50" cy="38" rx="17" ry="20" stroke={PAPER} strokeWidth="0.8" />
+      {/* Cheveux */}
+      {gender === 'F' ? (
+        <>
+          <path d="M33 34 Q30 16 50 17 Q70 16 67 34" stroke={PAPER} strokeWidth="0.8" />
+          <path d="M33 38 Q26 62 29 73" stroke={PAPER} strokeWidth="0.8" />
+          <path d="M67 38 Q74 62 71 73" stroke={PAPER} strokeWidth="0.8" />
+        </>
+      ) : (
+        <path d="M33 34 Q33 18 50 19 Q67 18 67 34" stroke={PAPER} strokeWidth="0.8" />
+      )}
       {/* Yeux */}
       <line x1="40" y1="36" x2="44" y2="36" stroke={PAPER} strokeWidth="0.8" />
       <line x1="56" y1="36" x2="60" y2="36" stroke={PAPER} strokeWidth="0.8" />
@@ -131,9 +89,13 @@ function TeamAvatarSvg({ initials }: { initials: string }) {
       <line x1="56" y1="58" x2="58" y2="66" stroke={PAPER} strokeWidth="0.8" />
       {/* Épaules */}
       <path d="M4 110 Q18 76 42 66 L58 66 Q72 76 96 110" stroke={PAPER} strokeWidth="0.8" />
-      {/* Col */}
-      <path d="M42 66 L48 76 L50 74 L52 76 L58 66" stroke={PAPER} strokeWidth="0.8" />
-      {/* Initiales en watermark */}
+      {/* Col — V pour homme, arrondi pour femme */}
+      {gender === 'F' ? (
+        <path d="M42 66 Q50 74 58 66" stroke={PAPER} strokeWidth="0.8" />
+      ) : (
+        <path d="M42 66 L48 76 L50 74 L52 76 L58 66" stroke={PAPER} strokeWidth="0.8" />
+      )}
+      {/* Initiales watermark */}
       <text
         x="50" y="100"
         fontSize="11"
@@ -276,81 +238,7 @@ function GridCell({ cell }: { cell: typeof CELLS[0] }) {
   )
 }
 
-/* ─────────────────── Blocs citations dirigeants ─────────────── */
-function CitationBlocks() {
-  return (
-    <div className="mt-10 grid sm:grid-cols-2 gap-px border border-[#1A1A1A] relative bg-[#1A1A1A]">
-      <span className="qd-tick-plus qd-tick-plus--sm absolute" style={{ top: -5, left: -5 }} aria-hidden />
-      <span className="qd-tick-plus qd-tick-plus--sm absolute" style={{ top: -5, right: -5 }} aria-hidden />
-      <span className="qd-tick-plus qd-tick-plus--sm absolute" style={{ bottom: -5, left: -5 }} aria-hidden />
-      <span className="qd-tick-plus qd-tick-plus--sm absolute" style={{ bottom: -5, right: -5 }} aria-hidden />
-
-      {CITATIONS.map((c) => (
-        <div
-          key={c.id}
-          className="relative overflow-hidden flex flex-col justify-between p-8 lg:p-10 min-h-[260px]"
-          style={{ backgroundColor: BLUE }}
-        >
-          {/* Bordure rouge verticale accent */}
-          <div
-            className="absolute left-0 top-0 bottom-0"
-            style={{ width: 3, backgroundColor: RED }}
-            aria-hidden
-          />
-
-          {/* Citation */}
-          <div className="pl-6">
-            {/* Guillemet décoratif */}
-            <span
-              className="font-[family-name:var(--font-space-grotesk)] text-5xl font-bold leading-none select-none"
-              style={{ color: RED, opacity: 0.6, lineHeight: 1 }}
-              aria-hidden
-            >
-              "
-            </span>
-            <blockquote
-              className="mt-2 font-[family-name:var(--font-space-grotesk)] text-sm lg:text-base leading-relaxed"
-              style={{ color: PAPER }}
-            >
-              {c.quote}
-            </blockquote>
-          </div>
-
-          {/* Signature + portrait */}
-          <div className="pl-6 mt-8 flex items-end justify-between gap-6">
-            <div>
-              <span
-                className="font-[family-name:var(--font-space-grotesk)] text-sm font-semibold block"
-                style={{ color: PAPER }}
-              >
-                {c.name}
-              </span>
-              <span
-                className="font-[family-name:var(--font-plex-mono)] text-[10px] uppercase tracking-[0.18em] mt-0.5 block"
-                style={{ color: `rgba(244,243,239,0.55)` }}
-              >
-                {c.role}
-              </span>
-              {/* Tiret rouge sous la signature */}
-              <div className="mt-2" style={{ width: 24, height: 1, backgroundColor: RED }} aria-hidden />
-            </div>
-
-            {/* Portrait au trait fin */}
-            <div
-              className="shrink-0"
-              style={{ width: 72, height: 90, opacity: 0.55 }}
-              aria-hidden
-            >
-              <PortraitLineSvg variant={c.id as 'A' | 'B'} stroke={PAPER} />
-            </div>
-          </div>
-        </div>
-      ))}
-    </div>
-  )
-}
-
-/* ──────────────────────── Trombinoscope équipe ──────────────── */
+/* ──────────────────────── Carte membre équipe ──────────────── */
 function TeamCard({ member }: { member: typeof TEAM[0] }) {
   const [hovered, setHovered] = useState(false)
 
@@ -360,7 +248,6 @@ function TeamCard({ member }: { member: typeof TEAM[0] }) {
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
     >
-      {/* Portrait carré */}
       <div
         className="relative w-full aspect-square overflow-hidden"
         style={{
@@ -368,10 +255,9 @@ function TeamCard({ member }: { member: typeof TEAM[0] }) {
           transition: 'filter 0.5s ease',
         }}
       >
-        <TeamAvatarSvg initials={member.initials} />
+        <TeamAvatarSvg initials={member.initials} gender={member.gender} />
       </div>
 
-      {/* Infos sous le portrait */}
       <div
         className="p-4 flex flex-col gap-1 transition-colors duration-300"
         style={{ backgroundColor: hovered ? BLUE : PAPER }}
@@ -399,59 +285,110 @@ function TeamCard({ member }: { member: typeof TEAM[0] }) {
   )
 }
 
-function TeamSection() {
-  return (
-    <div className="mt-10 border border-[#1A1A1A] relative">
-      <span className="qd-tick-plus qd-tick-plus--sm absolute" style={{ top: -5, left: -5 }} aria-hidden />
-      <span className="qd-tick-plus qd-tick-plus--sm absolute" style={{ top: -5, right: -5 }} aria-hidden />
-      <span className="qd-tick-plus qd-tick-plus--sm absolute" style={{ bottom: -5, left: -5 }} aria-hidden />
-      <span className="qd-tick-plus qd-tick-plus--sm absolute" style={{ bottom: -5, right: -5 }} aria-hidden />
+/* ──────────────────────── Trombinoscope carrousel ──────────── */
+export function TeamSection() {
+  const [page, setPage] = useState(0)
+  const pageCount = Math.ceil(TEAM.length / 4)
+  const slice = TEAM.slice(page * 4, page * 4 + 4)
+  const visible = slice.length === 4 ? slice : [...slice, ...TEAM.slice(0, 4 - slice.length)]
 
-      <div className="flex flex-col lg:flex-row" style={{ backgroundColor: BORDER }}>
-        {/* Gauche — présentation (35 %) */}
-        <div
-          className="lg:w-[35%] flex flex-col justify-between p-8 lg:p-10 border-b lg:border-b-0 lg:border-r"
-          style={{ borderColor: BORDER, backgroundColor: PAPER }}
-        >
-          <div>
-            <span
-              className="font-[family-name:var(--font-plex-mono)] text-[10px] uppercase tracking-[0.22em]"
-              style={{ color: RED }}
+  return (
+    <section className="border-t border-[var(--color-border)]" style={{ backgroundColor: PAPER }}>
+      <div className="qd-container py-24 lg:py-32">
+        <div className="relative border border-[#1A1A1A]">
+          <span className="qd-tick-plus qd-tick-plus--sm absolute" style={{ top: -5, left: -5 }} aria-hidden />
+          <span className="qd-tick-plus qd-tick-plus--sm absolute" style={{ top: -5, right: -5 }} aria-hidden />
+          <span className="qd-tick-plus qd-tick-plus--sm absolute" style={{ bottom: -5, left: -5 }} aria-hidden />
+          <span className="qd-tick-plus qd-tick-plus--sm absolute" style={{ bottom: -5, right: -5 }} aria-hidden />
+
+          <div className="flex flex-col lg:flex-row" style={{ backgroundColor: BORDER }}>
+            {/* Gauche — présentation + CTA + pagination */}
+            <div
+              className="lg:w-[35%] flex flex-col justify-between p-8 lg:p-10 border-b lg:border-b-0 lg:border-r"
+              style={{ borderColor: BORDER, backgroundColor: PAPER }}
             >
-              L'équipe
-            </span>
-            <h3
-              className="mt-3 font-[family-name:var(--font-space-grotesk)] text-xl font-semibold leading-snug"
-              style={{ color: INK }}
+              <div>
+                <span
+                  className="font-[family-name:var(--font-plex-mono)] text-[10px] uppercase tracking-[0.22em]"
+                  style={{ color: RED }}
+                >
+                  L'équipe
+                </span>
+                <h3
+                  className="mt-3 font-[family-name:var(--font-space-grotesk)] text-xl font-semibold leading-snug"
+                  style={{ color: INK }}
+                >
+                  Des diagnostiqueurs<br />certifiés, pas des sous-traitants.
+                </h3>
+                <p className="mt-4 text-xs leading-relaxed" style={{ color: '#686C72' }}>
+                  Chaque membre de l&rsquo;équipe est employé directement par Quality&rsquo;Diag,
+                  formé en interne et certifié COFRAC. Aucun intermédiaire
+                  entre votre bien et notre rapport.
+                </p>
+              </div>
+
+              <div className="mt-8 flex items-center justify-between">
+                {/* CTA */}
+                <Link
+                  href="/le-cabinet"
+                  className="font-[family-name:var(--font-plex-mono)] text-[10px] uppercase tracking-[0.16em] flex items-center gap-2 transition-opacity hover:opacity-70"
+                  style={{ color: RED }}
+                >
+                  <span className="inline-block w-4 shrink-0" style={{ height: 1, backgroundColor: RED }} aria-hidden />
+                  Découvrir l&rsquo;équipe
+                </Link>
+
+                {/* Pagination */}
+                <div className="flex items-center gap-1 shrink-0">
+                  <button
+                    onClick={() => setPage(p => Math.max(0, p - 1))}
+                    disabled={page === 0}
+                    aria-label="Membres précédents"
+                    className="flex items-center justify-center p-1 transition-opacity"
+                    style={{
+                      opacity: page === 0 ? 0.2 : 0.65,
+                      background: 'none', border: 'none',
+                      cursor: page === 0 ? 'default' : 'pointer',
+                    }}
+                  >
+                    <ChevronLeft size={13} />
+                  </button>
+                  <span
+                    className="font-[family-name:var(--font-plex-mono)] text-[9px] tabular-nums"
+                    style={{ color: '#686C72' }}
+                  >
+                    {page + 1}/{pageCount}
+                  </span>
+                  <button
+                    onClick={() => setPage(p => Math.min(pageCount - 1, p + 1))}
+                    disabled={page === pageCount - 1}
+                    aria-label="Membres suivants"
+                    className="flex items-center justify-center p-1 transition-opacity"
+                    style={{
+                      opacity: page === pageCount - 1 ? 0.2 : 0.65,
+                      background: 'none', border: 'none',
+                      cursor: page === pageCount - 1 ? 'default' : 'pointer',
+                    }}
+                  >
+                    <ChevronRight size={13} />
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {/* Droite — grille carrousel 4 membres (65 %) */}
+            <ul
+              className="lg:w-[65%] grid grid-cols-2 sm:grid-cols-4 gap-px"
+              style={{ backgroundColor: BORDER }}
             >
-              Des diagnostiqueurs<br />certifiés, pas des sous-traitants.
-            </h3>
-            <p className="mt-4 text-xs leading-relaxed" style={{ color: '#686C72' }}>
-              Chaque membre de l'équipe est employé directement par Quality'Diag,
-              formé en interne et certifié COFRAC. Aucun intermédiaire
-              entre votre bien et notre rapport.
-            </p>
-          </div>
-          <div
-            className="mt-8 font-[family-name:var(--font-plex-mono)] text-[10px] uppercase tracking-[0.16em] flex items-center gap-2"
-            style={{ color: '#686C72' }}
-          >
-            <span className="inline-block w-4" style={{ height: 1, backgroundColor: RED }} aria-hidden />
-            Secteur 77 · 296 communes
+              {visible.map((m, i) => (
+                <TeamCard key={`${page}-${i}`} member={m} />
+              ))}
+            </ul>
           </div>
         </div>
-
-        {/* Droite — grille équipe jointive (65 %) */}
-        <ul
-          className="lg:w-[65%] grid grid-cols-2 sm:grid-cols-4 gap-px"
-          style={{ backgroundColor: BORDER }}
-        >
-          {TEAM.map((m) => (
-            <TeamCard key={m.initials} member={m} />
-          ))}
-        </ul>
       </div>
-    </div>
+    </section>
   )
 }
 
@@ -489,12 +426,6 @@ export function ValeurCabinetSection() {
             ))}
           </ul>
         </div>
-
-        {/* Blocs citations incarnés */}
-        <CitationBlocks />
-
-        {/* Trombinoscope compact */}
-        <TeamSection />
 
         {/* CTA */}
         <div className="mt-10 flex flex-wrap gap-3">

@@ -11,7 +11,7 @@ import { UppercaseDisplay } from '@/components/architectural/UppercaseDisplay'
 import { ChateauSection } from '@/components/architectural/ChateauSection'
 import { DiagnosticsOrbitSection } from '@/components/architectural/DiagnosticsOrbitSection'
 import { MethodeRailSection } from '@/components/architectural/MethodeRailSection'
-import { ValeurCabinetSection } from '@/components/architectural/ValeurCabinetSection'
+import { ValeurCabinetSection, TeamSection } from '@/components/architectural/ValeurCabinetSection'
 import { JsonLd, organization, webSite } from '@/lib/jsonld'
 
 export const metadata: Metadata = {
@@ -76,6 +76,7 @@ export default function HomePage() {
       <Expertises />
       <MethodeRailSection />
       <AvisClients />
+      <TeamSection />
       <HomeFaq />
     </div>
   )
