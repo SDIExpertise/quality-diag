@@ -8,7 +8,6 @@ import {
 import { EngagementsSection } from '@/components/architectural/EngagementsSection'
 import { SectionLabel } from '@/components/architectural/SectionLabel'
 import { HomeFaq } from '@/components/sections/HomeFaq'
-import { BuildingExplorer } from '@/components/architectural/BuildingExplorer'
 import { HeroScrollPortal } from '@/components/architectural/HeroScrollPortal'
 import { UppercaseDisplay } from '@/components/architectural/UppercaseDisplay'
 import { AnimatedButton } from '@/components/architectural/AnimatedButton'
@@ -59,17 +58,6 @@ const interventions = [
 
 
 
-const agences = [
-  {
-    nom: 'Agence Serris',
-    adresse: '21 bd Robert Thiboust, 77700 Serris',
-    tel: '01 60 43 48 29',
-    horaires: 'Lun – Ven, 9h – 18h',
-    zone: "Marne-la-Vallée, Chessy, Bussy-Saint-Georges, Val d'Europe",
-    slug: 'serris',
-  },
-]
-
 
 const avisClients = [
   {
@@ -98,33 +86,6 @@ const avisClients = [
   },
 ]
 
-const actualites = [
-  {
-    categorie: 'DPE',
-    date: '14 nov. 2026',
-    titre: "Logements classés G : ce qui change pour la location en 2025",
-    extrait:
-      "Les logements classés G au DPE ne peuvent plus être loués à de nouveaux locataires. Rappel des règles et points de vigilance.",
-    slug: 'dpe-classe-g-location-2025',
-  },
-  {
-    categorie: 'Audit énergétique',
-    date: '02 oct. 2026',
-    titre: "Audit énergétique : différences avec le DPE et cas d'obligation",
-    extrait:
-      "L'audit énergétique propose des scénarios de rénovation chiffrés. Dans quels cas est-il obligatoire ?",
-    slug: 'audit-energetique-differences-dpe',
-  },
-  {
-    categorie: 'Amiante',
-    date: '18 sep. 2026',
-    titre: 'Amiante avant travaux : préparer sereinement son chantier',
-    extrait:
-      "Avant une rénovation lourde, le repérage amiante protège les artisans et les occupants. Nos recommandations.",
-    slug: 'amiante-avant-travaux-chantier',
-  },
-]
-
 /* ─────────────────────────────── Page ─────────────────────────────── */
 
 export default function HomePage() {
@@ -139,10 +100,7 @@ export default function HomePage() {
       <Interventions />
       <MethodeRailSection />
       <PourquoiQD />
-      <BuildingExplorer />
-      <Implantations />
       <AvisClients />
-      <Actualites />
       <HomeFaq />
       <ProfessionnelsModeNuit />
     </div>
@@ -237,74 +195,6 @@ function Interventions() {
 }
 
 
-/* ────────────────────── 06 — Implantations ────────────────────── */
-
-function Implantations() {
-  return (
-    <section className="qd-bg-paper border-t border-[var(--color-border)]">
-      <div className="qd-container py-24 lg:py-32">
-        <div className="grid lg:grid-cols-12 gap-10 mb-14">
-          <div className="lg:col-span-7">
-            <SectionLabel number="008">Implantations</SectionLabel>
-            <UppercaseDisplay as="h2" scale="l" className="mt-5">
-              Un ancrage<br />
-              <em>local et accessible.</em>
-            </UppercaseDisplay>
-          </div>
-          <div className="lg:col-span-5 flex items-end">
-            <p className="text-base leading-relaxed text-[var(--color-ink-muted)] max-w-md">
-              Quality'Diag intervient en Seine-et-Marne et en Île-de-France Est, depuis son agence de Serris.
-            </p>
-          </div>
-        </div>
-
-        <div className="grid lg:grid-cols-2 gap-6">
-          {agences.map((a) => (
-            <div key={a.slug} className="border border-[var(--color-border)] rounded-md bg-[var(--color-paper)] p-8">
-              <div className="flex items-start justify-between gap-6">
-                <div>
-                  <span className="qd-tech-label text-[var(--color-brand-red)]">Agence · 01</span>
-                  <h3 className="mt-3 font-[family-name:var(--font-space-grotesk)] text-2xl font-medium text-[var(--color-brand-blue)]">
-                    {a.nom}
-                  </h3>
-                </div>
-                <Link
-                  href={`/agences/${a.slug}`}
-                  className="shrink-0 inline-flex items-center gap-1 text-sm font-medium text-[var(--color-brand-red)] hover:text-[var(--color-brand-red-hover)]"
-                >
-                  Page locale
-                  <ArrowUpRight className="h-4 w-4" />
-                </Link>
-              </div>
-              <dl className="mt-6 grid sm:grid-cols-2 gap-x-6 gap-y-4 text-sm">
-                <div>
-                  <dt className="qd-tech-label">Adresse</dt>
-                  <dd className="mt-1 text-[var(--color-ink)]">{a.adresse}</dd>
-                </div>
-                <div>
-                  <dt className="qd-tech-label">Téléphone</dt>
-                  <dd className="mt-1">
-                    <a href={`tel:${a.tel.replace(/\s/g, '')}`} className="text-[var(--color-ink)] hover:text-[var(--color-brand-blue)]">
-                      {a.tel}
-                    </a>
-                  </dd>
-                </div>
-                <div>
-                  <dt className="qd-tech-label">Horaires</dt>
-                  <dd className="mt-1 text-[var(--color-ink)]">{a.horaires}</dd>
-                </div>
-                <div>
-                  <dt className="qd-tech-label">Zone desservie</dt>
-                  <dd className="mt-1 text-[var(--color-ink)]">{a.zone}</dd>
-                </div>
-              </dl>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-  )
-}
 
 /* ────────────────────── 09 — Avis clients ────────────────────── */
 
@@ -456,56 +346,4 @@ function PourquoiQD() {
   )
 }
 
-/* ────────────────────── 08 — Actualités ────────────────────── */
-
-function Actualites() {
-  return (
-    <section className="qd-bg-paper">
-      <div className="qd-container py-24 lg:py-32">
-        <div className="grid lg:grid-cols-12 gap-10 items-end mb-14">
-          <div className="lg:col-span-7">
-            <SectionLabel number="011">Conseils & actualités</SectionLabel>
-            <UppercaseDisplay as="h2" scale="l" className="mt-5">
-              Comprendre<br />
-              <em>la réglementation.</em>
-            </UppercaseDisplay>
-          </div>
-          <div className="lg:col-span-5 flex lg:justify-end">
-            <Link
-              href="/conseils"
-              className="inline-flex items-center gap-2 text-sm font-medium text-[var(--color-brand-red)] hover:text-[var(--color-brand-red-hover)]"
-            >
-              Toutes les actualités
-              <ArrowUpRight className="h-4 w-4" />
-            </Link>
-          </div>
-        </div>
-
-        <div className="grid lg:grid-cols-3 gap-8">
-          {actualites.map((a) => (
-            <Link
-              key={a.slug}
-              href={`/conseils/${a.slug}`}
-              className="group flex flex-col gap-4 border-t border-[var(--color-brand-blue)] pt-6 transition-opacity hover:opacity-90"
-            >
-              <div className="flex items-center gap-3 text-[11px] font-[family-name:var(--font-plex-mono)] uppercase tracking-[0.2em]">
-                <span className="text-[var(--color-brand-red)]">{a.categorie}</span>
-                <span className="h-[1px] w-4 bg-[var(--color-border)]" />
-                <span className="text-[var(--color-ink-muted)]">{a.date}</span>
-              </div>
-              <h3 className="font-[family-name:var(--font-space-grotesk)] text-xl font-medium text-[var(--color-brand-blue)] leading-snug">
-                {a.titre}
-              </h3>
-              <p className="text-sm leading-relaxed text-[var(--color-ink-muted)]">{a.extrait}</p>
-              <span className="mt-2 inline-flex items-center gap-2 text-xs font-medium text-[var(--color-brand-red)] group-hover:gap-3 transition-all">
-                Lire l'article
-                <ArrowUpRight className="h-3.5 w-3.5" />
-              </span>
-            </Link>
-          ))}
-        </div>
-      </div>
-    </section>
-  )
-}
 
