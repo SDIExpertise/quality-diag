@@ -381,36 +381,24 @@
     pointer-events: none;
     z-index: 9999;
   }
-  .qd-cursor-ring {
+  .qd-cursor-trail {
     position: absolute;
-    width: 22px;
-    height: 22px;
-    border: 1px dashed var(--color-brand-red);
-    transform: translate(-50%, -50%);
-    transition: transform 120ms cubic-bezier(0.22, 1, 0.36, 1), width 180ms ease, height 180ms ease;
-    will-change: transform;
-    background: transparent;
+    inset: 0;
   }
   .qd-cursor-square {
     position: absolute;
-    width: 6px;
-    height: 6px;
+    width: 10px;
+    height: 10px;
     background-color: var(--color-brand-red);
-    transform: translate(-50%, -50%);
-    transition: transform 70ms linear;
     will-change: transform;
-  }
-  /* Grow sur éléments interactifs via data-cursor="zoom" ou :hover global sur links/buttons */
-  .qd-cursor-ring.is-hover {
-    width: 40px;
-    height: 40px;
-    border-style: solid;
+    opacity: 0;
+    transition: opacity 150ms ease;
   }
   @media (hover: none), (pointer: coarse) {
     .qd-cursor-wrap { display: none; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .qd-cursor-ring { transition: none; }
+    .qd-cursor-trail { display: none; }
     .qd-cursor-square { transition: none; }
   }
 

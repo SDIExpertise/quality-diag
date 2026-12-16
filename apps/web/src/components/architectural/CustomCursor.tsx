@@ -2,59 +2,100 @@
 
 import { useEffect, useRef } from "react";
 
+const LERP = 0.12;
+const SQUARE_PX = 10;
+const RED = "198, 83, 88"; // var(--color-brand-red) as RGB
+
 export function CustomCursor() {
-  const ringRef = useRef<HTMLDivElement | null>(null);
-  const squareRef = useRef<HTMLDivElement | null>(null);
-  const frameRef = useRef<number | null>(null);
+  const squareRef = useRef<HTMLDivElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const rafRef = useRef<number | null>(null);
 
   useEffect(() => {
     if (window.matchMedia("(pointer: coarse)").matches) return;
 
-    const ring = ringRef.current;
-    const square = squareRef.current;
-    if (!ring || !square) return;
+    const sq = squareRef.current;
+    const cv = canvasRef.current;
+    if (!sq || !cv) return;
 
-    let targetX = window.innerWidth / 2;
-    let targetY = window.innerHeight / 2;
-    let ringX = targetX;
-    let ringY = targetY;
+    const ctx = cv.getContext("2d", { alpha: true })!;
 
-    const render = () => {
-      // Square suit directement la souris
-      square.style.transform = `translate(${targetX - 3}px, ${targetY - 3}px)`;
-      // Ring suit avec léger lag (interpolation)
-      ringX += (targetX - ringX) * 0.22;
-      ringY += (targetY - ringY) * 0.22;
-      ring.style.transform = `translate(${ringX - 11}px, ${ringY - 11}px)`;
-      frameRef.current = requestAnimationFrame(render);
+    const resize = () => {
+      cv.width = window.innerWidth;
+      cv.height = window.innerHeight;
+    };
+    resize();
+
+    // Start off-screen so the square doesn't flash at (0,0)
+    let tx = -200, ty = -200;
+    let cx = -200, cy = -200;
+    let px = -200, py = -200;
+    let visible = false;
+
+    const tick = () => {
+      cx += (tx - cx) * LERP;
+      cy += (ty - cy) * LERP;
+
+      const vel = Math.hypot(cx - px, cy - py);
+
+      // Fade the trail each frame so it clears when the cursor stops
+      ctx.globalCompositeOperation = "destination-out";
+      ctx.fillStyle = "rgba(0,0,0,0.14)";
+      ctx.fillRect(0, 0, cv.width, cv.height);
+      ctx.globalCompositeOperation = "source-over";
+
+      // Draw a new trail segment only when actually moving
+      if (visible && vel > 0.4) {
+        const alpha = Math.min(0.72, vel / 8);
+        ctx.beginPath();
+        ctx.moveTo(px, py);
+        ctx.lineTo(cx, cy);
+        ctx.strokeStyle = `rgba(${RED},${alpha})`;
+        ctx.lineWidth = 1.5;
+        ctx.lineCap = "round";
+        ctx.stroke();
+      }
+
+      sq.style.transform = `translate(${Math.round(cx - SQUARE_PX / 2)}px,${Math.round(cy - SQUARE_PX / 2)}px)`;
+      sq.style.opacity = visible ? "1" : "0";
+
+      px = cx;
+      py = cy;
+      rafRef.current = requestAnimationFrame(tick);
     };
 
     const onMove = (e: MouseEvent) => {
-      targetX = e.clientX;
-      targetY = e.clientY;
+      if (!visible) {
+        // Snap on first entry so the square doesn't lerp from off-screen
+        cx = e.clientX; cy = e.clientY;
+        px = e.clientX; py = e.clientY;
+        visible = true;
+      }
+      tx = e.clientX;
+      ty = e.clientY;
     };
 
-    const onOver = (e: MouseEvent) => {
-      const target = e.target as HTMLElement | null;
-      if (!target) return;
-      const interactive = target.closest("a, button, [role='button'], input, textarea, select, label[for]");
-      ring.classList.toggle("is-hover", Boolean(interactive));
-    };
+    const onLeave = () => { visible = false; };
+    const onEnter = () => { visible = true; };
 
     window.addEventListener("mousemove", onMove, { passive: true });
-    window.addEventListener("mouseover", onOver, { passive: true });
-    frameRef.current = requestAnimationFrame(render);
+    document.addEventListener("mouseleave", onLeave);
+    document.addEventListener("mouseenter", onEnter);
+    window.addEventListener("resize", resize);
+    rafRef.current = requestAnimationFrame(tick);
 
     return () => {
       window.removeEventListener("mousemove", onMove);
-      window.removeEventListener("mouseover", onOver);
-      if (frameRef.current !== null) cancelAnimationFrame(frameRef.current);
+      document.removeEventListener("mouseleave", onLeave);
+      document.removeEventListener("mouseenter", onEnter);
+      window.removeEventListener("resize", resize);
+      if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
     };
   }, []);
 
   return (
     <div className="qd-cursor-wrap" aria-hidden>
-      <div ref={ringRef} className="qd-cursor-ring" />
+      <canvas ref={canvasRef} className="qd-cursor-trail" />
       <div ref={squareRef} className="qd-cursor-square" />
     </div>
   );
