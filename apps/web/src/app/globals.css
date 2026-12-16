@@ -342,7 +342,7 @@
     color: var(--color-paper);
   }
   .qd-nav-cell[data-active="true"] {
-    background-color: var(--color-ink);
+    background-color: var(--color-brand-blue);
     color: var(--color-paper);
   }
 

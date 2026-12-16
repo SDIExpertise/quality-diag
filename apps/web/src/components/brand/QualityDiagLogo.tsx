@@ -10,7 +10,7 @@ export function QualityDiagLogo({ variant = 'ink', className = '' }: Props) {
   return (
     <span
       className={`inline-block relative ${className}`}
-      style={{ height: '1em', width: 'calc(1em * (2720 / 1530))' }}
+      style={{ height: '1em', width: 'calc(1em * (2296 / 714))' }}
       aria-label="Quality'Diag"
     >
       <Image
