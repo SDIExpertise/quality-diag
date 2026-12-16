@@ -120,11 +120,13 @@ export function HeroDevisForm() {
             key={t.key}
             type="button"
             onClick={() => setProject(t.key)}
-            className={`flex-1 py-3 font-[family-name:var(--font-plex-mono)] text-[11px] uppercase tracking-[0.14em] transition-colors border-b-2 -mb-px ${
-              project === t.key
-                ? 'border-[var(--color-brand-red)] text-[var(--color-ink)]'
-                : 'text-[var(--color-ink-muted)] border-transparent hover:text-[var(--color-ink)]'
-            }`}
+            className="flex-1 py-3 font-[family-name:var(--font-plex-mono)] uppercase tracking-[0.14em] transition-colors border-b-2 -mb-px"
+            style={{
+              fontSize: '11px',
+              fontWeight: project === t.key ? 600 : 500,
+              color: project === t.key ? '#1A1A1A' : '#4A4A4A',
+              borderBottomColor: project === t.key ? 'var(--color-brand-red)' : 'transparent',
+            }}
           >
             {t.label}
           </button>
@@ -133,7 +135,7 @@ export function HeroDevisForm() {
 
       <div className="p-4 flex flex-col gap-3">
 
-        {/* Types de biens avec icônes — grille 3 colonnes */}
+        {/* Types de biens avec icônes — grille 3×2 */}
         <div className="grid grid-cols-3 gap-1.5">
           {propertyTypes.map(p => {
             const Icon = p.icon
@@ -143,12 +145,26 @@ export function HeroDevisForm() {
                 key={p.key}
                 type="button"
                 onClick={() => setProperty(p.key)}
-                className={`flex flex-col items-center gap-1 py-2.5 px-1 font-[family-name:var(--font-plex-mono)] text-[9px] uppercase tracking-[0.12em] border transition-colors ${
-                  active
-                    ? 'text-white border-[var(--color-ink)]'
-                    : 'bg-transparent border-[var(--color-border)] text-[var(--color-ink-muted)] hover:border-[var(--color-ink)] hover:text-[var(--color-ink)]'
-                }`}
-                style={active ? { backgroundColor: 'var(--color-ink)' } : {}}
+                className="flex flex-col items-center gap-1.5 py-2.5 px-1 font-[family-name:var(--font-plex-mono)] uppercase tracking-[0.11em] border transition-colors"
+                style={{
+                  fontSize: '9.5px',
+                  fontWeight: active ? 600 : 500,
+                  color: active ? '#ffffff' : '#4A4A4A',
+                  backgroundColor: active ? '#1A1A1A' : 'transparent',
+                  borderColor: active ? '#1A1A1A' : 'var(--color-border)',
+                }}
+                onMouseEnter={e => {
+                  if (!active) {
+                    (e.currentTarget as HTMLElement).style.borderColor = '#1A1A1A'
+                    ;(e.currentTarget as HTMLElement).style.color = '#1A1A1A'
+                  }
+                }}
+                onMouseLeave={e => {
+                  if (!active) {
+                    (e.currentTarget as HTMLElement).style.borderColor = 'var(--color-border)'
+                    ;(e.currentTarget as HTMLElement).style.color = '#4A4A4A'
+                  }
+                }}
               >
                 <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden />
                 {p.label}
@@ -162,7 +178,8 @@ export function HeroDevisForm() {
           <div className="relative">
             {loading && (
               <Loader2
-                className="absolute right-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[var(--color-ink-muted)] animate-spin pointer-events-none"
+                className="absolute right-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 animate-spin pointer-events-none"
+                style={{ color: '#686C72' }}
                 aria-hidden
               />
             )}
@@ -181,10 +198,11 @@ export function HeroDevisForm() {
               onKeyDown={handleKeyDown}
               placeholder="Ville, code postal…"
               autoComplete="off"
+              spellCheck={false}
               aria-label="Ville ou code postal"
               aria-autocomplete="list"
               aria-expanded={showDropdown}
-              className="w-full px-3 pr-8 py-2.5 text-sm border border-[var(--color-border)] bg-[var(--color-paper)] text-[var(--color-ink)] placeholder:text-[var(--color-ink-muted)] focus:outline-none focus:border-[var(--color-ink)]"
+              className={`w-full px-3 py-2.5 text-sm border border-[var(--color-border)] bg-[var(--color-paper)] text-[var(--color-ink)] placeholder:text-[#9A9890] focus:outline-none focus:border-[#1A1A1A] ${loading ? 'pr-8' : 'pr-3'}`}
             />
           </div>
 
@@ -195,7 +213,7 @@ export function HeroDevisForm() {
               className="absolute z-[200] top-full left-0 right-0 mt-0.5 border border-[var(--color-border)] bg-[var(--color-paper)] shadow-lg max-h-56 overflow-y-auto"
             >
               {loading && suggestions.length === 0 ? (
-                <li className="px-4 py-3 font-[family-name:var(--font-plex-mono)] text-[10px] uppercase tracking-[0.14em] text-[var(--color-ink-muted)]">
+                <li className="px-4 py-3 font-[family-name:var(--font-plex-mono)] text-[10px] uppercase tracking-[0.14em]" style={{ color: '#686C72' }}>
                   Recherche…
                 </li>
               ) : (
@@ -205,16 +223,23 @@ export function HeroDevisForm() {
                     role="option"
                     aria-selected={i === activeIdx}
                     onMouseDown={() => selectCommune(c)}
-                    className={`flex items-center justify-between px-4 py-2.5 cursor-pointer transition-colors ${
-                      i === activeIdx
-                        ? 'bg-[var(--color-ink)] text-white'
-                        : 'hover:bg-[var(--color-stone)] text-[var(--color-ink)]'
-                    }`}
+                    className="flex items-center justify-between px-4 py-2.5 cursor-pointer transition-colors"
+                    style={{
+                      backgroundColor: i === activeIdx ? '#1A1A1A' : 'transparent',
+                      color: i === activeIdx ? '#ffffff' : '#1A1A1A',
+                    }}
+                    onMouseEnter={e => {
+                      if (i !== activeIdx) (e.currentTarget as HTMLElement).style.backgroundColor = 'var(--color-stone)'
+                    }}
+                    onMouseLeave={e => {
+                      if (i !== activeIdx) (e.currentTarget as HTMLElement).style.backgroundColor = 'transparent'
+                    }}
                   >
                     <span className="font-[family-name:var(--font-space-grotesk)] text-sm">{c.nom}</span>
-                    <span className={`font-[family-name:var(--font-plex-mono)] text-[10px] uppercase tracking-[0.12em] tabular-nums ${
-                      i === activeIdx ? 'text-white/70' : 'text-[var(--color-ink-muted)]'
-                    }`}>
+                    <span
+                      className="font-[family-name:var(--font-plex-mono)] text-[10px] uppercase tracking-[0.12em] tabular-nums"
+                      style={{ color: i === activeIdx ? 'rgba(255,255,255,0.65)' : '#686C72' }}
+                    >
                       {c.cp}
                     </span>
                   </li>
