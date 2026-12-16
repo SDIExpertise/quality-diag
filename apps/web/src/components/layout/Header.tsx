@@ -9,7 +9,7 @@ import { BrandLockup } from '@/components/brand/BrandLockup'
 // 10×4 grid of pixel tiles with randomised stagger delays (0–250 ms)
 function PixelGrid({ variant = 'dark' }: { variant?: 'dark' | 'red' }) {
   const delays = useMemo(
-    () => Array.from({ length: 40 }, () => Math.floor(Math.random() * 251)),
+    () => Array.from({ length: 40 }, (_, i) => Math.floor((i % 10) * 15 + Math.random() * 70)),
     [],
   )
   return (
@@ -99,7 +99,7 @@ export function Header() {
 
         {/* Right cluster */}
         <div className="hidden lg:flex items-stretch">
-          <a href="tel:0160434829" className="qd-nav-cell items-center gap-2">
+          <a href="tel:0160434829" className="qd-nav-cell gap-2">
             <PixelGrid />
             <span className="relative z-[1] flex items-center gap-2">
               <Phone className="h-3.5 w-3.5" aria-hidden />
