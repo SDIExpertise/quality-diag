@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useMemo, type CSSProperties } from 'react'
 import Link from 'next/link'
-import { Menu, X, Phone } from 'lucide-react'
+import { Menu, X, Phone, ArrowRight } from 'lucide-react'
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet'
 import { BrandLockup } from '@/components/brand/BrandLockup'
 
@@ -78,10 +78,10 @@ export function Header() {
       }`}
       onMouseLeave={() => setOpenMenu(null)}
     >
-      <div className="qd-container flex items-stretch justify-between">
+      <div className="qd-container flex items-stretch justify-between h-[60px]">
         {/* Logo lockup */}
-        <Link href="/" className="flex items-center shrink-0 py-2 pr-6" aria-label="Quality'Diag — Accueil">
-          <BrandLockup size="xl" className="!text-[64px]" />
+        <Link href="/" className="flex items-center shrink-0 pr-6" aria-label="Quality'Diag — Accueil">
+          <BrandLockup size="xl" className="!text-[34px]" />
         </Link>
 
         {/* Desktop nav cell-based */}
@@ -230,11 +230,13 @@ function NavCtaButton() {
   return (
     <Link
       href="/devis"
-      className="qd-nav-cell"
-      style={{ color: 'var(--color-brand-red)' }}
+      className="qd-nav-cell qd-nav-cta"
     >
-      <PixelGrid variant="red" />
-      <TextSwap label="Demander un devis" />
+      <PixelGrid />
+      <span className="relative z-[1] flex items-center gap-2.5">
+        <TextSwap label="Demander un devis" />
+        <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden />
+      </span>
     </Link>
   )
 }

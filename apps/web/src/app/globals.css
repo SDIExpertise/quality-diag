@@ -322,9 +322,9 @@
   .qd-nav-cell {
     position: relative;
     display: inline-flex;
-    align-items: flex-start;
+    align-items: center;
     justify-content: flex-start;
-    padding: 16px;
+    padding: 0 16px;
     font-family: var(--font-mono);
     font-size: 12px;
     font-weight: 500;
@@ -344,6 +344,19 @@
   .qd-nav-cell[data-active="true"] {
     background-color: var(--color-ink);
     color: var(--color-paper);
+  }
+
+  /* CTA "Demander un devis" — fond rouge au repos, encre foncée au hover via pixel grid */
+  .qd-nav-cta {
+    background-color: var(--color-brand-red);
+    color: var(--color-paper);
+    border-left: 1px solid var(--color-brand-red);
+  }
+  .qd-nav-cta:hover {
+    color: var(--color-paper);
+  }
+  .qd-nav-cta .qd-nav-pixel {
+    background-color: color-mix(in srgb, var(--color-brand-red) 0%, #1A0000 100%);
   }
 
   /* Angle bracket ┐ top-right on hover/active — only on cells that open a submenu */
