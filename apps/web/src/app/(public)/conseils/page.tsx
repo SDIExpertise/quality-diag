@@ -39,7 +39,7 @@ export default function ConseilsPage() {
         <div className="pt-10 pb-10 text-center px-6">
           <h1
             className="font-[family-name:var(--font-space-grotesk)] font-black uppercase leading-none tracking-tight text-[var(--color-ink)]"
-            style={{ fontSize: 'clamp(56px, 10vw, 140px)' }}
+            style={{ fontSize: 'clamp(36px, 5vw, 72px)' }}
           >
             CONSEILS
           </h1>
@@ -109,61 +109,76 @@ export default function ConseilsPage() {
                 key={a.slug}
                 className="border-r border-[var(--color-border)] last:border-r-0 bg-[var(--color-paper)]"
               >
-                <Link href={`/conseils/${a.slug}`} className="group block h-full relative">
+                <Link href={`/conseils/${a.slug}`} className="group block h-full relative overflow-hidden">
 
-                  {/* ── image ── */}
-                  <div className="w-full overflow-hidden relative" style={{ aspectRatio: '4/3' }}>
-                    {a.image ? (
-                      <Image
-                        src={a.image}
-                        alt={a.altImage ?? `Illustration ${a.categorie} — ${a.titre}`}
-                        fill
-                        className="object-cover transition-transform duration-500 group-hover:scale-105"
-                        sizes="(max-width: 768px) 100vw, 25vw"
-                      />
-                    ) : (
-                      <div className="w-full h-full" style={{ background: bg }}>
-                        <div
-                          className="absolute bottom-0 right-0 opacity-20"
-                          style={{
-                            width: '60%', height: '60%',
-                            background: 'radial-gradient(circle, rgba(255,255,255,0.3) 0%, transparent 70%)',
-                          }}
+                  {/* ── full-card black curtain — scaleY from bottom ── */}
+                  <span
+                    aria-hidden
+                    className="absolute inset-0 bg-[#1A1A1A] origin-bottom scale-y-0 group-hover:scale-y-100 transition-transform duration-[380ms] ease-[cubic-bezier(0.16,1,0.3,1)] z-0 pointer-events-none"
+                  />
+
+                  {/* ── image outer — gains padding + black bg on hover ── */}
+                  <div
+                    className="relative z-10 group-hover:p-[14px] group-hover:bg-[#1A1A1A] transition-[padding,background-color] duration-[380ms] ease-[cubic-bezier(0.16,1,0.3,1)]"
+                    style={{ aspectRatio: '4/3' }}
+                  >
+                    {/* image inner — clips content, anchors corner marks */}
+                    <div className="relative w-full h-full overflow-hidden">
+                      {a.image ? (
+                        <Image
+                          src={a.image}
+                          alt={a.altImage ?? `Illustration ${a.categorie} — ${a.titre}`}
+                          fill
+                          className="object-cover"
+                          sizes="(max-width: 768px) 100vw, 25vw"
                         />
-                      </div>
-                    )}
+                      ) : (
+                        <div className="w-full h-full" style={{ background: bg }}>
+                          <div
+                            className="absolute bottom-0 right-0 opacity-20"
+                            style={{
+                              width: '60%', height: '60%',
+                              background: 'radial-gradient(circle, rgba(255,255,255,0.3) 0%, transparent 70%)',
+                            }}
+                          />
+                        </div>
+                      )}
+
+                      {/* ── corner registration marks ── */}
+                      {(['top-0 left-0', 'top-0 right-0', 'bottom-0 left-0', 'bottom-0 right-0'] as const).map((pos) => (
+                        <span
+                          key={pos}
+                          aria-hidden
+                          className={`absolute ${pos} flex items-center justify-center w-4 h-4 text-white text-sm font-extralight leading-none select-none opacity-0 group-hover:opacity-100 transition-opacity duration-150 delay-200`}
+                        >
+                          +
+                        </span>
+                      ))}
+                    </div>
                   </div>
 
-                  {/* ── card body with curtain ── */}
-                  <div className="relative overflow-hidden">
-                    {/* curtain overlay — rises from bottom on hover */}
-                    <span
-                      aria-hidden
-                      className="absolute inset-0 bg-[#1A1A1A] translate-y-full group-hover:translate-y-0 transition-transform duration-[350ms] ease-[cubic-bezier(0.16,1,0.3,1)] z-0"
-                    />
-
-                    <div className="relative z-10 p-5">
-                      {/* meta */}
-                      <div className="flex items-center gap-2 font-[family-name:var(--font-plex-mono)] text-[10px] uppercase tracking-[0.2em] mb-3">
-                        <span className="text-[var(--color-brand-red)] group-hover:text-[#F87171] transition-colors duration-200">
-                          {a.categorie}
-                        </span>
-                        <span className="text-[var(--color-border)] group-hover:text-[rgba(255,255,255,0.2)] transition-colors duration-200">|</span>
-                        <span className="text-[var(--color-ink-muted)] group-hover:text-[rgba(255,255,255,0.45)] transition-colors duration-200">
-                          {a.date}
-                        </span>
-                      </div>
-
-                      {/* title */}
-                      <h2 className="font-[family-name:var(--font-space-grotesk)] font-bold uppercase text-base leading-tight tracking-tight line-clamp-3 text-[var(--color-ink)] group-hover:text-white transition-colors duration-200">
-                        {a.titre}
-                      </h2>
-
-                      {/* excerpt */}
-                      <p className="mt-2 text-sm leading-snug line-clamp-2 text-[var(--color-ink-muted)] group-hover:text-[rgba(255,255,255,0.55)] transition-colors duration-200">
-                        {a.extrait}
-                      </p>
+                  {/* ── card body — relies on full-card curtain for bg ── */}
+                  <div className="relative z-10 p-5">
+                    {/* meta */}
+                    <div className="flex items-center gap-2 font-[family-name:var(--font-plex-mono)] text-[10px] uppercase tracking-[0.2em] mb-3">
+                      <span className="text-[var(--color-brand-red)] group-hover:text-[#F87171] transition-colors duration-200">
+                        {a.categorie}
+                      </span>
+                      <span className="text-[var(--color-border)] group-hover:text-[rgba(255,255,255,0.2)] transition-colors duration-200">|</span>
+                      <span className="text-[var(--color-ink-muted)] group-hover:text-[rgba(255,255,255,0.45)] transition-colors duration-200">
+                        {a.date}
+                      </span>
                     </div>
+
+                    {/* title */}
+                    <h2 className="font-[family-name:var(--font-space-grotesk)] font-bold uppercase text-base leading-tight tracking-tight line-clamp-3 text-[var(--color-ink)] group-hover:text-white transition-colors duration-200">
+                      {a.titre}
+                    </h2>
+
+                    {/* excerpt */}
+                    <p className="mt-2 text-sm leading-snug line-clamp-2 text-[var(--color-ink-muted)] group-hover:text-[rgba(255,255,255,0.55)] transition-colors duration-200">
+                      {a.extrait}
+                    </p>
                   </div>
 
                 </Link>
