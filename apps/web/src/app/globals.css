@@ -356,7 +356,7 @@
     color: var(--color-paper);
   }
   .qd-nav-cta .qd-nav-pixel {
-    background-color: color-mix(in srgb, var(--color-brand-red) 0%, #1A0000 100%);
+    background-color: var(--color-brand-blue);
   }
 
   /* Angle bracket ┐ top-right on hover/active — only on cells that open a submenu */
