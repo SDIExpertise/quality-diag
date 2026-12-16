@@ -1,24 +1,33 @@
 import type { Metadata } from 'next'
-import { Space_Grotesk, Inter, IBM_Plex_Mono } from 'next/font/google'
+import localFont from 'next/font/local'
 import './globals.css'
 
-const spaceGrotesk = Space_Grotesk({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
+const spaceGrotesk = localFont({
+  src: [
+    { path: '../fonts/space-grotesk-normal-400.woff2', weight: '400', style: 'normal' },
+    { path: '../fonts/space-grotesk-normal-500.woff2', weight: '500', style: 'normal' },
+    { path: '../fonts/space-grotesk-normal-600.woff2', weight: '600', style: 'normal' },
+    { path: '../fonts/space-grotesk-normal-700.woff2', weight: '700', style: 'normal' },
+  ],
   variable: '--font-space-grotesk',
   display: 'swap',
 })
 
-const inter = Inter({
-  subsets: ['latin'],
-  weight: ['400', '500', '600'],
+const inter = localFont({
+  src: [
+    { path: '../fonts/inter-normal-400.woff2', weight: '400', style: 'normal' },
+    { path: '../fonts/inter-normal-500.woff2', weight: '500', style: 'normal' },
+    { path: '../fonts/inter-normal-600.woff2', weight: '600', style: 'normal' },
+  ],
   variable: '--font-inter',
   display: 'swap',
 })
 
-const plexMono = IBM_Plex_Mono({
-  subsets: ['latin'],
-  weight: ['400', '500'],
+const plexMono = localFont({
+  src: [
+    { path: '../fonts/ibm-plex-mono-normal-400.woff2', weight: '400', style: 'normal' },
+    { path: '../fonts/ibm-plex-mono-normal-500.woff2', weight: '500', style: 'normal' },
+  ],
   variable: '--font-plex-mono',
   display: 'swap',
 })
