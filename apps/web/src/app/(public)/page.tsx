@@ -243,34 +243,48 @@ export default function HomePage() {
 
 /* ────────────────────── 01 — Hero ────────────────────── */
 
+const heroBadges = [
+  { num: '01', label: 'Devis en 2 minutes' },
+  { num: '02', label: 'RDV en ligne 24h/24' },
+  { num: '03', label: 'Experts certifiés' },
+]
+
 function Hero() {
   return (
     <section className="relative border-b border-[var(--color-border)] overflow-hidden">
       <div className="grid lg:grid-cols-[5fr_7fr] min-h-[600px] lg:min-h-[680px]">
 
-        {/* LEFT — contenu éditorial */}
-        <div className="qd-bg-paper flex flex-col justify-center gap-6 px-8 py-12 lg:px-12 lg:py-16 border-b lg:border-b-0 lg:border-r border-[var(--color-border)] order-last lg:order-first">
-          <SectionLabel number="001">Seine-et-Marne</SectionLabel>
-          <UppercaseDisplay as="h1" scale="xxl" className="!text-[clamp(1.9rem,3vw,3.4rem)]">
-            Vos diagnostics immobiliers.<br /><em>En toute sérénité.</em>
+        {/* LEFT — headline + form */}
+        <div className="qd-bg-paper flex flex-col justify-center px-8 py-14 lg:px-12 lg:py-16 border-b lg:border-b-0 lg:border-r border-[var(--color-border)] order-last lg:order-first">
+          <UppercaseDisplay as="h1" scale="xxl" className="!text-[clamp(2.4rem,3.5vw,4rem)]">
+            Votre diagnostic<br />immobilier,<br /><em>simplement.</em>
           </UppercaseDisplay>
-          <p className="qd-editorial-lead">
-            Vente, location ou travaux&nbsp;: Quality&rsquo;Diag vous accompagne avec des experts
-            certifiés pour réaliser vos diagnostics immobiliers en Seine-et-Marne.
+          <p className="mt-5 text-[15px] leading-relaxed text-[var(--color-ink-muted)] max-w-sm">
+            Obtenez un devis en 2&nbsp;minutes et réservez votre intervention en ligne, au meilleur prix.
           </p>
-          <HeroDevisForm />
-          <div className="flex items-center gap-4">
-            <span className="h-[1px] flex-1 bg-[var(--color-border)]" />
-            <a href="tel:0160434829" className="qd-nav-item inline-flex items-center gap-2 text-[var(--color-ink)]">
-              <Phone className="h-3.5 w-3.5 text-[var(--color-brand-red)]" aria-hidden />
-              01 60 43 48 29
-            </a>
+          <div className="mt-8">
+            <HeroDevisForm />
           </div>
         </div>
 
-        {/* RIGHT — blueprint interactif */}
+        {/* RIGHT — blueprint interactif + badges */}
         <div className="relative min-h-[300px] lg:min-h-0 order-first lg:order-last">
           <BuildingScannerHero containerClassName="absolute inset-0 w-full h-full overflow-hidden select-none" />
+
+          {/* Trust badges — bas droite sur l'illustration */}
+          <div className="absolute bottom-5 right-5 flex flex-col items-end gap-1.5 pointer-events-none" aria-hidden>
+            {heroBadges.map(b => (
+              <div
+                key={b.num}
+                className="flex items-center gap-3 px-4 py-2 border border-white/15 bg-black/50 backdrop-blur-sm"
+                style={{ fontFamily: 'var(--font-plex-mono)' }}
+              >
+                <span className="text-[9px] uppercase tracking-[0.2em] tabular-nums text-white/35">{b.num}</span>
+                <span className="text-white/20 text-[10px]">/</span>
+                <span className="text-[10px] uppercase tracking-[0.17em] text-white/75">{b.label}</span>
+              </div>
+            ))}
+          </div>
         </div>
 
       </div>
