@@ -375,9 +375,13 @@ export function ChateauSection() {
             </div>
           </div>
 
-          {/* Layer 2 — carte 77 avec disque bleu (révélée au scroll) */}
-          <div ref={inkLayerRef} className="absolute inset-0 flex items-center justify-center p-6 md:p-10" style={{ clipPath: 'url(#chateau-reveal-clip)' }}>
-            <div className="relative w-full h-full" style={{ mixBlendMode: 'multiply' }}>
+          {/* Layer 2 — carte 77 avec disque bleu (révélée au scroll, couvre layer 1) */}
+          <div
+            ref={inkLayerRef}
+            className="absolute inset-0 flex items-center justify-center p-6 md:p-10"
+            style={{ clipPath: 'url(#chateau-reveal-clip)', backgroundColor: 'var(--color-paper)' }}
+          >
+            <div className="relative w-full h-full">
               <Image
                 src="/architectural/carte-77-blue.png"
                 alt="Carte Seine-et-Marne — illustration avec disque bleu"
@@ -385,6 +389,7 @@ export function ChateauSection() {
                 priority
                 sizes="(max-width: 768px) 100vw, 50vw"
                 className="object-contain"
+                style={{ mixBlendMode: 'multiply' }}
                 draggable={false}
               />
             </div>
