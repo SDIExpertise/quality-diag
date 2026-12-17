@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react"; // CSSProperties used in ChateauCta
 import Link from "next/link";
 import Image from "next/image";
+import { motion } from "motion/react";
 import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 
 const PIXEL_DELAYS: number[] = [0,15,30,45,60,75,90,20,35,50,10,25,40,55,70,5,20,35,50,65,15,30,45,60,8,22,38,54,68,12,28,44,58,72,3,18,33,48,63,78];
@@ -91,28 +92,6 @@ const agencyClients = [
 
 const BASE_COLOR   = "#B8B7B2";
 const REVEAL_COLOR = "#1A1A1A";
-
-/* ── Helpers ──────────────────────────────────────────────────────── */
-
-function buildWavyPath(progress: number, w: number, h: number): string {
-  if (progress <= 0 || !w || !h) return "M 0 0";
-  const revealY = progress * (h + 60) - 10;
-  if (revealY <= 0) return "M 0 0";
-
-  const pad = 100;
-  const amp = 22 * Math.min(1, progress * 3.5);
-  const seg = 55;
-  const cols = Math.ceil((w + pad * 2) / seg) + 1;
-
-  let d = `M ${-pad} ${-pad} L ${w + pad} ${-pad} L ${w + pad} ${revealY}`;
-  for (let i = cols; i >= 0; i--) {
-    const x = w + pad - i * seg;
-    const wave = (i % 2 === 0 ? 1 : -1) * amp;
-    d += ` Q ${x + seg / 2} ${revealY + wave} ${x} ${revealY}`;
-  }
-  d += ` L ${-pad} ${revealY} Z`;
-  return d;
-}
 
 /* ── Clients panel (right column bottom) ─────────────────────────── */
 
@@ -227,22 +206,17 @@ function ClientsPanel() {
 /* ── Component ───────────────────────────────────────────────────── */
 
 export function ChateauSection() {
-  const sectionRef  = useRef<HTMLElement>(null);
-  const leftColRef  = useRef<HTMLDivElement>(null);
-  const inkLayerRef = useRef<HTMLDivElement>(null);
-  const clipPathRef = useRef<SVGPathElement>(null);
-  const wordRefs    = useRef<(HTMLSpanElement | null)[]>([]);
+  const sectionRef = useRef<HTMLElement>(null);
+  const wordRefs   = useRef<(HTMLSpanElement | null)[]>([]);
 
   useEffect(() => {
     wordRefs.current.forEach((w) => { if (w) w.style.color = BASE_COLOR; });
   }, []);
 
+  /* Word colour cascade only — image layers handled by motion/react */
   useEffect(() => {
-    const section  = sectionRef.current;
-    const inkLayer = inkLayerRef.current;
-    const leftCol  = leftColRef.current;
-    const clipEl   = clipPathRef.current;
-    if (!section || !inkLayer || !leftCol || !clipEl) return;
+    const section = sectionRef.current;
+    if (!section) return;
 
     const words = wordRefs.current.filter(Boolean) as HTMLSpanElement[];
     if (!words.length) return;
@@ -250,17 +224,6 @@ export function ChateauSection() {
     let killed = false;
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     let gsapCtx: any;
-
-    const maskProgress = { value: 0 };
-
-    function updateMask(val: number) {
-      const h = leftCol!.offsetHeight;
-      const w = leftCol!.offsetWidth;
-      clipEl!.setAttribute("d", buildWavyPath(val, w, h));
-    }
-
-    function onResize() { updateMask(maskProgress.value); }
-    updateMask(0);
 
     async function init() {
       const { gsap }          = await import("gsap");
@@ -270,20 +233,11 @@ export function ChateauSection() {
       gsap.registerPlugin(ScrollTrigger);
 
       gsapCtx = gsap.context(() => {
-        /*
-         * No pin — section scrolls normally with the page.
-         * ScrollTrigger fires as the section enters the viewport:
-         *   start: top of section at 85 % from viewport top  (just visible)
-         *   end:   center of section at 20 % from viewport top (well past mid)
-         *
-         * Phase 1 — word colour cascade : timeline 0 → 0.75
-         * Phase 2 — ink mask reveal     : timeline 0.45 → 1.0
-         */
         const tl = gsap.timeline({
           scrollTrigger: {
             trigger: section,
-            start: "top bottom",
-            end:   "top 15%",
+            start: "top 80%",
+            end:   "top 20%",
             scrub: 0.5,
             invalidateOnRefresh: true,
           },
@@ -300,20 +254,7 @@ export function ChateauSection() {
           },
           0,
         );
-
-        tl.to(
-          maskProgress,
-          {
-            value:    1,
-            duration: 0.45,
-            ease:     "power2.inOut",
-            onUpdate() { updateMask(maskProgress.value); },
-          },
-          0.3,
-        );
       });
-
-      window.addEventListener("resize", onResize, { passive: true });
     }
 
     init();
@@ -321,7 +262,6 @@ export function ChateauSection() {
     return () => {
       killed = true;
       gsapCtx?.revert();
-      window.removeEventListener("resize", onResize);
     };
   }, []);
 
@@ -346,23 +286,14 @@ export function ChateauSection() {
           aria-hidden
         />
 
-        {/* ── LEFT — 2-layer château, organic scroll-wipe ── */}
-        <div
-          ref={leftColRef}
-          className="relative min-h-[80vw] md:min-h-0 border-b md:border-b-0 md:border-r border-[#1A1A1A]"
-        >
-          {/* Hidden SVG with clipPath — updated via JS as scroll progresses */}
-          <svg aria-hidden style={{ position: 'absolute', width: 0, height: 0, overflow: 'hidden' }}>
-            <defs>
-              <clipPath id="chateau-reveal-clip">
-                <path ref={clipPathRef} d="M 0 0" />
-              </clipPath>
-            </defs>
-          </svg>
+        {/* ── LEFT — calques carte dans un seul container aligné ── */}
+        <div className="relative min-h-[80vw] md:min-h-0 border-b md:border-b-0 md:border-r border-[#1A1A1A]">
 
-          {/* Layer 1 — carte Seine-et-Marne (trait noir, toujours visible) */}
+          {/* Container commun aux deux calques — même padding, même ratio */}
           <div className="absolute inset-0 flex items-center justify-center p-6 md:p-10">
-            <div className="relative w-full h-full" style={{ mixBlendMode: 'multiply' }}>
+            <div className="relative w-full h-full">
+
+              {/* Layer 1 — carte N&B (toujours visible, base) */}
               <Image
                 src="/architectural/carte-77-sketch.jpg"
                 alt="Carte Seine-et-Marne — dessin au trait"
@@ -370,28 +301,30 @@ export function ChateauSection() {
                 priority
                 sizes="(max-width: 768px) 100vw, 50vw"
                 className="object-contain"
-                draggable={false}
-              />
-            </div>
-          </div>
-
-          {/* Layer 2 — carte 77 avec disque bleu (révélée au scroll, couvre layer 1) */}
-          <div
-            ref={inkLayerRef}
-            className="absolute inset-0 flex items-center justify-center p-6 md:p-10"
-            style={{ clipPath: 'url(#chateau-reveal-clip)', backgroundColor: 'var(--color-paper)' }}
-          >
-            <div className="relative w-full h-full">
-              <Image
-                src="/architectural/carte-77-blue.png"
-                alt="Carte Seine-et-Marne — illustration avec disque bleu"
-                fill
-                priority
-                sizes="(max-width: 768px) 100vw, 50vw"
-                className="object-contain"
                 style={{ mixBlendMode: 'multiply' }}
                 draggable={false}
               />
+
+              {/* Layer 2 — disque bleu #173B68 + cadres filaires (motion fade) */}
+              <motion.div
+                className="absolute inset-0"
+                initial={{ opacity: 0, scale: 0.97 }}
+                whileInView={{ opacity: 1, scale: 1 }}
+                viewport={{ once: true, amount: 0.2 }}
+                transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
+              >
+                <Image
+                  src="/architectural/carte-77-blue.png"
+                  alt="Carte Seine-et-Marne — illustration avec disque bleu"
+                  fill
+                  priority
+                  sizes="(max-width: 768px) 100vw, 50vw"
+                  className="object-contain"
+                  style={{ mixBlendMode: 'multiply' }}
+                  draggable={false}
+                />
+              </motion.div>
+
             </div>
           </div>
         </div>
