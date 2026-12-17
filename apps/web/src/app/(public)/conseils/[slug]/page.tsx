@@ -7,7 +7,6 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { conseils, findConseil } from "@/data/conseils";
 import { getConseilContent } from "@/lib/conseils-content";
-import { MonoMarquee } from "@/components/architectural/MonoMarquee";
 import { JsonLd, article as articleLd, breadcrumb } from "@/lib/jsonld";
 import { ArticleShareButtons } from "./ArticleShareButtons";
 import { ArticleToc } from "./ArticleToc";
@@ -70,11 +69,6 @@ function splitAtMidHeading(md: string): [string, string] {
   const pos = matches[midIdx].index!;
   return [md.slice(0, pos).trimEnd(), md.slice(pos)];
 }
-
-const categoriesTicker = [
-  "Assainissement", "DPE", "Amiante", "Plomb", "Électricité",
-  "Gaz", "Carrez", "Termites", "ERP", "Audit énergétique", "Loi Boutin",
-];
 
 const mdComponents = {
   p: ({ children }: { children?: React.ReactNode }) => (
@@ -459,14 +453,6 @@ export default async function ArticlePage({ params }: Props) {
         </section>
       )}
 
-      {/* ── TICKER ───────────────────────────────────────────── */}
-      <div className="border-t border-[#1A1A1A] bg-[#173B68] py-3">
-        <MonoMarquee
-          items={categoriesTicker}
-          speed={35}
-          className="text-[11px] uppercase tracking-[0.2em] text-white/60"
-        />
-      </div>
     </div>
   );
 }
