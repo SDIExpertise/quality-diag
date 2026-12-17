@@ -18,7 +18,9 @@ const catDefault = 'linear-gradient(135deg, #24496A 0%, #292D32 100%)'
 
 export default function ConseilsPage() {
   const [cat, setCat] = useState<CategorieConseil>('Tous')
-  const list = cat === 'Tous' ? conseils : conseils.filter((c) => c.categorie === cat)
+  const list = (cat === 'Tous' ? conseils : conseils.filter((c) => c.categorie === cat))
+    .slice()
+    .sort((a, b) => b.dateIso.localeCompare(a.dateIso))
 
   return (
     <div className="bg-[var(--color-paper)] min-h-screen">
