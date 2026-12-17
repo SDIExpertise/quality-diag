@@ -1,7 +1,7 @@
 import { Component, inject, signal, OnDestroy } from '@angular/core'
 import { CommonModule } from '@angular/common'
 import { RouterLink, Router } from '@angular/router'
-import { ReactiveFormsModule, FormControl, FormGroup, Validators } from '@angular/forms'
+import { ReactiveFormsModule, FormsModule, FormControl, FormGroup, Validators } from '@angular/forms'
 import { LucideAngularModule, ArrowLeft, Plus, Trash2 } from 'lucide-angular'
 import { ApiService } from '../../core/services/api.service'
 import { CustomerDto } from '../../core/models/api.models'
@@ -17,7 +17,7 @@ interface LineItem {
 @Component({
   selector: 'app-invoice-form',
   standalone: true,
-  imports: [CommonModule, RouterLink, ReactiveFormsModule, LucideAngularModule],
+  imports: [CommonModule, RouterLink, ReactiveFormsModule, FormsModule, LucideAngularModule],
   template: `
     <div class="page">
       <div class="page-header">
