@@ -73,9 +73,6 @@ export function HeroScrollPortal() {
           },
         })
 
-        // Contenu (texte + formulaire + cartouche) : disparaît 0% → 35%
-        tl.to(contentRef.current!, { opacity: 0, y: -24, ease: 'none', duration: 0.35 }, 0)
-
         // Overlay blanc (texture) : disparaît 0% → 60%
         tl.to(overlayRef.current!, { opacity: 0, ease: 'none', duration: 0.6 }, 0)
       })

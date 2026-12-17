@@ -312,6 +312,7 @@ export function ChateauSection() {
                 whileInView={{ opacity: 1, scale: 1 }}
                 viewport={{ once: true, amount: 0.2 }}
                 transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
+                style={{ mixBlendMode: 'multiply' }}
               >
                 <Image
                   src="/architectural/carte-77-blue.png"
@@ -320,7 +321,6 @@ export function ChateauSection() {
                   priority
                   sizes="(max-width: 768px) 100vw, 50vw"
                   className="object-contain"
-                  style={{ mixBlendMode: 'multiply' }}
                   draggable={false}
                 />
               </motion.div>
