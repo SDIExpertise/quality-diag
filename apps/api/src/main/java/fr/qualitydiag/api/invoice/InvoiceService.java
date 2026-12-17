@@ -148,8 +148,18 @@ public class InvoiceService {
         List<InvoiceDto.PaymentDto> payments = inv.getPayments().stream()
                 .map(p -> new InvoiceDto.PaymentDto(p.getId(), p.getAmount(), p.getMethod(), p.getReference(), p.getPaidAt()))
                 .toList();
+
+        String customerName = null;
+        String customerEmail = null;
+        if (inv.getCustomer() != null) {
+            customerName = inv.getCustomer().getFirstName() + " " + inv.getCustomer().getLastName();
+            customerEmail = inv.getCustomer().getEmail();
+        }
+
         return new InvoiceDto(inv.getId(), inv.getNumber(),
                 inv.getCustomer() != null ? inv.getCustomer().getId() : null,
+                customerName,
+                customerEmail,
                 inv.getInterventionId(), inv.getQuoteId(), inv.getStatus(),
                 inv.getSubtotal(), inv.getVatAmount(), inv.getTotal(), inv.getPaidAmount(),
                 inv.getDueDate(), inv.getSentAt(), inv.getPaidAt(), inv.getNotes(),

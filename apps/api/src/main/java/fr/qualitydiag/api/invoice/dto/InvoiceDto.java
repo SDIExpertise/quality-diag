@@ -13,6 +13,8 @@ public record InvoiceDto(
         UUID id,
         String number,
         UUID customerId,
+        String customerName,
+        String customerEmail,
         UUID interventionId,
         UUID quoteId,
         InvoiceStatus status,

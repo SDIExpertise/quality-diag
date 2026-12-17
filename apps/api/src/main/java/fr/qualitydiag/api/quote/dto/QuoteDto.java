@@ -12,6 +12,8 @@ public record QuoteDto(
         UUID id,
         String number,
         UUID customerId,
+        String customerName,
+        String customerEmail,
         UUID propertyId,
         QuoteStatus status,
         BigDecimal subtotal,

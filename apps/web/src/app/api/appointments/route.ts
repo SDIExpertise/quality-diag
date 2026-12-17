@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { appointmentSchema } from '@/lib/schemas'
 import { rateLimit, getClientIp } from '@/lib/rate-limit'
+import { apiPost } from '@/lib/api-client'
 
 export const runtime = 'nodejs'
 
@@ -32,8 +33,23 @@ export async function POST(req: Request) {
     )
   }
 
-  const { consentement: _c, ...safe } = parsed.data
-  console.info('[appointment]', safe)
+  const { consentement: _c, prenom, nom, email, telephone, agence, prestation, dateSouhaitee, creneau } = parsed.data
+
+  const noteLines = [
+    `Demande de rendez-vous`,
+    `Agence : ${agence}`,
+    `Prestation : ${prestation}`,
+    `Date souhaitée : ${dateSouhaitee} — créneau : ${creneau}`,
+  ].join('\n')
+
+  await apiPost('/api/prospects', {
+    firstName: prenom,
+    lastName: nom,
+    email,
+    phone: telephone,
+    source: 'WEBSITE_FORM',
+    notes: noteLines,
+  })
 
   return NextResponse.json({ ok: true }, { status: 201 })
 }

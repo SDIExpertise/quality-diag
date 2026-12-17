@@ -7,4 +7,5 @@ import java.util.UUID;
 
 public interface CityRepository extends JpaRepository<City, UUID> {
     List<City> findByIsActiveTrueOrderBySortOrder();
+    List<City> findAllByOrderBySortOrder();
 }

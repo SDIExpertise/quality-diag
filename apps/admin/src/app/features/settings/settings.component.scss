@@ -1,21 +1,173 @@
 @import '../../shared/page.scss';
 
-.settings-card {
+// Tabs
+.tabs-bar {
+  display: flex;
+  gap: 4px;
   background: white;
-  border-radius: 12px;
-  padding: 40px;
+  padding: 6px;
+  border-radius: 10px;
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
 }
 
-.settings-placeholder {
-  display: flex;
-  flex-direction: column;
+.tab-btn {
+  display: inline-flex;
   align-items: center;
-  padding: 40px;
-  color: #9ca3af;
+  gap: 7px;
+  padding: 9px 16px;
+  border: none;
+  border-radius: 7px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  background: transparent;
+  color: #64748b;
+  transition: background 0.15s, color 0.15s;
 
-  p {
-    margin: 12px 0 0;
-    font-size: 15px;
+  &:hover {
+    background: $light-gray;
+    color: $dark-gray;
   }
+
+  &.active {
+    background: $night-blue;
+    color: white;
+  }
+}
+
+// Section header inside table card
+.tab-section-header {
+  padding: 20px 20px 0;
+  margin-bottom: 16px;
+}
+
+.tab-section-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: $dark-gray;
+  margin: 0 0 4px;
+}
+
+.tab-section-sub {
+  font-size: 13px;
+  color: #64748b;
+  margin: 0;
+}
+
+.tab-section-actions {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+// Inline edit
+.setting-value {
+  display: block;
+  max-width: 320px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.edit-value-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.inline-input {
+  padding: 7px 10px;
+  min-width: 200px;
+  max-width: 320px;
+}
+
+.action-success {
+  &:hover {
+    background: #d1fae5;
+    color: #065f46;
+  }
+}
+
+// Role badge variants
+.badge-role {
+  &.role-super_admin { background: #fce7f3; color: #9d174d; }
+  &.role-admin { background: #dbeafe; color: #1d4ed8; }
+  &.role-commercial { background: #d1fae5; color: #065f46; }
+  &.role-secretaire { background: #fef3c7; color: #d97706; }
+  &.role-diagnostiqueur { background: #ede9fe; color: #5b21b6; }
+  &.role-compta { background: #f0f9ff; color: #0369a1; }
+}
+
+// Modal
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 16px;
+}
+
+.modal-box {
+  background: white;
+  border-radius: 12px;
+  width: 100%;
+  max-width: 480px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+
+  &.modal-box-lg {
+    max-width: 640px;
+  }
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 24px 16px;
+  border-bottom: 1px solid #f3f4f6;
+}
+
+.modal-title {
+  font-size: 17px;
+  font-weight: 600;
+  color: $dark-gray;
+  margin: 0;
+}
+
+.modal-close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: $light-gray;
+  border: none;
+  cursor: pointer;
+  color: #374151;
+  transition: background 0.15s;
+
+  &:hover { background: #e5e7eb; }
+}
+
+.modal-body {
+  padding: 20px 24px;
+
+  .form-grid {
+    max-width: 100%;
+  }
+}
+
+.modal-footer {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  padding-top: 16px;
+  margin-top: 8px;
+  border-top: 1px solid #f3f4f6;
 }

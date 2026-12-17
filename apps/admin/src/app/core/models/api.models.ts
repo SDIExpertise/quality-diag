@@ -26,8 +26,20 @@ export interface UserDto {
   email: string
   firstName: string
   lastName: string
+  phone?: string
   role: Role
   isActive: boolean
+  lastLoginAt?: string
+  createdAt?: string
+  updatedAt?: string
+}
+
+export interface SettingDto {
+  id: string
+  key: string
+  value: string
+  description?: string
+  isPublic: boolean
 }
 
 export interface ProspectDto {
@@ -72,20 +84,48 @@ export interface DiagnosticTypeDto {
   slug: string
   name: string
   category: string
-  description: string
+  description?: string
+  legalBasis?: string
+  durationMinutes?: number
   isActive: boolean
+  sortOrder: number
   basePrice?: number
+  createdAt?: string
+  updatedAt?: string
+}
+
+export interface QuoteLineDto {
+  id: string
+  diagnosticTypeId?: string
+  description: string
+  quantity: number
+  unitPrice: number
+  vatRate: number
+  total: number
+  sortOrder: number
 }
 
 export interface QuoteDto {
   id: string
   number: string
-  customer: CustomerDto
-  property?: PropertyDto
+  customerId: string
+  customerName?: string
+  customerEmail?: string
+  propertyId?: string
   status: string
+  subtotal?: number
+  discountPercent?: number
+  discountAmount?: number
+  vatAmount?: number
   total: number
+  notes?: string
   validUntil?: string
+  sentAt?: string
+  acceptedAt?: string
+  version?: number
+  lines?: QuoteLineDto[]
   createdAt: string
+  updatedAt?: string
 }
 
 export interface AppointmentDto {
@@ -109,15 +149,44 @@ export interface InterventionDto {
   createdAt: string
 }
 
+export interface InvoiceLineDto {
+  id: string
+  description: string
+  quantity: number
+  unitPrice: number
+  vatRate: number
+  total: number
+}
+
+export interface InvoicePaymentDto {
+  id: string
+  amount: number
+  method: string
+  reference?: string
+  paidAt: string
+}
+
 export interface InvoiceDto {
   id: string
   number: string
-  customer: CustomerDto
+  customerId?: string
+  customerName?: string
+  customerEmail?: string
+  interventionId?: string
+  quoteId?: string
   status: string
+  subtotal?: number
+  vatAmount?: number
   total: number
   paidAmount: number
   dueDate?: string
+  sentAt?: string
+  paidAt?: string
+  notes?: string
+  lines?: InvoiceLineDto[]
+  payments?: InvoicePaymentDto[]
   createdAt: string
+  updatedAt?: string
 }
 
 export interface NotificationDto {
@@ -138,4 +207,67 @@ export interface DashboardStatsDto {
   pendingReportsCount: number
   unpaidInvoicesCount: number
   unpaidInvoicesTotal: number
+}
+
+export type PageStatus = 'DRAFT' | 'PUBLISHED' | 'ARCHIVED'
+
+export interface CmsPageDto {
+  id?: string
+  slug: string
+  title: string
+  content?: string
+  excerpt?: string
+  status: PageStatus
+  pageType?: string
+  diagnosticTypeId?: string
+  cityId?: string
+  publishedAt?: string
+  createdAt?: string
+  updatedAt?: string
+}
+
+export interface ArticleDto {
+  id?: string
+  slug: string
+  title: string
+  content?: string
+  excerpt?: string
+  coverImageUrl?: string
+  status: PageStatus
+  publishedAt?: string
+  createdAt?: string
+  updatedAt?: string
+}
+
+export interface FaqDto {
+  id?: string
+  question: string
+  answer: string
+  category?: string
+  diagnosticTypeId?: string
+  isPublished: boolean
+  sortOrder: number
+}
+
+export interface TestimonialDto {
+  id?: string
+  authorName: string
+  authorRole?: string
+  content: string
+  rating?: number
+  source?: string
+  isPublished: boolean
+  sortOrder: number
+}
+
+export interface CityDto {
+  id?: string
+  slug: string
+  name: string
+  postalCode?: string
+  department?: string
+  lat?: number
+  lng?: number
+  isActive: boolean
+  sortOrder: number
 }

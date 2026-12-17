@@ -54,7 +54,7 @@ import { catchError, of, Subject, takeUntil } from 'rxjs'
             <tbody>
               <tr *ngFor="let quote of quotes()">
                 <td class="cell-bold">{{ quote.number }}</td>
-                <td>{{ quote.customer.firstName }} {{ quote.customer.lastName }}</td>
+                <td>{{ quote.customerName || '-' }}</td>
                 <td class="cell-bold">{{ formatCurrency(quote.total) }}</td>
                 <td>
                   <span class="badge" [class]="'badge-' + quote.status.toLowerCase()">

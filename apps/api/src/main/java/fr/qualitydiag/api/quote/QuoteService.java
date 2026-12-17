@@ -107,6 +107,13 @@ public class QuoteService {
     }
 
     @Transactional
+    public QuoteDto refuse(UUID id) {
+        Quote q = getQuote(id);
+        q.setStatus(QuoteStatus.REFUSED);
+        return toDto(quoteRepository.save(q));
+    }
+
+    @Transactional
     public QuoteDto convert(UUID id) {
         Quote q = getQuote(id);
         q.setStatus(QuoteStatus.CONVERTED);
@@ -167,8 +174,17 @@ public class QuoteService {
                         ql.getQuantity(), ql.getUnitPrice(), ql.getVatRate(), ql.getTotal(), ql.getSortOrder())
         ).toList();
 
+        String customerName = null;
+        String customerEmail = null;
+        if (q.getCustomer() != null) {
+            customerName = q.getCustomer().getFirstName() + " " + q.getCustomer().getLastName();
+            customerEmail = q.getCustomer().getEmail();
+        }
+
         return new QuoteDto(q.getId(), q.getNumber(),
                 q.getCustomer() != null ? q.getCustomer().getId() : null,
+                customerName,
+                customerEmail,
                 q.getProperty() != null ? q.getProperty().getId() : null,
                 q.getStatus(), q.getSubtotal(), q.getDiscountPercent(), q.getDiscountAmount(),
                 q.getVatAmount(), q.getTotal(), q.getNotes(), q.getValidUntil(),

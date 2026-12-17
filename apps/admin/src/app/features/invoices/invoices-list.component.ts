@@ -2,7 +2,7 @@ import { Component, inject, signal, OnInit, OnDestroy } from '@angular/core'
 import { CommonModule } from '@angular/common'
 import { RouterLink } from '@angular/router'
 import { ReactiveFormsModule, FormControl } from '@angular/forms'
-import { LucideAngularModule, Eye, ChevronLeft, ChevronRight, CreditCard } from 'lucide-angular'
+import { LucideAngularModule, Eye, ChevronLeft, ChevronRight, CreditCard, Plus } from 'lucide-angular'
 import { ApiService } from '../../core/services/api.service'
 import { InvoiceDto, PageResponse } from '../../core/models/api.models'
 import { catchError, of, Subject, takeUntil } from 'rxjs'
@@ -18,6 +18,10 @@ import { catchError, of, Subject, takeUntil } from 'rxjs'
           <h2 class="page-title">Factures</h2>
           <p class="page-sub">Gestion de la facturation</p>
         </div>
+        <a routerLink="/invoices/new" class="btn-primary">
+          <lucide-angular [img]="PlusIcon" size="16"></lucide-angular>
+          Nouvelle facture
+        </a>
       </div>
 
       <div class="filters-bar">
@@ -50,7 +54,7 @@ import { catchError, of, Subject, takeUntil } from 'rxjs'
             <tbody>
               <tr *ngFor="let inv of invoices()">
                 <td class="cell-bold">{{ inv.number }}</td>
-                <td>{{ inv.customer.firstName }} {{ inv.customer.lastName }}</td>
+                <td>{{ inv.customerName || '-' }}</td>
                 <td class="cell-bold">{{ formatCurrency(inv.total) }}</td>
                 <td>{{ formatCurrency(inv.paidAmount) }}</td>
                 <td>
@@ -99,6 +103,7 @@ export class InvoicesListComponent implements OnInit, OnDestroy {
   CreditCardIcon = CreditCard
   ChevLeftIcon = ChevronLeft
   ChevRightIcon = ChevronRight
+  PlusIcon = Plus
 
   loading = signal(false)
   invoices = signal<InvoiceDto[]>([])

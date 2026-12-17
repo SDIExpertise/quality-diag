@@ -69,6 +69,12 @@ public class QuoteController {
         return ResponseEntity.ok(ApiResponse.ok(quoteService.accept(id)));
     }
 
+    @PostMapping("/{id}/refuse")
+    @Operation(summary = "Mark quote as refused")
+    public ResponseEntity<ApiResponse<QuoteDto>> refuse(@PathVariable UUID id) {
+        return ResponseEntity.ok(ApiResponse.ok(quoteService.refuse(id)));
+    }
+
     @PostMapping("/{id}/convert")
     @Operation(summary = "Convert quote to intervention")
     public ResponseEntity<ApiResponse<QuoteDto>> convert(@PathVariable UUID id) {

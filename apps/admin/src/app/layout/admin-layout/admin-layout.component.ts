@@ -1,7 +1,7 @@
 import { Component, inject, signal, computed, HostListener } from '@angular/core'
 import { Router, RouterOutlet, RouterLink, RouterLinkActive } from '@angular/router'
 import { CommonModule } from '@angular/common'
-import { LucideAngularModule, LayoutDashboard, Users, Building2, FileText, Calendar, Wrench, FileCheck, CreditCard, Bell, Settings, Menu, X, ChevronDown, LogOut, User, Briefcase, Home, HelpCircle, Newspaper, AlertCircle } from 'lucide-angular'
+import { LucideAngularModule, LayoutDashboard, Users, Building2, FileText, Calendar, Wrench, FileCheck, CreditCard, Bell, Settings, Menu, X, ChevronDown, LogOut, User, Briefcase, Home, HelpCircle, Newspaper, AlertCircle, Star, MapPin } from 'lucide-angular'
 import { AuthService } from '../../core/services/auth.service'
 
 interface NavItem {
@@ -162,8 +162,10 @@ export class AdminLayoutComponent {
       title: 'Contenu',
       items: [
         { label: 'Pages', icon: FileText, route: '/pages' },
-        { label: 'FAQ', icon: HelpCircle, route: '/faq' },
         { label: 'Articles', icon: Newspaper, route: '/articles' },
+        { label: 'FAQ', icon: HelpCircle, route: '/faq' },
+        { label: 'Témoignages', icon: Star, route: '/testimonials' },
+        { label: 'Villes SEO', icon: MapPin, route: '/cities' },
       ]
     },
     {
@@ -187,6 +189,11 @@ export class AdminLayoutComponent {
       '/interventions': 'Interventions',
       '/notifications': 'Notifications',
       '/settings': 'Paramètres',
+      '/pages': 'Pages du site',
+      '/articles': 'Articles & Conseils',
+      '/faq': 'FAQ',
+      '/testimonials': 'Témoignages',
+      '/cities': 'Villes SEO',
     }
     for (const [path, title] of Object.entries(map)) {
       if (url.startsWith(path)) return title

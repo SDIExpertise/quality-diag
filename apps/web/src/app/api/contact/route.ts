@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { contactSchema } from '@/lib/schemas'
 import { rateLimit, getClientIp } from '@/lib/rate-limit'
+import { apiPost } from '@/lib/api-client'
 
 export const runtime = 'nodejs'
 
@@ -32,8 +33,26 @@ export async function POST(req: Request) {
     )
   }
 
-  const { consentement: _c, ...safe } = parsed.data
-  console.info('[contact]', safe)
+  const { consentement: _c, nom, email, telephone, sujet, adresseBien, message } = parsed.data
+
+  const parts = nom.trim().split(/\s+/)
+  const firstName = parts[0] ?? ''
+  const lastName = parts.slice(1).join(' ') || parts[0]
+
+  const noteLines = [
+    `Sujet : ${sujet}`,
+    adresseBien ? `Bien concerné : ${adresseBien}` : null,
+    `\nMessage : ${message}`,
+  ].filter(Boolean).join('\n')
+
+  await apiPost('/api/prospects', {
+    firstName,
+    lastName,
+    email,
+    phone: telephone || undefined,
+    source: 'WEBSITE_FORM',
+    notes: noteLines,
+  })
 
   return NextResponse.json({ ok: true }, { status: 201 })
 }

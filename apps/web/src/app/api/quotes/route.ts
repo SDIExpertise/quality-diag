@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { quoteSchema } from '@/lib/schemas'
 import { rateLimit, getClientIp } from '@/lib/rate-limit'
+import { apiPost } from '@/lib/api-client'
 
 export const runtime = 'nodejs'
 
@@ -32,10 +33,26 @@ export async function POST(req: Request) {
     )
   }
 
-  // TODO : forwarder vers l'API Spring Boot ou le CRM.
-  // Pour l'instant, on logue côté serveur et on renvoie une réponse 201.
-  const { consentement: _c, ...safe } = parsed.data
-  console.info('[quote]', safe)
+  const { consentement: _c, prenom, nom, email, telephone, projet, bien, surface, anneeConstruction, adresse, codePostal, ville, precisions, message } = parsed.data
+
+  const noteLines = [
+    `Projet : ${projet}`,
+    `Bien : ${bien}`,
+    `Surface : ${surface} m²`,
+    anneeConstruction ? `Année de construction : ${anneeConstruction}` : null,
+    `Adresse : ${adresse}, ${codePostal} ${ville}`,
+    precisions ? `Précisions : ${precisions}` : null,
+    message ? `\nMessage : ${message}` : null,
+  ].filter(Boolean).join('\n')
+
+  await apiPost('/api/prospects', {
+    firstName: prenom,
+    lastName: nom,
+    email,
+    phone: telephone,
+    source: 'WEBSITE_FORM',
+    notes: noteLines,
+  })
 
   return NextResponse.json({ ok: true }, { status: 201 })
 }
