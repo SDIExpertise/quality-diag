@@ -282,8 +282,8 @@ export function ChateauSection() {
         const tl = gsap.timeline({
           scrollTrigger: {
             trigger: section,
-            start: "top 80%",
-            end:   "top 10%",
+            start: "top bottom",
+            end:   "top 15%",
             scrub: 0.5,
             invalidateOnRefresh: true,
           },
@@ -375,12 +375,12 @@ export function ChateauSection() {
             </div>
           </div>
 
-          {/* Layer 2 — carte colorée aquarelle (révélée au scroll) */}
+          {/* Layer 2 — carte 77 avec disque bleu (révélée au scroll) */}
           <div ref={inkLayerRef} className="absolute inset-0 flex items-center justify-center p-6 md:p-10" style={{ clipPath: 'url(#chateau-reveal-clip)' }}>
             <div className="relative w-full h-full" style={{ mixBlendMode: 'multiply' }}>
               <Image
-                src="/architectural/carte-77-inked.jpg"
-                alt="Carte Seine-et-Marne — illustration aquarelle"
+                src="/architectural/carte-77-blue.png"
+                alt="Carte Seine-et-Marne — illustration avec disque bleu"
                 fill
                 priority
                 sizes="(max-width: 768px) 100vw, 50vw"
