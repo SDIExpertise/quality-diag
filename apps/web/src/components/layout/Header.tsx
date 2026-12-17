@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useMemo, type CSSProperties } from 'react'
 import Link from 'next/link'
-import { Menu, X, Phone, ArrowRight } from 'lucide-react'
+import { Menu, X, Phone, ArrowRight, UserCircle } from 'lucide-react'
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet'
 import { BrandLockup } from '@/components/brand/BrandLockup'
 
@@ -106,6 +106,13 @@ export function Header() {
               01 60 43 48 29
             </span>
           </a>
+          <Link href="/espace-client" className="qd-nav-cell" aria-label="Espace client — accéder à mon dossier">
+            <PixelGrid />
+            <span className="relative z-[1] flex items-center gap-1.5">
+              <UserCircle className="h-4 w-4" aria-hidden />
+              <span className="text-[11px] font-[family-name:var(--font-plex-mono)] uppercase tracking-[0.12em]">Mon dossier</span>
+            </span>
+          </Link>
           <NavCtaButton />
         </div>
 
@@ -164,6 +171,14 @@ export function Header() {
                   <Phone className="h-3.5 w-3.5" aria-hidden />
                   01 60 43 48 29
                 </a>
+                <Link
+                  href="/espace-client"
+                  onClick={() => setMobileOpen(false)}
+                  className="qd-nav-item flex items-center justify-center gap-2 w-full border border-[var(--color-border)] px-4 py-3 text-[var(--color-ink)]"
+                >
+                  <UserCircle className="h-4 w-4" aria-hidden />
+                  Mon dossier
+                </Link>
                 <Link
                   href="/devis"
                   onClick={() => setMobileOpen(false)}
