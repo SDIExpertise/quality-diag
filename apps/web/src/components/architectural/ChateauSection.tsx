@@ -283,8 +283,8 @@ export function ChateauSection() {
           scrollTrigger: {
             trigger: section,
             start: "top 80%",
-            end:   "top 20%",
-            scrub: 0.25,
+            end:   "top 10%",
+            scrub: 0.5,
             invalidateOnRefresh: true,
           },
         });
@@ -362,7 +362,7 @@ export function ChateauSection() {
 
           {/* Layer 1 — carte Seine-et-Marne (trait noir, toujours visible) */}
           <div className="absolute inset-0 flex items-center justify-center p-6 md:p-10">
-            <div className="relative w-full h-full">
+            <div className="relative w-full h-full" style={{ mixBlendMode: 'multiply' }}>
               <Image
                 src="/architectural/carte-77-sketch.jpg"
                 alt="Carte Seine-et-Marne — dessin au trait"
@@ -377,7 +377,7 @@ export function ChateauSection() {
 
           {/* Layer 2 — carte colorée aquarelle (révélée au scroll) */}
           <div ref={inkLayerRef} className="absolute inset-0 flex items-center justify-center p-6 md:p-10" style={{ clipPath: 'url(#chateau-reveal-clip)' }}>
-            <div className="relative w-full h-full">
+            <div className="relative w-full h-full" style={{ mixBlendMode: 'multiply' }}>
               <Image
                 src="/architectural/carte-77-inked.jpg"
                 alt="Carte Seine-et-Marne — illustration aquarelle"
