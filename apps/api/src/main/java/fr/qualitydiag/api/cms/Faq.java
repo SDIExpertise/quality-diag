@@ -12,7 +12,7 @@ import org.hibernate.annotations.UuidGenerator;
 import java.time.OffsetDateTime;
 import java.util.UUID;
 
-@Entity
+@Entity(name = "CmsFaq")
 @Table(name = "faqs")
 public class Faq {
 

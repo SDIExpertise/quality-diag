@@ -6,7 +6,7 @@ import org.hibernate.annotations.UuidGenerator;
 import java.time.OffsetDateTime;
 import java.util.UUID;
 
-@Entity
+@Entity(name = "ContentFaq")
 @Table(name = "homepage_faqs")
 public class Faq {
 

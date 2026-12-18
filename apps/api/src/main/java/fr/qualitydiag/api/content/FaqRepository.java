@@ -9,7 +9,7 @@ import java.util.UUID;
 
 public interface FaqRepository extends JpaRepository<Faq, UUID> {
 
-    @Query("SELECT f FROM Faq f WHERE f.context = :context AND f.isActive = true ORDER BY f.displayOrder ASC")
+    @Query("SELECT f FROM ContentFaq f WHERE f.context = :context AND f.isActive = true ORDER BY f.displayOrder ASC")
     List<Faq> findByContextActive(@Param("context") String context);
 
     long countByIsActiveTrue();
