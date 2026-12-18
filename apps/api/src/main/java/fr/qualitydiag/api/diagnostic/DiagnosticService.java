@@ -30,6 +30,7 @@ public class DiagnosticService {
     public DiagnosticTypeDto createType(DiagnosticTypeDto req) {
         DiagnosticType dt = new DiagnosticType();
         dt.setSlug(req.slug());
+        dt.setCode(req.code());
         dt.setName(req.name());
         dt.setCategory(req.category());
         dt.setDescription(req.description());
@@ -45,6 +46,7 @@ public class DiagnosticService {
         DiagnosticType dt = diagnosticTypeRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("DiagnosticType", id));
         if (req.slug() != null) dt.setSlug(req.slug());
+        if (req.code() != null) dt.setCode(req.code());
         if (req.name() != null) dt.setName(req.name());
         if (req.category() != null) dt.setCategory(req.category());
         if (req.description() != null) dt.setDescription(req.description());
@@ -56,7 +58,7 @@ public class DiagnosticService {
     }
 
     private DiagnosticTypeDto toDto(DiagnosticType dt) {
-        return new DiagnosticTypeDto(dt.getId(), dt.getSlug(), dt.getName(), dt.getCategory(),
+        return new DiagnosticTypeDto(dt.getId(), dt.getSlug(), dt.getCode(), dt.getName(), dt.getCategory(),
                 dt.getDescription(), dt.getLegalBasis(), dt.getDurationMinutes(),
                 dt.isActive(), dt.getSortOrder(), dt.getCreatedAt(), dt.getUpdatedAt());
     }

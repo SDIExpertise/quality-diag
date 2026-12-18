@@ -1,7 +1,7 @@
 import { Component, inject, signal, computed, HostListener } from '@angular/core'
 import { Router, RouterOutlet, RouterLink, RouterLinkActive } from '@angular/router'
 import { CommonModule } from '@angular/common'
-import { LucideAngularModule, LayoutDashboard, Users, Building2, FileText, Calendar, Wrench, FileCheck, CreditCard, Bell, Settings, Menu, X, ChevronDown, LogOut, User, Briefcase, Home, HelpCircle, Newspaper, AlertCircle, Star, MapPin, CalendarCheck, HardHat, BriefcaseBusiness, FileQuestion } from 'lucide-angular'
+import { LucideAngularModule, LayoutDashboard, Users, Building2, FileText, Calendar, Wrench, FileCheck, CreditCard, Bell, Settings, Menu, X, ChevronDown, LogOut, User, Briefcase, Home, HelpCircle, Newspaper, AlertCircle, Star, MapPin, CalendarCheck, HardHat, BriefcaseBusiness, FileQuestion, Tag } from 'lucide-angular'
 import { AuthService } from '../../core/services/auth.service'
 
 interface NavItem {
@@ -114,6 +114,7 @@ export class AdminLayoutComponent {
   BellIcon = Bell
   ChevDownIcon = ChevronDown
   LogOutIcon = LogOut
+  TagIcon = Tag
 
   sidebarCollapsed = signal(false)
   userMenuOpen = signal(false)
@@ -155,6 +156,12 @@ export class AdminLayoutComponent {
       items: [
         { label: 'Demandes devis', icon: FileQuestion, route: '/quote-sessions' },
         { label: 'Leads Pro', icon: BriefcaseBusiness, route: '/leads' },
+      ]
+    },
+    {
+      title: 'Catalogue',
+      items: [
+        { label: 'Tarifs & Packs', icon: Tag, route: '/catalogue' }
       ]
     },
     {
@@ -207,6 +214,7 @@ export class AdminLayoutComponent {
       '/diagnosticians': 'Diagnostiqueurs',
       '/leads': 'Leads Professionnels',
       '/quote-sessions': 'Demandes de devis',
+      '/catalogue': 'Catalogue & Tarifs',
     }
     for (const [path, title] of Object.entries(map)) {
       if (url.startsWith(path)) return title

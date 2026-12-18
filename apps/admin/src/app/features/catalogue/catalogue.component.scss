@@ -1,0 +1,94 @@
+.price-grid-table {
+  font-size: 12px;
+
+  th, td {
+    padding: 6px 10px;
+    white-space: nowrap;
+  }
+
+  .cat-header {
+    background: #f8fafc;
+    text-align: center;
+    font-weight: 600;
+    font-size: 11px;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .area-header {
+    background: #f1f5f9;
+    font-size: 11px;
+    color: #475569;
+  }
+
+  .diag-name {
+    font-weight: 500;
+    min-width: 160px;
+  }
+
+  .diag-code {
+    font-size: 10px;
+    color: #94a3b8;
+  }
+
+  .price-cell {
+    cursor: pointer;
+    text-align: right;
+    color: #0f172a;
+
+    &:hover {
+      background: #f0f9ff;
+    }
+
+    &.editing {
+      padding: 2px;
+    }
+
+    input {
+      width: 70px;
+      text-align: right;
+      padding: 2px 4px;
+      border: 1px solid #3b82f6;
+      border-radius: 4px;
+      font-size: 12px;
+    }
+  }
+
+  .no-price {
+    color: #cbd5e1;
+    text-align: center;
+  }
+}
+
+.pack-diag-list {
+  max-height: 300px;
+  overflow-y: auto;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  padding: 8px;
+
+  .pack-diag-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 4px;
+    border-bottom: 1px solid #f1f5f9;
+
+    &:last-child { border-bottom: none; }
+
+    label {
+      font-size: 13px;
+      cursor: pointer;
+      flex: 1;
+    }
+
+    .diag-code-badge {
+      font-size: 10px;
+      background: #e2e8f0;
+      color: #475569;
+      padding: 1px 5px;
+      border-radius: 3px;
+    }
+  }
+}

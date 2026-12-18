@@ -19,6 +19,9 @@ public class DiagnosticType {
     @Column(name = "slug", unique = true, nullable = false, length = 100)
     private String slug;
 
+    @Column(name = "code", unique = true, length = 10)
+    private String code;
+
     @Column(name = "name", nullable = false, length = 255)
     private String name;
 
@@ -61,6 +64,8 @@ public class DiagnosticType {
     public UUID getId() { return id; }
     public String getSlug() { return slug; }
     public void setSlug(String slug) { this.slug = slug; }
+    public String getCode() { return code; }
+    public void setCode(String code) { this.code = code; }
     public String getName() { return name; }
     public void setName(String name) { this.name = name; }
     public DiagnosticCategory getCategory() { return category; }

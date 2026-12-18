@@ -346,3 +346,57 @@ export interface QuoteSessionAdminDto {
   expiresAt?: string
   createdAt: string
 }
+
+export interface PropertyCategoryDto {
+  id: string
+  alias: string
+  name: string
+  sortOrder: number
+}
+
+export interface AreaDto {
+  id: string
+  code: string
+  label: string
+  propertyCategoryId: string
+  propertyCategoryAlias: string
+  propertyCategoryName: string
+  sortOrder: number
+}
+
+export interface PackDto {
+  id?: string
+  slug: string
+  name: string
+  sortOrder: number
+  isActive: boolean
+  diagnosticTypeIds: string[]
+  createdAt?: string
+}
+
+export interface DiagnosticAreaPriceDto {
+  id: string
+  diagnosticTypeId: string
+  areaId: string
+  priceCents: number
+  isActive: boolean
+}
+
+export interface DpeStandalonePriceDto {
+  id: string
+  minAreaSqm: number
+  maxAreaSqm?: number
+  priceCents: number
+  label: string
+  isActive: boolean
+}
+
+export interface AssainissementStandalonePriceDto {
+  id: string
+  propertyAlias: string
+  minAreaSqm: number
+  maxAreaSqm?: number
+  priceCents: number
+  label: string
+  isActive: boolean
+}

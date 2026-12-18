@@ -8,6 +8,7 @@ import java.util.UUID;
 public record DiagnosticTypeDto(
         UUID id,
         String slug,
+        String code,
         String name,
         DiagnosticCategory category,
         String description,

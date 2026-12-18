@@ -135,6 +135,10 @@ export const routes: Routes = [
         path: 'quote-sessions/:id',
         loadComponent: () => import('./features/quote-sessions/quote-session-detail.component').then(m => m.QuoteSessionDetailComponent)
       },
+      {
+        path: 'catalogue',
+        loadComponent: () => import('./features/catalogue/catalogue.component').then(m => m.CatalogueComponent)
+      },
     ]
   },
   { path: '**', redirectTo: '' }
