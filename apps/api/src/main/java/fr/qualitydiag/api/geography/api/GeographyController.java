@@ -74,6 +74,15 @@ public class GeographyController {
         return results.stream().map(CommuneSummaryDto::from).toList();
     }
 
+    @GetMapping("/communes/by-insee/{inseeCode}")
+    @Operation(summary = "Résout une commune depuis son code INSEE (pour l'autocomplétion d'adresse BAN)")
+    public ResponseEntity<CommuneSummaryDto> getByInseeCode(@PathVariable String inseeCode) {
+        return communeRepository.findByInseeCode(inseeCode)
+                .map(CommuneSummaryDto::from)
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
+    }
+
     @PostMapping("/coverage/check")
     @Operation(summary = "Vérifie si Quality'Diag intervient dans la commune donnée")
     public ResponseEntity<CoverageCheckResponseDto> checkCoverage(@Valid @RequestBody CoverageCheckRequest req) {

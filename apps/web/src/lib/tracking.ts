@@ -13,6 +13,14 @@ export const EVENTS = {
   BOOKING_CONFIRMED: 'booking_confirmed',
   PROFESSIONAL_LEAD_SUBMITTED: 'professional_lead_submitted',
   PHONE_CLICKED: 'phone_clicked',
+  // Tunnel v2 events
+  CHECKOUT_STARTED: 'checkout_started',
+  ADDRESS_SELECTED: 'address_selected',
+  PACK_RECOMMENDED: 'pack_recommended',
+  PACK_SELECTED: 'pack_selected',
+  PACK_DESELECTED: 'pack_deselected',
+  PAYMENT_MODE_SELECTED: 'payment_mode_selected',
+  STEP_COMPLETED: 'step_completed',
 } as const
 
 export function track(event: string, params?: Record<string, unknown>): void {

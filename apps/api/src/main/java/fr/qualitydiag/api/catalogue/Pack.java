@@ -28,6 +28,9 @@ public class Pack {
     @Column(name = "is_active", nullable = false)
     private boolean isActive = true;
 
+    @Column(name = "pack_price_cents")
+    private Integer packPriceCents;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private OffsetDateTime createdAt;
 
@@ -45,5 +48,7 @@ public class Pack {
     public void setSortOrder(int sortOrder) { this.sortOrder = sortOrder; }
     public boolean isActive() { return isActive; }
     public void setActive(boolean active) { isActive = active; }
+    public Integer getPackPriceCents() { return packPriceCents; }
+    public void setPackPriceCents(Integer packPriceCents) { this.packPriceCents = packPriceCents; }
     public OffsetDateTime getCreatedAt() { return createdAt; }
 }

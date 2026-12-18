@@ -1,7 +1,13 @@
 package fr.qualitydiag.api.quotesession;
 
+import fr.qualitydiag.api.catalogue.Pack;
+import fr.qualitydiag.api.catalogue.PackDiagnosticType;
+import fr.qualitydiag.api.catalogue.PackDiagnosticTypeRepository;
+import fr.qualitydiag.api.catalogue.PackRepository;
 import fr.qualitydiag.api.content.ContentDiagnostic;
 import fr.qualitydiag.api.content.ContentDiagnosticRepository;
+import fr.qualitydiag.api.diagnostic.DiagnosticType;
+import fr.qualitydiag.api.diagnostic.DiagnosticTypeRepository;
 import fr.qualitydiag.api.geography.Commune;
 import fr.qualitydiag.api.geography.CommuneRepository;
 import fr.qualitydiag.api.geography.coverage.CoverageService;
@@ -19,6 +25,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Service
 public class QuoteSessionService {
@@ -32,6 +39,9 @@ public class QuoteSessionService {
     private final QualificationService qualificationService;
     private final PricingSimulationService pricingSimulationService;
     private final ContentDiagnosticRepository contentDiagnosticRepository;
+    private final PackRepository packRepository;
+    private final PackDiagnosticTypeRepository packDiagnosticTypeRepository;
+    private final DiagnosticTypeRepository diagnosticTypeRepository;
 
     public QuoteSessionService(QuoteSessionRepository repository,
                                QuoteSessionTokenService tokenService,
@@ -39,7 +49,10 @@ public class QuoteSessionService {
                                CoverageService coverageService,
                                QualificationService qualificationService,
                                PricingSimulationService pricingSimulationService,
-                               ContentDiagnosticRepository contentDiagnosticRepository) {
+                               ContentDiagnosticRepository contentDiagnosticRepository,
+                               PackRepository packRepository,
+                               PackDiagnosticTypeRepository packDiagnosticTypeRepository,
+                               DiagnosticTypeRepository diagnosticTypeRepository) {
         this.repository = repository;
         this.tokenService = tokenService;
         this.communeRepository = communeRepository;
@@ -47,6 +60,9 @@ public class QuoteSessionService {
         this.qualificationService = qualificationService;
         this.pricingSimulationService = pricingSimulationService;
         this.contentDiagnosticRepository = contentDiagnosticRepository;
+        this.packRepository = packRepository;
+        this.packDiagnosticTypeRepository = packDiagnosticTypeRepository;
+        this.diagnosticTypeRepository = diagnosticTypeRepository;
     }
 
     @Transactional
@@ -185,9 +201,21 @@ public class QuoteSessionService {
 
     @Transactional
     public EstimateResponseDto createEstimate(String rawToken) {
+        return createEstimate(rawToken, null, null);
+    }
+
+    @Transactional
+    public EstimateResponseDto createEstimate(String rawToken, String packSlug, String paymentMode) {
         QuoteSession s = getActive(rawToken);
 
         List<String> slugs = s.getSelectedDiagSlugs();
+
+        // Si un pack est sélectionné, utiliser ses diagnostics
+        if (packSlug != null && !packSlug.isBlank()) {
+            slugs = resolvePackSlugs(packSlug);
+            s.setSelectedPackSlug(packSlug);
+        }
+
         if (slugs == null || slugs.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                     "Aucun diagnostic sélectionné");
@@ -201,6 +229,20 @@ public class QuoteSessionService {
 
         PricingSimulationService.MultiEstimate multi =
                 pricingSimulationService.estimateMulti(slugs, surfaceSqm);
+
+        // Remise paiement en ligne -5%
+        List<String> caveats = new ArrayList<>(multi.caveats());
+        int total = multi.totalEurCents();
+        boolean onlinePayment = "ONLINE".equalsIgnoreCase(paymentMode);
+        if (onlinePayment) {
+            int discount = (total * 5) / 100;
+            total = total - discount;
+            caveats.add(0, "Remise paiement en ligne -5% appliquée.");
+        }
+
+        if (paymentMode != null && !paymentMode.isBlank()) {
+            s.setPaymentMode(paymentMode);
+        }
 
         // Enrichir les items avec le nom du contenu
         List<EstimateResponseDto.EstimateItemDto> items = multi.items().stream()
@@ -222,20 +264,48 @@ public class QuoteSessionService {
         // Sauvegarder le snapshot dans la session
         Map<String, Object> snapshot = new HashMap<>();
         snapshot.put("subtotalEurCents", multi.subtotalEurCents());
-        snapshot.put("totalEurCents", multi.totalEurCents());
+        snapshot.put("totalEurCents", total);
         snapshot.put("isFirm", multi.isFirm());
-        snapshot.put("caveats", multi.caveats());
+        snapshot.put("caveats", caveats);
         snapshot.put("slugs", slugs);
+        snapshot.put("paymentMode", paymentMode != null ? paymentMode : "MANUAL");
         s.setEstimateSnapshot(snapshot);
         s.setCurrentStep("CONTACT");
 
         return new EstimateResponseDto(
                 items,
                 multi.subtotalEurCents(),
-                multi.totalEurCents(),
+                total,
                 multi.isFirm(),
-                multi.caveats()
+                caveats
         );
+    }
+
+    @Transactional
+    public QuoteSession updatePackSelection(String rawToken, String packSlug,
+                                            String paymentMode, String fullAddress) {
+        QuoteSession s = getActive(rawToken);
+        if (packSlug != null) s.setSelectedPackSlug(packSlug.isBlank() ? null : packSlug);
+        if (paymentMode != null && !paymentMode.isBlank()) s.setPaymentMode(paymentMode);
+        if (fullAddress != null && !fullAddress.isBlank()) s.setFullAddress(fullAddress);
+        return s;
+    }
+
+    private List<String> resolvePackSlugs(String packSlug) {
+        Map<UUID, String> idToSlug = diagnosticTypeRepository.findByIsActiveTrueOrderBySortOrder()
+                .stream()
+                .collect(Collectors.toMap(DiagnosticType::getId, DiagnosticType::getSlug));
+
+        return packRepository.findAllByOrderBySortOrderAsc().stream()
+                .filter(p -> packSlug.equals(p.getSlug()))
+                .findFirst()
+                .map(pack -> packDiagnosticTypeRepository
+                        .findByIdPackIdOrderBySortOrderAsc(pack.getId())
+                        .stream()
+                        .map(pdt -> idToSlug.get(pdt.getId().getDiagnosticTypeId()))
+                        .filter(s -> s != null)
+                        .toList())
+                .orElse(List.of());
     }
 
     @Transactional

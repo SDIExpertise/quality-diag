@@ -123,14 +123,90 @@ export async function saveSelectedDiagnostics(slugs: string[]): Promise<void> {
   await handleResponse<unknown>(res)
 }
 
-export async function createEstimate(): Promise<EstimateResult> {
+export async function createEstimate(opts?: {
+  packSlug?: string | null
+  paymentMode?: 'MANUAL' | 'ONLINE'
+}): Promise<EstimateResult> {
+  const body: Record<string, unknown> = {}
+  if (opts?.packSlug !== undefined) body.packSlug = opts.packSlug
+  if (opts?.paymentMode) body.paymentMode = opts.paymentMode
   const res = await fetch(`${API}/api/v1/quote-sessions/current/estimate`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     credentials: 'include',
-    body: JSON.stringify({}),
+    body: JSON.stringify(body),
   })
   return handleResponse<EstimateResult>(res)
+}
+
+/* ─────────────────────────── BAN address autocomplete ─────────────────────────── */
+
+export interface BanFeature {
+  id: string
+  label: string
+  postcode: string
+  city: string
+  citycode: string
+}
+
+export async function searchAddress(q: string): Promise<BanFeature[]> {
+  if (!q || q.length < 3) return []
+  const res = await fetch(
+    `https://api-adresse.data.gouv.fr/search/?q=${encodeURIComponent(q)}&limit=8&autocomplete=1`,
+  )
+  if (!res.ok) return []
+  const json = (await res.json()) as { features?: Array<{ properties: Record<string, string> }> }
+  return (json.features ?? []).map((f) => ({
+    id: f.properties.id ?? '',
+    label: f.properties.label ?? '',
+    postcode: f.properties.postcode ?? '',
+    city: f.properties.city ?? '',
+    citycode: f.properties.citycode ?? '',
+  }))
+}
+
+export async function getCommuneByInseeCode(inseeCode: string): Promise<CommuneSuggestion | null> {
+  const res = await fetch(`${API}/api/v1/geography/communes/by-insee/${inseeCode}`, {
+    credentials: 'include',
+  })
+  if (!res.ok) return null
+  return handleResponse<CommuneSuggestion>(res)
+}
+
+/* ─────────────────────────── Pack recommendations ─────────────────────────── */
+
+export interface PackRecommendationDto {
+  packSlug: string
+  packName: string
+  diagnosticSlugs: string[]
+  coveredSlugs: string[]
+  additionalSlugs: string[]
+  unitTotalCents: number
+  packTotalCents: number
+  savingsCents: number
+  discountPercent: number
+  isFirmPrice: boolean
+}
+
+export async function getPackRecommendations(): Promise<PackRecommendationDto[]> {
+  const res = await fetch(`${API}/api/v1/quote-sessions/current/pack-recommendations`, {
+    credentials: 'include',
+  })
+  return handleResponse<PackRecommendationDto[]>(res)
+}
+
+export async function updatePackSelection(data: {
+  packSlug: string | null
+  paymentMode: 'MANUAL' | 'ONLINE'
+  fullAddress?: string
+}): Promise<void> {
+  const res = await fetch(`${API}/api/v1/quote-sessions/current/pack`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    credentials: 'include',
+    body: JSON.stringify(data),
+  })
+  await handleResponse<unknown>(res)
 }
 
 export async function saveContact(data: {

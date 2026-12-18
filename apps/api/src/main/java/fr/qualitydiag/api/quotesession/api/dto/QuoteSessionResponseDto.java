@@ -11,6 +11,9 @@ public record QuoteSessionResponseDto(
         String status,
         String currentStep,
         Location location,
+        String selectedPackSlug,
+        String paymentMode,
+        String fullAddress,
         OffsetDateTime createdAt,
         OffsetDateTime expiresAt
 ) {
@@ -32,6 +35,9 @@ public record QuoteSessionResponseDto(
                 s.getStatus().name(),
                 s.getCurrentStep(),
                 loc,
+                s.getSelectedPackSlug(),
+                s.getPaymentMode(),
+                s.getFullAddress(),
                 s.getCreatedAt(),
                 s.getExpiresAt()
         );

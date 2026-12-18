@@ -67,6 +67,15 @@ public class QuoteSession {
     @Column(name = "contact_details", columnDefinition = "jsonb")
     private Map<String, Object> contactDetails;
 
+    @Column(name = "selected_pack_slug", length = 100)
+    private String selectedPackSlug;
+
+    @Column(name = "payment_mode", length = 20)
+    private String paymentMode = "MANUAL";
+
+    @Column(name = "full_address", columnDefinition = "TEXT")
+    private String fullAddress;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private OffsetDateTime createdAt;
 
@@ -123,4 +132,10 @@ public class QuoteSession {
     public OffsetDateTime getUpdatedAt() { return updatedAt; }
     public OffsetDateTime getExpiresAt() { return expiresAt; }
     public void setExpiresAt(OffsetDateTime expiresAt) { this.expiresAt = expiresAt; }
+    public String getSelectedPackSlug() { return selectedPackSlug; }
+    public void setSelectedPackSlug(String selectedPackSlug) { this.selectedPackSlug = selectedPackSlug; }
+    public String getPaymentMode() { return paymentMode; }
+    public void setPaymentMode(String paymentMode) { this.paymentMode = paymentMode; }
+    public String getFullAddress() { return fullAddress; }
+    public void setFullAddress(String fullAddress) { this.fullAddress = fullAddress; }
 }

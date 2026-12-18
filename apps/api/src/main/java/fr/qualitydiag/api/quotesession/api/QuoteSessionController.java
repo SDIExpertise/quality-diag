@@ -1,5 +1,7 @@
 package fr.qualitydiag.api.quotesession.api;
 
+import fr.qualitydiag.api.catalogue.PackRecommendationService;
+import fr.qualitydiag.api.catalogue.dto.PackRecommendationDto;
 import fr.qualitydiag.api.qualification.QualificationService;
 import fr.qualitydiag.api.quotesession.QuoteSession;
 import fr.qualitydiag.api.quotesession.QuoteSessionService;
@@ -7,10 +9,12 @@ import fr.qualitydiag.api.quotesession.QuoteSessionTokenService;
 import fr.qualitydiag.api.quotesession.api.dto.ContactDetailsRequest;
 import fr.qualitydiag.api.quotesession.api.dto.CreateQuoteSessionRequest;
 import fr.qualitydiag.api.quotesession.api.dto.CreateQuoteSessionResponseDto;
+import fr.qualitydiag.api.quotesession.api.dto.EstimateRequestDto;
 import fr.qualitydiag.api.quotesession.api.dto.EstimateResponseDto;
 import fr.qualitydiag.api.quotesession.api.dto.QuoteSessionResponseDto;
 import fr.qualitydiag.api.quotesession.api.dto.SavePropertyRequest;
 import fr.qualitydiag.api.quotesession.api.dto.SelectDiagnosticsRequest;
+import fr.qualitydiag.api.quotesession.api.dto.UpdatePackRequest;
 import fr.qualitydiag.api.quotesession.api.dto.UpdateQuoteSessionRequest;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -32,6 +36,7 @@ import java.util.List;
 public class QuoteSessionController {
 
     private final QuoteSessionService service;
+    private final PackRecommendationService packRecommendationService;
 
     @Value("${app.cookies.secure:true}")
     private boolean cookieSecure;
@@ -39,8 +44,10 @@ public class QuoteSessionController {
     @Value("${app.cookies.same-site:Lax}")
     private String sameSite;
 
-    public QuoteSessionController(QuoteSessionService service) {
+    public QuoteSessionController(QuoteSessionService service,
+                                   PackRecommendationService packRecommendationService) {
         this.service = service;
+        this.packRecommendationService = packRecommendationService;
     }
 
     @PostMapping
@@ -139,10 +146,53 @@ public class QuoteSessionController {
 
     @PostMapping("/current/estimate")
     @Operation(summary = "Calcule et persiste l'estimation tarifaire de la session")
-    public ResponseEntity<EstimateResponseDto> createEstimate(HttpServletRequest request) {
+    public ResponseEntity<EstimateResponseDto> createEstimate(
+            HttpServletRequest request,
+            @RequestBody(required = false) EstimateRequestDto body
+    ) {
         String rawToken = requireToken(request);
-        EstimateResponseDto estimate = service.createEstimate(rawToken);
+        String packSlug = body != null ? body.packSlug() : null;
+        String paymentMode = body != null ? body.paymentMode() : null;
+        EstimateResponseDto estimate = service.createEstimate(rawToken, packSlug, paymentMode);
         return ResponseEntity.ok(estimate);
+    }
+
+    @GetMapping("/current/pack-recommendations")
+    @Operation(summary = "Retourne les packs recommandés selon les diagnostics éligibles de la session")
+    public ResponseEntity<List<PackRecommendationDto>> getPackRecommendations(HttpServletRequest request) {
+        String rawToken = requireToken(request);
+        QuoteSession s = service.getActive(rawToken);
+
+        List<String> selectedSlugs = s.getSelectedDiagSlugs() != null
+                ? s.getSelectedDiagSlugs() : List.of();
+
+        List<QualificationService.EligibleDiagnosticDto> eligible =
+                service.getEligibleDiagnostics(rawToken);
+        List<String> eligibleSlugs = eligible.stream()
+                .map(QualificationService.EligibleDiagnosticDto::slug)
+                .toList();
+
+        Integer surfaceSqm = null;
+        if (s.getPropertyDetails() != null
+                && s.getPropertyDetails().get("surfaceSqm") instanceof Number n) {
+            surfaceSqm = n.intValue();
+        }
+
+        List<PackRecommendationDto> recommendations =
+                packRecommendationService.recommend(selectedSlugs, eligibleSlugs, surfaceSqm);
+        return ResponseEntity.ok(recommendations);
+    }
+
+    @PatchMapping("/current/pack")
+    @Operation(summary = "Enregistre la sélection de pack, le mode de paiement et l'adresse complète")
+    public ResponseEntity<QuoteSessionResponseDto> updatePack(
+            HttpServletRequest request,
+            @RequestBody UpdatePackRequest body
+    ) {
+        String rawToken = requireToken(request);
+        QuoteSession s = service.updatePackSelection(
+                rawToken, body.packSlug(), body.paymentMode(), body.fullAddress());
+        return ResponseEntity.ok(QuoteSessionResponseDto.from(s));
     }
 
     @PostMapping("/current/contact")
