@@ -1,8 +1,7 @@
 import type { Metadata } from 'next'
 import localFont from 'next/font/local'
 import './globals.css'
-import { CookieBanner } from '@/components/CookieBanner'
-import { Analytics } from '@/components/Analytics'
+import { TarteaucitronInit } from '@/components/TarteaucitronInit'
 
 const spaceGrotesk = localFont({
   src: [
@@ -84,8 +83,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     >
       <body>
         {children}
-        <CookieBanner />
-        <Analytics />
+        <TarteaucitronInit />
       </body>
     </html>
   )

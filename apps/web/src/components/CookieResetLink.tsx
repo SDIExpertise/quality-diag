@@ -4,12 +4,7 @@ export function CookieResetLink({ className = '' }: { className?: string }) {
   return (
     <button
       type="button"
-      onClick={() => {
-        try {
-          localStorage.removeItem('qd_cookie_consent_v1')
-          window.dispatchEvent(new Event('qd:consent-reset'))
-        } catch { /* noop */ }
-      }}
+      onClick={() => window.tarteaucitron?.userInterface?.openPanel()}
       className={className}
     >
       Gérer mes cookies

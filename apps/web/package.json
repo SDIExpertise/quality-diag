@@ -4,9 +4,10 @@
   "private": true,
   "scripts": {
     "dev": "next dev --port 3000",
-    "build": "next build",
+    "build": "node scripts/copy-tarteaucitron.mjs && next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "postinstall": "node scripts/copy-tarteaucitron.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.10",
@@ -31,6 +32,7 @@
     "sharp": "^0.35.6",
     "sonner": "^2.0.8",
     "tailwind-merge": "^3.7.3",
+    "tarteaucitronjs": "^1.39.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
