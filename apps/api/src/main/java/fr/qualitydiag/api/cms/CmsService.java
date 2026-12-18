@@ -18,13 +18,13 @@ public class CmsService {
 
     private final CmsPageRepository cmsPageRepository;
     private final CityRepository cityRepository;
-    private final FaqRepository faqRepository;
+    private final CmsFaqRepository faqRepository;
     private final TestimonialRepository testimonialRepository;
     private final ArticleRepository articleRepository;
 
     public CmsService(CmsPageRepository cmsPageRepository,
                       CityRepository cityRepository,
-                      FaqRepository faqRepository,
+                      CmsFaqRepository faqRepository,
                       TestimonialRepository testimonialRepository,
                       ArticleRepository articleRepository) {
         this.cmsPageRepository = cmsPageRepository;
