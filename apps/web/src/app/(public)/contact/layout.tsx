@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { JsonLd, organization, breadcrumb } from '@/lib/jsonld'
 
 export const metadata: Metadata = {
   title: 'Contact — Joindre Quality\'Diag',
@@ -17,5 +18,11 @@ export const metadata: Metadata = {
 }
 
 export default function ContactLayout({ children }: { children: React.ReactNode }) {
-  return <>{children}</>
+  return (
+    <>
+      <JsonLd data={organization()} />
+      <JsonLd data={breadcrumb([{ name: 'Accueil', url: '/' }, { name: 'Contact', url: '/contact' }])} />
+      {children}
+    </>
+  )
 }

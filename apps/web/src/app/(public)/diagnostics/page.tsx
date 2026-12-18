@@ -3,6 +3,7 @@ import { ChevronRight } from 'lucide-react'
 import type { Metadata } from 'next'
 import { fetchDiagnostics } from '@/lib/api/content'
 import { DiagnosticsPageClient } from './DiagnosticsPageClient'
+import { JsonLd, breadcrumb } from '@/lib/jsonld'
 
 export const metadata: Metadata = {
   title: "Expertises — Diagnostics immobiliers — Quality'Diag",
@@ -15,6 +16,7 @@ export default async function DiagnosticsPage() {
 
   return (
     <div className="bg-[var(--color-paper)] min-h-screen">
+      <JsonLd data={breadcrumb([{ name: 'Accueil', url: '/' }, { name: 'Expertises', url: '/diagnostics' }])} />
       {/* Header */}
       <section className="border-b border-[var(--color-border)] qd-bg-paper">
         <div className="qd-container pt-10 pb-0">

@@ -3,6 +3,7 @@ import type { Metadata } from 'next'
 import { ArrowUpRight, ChevronRight } from 'lucide-react'
 import { fetchInterventions } from '@/lib/api/content'
 import { SectionLabel } from '@/components/architectural/SectionLabel'
+import { JsonLd, breadcrumb } from '@/lib/jsonld'
 
 export const metadata: Metadata = {
   title: 'Nos interventions — Vente, location, travaux, professionnels',
@@ -15,6 +16,7 @@ export default async function InterventionsPage() {
 
   return (
     <div className="bg-[var(--color-paper)]">
+      <JsonLd data={breadcrumb([{ name: 'Accueil', url: '/' }, { name: 'Nos interventions', url: '/interventions' }])} />
       <section className="relative overflow-hidden qd-bg-paper border-b border-[var(--color-border)]">
         <div className="qd-blueprint-grid absolute inset-0 opacity-40 pointer-events-none" aria-hidden />
         <div className="qd-container relative pt-10 pb-16">

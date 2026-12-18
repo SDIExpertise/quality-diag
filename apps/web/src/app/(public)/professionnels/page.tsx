@@ -3,6 +3,7 @@ import { ChevronRight, Phone, ArrowRight } from 'lucide-react'
 import type { Metadata } from 'next'
 import { SectionLabel } from '@/components/architectural/SectionLabel'
 import { ProfessionnelsLeadForm } from './ProfessionnelsLeadForm'
+import { JsonLd, serviceOffering, breadcrumb } from '@/lib/jsonld'
 
 export const metadata: Metadata = {
   title: "Professionnels de l'immobilier — Partenariat diagnostics — Quality'Diag",
@@ -43,6 +44,8 @@ const PRO_PROFILS = [
 export default function ProfessionnelsPage() {
   return (
     <div className="bg-[var(--color-paper)]">
+      <JsonLd data={serviceOffering({ name: "Diagnostics immobiliers pour professionnels", description: "Quality'Diag accompagne agences, syndics, notaires et gestionnaires de Seine-et-Marne avec des tarifs dédiés, un interlocuteur unique et des délais prioritaires.", url: '/professionnels' })} />
+      <JsonLd data={breadcrumb([{ name: 'Accueil', url: '/' }, { name: 'Professionnels', url: '/professionnels' }])} />
       {/* Hero */}
       <section className="relative overflow-hidden qd-bg-paper border-b border-[var(--color-border)]">
         <div className="qd-blueprint-grid absolute inset-0 opacity-40 pointer-events-none" aria-hidden />

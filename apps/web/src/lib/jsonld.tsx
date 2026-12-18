@@ -104,6 +104,27 @@ export function article(c: Conseil) {
   }
 }
 
+export function serviceOffering(opts: {
+  name: string
+  description: string
+  url: string
+  areaServed?: string
+}) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Service',
+    '@id': `${SITE}${opts.url}#service`,
+    name: opts.name,
+    description: opts.description,
+    url: `${SITE}${opts.url}`,
+    provider: { '@id': `${SITE}/#organization` },
+    areaServed: {
+      '@type': 'AdministrativeArea',
+      name: opts.areaServed ?? 'Seine-et-Marne',
+    },
+  }
+}
+
 export function webSite() {
   return {
     '@context': 'https://schema.org',

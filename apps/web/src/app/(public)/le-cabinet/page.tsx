@@ -4,6 +4,7 @@ import { ArrowRight, ArrowUpRight, ChevronRight, Phone, Shield, Compass, FileChe
 import { SectionLabel } from '@/components/architectural/SectionLabel'
 import { SDISignature } from '@/components/brand/SDISignature'
 import { agences } from '@/data/agences'
+import { JsonLd, organization, breadcrumb } from '@/lib/jsonld'
 
 export const metadata: Metadata = {
   title: 'Le cabinet — Quality’Diag by SDI Expertise',
@@ -52,6 +53,8 @@ const competences = [
 export default function CabinetPage() {
   return (
     <div className="bg-[var(--color-paper)]">
+      <JsonLd data={organization()} />
+      <JsonLd data={breadcrumb([{ name: 'Accueil', url: '/' }, { name: 'Le cabinet', url: '/le-cabinet' }])} />
       {/* Hero */}
       <section className="relative overflow-hidden qd-bg-paper border-b border-[var(--color-border)]">
         <div className="qd-blueprint-grid absolute inset-0 opacity-40 pointer-events-none" aria-hidden />

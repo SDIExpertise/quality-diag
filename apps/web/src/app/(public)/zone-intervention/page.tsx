@@ -3,6 +3,7 @@ import { ChevronRight, MapPin, ArrowRight } from 'lucide-react'
 import type { Metadata } from 'next'
 import { fetchDepartments } from '@/lib/api/content'
 import { SectionLabel } from '@/components/architectural/SectionLabel'
+import { JsonLd, serviceOffering, breadcrumb } from '@/lib/jsonld'
 
 export const metadata: Metadata = {
   title: "Zone d'intervention — Diagnostics immobiliers en Île-de-France — Quality'Diag",
@@ -26,6 +27,8 @@ export default async function ZoneInterventionPage() {
 
   return (
     <div className="bg-[var(--color-paper)]">
+      <JsonLd data={serviceOffering({ name: "Zone d'intervention — Diagnostics immobiliers en Île-de-France", description: "Quality'Diag intervient dans toute l'Île-de-France : Seine-et-Marne (77), Val-de-Marne (94), Seine-Saint-Denis (93) et les départements limitrophes.", url: '/zone-intervention', areaServed: 'Île-de-France' })} />
+      <JsonLd data={breadcrumb([{ name: 'Accueil', url: '/' }, { name: "Zone d'intervention", url: '/zone-intervention' }])} />
       {/* Hero */}
       <section className="relative overflow-hidden qd-bg-paper border-b border-[var(--color-border)]">
         <div className="qd-blueprint-grid absolute inset-0 opacity-40 pointer-events-none" aria-hidden />

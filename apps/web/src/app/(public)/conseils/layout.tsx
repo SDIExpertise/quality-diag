@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { JsonLd, breadcrumb } from '@/lib/jsonld'
 
 export const metadata: Metadata = {
   title: 'Conseils & actualités — Diagnostic immobilier, réglementation, énergie',
@@ -17,5 +18,10 @@ export const metadata: Metadata = {
 }
 
 export default function ConseilsLayout({ children }: { children: React.ReactNode }) {
-  return <>{children}</>
+  return (
+    <>
+      <JsonLd data={breadcrumb([{ name: 'Accueil', url: '/' }, { name: 'Conseils & actualités', url: '/conseils' }])} />
+      {children}
+    </>
+  )
 }
