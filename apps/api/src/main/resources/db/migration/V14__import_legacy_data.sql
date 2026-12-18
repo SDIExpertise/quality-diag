@@ -8,6 +8,10 @@
 -- Liste diffusion (58 abonnés) : pas de table correspondante → non importée.
 -- =============================================================================
 
+-- Pré-requis : articles.category est utilisée par l'INSERT ci-dessous mais créée
+-- dans V15. On l'ajoute ici de façon idempotente pour que V14 soit auto-suffisante.
+ALTER TABLE articles ADD COLUMN IF NOT EXISTS category VARCHAR(50);
+
 -- ---------------------------------------------------------------------------
 -- 1. PROSPECTS (57 uniques depuis 60 lignes contact)
 -- ---------------------------------------------------------------------------
