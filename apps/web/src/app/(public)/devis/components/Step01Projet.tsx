@@ -90,6 +90,7 @@ export function Step01Projet({ state, sessionCreated, dispatch, onAdvance }: Pro
   const [loading, setLoading] = useState(false)
   const [stepError, setStepError] = useState('')
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const abortRef = useRef<AbortController | null>(null)
 
   const update = useCallback(
     (partial: Partial<Step01State>) => dispatch({ type: 'UPDATE_STEP01', payload: partial }),
@@ -103,22 +104,28 @@ export function Step01Projet({ state, sessionCreated, dispatch, onAdvance }: Pro
     setStepError('')
 
     if (debounceRef.current) clearTimeout(debounceRef.current)
+    if (abortRef.current) abortRef.current.abort()
+
     if (value.length < 3) {
       setAddressSuggestions([])
       setDropdownOpen(false)
       return
     }
-    debounceRef.current = setTimeout(async () => {
-      try {
-        const results = await searchAddress(value)
-        setAddressSuggestions(results)
-        setDropdownOpen(results.length > 0)
-        setActiveIndex(-1)
-      } catch {
-        setAddressSuggestions([])
-        setDropdownOpen(false)
-      }
-    }, 300)
+    debounceRef.current = setTimeout(() => {
+      const controller = new AbortController()
+      abortRef.current = controller
+      searchAddress(value, controller.signal)
+        .then((results) => {
+          setAddressSuggestions(results)
+          setDropdownOpen(results.length > 0)
+          setActiveIndex(-1)
+        })
+        .catch((err) => {
+          if ((err as Error)?.name === 'AbortError') return
+          setAddressSuggestions([])
+          setDropdownOpen(false)
+        })
+    }, 250)
   }
 
   const selectAddress = useCallback(

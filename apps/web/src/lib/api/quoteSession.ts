@@ -149,10 +149,11 @@ export interface BanFeature {
   citycode: string
 }
 
-export async function searchAddress(q: string): Promise<BanFeature[]> {
+export async function searchAddress(q: string, signal?: AbortSignal): Promise<BanFeature[]> {
   if (!q || q.length < 3) return []
   const res = await fetch(
-    `https://api-adresse.data.gouv.fr/search/?q=${encodeURIComponent(q)}&limit=8&autocomplete=1`,
+    `https://api-adresse.data.gouv.fr/search/?q=${encodeURIComponent(q)}&type=housenumber&autocomplete=1&limit=5`,
+    { signal },
   )
   if (!res.ok) return []
   const json = (await res.json()) as { features?: Array<{ properties: Record<string, string> }> }
