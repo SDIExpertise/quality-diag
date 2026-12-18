@@ -109,7 +109,7 @@ public class GeographyImportService {
         if (node.has("postalCodes") && node.get("postalCodes").isArray()) {
             for (JsonNode cp : node.get("postalCodes")) cps.add(cp.asText());
         }
-        c.setPostalCodes(cps);
+        c.setPostalCodes(cps.toArray(new String[0]));
 
         if (node.hasNonNull("latitude")) {
             c.setLatitude(BigDecimal.valueOf(node.get("latitude").asDouble()));

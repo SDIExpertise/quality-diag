@@ -61,7 +61,7 @@ class CoverageServiceTest {
         c.setInseeCode("75056");
         c.setName("Paris");
         c.setNameNormalized("paris");
-        c.setPostalCodes(List.of("75001"));
+        c.setPostalCodes(new String[]{"75001"});
         c.setActive(active);
         c.setCoverageStatus(status);
         return c;

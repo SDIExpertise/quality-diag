@@ -7,8 +7,6 @@ import org.hibernate.type.SqlTypes;
 
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.UUID;
 
 @Entity
@@ -36,7 +34,7 @@ public class Commune {
 
     @JdbcTypeCode(SqlTypes.ARRAY)
     @Column(name = "postal_codes", nullable = false, columnDefinition = "text[]")
-    private List<String> postalCodes = new ArrayList<>();
+    private String[] postalCodes = new String[0];
 
     @Column(name = "latitude", precision = 10, scale = 7)
     private BigDecimal latitude;
@@ -77,8 +75,8 @@ public class Commune {
     public void setName(String name) { this.name = name; }
     public String getNameNormalized() { return nameNormalized; }
     public void setNameNormalized(String nameNormalized) { this.nameNormalized = nameNormalized; }
-    public List<String> getPostalCodes() { return postalCodes; }
-    public void setPostalCodes(List<String> postalCodes) { this.postalCodes = postalCodes; }
+    public String[] getPostalCodes() { return postalCodes; }
+    public void setPostalCodes(String[] postalCodes) { this.postalCodes = postalCodes; }
     public BigDecimal getLatitude() { return latitude; }
     public void setLatitude(BigDecimal latitude) { this.latitude = latitude; }
     public BigDecimal getLongitude() { return longitude; }

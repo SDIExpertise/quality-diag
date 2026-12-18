@@ -70,8 +70,8 @@ public class QuoteSessionService {
         session.setPublicTokenHash(tokenService.hash(rawToken));
         session.setProjectType(projectType);
         session.setCommune(commune);
-        if (commune.getPostalCodes() != null && !commune.getPostalCodes().isEmpty()) {
-            session.setPostalCode(commune.getPostalCodes().get(0));
+        if (commune.getPostalCodes() != null && commune.getPostalCodes().length > 0) {
+            session.setPostalCode(commune.getPostalCodes()[0]);
         }
         session.setSource(source);
         repository.save(session);
@@ -123,8 +123,8 @@ public class QuoteSessionService {
             }
             Commune commune = coverage.commune().orElseThrow();
             s.setCommune(commune);
-            if (commune.getPostalCodes() != null && !commune.getPostalCodes().isEmpty()) {
-                s.setPostalCode(commune.getPostalCodes().get(0));
+            if (commune.getPostalCodes() != null && commune.getPostalCodes().length > 0) {
+                s.setPostalCode(commune.getPostalCodes()[0]);
             }
         }
         return s;
