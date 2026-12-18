@@ -8,6 +8,11 @@ ALTER TABLE quote_sessions
     ADD COLUMN estimate_snapshot   JSONB,
     ADD COLUMN contact_details     JSONB;
 
+-- V1 créait déjà "diagnostic_rules" avec un schéma obsolète (project_type, property_type,
+-- construction_year_*, FK diagnostic_type_id). Le moteur de qualification Sprint 3
+-- redéfinit la table avec un modèle slug-based + JSONB.
+DROP TABLE IF EXISTS diagnostic_rules CASCADE;
+
 CREATE TABLE diagnostic_rules (
     id              UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
     diagnostic_slug VARCHAR(80) NOT NULL,

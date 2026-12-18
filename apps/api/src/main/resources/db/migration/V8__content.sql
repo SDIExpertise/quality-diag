@@ -64,6 +64,10 @@ CREATE INDEX idx_content_interventions_slug  ON content_interventions(slug);
 CREATE INDEX idx_content_interventions_order ON content_interventions(display_order);
 
 -- ── FAQs générales (homepage, global) ──────────────────────────
+-- V1 créait déjà "faqs" avec un schéma obsolète (is_published, sort_order, deleted_at).
+-- On la remplace ici par le schéma courant (context, is_active, display_order).
+DROP TABLE IF EXISTS faqs CASCADE;
+
 CREATE TABLE faqs (
     id              UUID            PRIMARY KEY DEFAULT gen_random_uuid(),
     context         VARCHAR(50)     NOT NULL DEFAULT 'homepage', -- homepage | global
