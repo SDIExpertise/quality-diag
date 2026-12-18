@@ -5,30 +5,16 @@ import { Plus } from 'lucide-react'
 import { SectionLabel } from '@/components/architectural/SectionLabel'
 import { UppercaseDisplay } from '@/components/architectural/UppercaseDisplay'
 
-const faqs = [
-  {
-    q: 'Quels diagnostics sont obligatoires pour vendre ?',
-    a: "Pour la vente d’un bien à usage d’habitation, le DDT peut comprendre selon les cas : DPE, amiante (avant juillet 1997), CREP (avant 1949), état des installations gaz et électricité (si > 15 ans), termites (si la commune est concernée), ERP et Loi Carrez. Le cabinet vérifie les diagnostics applicables à votre bien avant toute intervention.",
-  },
-  {
-    q: 'Quelle est la durée de validité d’un DPE ?',
-    a: "Un DPE est généralement valable dix ans. Des règles transitoires s’appliquent aux DPE antérieurs à la réforme de 2021. Si des travaux modifient la performance du logement, un nouveau DPE est recommandé.",
-  },
-  {
-    q: 'Dans quels délais intervenez-vous ?',
-    a: "Nos délais dépendent de la nature du bien et de la saisonnalité. Nous vous indiquons la première date disponible lors de la qualification de votre demande.",
-  },
-  {
-    q: 'Comment obtenir un devis ?',
-    a: "Le simulateur en ligne permet de décrire votre bien et votre projet en quelques minutes. Vous pouvez également appeler le cabinet au 01 60 43 48 29 ou passer par le formulaire de contact.",
-  },
-  {
-    q: 'Quels secteurs géographiques couvrez-vous ?',
-    a: "Quality’Diag intervient principalement en Seine-et-Marne et dans les communes limitrophes d’Île-de-France Est. Toute autre zone fait l’objet d’une étude préalable au cas par cas.",
-  },
-]
+export interface FaqItemData {
+  question: string
+  answer: string
+}
 
-export function HomeFaq() {
+interface Props {
+  faqs: FaqItemData[]
+}
+
+export function HomeFaq({ faqs }: Props) {
   return (
     <section className="qd-bg-paper border-t border-[var(--color-border)]">
       <div className="qd-container py-24 lg:py-32">
@@ -40,13 +26,13 @@ export function HomeFaq() {
               <em>sans détours.</em>
             </UppercaseDisplay>
             <p className="mt-6 text-base leading-relaxed text-[var(--color-ink-muted)] max-w-sm">
-              Une sélection des questions les plus fréquentes. Pour un cas précis, l’équipe reste à votre disposition.
+              Une sélection des questions les plus fréquentes. Pour un cas précis, l&apos;équipe reste à votre disposition.
             </p>
           </div>
 
           <ul className="lg:col-span-7 border-t border-[#1A1A1A]">
             {faqs.map((f, i) => (
-              <FaqItem key={i} num={String(i + 1).padStart(2, '0')} q={f.q} a={f.a} />
+              <FaqItem key={i} num={String(i + 1).padStart(2, '0')} q={f.question} a={f.answer} />
             ))}
           </ul>
         </div>

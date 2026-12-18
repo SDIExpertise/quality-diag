@@ -10,5 +10,8 @@ public record DashboardStatsDto(
         long completedInterventionsCount,
         long pendingReportsCount,
         long unpaidInvoicesCount,
-        BigDecimal unpaidInvoicesTotal
+        BigDecimal unpaidInvoicesTotal,
+        long confirmedBookingsCount,
+        long todayBookingsCount,
+        long pendingLeadsCount
 ) {}

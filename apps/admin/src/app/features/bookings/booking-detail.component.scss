@@ -1,0 +1,164 @@
+@import '../../shared/page.scss';
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  color: #64748b;
+  text-decoration: none;
+  margin-bottom: 4px;
+
+  &:hover {
+    color: $professional-blue;
+  }
+}
+
+.detail-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.detail-header-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.status-change {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.status-select-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.detail-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  align-items: start;
+
+  @media (max-width: 768px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.detail-col {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.detail-card {
+  background: white;
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+}
+
+.card-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  color: $dark-gray;
+  margin: 0 0 16px;
+}
+
+.info-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.info-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 14px;
+}
+
+.info-label {
+  color: #64748b;
+  flex-shrink: 0;
+}
+
+.info-val {
+  color: $dark-gray;
+  text-align: right;
+
+  a {
+    color: $professional-blue;
+    text-decoration: none;
+    &:hover { text-decoration: underline; }
+  }
+}
+
+.diag-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+
+.diag-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  background: #ede9fe;
+  color: #5b21b6;
+  border-radius: 9999px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.amount-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 12px;
+  border-top: 1px solid #f3f4f6;
+}
+
+.amount-label {
+  font-size: 14px;
+  font-weight: 600;
+  color: $dark-gray;
+}
+
+.amount-val {
+  font-size: 20px;
+  font-weight: 700;
+  color: $night-blue;
+}
+
+.notes-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+
+.success-msg {
+  font-size: 13px;
+  color: #059669;
+  padding: 4px 10px;
+  background: #d1fae5;
+  border-radius: 6px;
+}
+
+.badge-to_reschedule {
+  background: #fef3c7;
+  color: #d97706;
+}

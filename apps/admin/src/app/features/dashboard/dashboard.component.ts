@@ -1,7 +1,7 @@
 import { Component, inject, signal, OnInit, AfterViewInit, ElementRef, ViewChild } from '@angular/core'
 import { CommonModule } from '@angular/common'
 import { RouterLink } from '@angular/router'
-import { LucideAngularModule, Users, FileText, CheckCircle, Calendar, Wrench, FileCheck, CreditCard, TrendingUp, TrendingDown, Minus, ArrowRight } from 'lucide-angular'
+import { LucideAngularModule, Users, FileText, CheckCircle, Calendar, Wrench, FileCheck, CreditCard, TrendingUp, TrendingDown, Minus, ArrowRight, CalendarCheck, Clock, BriefcaseBusiness } from 'lucide-angular'
 import { ApiService } from '../../core/services/api.service'
 import { DashboardStatsDto, ProspectDto, AppointmentDto, PageResponse } from '../../core/models/api.models'
 import { catchError, of } from 'rxjs'
@@ -168,6 +168,9 @@ export class DashboardComponent implements OnInit, AfterViewInit {
       { label: 'Rapports en attente', value: s.pendingReportsCount, icon: FileCheck, color: '#dc2626', bg: '#fee2e2' },
       { label: 'Factures impayées', value: s.unpaidInvoicesCount, icon: CreditCard, color: '#ea580c', bg: '#ffedd5' },
       { label: 'Total impayé', value: this.formatCurrency(s.unpaidInvoicesTotal), icon: TrendingUp, color: '#10243A', bg: '#f1f5f9' },
+      ...(s.confirmedBookingsCount !== undefined ? [{ label: 'Réservations confirmées', value: s.confirmedBookingsCount, icon: CalendarCheck, color: '#059669', bg: '#d1fae5' }] : []),
+      ...(s.todayBookingsCount !== undefined ? [{ label: "Réservations aujourd'hui", value: s.todayBookingsCount, icon: Clock, color: '#0891b2', bg: '#cffafe' }] : []),
+      ...(s.pendingLeadsCount !== undefined ? [{ label: 'Leads en attente', value: s.pendingLeadsCount, icon: BriefcaseBusiness, color: '#d97706', bg: '#fef3c7' }] : []),
     ] as KpiCard[]
   }
 

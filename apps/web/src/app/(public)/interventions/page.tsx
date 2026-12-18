@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import type { Metadata } from 'next'
 import { ArrowUpRight, ChevronRight } from 'lucide-react'
-import { interventions } from '@/data/interventions'
+import { fetchInterventions } from '@/lib/api/content'
 import { SectionLabel } from '@/components/architectural/SectionLabel'
 
 export const metadata: Metadata = {
@@ -10,7 +10,9 @@ export const metadata: Metadata = {
     "Quality'Diag accompagne vos projets de vente, location, travaux et vos partenariats professionnels. Découvrez nos interventions.",
 }
 
-export default function InterventionsPage() {
+export default async function InterventionsPage() {
+  const interventions = await fetchInterventions()
+
   return (
     <div className="bg-[var(--color-paper)]">
       <section className="relative overflow-hidden qd-bg-paper border-b border-[var(--color-border)]">
@@ -60,9 +62,9 @@ export default function InterventionsPage() {
                     {it.num}
                   </span>
                   <h2 className="mt-5 font-[family-name:var(--font-space-grotesk)] text-3xl font-medium text-[var(--color-brand-blue)]">
-                    {it.titre.replace(/\.$/, '')}
+                    {it.title.replace(/\.$/, '')}
                   </h2>
-                  <p className="mt-3 text-sm text-[var(--color-ink-muted)]">{it.sousTitre}</p>
+                  <p className="mt-3 text-sm text-[var(--color-ink-muted)]">{it.subTitle}</p>
                   <p className="mt-6 text-[15px] leading-relaxed text-[var(--color-ink)] max-w-lg">{it.intro}</p>
                 </div>
                 <span className="mt-8 inline-flex items-center gap-2 text-sm font-medium text-[var(--color-brand-red)] group-hover:gap-3 transition-all">

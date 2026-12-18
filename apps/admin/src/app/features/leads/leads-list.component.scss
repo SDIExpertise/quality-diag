@@ -1,0 +1,73 @@
+@import '../../shared/page.scss';
+
+.clickable-row {
+  cursor: pointer;
+
+  &:hover td {
+    background: #f0f7ff !important;
+  }
+}
+
+.expand-row td {
+  padding: 0 !important;
+  background: #f8fafc !important;
+  border-bottom: 2px solid $professional-blue !important;
+}
+
+.expand-panel {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  padding: 20px 24px;
+
+  @media (max-width: 768px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.expand-left,
+.expand-right {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.expand-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #64748b;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin: 0;
+}
+
+.expand-message {
+  font-size: 14px;
+  color: $dark-gray;
+  line-height: 1.6;
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+.expand-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.success-msg {
+  font-size: 13px;
+  color: #059669;
+  padding: 4px 10px;
+  background: #d1fae5;
+  border-radius: 6px;
+}
+
+.error-msg-inline {
+  font-size: 13px;
+  color: #dc2626;
+  padding: 4px 10px;
+  background: #fef2f2;
+  border-radius: 6px;
+}

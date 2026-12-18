@@ -1,6 +1,8 @@
 import type { Metadata } from 'next'
 import localFont from 'next/font/local'
 import './globals.css'
+import { CookieBanner } from '@/components/CookieBanner'
+import { Analytics } from '@/components/Analytics'
 
 const spaceGrotesk = localFont({
   src: [
@@ -80,7 +82,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       lang="fr"
       className={`${spaceGrotesk.variable} ${inter.variable} ${plexMono.variable}`}
     >
-      <body>{children}</body>
+      <body>
+        {children}
+        <CookieBanner />
+        <Analytics />
+      </body>
     </html>
   )
 }

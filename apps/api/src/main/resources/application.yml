@@ -17,6 +17,20 @@ spring:
     enabled: true
     locations: classpath:db/migration
 
+  # Mail (Brevo SMTP — override in prod via env vars)
+  mail:
+    host: ${MAIL_HOST:smtp-relay.brevo.com}
+    port: ${MAIL_PORT:587}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    from: ${MAIL_FROM:noreply@qualitydiag.fr}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+
 server:
   port: 8080
 
@@ -35,3 +49,12 @@ app:
     secret: ${JWT_SECRET}
     expiration: 86400000
     refresh-expiration: 604800000
+
+  cookies:
+    # Mettre à false en dev local HTTP, true en prod HTTPS
+    secure: ${COOKIES_SECURE:false}
+    same-site: ${COOKIES_SAME_SITE:Lax}
+
+  # Admin notifications
+  admin:
+    notification-email: ${ADMIN_NOTIFICATION_EMAIL:contact@qualitydiag.fr}

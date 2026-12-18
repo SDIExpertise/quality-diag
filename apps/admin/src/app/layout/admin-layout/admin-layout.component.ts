@@ -1,7 +1,7 @@
 import { Component, inject, signal, computed, HostListener } from '@angular/core'
 import { Router, RouterOutlet, RouterLink, RouterLinkActive } from '@angular/router'
 import { CommonModule } from '@angular/common'
-import { LucideAngularModule, LayoutDashboard, Users, Building2, FileText, Calendar, Wrench, FileCheck, CreditCard, Bell, Settings, Menu, X, ChevronDown, LogOut, User, Briefcase, Home, HelpCircle, Newspaper, AlertCircle, Star, MapPin } from 'lucide-angular'
+import { LucideAngularModule, LayoutDashboard, Users, Building2, FileText, Calendar, Wrench, FileCheck, CreditCard, Bell, Settings, Menu, X, ChevronDown, LogOut, User, Briefcase, Home, HelpCircle, Newspaper, AlertCircle, Star, MapPin, CalendarCheck, HardHat, BriefcaseBusiness, FileQuestion } from 'lucide-angular'
 import { AuthService } from '../../core/services/auth.service'
 
 interface NavItem {
@@ -151,8 +151,17 @@ export class AdminLayoutComponent {
       ]
     },
     {
-      title: 'Opérations',
+      title: 'Tunnel de vente',
       items: [
+        { label: 'Demandes devis', icon: FileQuestion, route: '/quote-sessions' },
+        { label: 'Leads Pro', icon: BriefcaseBusiness, route: '/leads' },
+      ]
+    },
+    {
+      title: 'Terrain',
+      items: [
+        { label: 'Réservations', icon: CalendarCheck, route: '/bookings' },
+        { label: 'Diagnostiqueurs', icon: HardHat, route: '/diagnosticians' },
         { label: 'Rendez-vous', icon: Calendar, route: '/appointments' },
         { label: 'Interventions', icon: Wrench, route: '/interventions' },
         { label: 'Rapports', icon: FileCheck, route: '/reports' },
@@ -194,6 +203,10 @@ export class AdminLayoutComponent {
       '/faq': 'FAQ',
       '/testimonials': 'Témoignages',
       '/cities': 'Villes SEO',
+      '/bookings': 'Réservations',
+      '/diagnosticians': 'Diagnostiqueurs',
+      '/leads': 'Leads Professionnels',
+      '/quote-sessions': 'Demandes de devis',
     }
     for (const [path, title] of Object.entries(map)) {
       if (url.startsWith(path)) return title

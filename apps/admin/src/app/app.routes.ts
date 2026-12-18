@@ -107,6 +107,34 @@ export const routes: Routes = [
         path: 'cities',
         loadComponent: () => import('./features/cms/cities-list.component').then(m => m.CitiesListComponent)
       },
+      {
+        path: 'bookings',
+        loadComponent: () => import('./features/bookings/bookings-list.component').then(m => m.BookingsListComponent)
+      },
+      {
+        path: 'bookings/:id',
+        loadComponent: () => import('./features/bookings/booking-detail.component').then(m => m.BookingDetailComponent)
+      },
+      {
+        path: 'diagnosticians',
+        loadComponent: () => import('./features/diagnosticians/diagnosticians-list.component').then(m => m.DiagnosticiansListComponent)
+      },
+      {
+        path: 'diagnosticians/:id',
+        loadComponent: () => import('./features/diagnosticians/diagnostician-detail.component').then(m => m.DiagnosticianDetailComponent)
+      },
+      {
+        path: 'leads',
+        loadComponent: () => import('./features/leads/leads-list.component').then(m => m.LeadsListComponent)
+      },
+      {
+        path: 'quote-sessions',
+        loadComponent: () => import('./features/quote-sessions/quote-sessions-list.component').then(m => m.QuoteSessionsListComponent)
+      },
+      {
+        path: 'quote-sessions/:id',
+        loadComponent: () => import('./features/quote-sessions/quote-session-detail.component').then(m => m.QuoteSessionDetailComponent)
+      },
     ]
   },
   { path: '**', redirectTo: '' }

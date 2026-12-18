@@ -3,19 +3,22 @@
 import { useState, useEffect, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import { ChevronRight, Loader2, Home, Building2, Building, Store, Briefcase, Warehouse } from 'lucide-react'
+import {
+  searchCommunes,
+  checkCoverage,
+  createQuoteSession,
+  type CommuneSummary,
+  type ProjectType as ApiProjectType,
+} from '@/lib/api/quote-entry'
+import { track } from '@/lib/analytics/track'
 
 type ProjectType = 'vente' | 'location' | 'renovation'
 type PropertyType = 'appartement' | 'maison' | 'immeuble' | 'commerce' | 'tertiaire' | 'autre'
 
-interface Commune {
-  nom: string
-  cp: string
-}
-
-const projectTabs: { key: ProjectType; label: string }[] = [
-  { key: 'vente', label: 'Je vends' },
-  { key: 'location', label: 'Je loue' },
-  { key: 'renovation', label: 'Je rénove' },
+const projectTabs: { key: ProjectType; label: string; apiValue: ApiProjectType }[] = [
+  { key: 'vente', label: 'Je vends', apiValue: 'SALE' },
+  { key: 'location', label: 'Je loue', apiValue: 'RENT' },
+  { key: 'renovation', label: 'Je rénove', apiValue: 'RENOVATION' },
 ]
 
 const propertyTypes: { key: PropertyType; label: string; icon: React.ElementType }[] = [
@@ -27,9 +30,28 @@ const propertyTypes: { key: PropertyType; label: string; icon: React.ElementType
   { key: 'autre', label: 'Autre', icon: Warehouse },
 ]
 
+/** Suggestion affichée : on dérive une ligne par (commune, code postal). */
+interface Suggestion {
+  commune: CommuneSummary
+  postalCode: string
+  label: string
+}
+
+function expand(communes: CommuneSummary[]): Suggestion[] {
+  const out: Suggestion[] = []
+  for (const c of communes) {
+    const cps = c.postalCodes.length > 0 ? c.postalCodes : ['']
+    for (const cp of cps) {
+      out.push({ commune: c, postalCode: cp, label: c.name })
+    }
+  }
+  return out.slice(0, 8)
+}
+
 function useCommunesSearch(query: string) {
-  const [suggestions, setSuggestions] = useState<Commune[]>([])
+  const [suggestions, setSuggestions] = useState<Suggestion[]>([])
   const [loading, setLoading] = useState(false)
+  const [searchStarted, setSearchStarted] = useState(false)
 
   useEffect(() => {
     if (query.length < 2) {
@@ -38,35 +60,45 @@ function useCommunesSearch(query: string) {
       return
     }
     setLoading(true)
+    const ctrl = new AbortController()
     const timer = setTimeout(async () => {
       try {
-        const isNumeric = /^\d+/.test(query)
-        const url = isNumeric
-          ? `https://geo.api.gouv.fr/communes?codePostal=${query}&fields=nom,codesPostaux&limit=8`
-          : `https://geo.api.gouv.fr/communes?nom=${encodeURIComponent(query)}&fields=nom,codesPostaux&limit=8&type=commune-actuelle&boost=population`
-        const res = await fetch(url)
-        const data: Array<{ nom: string; codesPostaux: string[] }> = await res.json()
-        const flat: Commune[] = data
-          .flatMap(c => c.codesPostaux.map(cp => ({ nom: c.nom, cp })))
-          .slice(0, 8)
-        setSuggestions(flat)
-      } catch {
-        setSuggestions([])
+        const res = await searchCommunes(query, ctrl.signal)
+        if (!searchStarted) {
+          track('location_search_started')
+          setSearchStarted(true)
+        }
+        setSuggestions(expand(res))
+      } catch (e) {
+        if ((e as Error).name !== 'AbortError') setSuggestions([])
       } finally {
         setLoading(false)
       }
     }, 280)
-    return () => clearTimeout(timer)
-  }, [query])
+    return () => {
+      clearTimeout(timer)
+      ctrl.abort()
+    }
+  }, [query, searchStarted])
 
   return { suggestions, loading }
 }
+
+type CoverageState =
+  | { kind: 'idle' }
+  | { kind: 'checking' }
+  | { kind: 'covered'; communeId: string; message: string }
+  | { kind: 'not_covered'; message: string }
+  | { kind: 'error'; message: string }
 
 export function HeroDevisForm() {
   const [project, setProject] = useState<ProjectType>('vente')
   const [property, setProperty] = useState<PropertyType>('maison')
   const [query, setQuery] = useState('')
-  const [selected, setSelected] = useState<Commune | null>(null)
+  const [selected, setSelected] = useState<Suggestion | null>(null)
+  const [coverage, setCoverage] = useState<CoverageState>({ kind: 'idle' })
+  const [submitting, setSubmitting] = useState(false)
+  const [submitError, setSubmitError] = useState<string | null>(null)
   const [open, setOpen] = useState(false)
   const [activeIdx, setActiveIdx] = useState(-1)
   const inputRef = useRef<HTMLInputElement>(null)
@@ -75,11 +107,25 @@ export function HeroDevisForm() {
   const { suggestions, loading } = useCommunesSearch(query)
   const showDropdown = open && (suggestions.length > 0 || (loading && query.length >= 2))
 
-  function selectCommune(c: Commune) {
-    setSelected(c)
-    setQuery(`${c.nom} (${c.cp})`)
+  async function selectCommune(s: Suggestion) {
+    setSelected(s)
+    setQuery(`${s.commune.name} (${s.postalCode})`)
     setOpen(false)
     setActiveIdx(-1)
+    track('location_selected', { inseeCode: s.commune.inseeCode })
+    setCoverage({ kind: 'checking' })
+    try {
+      const res = await checkCoverage(s.commune.id)
+      if (res.covered) {
+        setCoverage({ kind: 'covered', communeId: s.commune.id, message: res.message })
+        track('coverage_check_completed', { covered: true })
+      } else {
+        setCoverage({ kind: 'not_covered', message: res.message })
+        track('coverage_check_failed', { reason: res.reason })
+      }
+    } catch (e) {
+      setCoverage({ kind: 'error', message: (e as Error).message || 'Erreur de vérification' })
+    }
   }
 
   function handleKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
@@ -92,23 +138,44 @@ export function HeroDevisForm() {
       setActiveIdx(i => Math.max(i - 1, 0))
     } else if (e.key === 'Enter' && activeIdx >= 0) {
       e.preventDefault()
-      selectCommune(suggestions[activeIdx])
+      void selectCommune(suggestions[activeIdx])
     } else if (e.key === 'Escape') {
       setOpen(false)
     }
   }
 
-  function handleSubmit(e: React.FormEvent) {
+  const canSubmit =
+    !submitting && coverage.kind === 'covered' && selected !== null
+
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
-    const params = new URLSearchParams({ type: project, typeBien: property })
-    if (selected) {
-      params.set('cp', selected.cp)
-      params.set('ville', selected.nom)
-    } else if (query.trim()) {
-      params.set('q', query.trim())
+    if (!canSubmit || coverage.kind !== 'covered') return
+    const apiProject = projectTabs.find(t => t.key === project)?.apiValue ?? 'SALE'
+    setSubmitting(true)
+    setSubmitError(null)
+    try {
+      await createQuoteSession(apiProject, coverage.communeId, 'hero')
+      track('quote_started', { projectType: apiProject, propertyType: property })
+      const params = new URLSearchParams({ typeBien: property })
+      router.push(`/devis/bien?${params.toString()}`)
+    } catch (e) {
+      setSubmitError((e as Error).message || 'Impossible de démarrer votre devis')
+      setSubmitting(false)
     }
-    router.push(`/devis?${params.toString()}`)
   }
+
+  function onProjectChange(key: ProjectType) {
+    setProject(key)
+    const t = projectTabs.find(x => x.key === key)
+    if (t) track('project_selected', { projectType: t.apiValue })
+  }
+
+  // Message affiché sous l'autocomplete (couverture ou erreur de soumission)
+  let statusMessage: { tone: 'ok' | 'warn' | 'error'; text: string } | null = null
+  if (coverage.kind === 'covered') statusMessage = { tone: 'ok', text: coverage.message }
+  else if (coverage.kind === 'not_covered') statusMessage = { tone: 'warn', text: coverage.message }
+  else if (coverage.kind === 'error') statusMessage = { tone: 'error', text: coverage.message }
+  else if (submitError) statusMessage = { tone: 'error', text: submitError }
 
   return (
     <form onSubmit={handleSubmit} className="border border-[var(--color-border)] bg-[var(--color-paper)]">
@@ -119,7 +186,7 @@ export function HeroDevisForm() {
           <button
             key={t.key}
             type="button"
-            onClick={() => setProject(t.key)}
+            onClick={() => onProjectChange(t.key)}
             className="flex-1 py-3 font-[family-name:var(--font-plex-mono)] uppercase tracking-[0.14em] transition-colors border-b-2 -mb-px"
             style={{
               fontSize: '11px',
@@ -176,7 +243,7 @@ export function HeroDevisForm() {
         {/* Autocomplete ville + CP */}
         <div className="relative">
           <div className="relative">
-            {loading && (
+            {(loading || coverage.kind === 'checking') && (
               <Loader2
                 className="absolute right-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 animate-spin pointer-events-none"
                 style={{ color: '#686C72' }}
@@ -190,6 +257,8 @@ export function HeroDevisForm() {
               onChange={e => {
                 setQuery(e.target.value)
                 setSelected(null)
+                setCoverage({ kind: 'idle' })
+                setSubmitError(null)
                 setOpen(true)
                 setActiveIdx(-1)
               }}
@@ -202,7 +271,7 @@ export function HeroDevisForm() {
               aria-label="Ville ou code postal"
               aria-autocomplete="list"
               aria-expanded={showDropdown}
-              className={`w-full px-3 py-2.5 text-sm border border-[var(--color-border)] bg-[var(--color-paper)] text-[var(--color-ink)] placeholder:text-[#9A9890] focus:outline-none focus:border-[#1A1A1A] ${loading ? 'pr-8' : 'pr-3'}`}
+              className={`w-full px-3 py-2.5 text-sm border border-[var(--color-border)] bg-[var(--color-paper)] text-[var(--color-ink)] placeholder:text-[#9A9890] focus:outline-none focus:border-[#1A1A1A] ${loading || coverage.kind === 'checking' ? 'pr-8' : 'pr-3'}`}
             />
           </div>
 
@@ -217,12 +286,12 @@ export function HeroDevisForm() {
                   Recherche…
                 </li>
               ) : (
-                suggestions.map((c, i) => (
+                suggestions.map((s, i) => (
                   <li
-                    key={`${c.nom}-${c.cp}`}
+                    key={`${s.commune.id}-${s.postalCode}`}
                     role="option"
                     aria-selected={i === activeIdx}
-                    onMouseDown={() => selectCommune(c)}
+                    onMouseDown={() => void selectCommune(s)}
                     className="flex items-center justify-between px-4 py-2.5 cursor-pointer transition-colors"
                     style={{
                       backgroundColor: i === activeIdx ? '#1A1A1A' : 'transparent',
@@ -235,12 +304,12 @@ export function HeroDevisForm() {
                       if (i !== activeIdx) (e.currentTarget as HTMLElement).style.backgroundColor = 'transparent'
                     }}
                   >
-                    <span className="font-[family-name:var(--font-space-grotesk)] text-sm">{c.nom}</span>
+                    <span className="font-[family-name:var(--font-space-grotesk)] text-sm">{s.commune.name}</span>
                     <span
                       className="font-[family-name:var(--font-plex-mono)] text-[10px] uppercase tracking-[0.12em] tabular-nums"
                       style={{ color: i === activeIdx ? 'rgba(255,255,255,0.65)' : '#686C72' }}
                     >
-                      {c.cp}
+                      {s.postalCode}
                     </span>
                   </li>
                 ))
@@ -249,13 +318,48 @@ export function HeroDevisForm() {
           )}
         </div>
 
+        {statusMessage && (
+          <div
+            role="status"
+            className="font-[family-name:var(--font-plex-mono)] text-[10px] uppercase tracking-[0.12em] px-1"
+            style={{
+              color:
+                statusMessage.tone === 'ok'
+                  ? '#1A7F3C'
+                  : statusMessage.tone === 'warn'
+                  ? '#8A6D1A'
+                  : '#B23B3B',
+            }}
+          >
+            {statusMessage.text}
+            {coverage.kind === 'not_covered' && (
+              <>
+                {' '}
+                <a href="/devis/hors-zone" className="underline" style={{ color: 'inherit' }}>
+                  Nous contacter
+                </a>
+              </>
+            )}
+          </div>
+        )}
+
         {/* CTA */}
         <button
           type="submit"
-          className="w-full flex items-center justify-center gap-2 py-3 text-white font-[family-name:var(--font-plex-mono)] text-xs uppercase tracking-[0.16em] transition-colors bg-[var(--color-brand-red)] hover:bg-[var(--color-brand-red-hover)]"
+          disabled={!canSubmit}
+          className="w-full flex items-center justify-center gap-2 py-3 text-white font-[family-name:var(--font-plex-mono)] text-xs uppercase tracking-[0.16em] transition-colors bg-[var(--color-brand-red)] hover:bg-[var(--color-brand-red-hover)] disabled:opacity-50 disabled:cursor-not-allowed"
         >
-          Démarrer
-          <ChevronRight className="h-3.5 w-3.5" aria-hidden />
+          {submitting ? (
+            <>
+              <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden />
+              Démarrage…
+            </>
+          ) : (
+            <>
+              Démarrer
+              <ChevronRight className="h-3.5 w-3.5" aria-hidden />
+            </>
+          )}
         </button>
 
       </div>

@@ -207,6 +207,9 @@ export interface DashboardStatsDto {
   pendingReportsCount: number
   unpaidInvoicesCount: number
   unpaidInvoicesTotal: number
+  confirmedBookingsCount?: number
+  todayBookingsCount?: number
+  pendingLeadsCount?: number
 }
 
 export type PageStatus = 'DRAFT' | 'PUBLISHED' | 'ARCHIVED'
@@ -270,4 +273,76 @@ export interface CityDto {
   lng?: number
   isActive: boolean
   sortOrder: number
+}
+
+export interface BookingAdminDto {
+  bookingId: string
+  reference: string
+  status: string
+  slotDate: string
+  slotStart: string
+  slotEnd: string
+  customerName: string
+  customerEmail: string
+  customerPhone: string
+  diagnostics: string[]
+  totalEurCents: number
+  confirmedAt: string
+  internalNotes?: string
+  assignedDiagnosticianId?: string
+  assignedDiagnosticianName?: string
+}
+
+export interface DiagnosticianDto {
+  id: string
+  fullName: string
+  email: string
+  phone: string
+  certifications: string[]
+  isActive: boolean
+}
+
+export interface AvailabilityRuleDto {
+  id: string
+  dayOfWeek: number
+  startTime: string
+  endTime: string
+  slotDurationMinutes: number
+}
+
+export interface BlockedSlotDto {
+  id: string
+  date: string
+  startTime?: string
+  endTime?: string
+  reason?: string
+  isFullDay: boolean
+}
+
+export interface LeadDto {
+  id: string
+  contactName: string
+  companyName?: string
+  email: string
+  phone?: string
+  message?: string
+  status: string
+  notes?: string
+  createdAt: string
+  updatedAt: string
+}
+
+export interface QuoteSessionAdminDto {
+  id: string
+  publicToken: string
+  projectType: string
+  communeId?: string
+  status: string
+  currentStep?: string
+  propertyDetails?: Record<string, unknown>
+  selectedDiagSlugs?: string[]
+  estimateSnapshot?: Record<string, unknown>
+  contactDetails?: Record<string, unknown>
+  expiresAt?: string
+  createdAt: string
 }
