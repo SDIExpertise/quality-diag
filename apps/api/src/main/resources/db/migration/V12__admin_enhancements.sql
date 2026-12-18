@@ -1,4 +1,8 @@
 -- Professional leads table (B2B inbound from /professionnels form)
+-- V8 créait déjà "professional_leads" avec une colonne "source" (remplacée ici par "notes").
+-- Le modèle courant lead.ProfessionalLead attend "notes" → on remplace la table.
+DROP TABLE IF EXISTS professional_leads CASCADE;
+
 CREATE TABLE professional_leads (
     id              UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
     contact_name    VARCHAR(120) NOT NULL,
