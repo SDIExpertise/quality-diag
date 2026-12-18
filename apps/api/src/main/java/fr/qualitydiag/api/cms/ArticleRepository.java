@@ -10,4 +10,5 @@ public interface ArticleRepository extends JpaRepository<Article, UUID> {
     Optional<Article> findBySlugAndStatus(String slug, PageStatus status);
     Optional<Article> findBySlug(String slug);
     List<Article> findByStatusOrderByPublishedAtDesc(PageStatus status);
+    List<Article> findByDeletedAtIsNullOrderByCreatedAtDesc();
 }

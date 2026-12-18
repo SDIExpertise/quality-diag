@@ -1,5 +1,6 @@
 package fr.qualitydiag.api.cms.dto;
 
+import java.time.OffsetDateTime;
 import java.util.UUID;
 
 public record TestimonialDto(
@@ -10,5 +11,7 @@ public record TestimonialDto(
         Integer rating,
         String source,
         boolean isPublished,
-        int sortOrder
+        int sortOrder,
+        OffsetDateTime createdAt,
+        OffsetDateTime updatedAt
 ) {}

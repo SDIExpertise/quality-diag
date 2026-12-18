@@ -1,9 +1,11 @@
 package fr.qualitydiag.api.cms;
 
-import fr.qualitydiag.api.cms.dto.*;
+import fr.qualitydiag.api.cms.dto.ArticleDto;
+import fr.qualitydiag.api.cms.dto.CityDto;
+import fr.qualitydiag.api.cms.dto.CmsPageDto;
+import fr.qualitydiag.api.cms.dto.FaqDto;
+import fr.qualitydiag.api.cms.dto.TestimonialDto;
 import fr.qualitydiag.api.common.exception.ResourceNotFoundException;
-import fr.qualitydiag.api.content.Faq;
-import fr.qualitydiag.api.content.FaqRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -45,7 +47,7 @@ public class CmsService {
     }
 
     public List<FaqDto> getFaqs() {
-        return faqRepository.findByContextActive("homepage").stream().map(this::toFaqDto).toList();
+        return faqRepository.findByIsPublishedTrueAndDeletedAtIsNullOrderBySortOrderAsc().stream().map(this::toFaqDto).toList();
     }
 
     public List<TestimonialDto> getTestimonials() {
@@ -129,6 +131,9 @@ public class CmsService {
         article.setCoverImageUrl(req.coverImageUrl());
         if (req.category() != null) article.setCategory(req.category());
         if (req.status() != null) article.setStatus(req.status());
+        if (req.status() == PageStatus.PUBLISHED && req.publishedAt() == null) {
+            article.setPublishedAt(OffsetDateTime.now());
+        }
         return toArticleDto(articleRepository.save(article));
     }
 
@@ -162,39 +167,42 @@ public class CmsService {
     // === ADMIN: FAQs ===
 
     public List<FaqDto> listAllFaqs() {
-        return faqRepository.findAll().stream()
-                .sorted((a, b) -> Integer.compare(a.getDisplayOrder(), b.getDisplayOrder()))
-                .map(this::toFaqDto).toList();
+        return faqRepository.findByDeletedAtIsNullOrderBySortOrderAscCreatedAtDesc()
+                .stream().map(this::toFaqDto).toList();
     }
 
     @Transactional
     public FaqDto createFaq(FaqDto req) {
         Faq faq = new Faq();
-        if (req.context() != null) faq.setContext(req.context());
         faq.setQuestion(req.question());
         faq.setAnswer(req.answer());
-        faq.setActive(req.isActive());
-        faq.setDisplayOrder(req.displayOrder());
+        faq.setCategory(req.category());
+        faq.setDiagnosticTypeId(req.diagnosticTypeId());
+        faq.setPublished(req.isPublished());
+        faq.setSortOrder(req.sortOrder());
         return toFaqDto(faqRepository.save(faq));
     }
 
     @Transactional
     public FaqDto updateFaq(UUID id, FaqDto req) {
         Faq faq = faqRepository.findById(id)
+                .filter(f -> f.getDeletedAt() == null)
                 .orElseThrow(() -> new ResourceNotFoundException("Faq", id));
-        if (req.context() != null) faq.setContext(req.context());
         if (req.question() != null) faq.setQuestion(req.question());
         if (req.answer() != null) faq.setAnswer(req.answer());
-        faq.setActive(req.isActive());
-        faq.setDisplayOrder(req.displayOrder());
+        if (req.category() != null) faq.setCategory(req.category());
+        faq.setDiagnosticTypeId(req.diagnosticTypeId());
+        faq.setPublished(req.isPublished());
+        faq.setSortOrder(req.sortOrder());
         return toFaqDto(faqRepository.save(faq));
     }
 
     @Transactional
     public void deleteFaq(UUID id) {
         Faq faq = faqRepository.findById(id)
+                .filter(f -> f.getDeletedAt() == null)
                 .orElseThrow(() -> new ResourceNotFoundException("Faq", id));
-        faq.setActive(false);
+        faq.setDeletedAt(OffsetDateTime.now());
         faqRepository.save(faq);
     }
 
@@ -222,6 +230,7 @@ public class CmsService {
     @Transactional
     public TestimonialDto updateTestimonial(UUID id, TestimonialDto req) {
         Testimonial t = testimonialRepository.findById(id)
+                .filter(x -> x.getDeletedAt() == null)
                 .orElseThrow(() -> new ResourceNotFoundException("Testimonial", id));
         if (req.authorName() != null) t.setAuthorName(req.authorName());
         if (req.authorRole() != null) t.setAuthorRole(req.authorRole());
@@ -236,6 +245,7 @@ public class CmsService {
     @Transactional
     public void deleteTestimonial(UUID id) {
         Testimonial t = testimonialRepository.findById(id)
+                .filter(x -> x.getDeletedAt() == null)
                 .orElseThrow(() -> new ResourceNotFoundException("Testimonial", id));
         t.setDeletedAt(OffsetDateTime.now());
         testimonialRepository.save(t);
@@ -295,17 +305,20 @@ public class CmsService {
 
     private CityDto toCityDto(City c) {
         return new CityDto(c.getId(), c.getSlug(), c.getName(), c.getPostalCode(),
-                c.getDepartment(), c.getLat(), c.getLng(), c.isActive(), c.getSortOrder());
+                c.getDepartment(), c.getLat(), c.getLng(), c.isActive(), c.getSortOrder(),
+                c.getCreatedAt(), c.getUpdatedAt());
     }
 
     private FaqDto toFaqDto(Faq f) {
-        return new FaqDto(f.getId(), f.getContext(), f.getQuestion(), f.getAnswer(),
-                f.getDisplayOrder(), f.isActive());
+        return new FaqDto(f.getId(), f.getQuestion(), f.getAnswer(), f.getCategory(),
+                f.getDiagnosticTypeId(), f.isPublished(), f.getSortOrder(),
+                f.getCreatedAt(), f.getUpdatedAt());
     }
 
     private TestimonialDto toTestimonialDto(Testimonial t) {
         return new TestimonialDto(t.getId(), t.getAuthorName(), t.getAuthorRole(), t.getContent(),
-                t.getRating(), t.getSource(), t.isPublished(), t.getSortOrder());
+                t.getRating(), t.getSource(), t.isPublished(), t.getSortOrder(),
+                t.getCreatedAt(), t.getUpdatedAt());
     }
 
     private ArticleDto toArticleDto(Article a) {

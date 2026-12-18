@@ -37,7 +37,7 @@ public class Article {
     private String category;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "status", nullable = false)
+    @Column(name = "status", nullable = false, columnDefinition = "page_status")
     private PageStatus status = PageStatus.DRAFT;
 
     @Column(name = "published_at")
