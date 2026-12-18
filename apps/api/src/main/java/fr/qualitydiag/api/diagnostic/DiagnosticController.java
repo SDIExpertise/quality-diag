@@ -2,8 +2,6 @@ package fr.qualitydiag.api.diagnostic;
 
 import fr.qualitydiag.api.common.dto.ApiResponse;
 import fr.qualitydiag.api.diagnostic.dto.DiagnosticTypeDto;
-import fr.qualitydiag.api.diagnostic.dto.SimulateRequest;
-import fr.qualitydiag.api.diagnostic.dto.SimulateResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.HttpStatus;
@@ -49,9 +47,4 @@ public class DiagnosticController {
         return ResponseEntity.ok(ApiResponse.ok(diagnosticService.updateType(id, req)));
     }
 
-    @PostMapping("/simulate")
-    @Operation(summary = "Simulate required diagnostics")
-    public ResponseEntity<ApiResponse<SimulateResponse>> simulate(@RequestBody SimulateRequest req) {
-        return ResponseEntity.ok(ApiResponse.ok(diagnosticService.simulate(req)));
-    }
 }
