@@ -33,6 +33,9 @@ public class Article {
     @Column(name = "cover_image_url", length = 500)
     private String coverImageUrl;
 
+    @Column(name = "category", length = 50)
+    private String category;
+
     @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false)
     private PageStatus status = PageStatus.DRAFT;
@@ -71,6 +74,8 @@ public class Article {
     public void setExcerpt(String excerpt) { this.excerpt = excerpt; }
     public String getCoverImageUrl() { return coverImageUrl; }
     public void setCoverImageUrl(String coverImageUrl) { this.coverImageUrl = coverImageUrl; }
+    public String getCategory() { return category; }
+    public void setCategory(String category) { this.category = category; }
     public PageStatus getStatus() { return status; }
     public void setStatus(PageStatus status) { this.status = status; }
     public OffsetDateTime getPublishedAt() { return publishedAt; }

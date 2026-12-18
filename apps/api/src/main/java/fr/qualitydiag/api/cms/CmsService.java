@@ -50,6 +50,11 @@ public class CmsService {
         return testimonialRepository.findByIsPublishedTrueOrderBySortOrder().stream().map(this::toTestimonialDto).toList();
     }
 
+    public List<ArticleDto> listPublishedArticles() {
+        return articleRepository.findByStatusOrderByPublishedAtDesc(PageStatus.PUBLISHED)
+                .stream().map(this::toArticleDto).toList();
+    }
+
     public ArticleDto getArticleBySlug(String slug) {
         Article article = articleRepository.findBySlugAndStatus(slug, PageStatus.PUBLISHED)
                 .orElseThrow(() -> new ResourceNotFoundException("Article", slug));
@@ -120,6 +125,7 @@ public class CmsService {
         article.setContent(req.content());
         article.setExcerpt(req.excerpt());
         article.setCoverImageUrl(req.coverImageUrl());
+        if (req.category() != null) article.setCategory(req.category());
         if (req.status() != null) article.setStatus(req.status());
         return toArticleDto(articleRepository.save(article));
     }
@@ -133,6 +139,7 @@ public class CmsService {
         if (req.content() != null) article.setContent(req.content());
         if (req.excerpt() != null) article.setExcerpt(req.excerpt());
         if (req.coverImageUrl() != null) article.setCoverImageUrl(req.coverImageUrl());
+        if (req.category() != null) article.setCategory(req.category());
         if (req.status() != null) {
             article.setStatus(req.status());
             if (req.status() == PageStatus.PUBLISHED && article.getPublishedAt() == null) {
@@ -302,6 +309,6 @@ public class CmsService {
 
     private ArticleDto toArticleDto(Article a) {
         return new ArticleDto(a.getId(), a.getSlug(), a.getTitle(), a.getContent(), a.getExcerpt(),
-                a.getCoverImageUrl(), a.getStatus(), a.getPublishedAt(), a.getCreatedAt(), a.getUpdatedAt());
+                a.getCoverImageUrl(), a.getCategory(), a.getStatus(), a.getPublishedAt(), a.getCreatedAt(), a.getUpdatedAt());
     }
 }

@@ -44,6 +44,12 @@ public class CmsController {
         return ResponseEntity.ok(ApiResponse.ok(cmsService.getTestimonials()));
     }
 
+    @GetMapping("/articles")
+    @Operation(summary = "List published articles (most recent first, no content)")
+    public ResponseEntity<ApiResponse<List<ArticleDto>>> listArticles() {
+        return ResponseEntity.ok(ApiResponse.ok(cmsService.listPublishedArticles()));
+    }
+
     @GetMapping("/articles/{slug}")
     @Operation(summary = "Get published article by slug")
     public ResponseEntity<ApiResponse<ArticleDto>> getArticle(@PathVariable String slug) {

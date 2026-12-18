@@ -114,6 +114,38 @@ export async function fetchIntervention(slug: string): Promise<InterventionDetai
   return get<InterventionDetail>(`/api/v1/content/interventions/${slug}`)
 }
 
+// ── Articles ──────────────────────────────────────────────────────
+
+export interface ArticleSummary {
+  id: string
+  slug: string
+  title: string
+  excerpt: string | null
+  coverImageUrl: string | null
+  category: string | null
+  status: string
+  publishedAt: string | null
+}
+
+export interface ArticleDetail extends ArticleSummary {
+  content: string | null
+}
+
+export async function fetchArticles(): Promise<ArticleSummary[]> {
+  const data = await get<{ data: ArticleSummary[] }>('/api/cms/articles', 3600)
+  return data?.data ?? []
+}
+
+export async function fetchArticleSlugs(): Promise<string[]> {
+  const articles = await fetchArticles()
+  return articles.map((a) => a.slug)
+}
+
+export async function fetchArticle(slug: string): Promise<ArticleDetail | null> {
+  const data = await get<{ data: ArticleDetail }>(`/api/cms/articles/${slug}`, 3600)
+  return data?.data ?? null
+}
+
 // ── FAQs ──────────────────────────────────────────────────────────
 
 export async function fetchFaqs(context = 'homepage'): Promise<FaqEntry[]> {

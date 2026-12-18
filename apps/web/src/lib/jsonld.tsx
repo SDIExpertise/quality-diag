@@ -1,5 +1,4 @@
 import type { Agence } from '@/data/agences'
-import type { Conseil } from '@/data/conseils'
 
 const SITE = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://www.qualitydiag.fr'
 const ORG_NAME = "Quality'Diag"
@@ -85,7 +84,17 @@ export function faqPage(faqs: { question: string; answer: string }[]) {
   }
 }
 
-export function article(c: Conseil) {
+interface ArticleLdInput {
+  slug: string
+  titre: string
+  extrait: string
+  dateIso: string
+  categorie: string
+  image?: string
+  [key: string]: unknown
+}
+
+export function article(c: ArticleLdInput) {
   return {
     '@context': 'https://schema.org',
     '@type': 'Article',

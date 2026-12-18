@@ -12,6 +12,7 @@ public record ArticleDto(
         String content,
         String excerpt,
         String coverImageUrl,
+        String category,
         PageStatus status,
         OffsetDateTime publishedAt,
         OffsetDateTime createdAt,
