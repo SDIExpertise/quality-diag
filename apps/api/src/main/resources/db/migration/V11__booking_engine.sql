@@ -47,7 +47,9 @@ CREATE TABLE booking_holds (
     created_at       TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 CREATE INDEX idx_booking_holds_expires ON booking_holds(expires_at);
-CREATE INDEX idx_booking_holds_slot ON booking_holds(diagnostician_id, slot_date, slot_start) WHERE expires_at > NOW();
+-- Note: pas de WHERE expires_at > NOW() — PostgreSQL rejette (NOW() est STABLE, pas IMMUTABLE).
+-- Les requêtes "holds actifs" filtrent côté SQL et utilisent cet index + idx_booking_holds_expires.
+CREATE INDEX idx_booking_holds_slot ON booking_holds(diagnostician_id, slot_date, slot_start);
 
 -- Réservations confirmées
 CREATE TABLE bookings (
