@@ -4,10 +4,9 @@ import java.util.UUID;
 
 public record FaqDto(
         UUID id,
+        String context,
         String question,
         String answer,
-        String category,
-        UUID diagnosticTypeId,
-        boolean isPublished,
-        int sortOrder
+        int displayOrder,
+        boolean isActive
 ) {}

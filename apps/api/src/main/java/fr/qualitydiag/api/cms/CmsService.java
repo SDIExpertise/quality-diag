@@ -2,6 +2,8 @@ package fr.qualitydiag.api.cms;
 
 import fr.qualitydiag.api.cms.dto.*;
 import fr.qualitydiag.api.common.exception.ResourceNotFoundException;
+import fr.qualitydiag.api.content.Faq;
+import fr.qualitydiag.api.content.FaqRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -43,7 +45,7 @@ public class CmsService {
     }
 
     public List<FaqDto> getFaqs() {
-        return faqRepository.findByIsPublishedTrueOrderBySortOrder().stream().map(this::toFaqDto).toList();
+        return faqRepository.findByContextActive("homepage").stream().map(this::toFaqDto).toList();
     }
 
     public List<TestimonialDto> getTestimonials() {
@@ -161,19 +163,18 @@ public class CmsService {
 
     public List<FaqDto> listAllFaqs() {
         return faqRepository.findAll().stream()
-                .sorted((a, b) -> Integer.compare(a.getSortOrder(), b.getSortOrder()))
+                .sorted((a, b) -> Integer.compare(a.getDisplayOrder(), b.getDisplayOrder()))
                 .map(this::toFaqDto).toList();
     }
 
     @Transactional
     public FaqDto createFaq(FaqDto req) {
         Faq faq = new Faq();
+        if (req.context() != null) faq.setContext(req.context());
         faq.setQuestion(req.question());
         faq.setAnswer(req.answer());
-        faq.setCategory(req.category());
-        faq.setDiagnosticTypeId(req.diagnosticTypeId());
-        faq.setPublished(req.isPublished());
-        faq.setSortOrder(req.sortOrder());
+        faq.setActive(req.isActive());
+        faq.setDisplayOrder(req.displayOrder());
         return toFaqDto(faqRepository.save(faq));
     }
 
@@ -181,11 +182,11 @@ public class CmsService {
     public FaqDto updateFaq(UUID id, FaqDto req) {
         Faq faq = faqRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Faq", id));
+        if (req.context() != null) faq.setContext(req.context());
         if (req.question() != null) faq.setQuestion(req.question());
         if (req.answer() != null) faq.setAnswer(req.answer());
-        if (req.category() != null) faq.setCategory(req.category());
-        faq.setPublished(req.isPublished());
-        faq.setSortOrder(req.sortOrder());
+        faq.setActive(req.isActive());
+        faq.setDisplayOrder(req.displayOrder());
         return toFaqDto(faqRepository.save(faq));
     }
 
@@ -193,7 +194,7 @@ public class CmsService {
     public void deleteFaq(UUID id) {
         Faq faq = faqRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Faq", id));
-        faq.setDeletedAt(OffsetDateTime.now());
+        faq.setActive(false);
         faqRepository.save(faq);
     }
 
@@ -298,8 +299,8 @@ public class CmsService {
     }
 
     private FaqDto toFaqDto(Faq f) {
-        return new FaqDto(f.getId(), f.getQuestion(), f.getAnswer(), f.getCategory(),
-                f.getDiagnosticTypeId(), f.isPublished(), f.getSortOrder());
+        return new FaqDto(f.getId(), f.getContext(), f.getQuestion(), f.getAnswer(),
+                f.getDisplayOrder(), f.isActive());
     }
 
     private TestimonialDto toTestimonialDto(Testimonial t) {
