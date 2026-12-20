@@ -61,35 +61,13 @@
                     </div>
                 </div>
             </div>
-
-            <div class="home-hero__trust-row">
-                <div class="home-hero__trust-tile">
-                    <span class="home-hero__trust-logo">
-                        <img src="/partners/axa.webp" alt="AXA">
-                    </span>
-                    <div>
-                        <strong>Assurés AXA</strong>
-                        <span>RC Pro · 5 M€</span>
-                    </div>
-                </div>
-
-                <a href="{{ path('content_certifications') }}" class="home-hero__trust-tile home-hero__trust-tile--link">
-                    <span class="home-hero__trust-logo">
-                        <img src="/partners/bureau-veritas.png" alt="Bureau Veritas">
-                    </span>
-                    <div>
-                        <strong>Certifiés COFRAC</strong>
-                        <span>Bureau Veritas ↗</span>
-                    </div>
-                </a>
-            </div>
         </div>
     </div>
 
     <ul class="home-certs" aria-label="Partenaires et certifications">
         <li><span>COFRAC</span><small>Accréditation</small></li>
-        <li><span>BUREAU VERITAS</span><small>Certification</small></li>
-        <li><span>AXA</span><small>Assurance RCP</small></li>
+        <li><a href="{{ path('content_certifications') }}" title="Vérifier nos certifications COFRAC"><img src="/partners/bureau-veritas.png" alt="Bureau Veritas"></a></li>
+        <li><img src="/partners/axa.webp" alt="AXA Assurance RCP"></li>
         <li><a href="https://www.sdiexpertise.fr/" target="_blank" rel="noopener noreferrer"><img src="/partners/sdi-expertise.png" alt="SDI Expertise"></a></li>
     </ul>
 </section>
