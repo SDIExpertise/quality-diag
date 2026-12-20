@@ -19,13 +19,16 @@ use App\Order\Entity\Order;
 use App\Order\Notification\OrderNotifier;
 use App\Order\Service\OrderFactory;
 use App\Package\Repository\DiagnosticPackageRepository;
+use App\Pricing\Calculator\DiscountCalculator;
 use App\Pricing\Calculator\PricingContext;
+use App\Pricing\Repository\PromoCodeRepository;
 use App\Project\Entity\Project;
 use App\Project\Repository\ProjectRepository;
 use App\Property\Entity\Property;
 use App\Property\Repository\PropertyRepository;
 use App\Property\Service\PropertyNormalizer;
 use App\Shared\Clock\ClockInterface;
+use App\Shared\Money\Money;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Uid\Ulid;
 
@@ -56,6 +59,8 @@ final class CheckoutWizardService
         private readonly EntityManagerInterface $em,
         private readonly ClockInterface $clock,
         private readonly ?OrderNotifier $notifier = null,
+        private readonly ?PromoCodeRepository $promoCodes = null,
+        private readonly ?DiscountCalculator $discounts = null,
     ) {
     }
 
@@ -191,6 +196,22 @@ final class CheckoutWizardService
             $this->cartManager->addDiagnostic($cart, $diagnostic, $context);
         }
 
+        if (null !== $input->promoCode && '' !== trim($input->promoCode) && null !== $this->promoCodes) {
+            $promo = $this->promoCodes->findOneByCode($input->promoCode);
+            if (null !== $promo && $promo->isUsableAt($now, $cart->subtotal())) {
+                $promoDiscount = $promo->computeDiscount($cart->subtotal());
+                $cart->updateTotals(
+                    $cart->subtotal(),
+                    $promoDiscount,
+                    $cart->tax(),
+                    $cart->subtotal()->sub($promoDiscount),
+                    $cart->pricingStatus(),
+                    $now,
+                );
+                $promo->incrementUsedCount();
+            }
+        }
+
         if ($this->stateMachine->can($session, CheckoutTransition::CONFIGURE_CART)) {
             $this->stateMachine->apply($session, CheckoutTransition::CONFIGURE_CART);
         }
@@ -249,6 +270,27 @@ final class CheckoutWizardService
         }
 
         $session->touchUpdated($now);
+
+        $cart = $this->carts->findByCheckoutSession($session->id());
+        if (null !== $cart && ($input->expressReport || $input->paidOnline)) {
+            $currency = $cart->currency();
+            $subtotal = $cart->subtotal();
+            $discount = $cart->discount();
+
+            if ($input->expressReport) {
+                $subtotal = $subtotal->add(Money::of('50.00', $currency));
+            }
+            if ($input->paidOnline && null !== $this->discounts) {
+                $onlineDiscount = $this->discounts->onlinePayment($subtotal->sub($discount), true);
+                $discount = $discount->add($onlineDiscount);
+            }
+
+            $finalTotal = bccomp($subtotal->amount, $discount->amount, 2) > 0
+                ? $subtotal->sub($discount)
+                : Money::of('0', $currency);
+
+            $cart->updateTotals($subtotal, $discount, $cart->tax(), $finalTotal, $cart->pricingStatus(), $now);
+        }
 
         $order = $this->orderFactory->createFromCheckoutSession($session, $input->paidOnline);
 

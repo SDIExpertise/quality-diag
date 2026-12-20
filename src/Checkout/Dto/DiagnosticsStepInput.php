@@ -15,6 +15,7 @@ final class DiagnosticsStepInput
     public function __construct(
         public readonly array $diagnosticIds = [],
         public readonly array $packageIds = [],
+        public readonly ?string $promoCode = null,
     ) {
     }
 }

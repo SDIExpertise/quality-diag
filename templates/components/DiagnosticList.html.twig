@@ -67,8 +67,32 @@
             <twig:CartSummary
                 :lines="summary.lines"
                 :total="summary.total"
+                :discount="summary.discount"
                 :hasOnRequest="summary.hasOnRequest"
                 title="Votre sélection" />
+
+            <div class="promo-box">
+                <input type="hidden" name="promo_code" value="{{ appliedPromoCode }}">
+                <label class="promo-box__label" for="checkout-promo-code">Code promo</label>
+                <div class="promo-box__row">
+                    <input id="checkout-promo-code"
+                           type="text"
+                           class="form-field__control promo-box__input"
+                           placeholder="Ex. BIENVENUE10"
+                           value="{{ promoCodeInput }}"
+                           data-model="norender|promoCodeInput">
+                    {% if appliedPromoCode %}
+                        <button type="button" class="promo-box__btn promo-box__btn--remove"
+                                data-action="live#action" data-live-action-param="removePromoCode">Retirer</button>
+                    {% else %}
+                        <button type="button" class="promo-box__btn"
+                                data-action="live#action" data-live-action-param="applyPromoCode">Appliquer →</button>
+                    {% endif %}
+                </div>
+                {% if promoMessage %}
+                    <p class="promo-box__msg{{ promoError ? ' promo-box__msg--error' : ' promo-box__msg--ok' }}">{{ promoMessage }}</p>
+                {% endif %}
+            </div>
         </div>
     </div>
 </div>

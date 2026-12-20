@@ -15,6 +15,7 @@ final class BookingStepInput
         public readonly bool $paidOnline = false,
         public readonly ?string $additionalInformation = null,
         public readonly bool $consentGiven = false,
+        public readonly bool $expressReport = false,
     ) {
     }
 }

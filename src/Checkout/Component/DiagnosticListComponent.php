@@ -12,6 +12,7 @@ use App\Package\Service\PackageRecommender;
 use App\Pricing\Calculator\PriceCalculator;
 use App\Pricing\Calculator\PricingContext;
 use App\Pricing\Enum\PriceStatus;
+use App\Pricing\Repository\PromoCodeRepository;
 use App\Project\Entity\Project;
 use App\Project\Enum\ProjectType;
 use App\Property\Entity\Property;
@@ -23,6 +24,7 @@ use App\Shared\Address\Address;
 use App\Shared\Clock\ClockInterface;
 use App\Shared\Money\Money;
 use Symfony\UX\LiveComponent\Attribute\AsLiveComponent;
+use Symfony\UX\LiveComponent\Attribute\LiveAction;
 use Symfony\UX\LiveComponent\Attribute\LiveProp;
 use Symfony\UX\LiveComponent\DefaultActionTrait;
 
@@ -62,6 +64,18 @@ final class DiagnosticListComponent
     #[LiveProp(writable: true)]
     public array $selectedPackageIds = [];
 
+    #[LiveProp(writable: true)]
+    public string $promoCodeInput = '';
+
+    #[LiveProp(writable: true)]
+    public string $appliedPromoCode = '';
+
+    #[LiveProp(writable: true)]
+    public string $promoMessage = '';
+
+    #[LiveProp(writable: true)]
+    public bool $promoError = false;
+
     /** @var list<array<string, mixed>>|null */
     private ?array $diagnosticCards = null;
 
@@ -78,7 +92,43 @@ final class DiagnosticListComponent
         private readonly PriceCalculator $prices,
         private readonly RuleEvaluator $ruleEvaluator,
         private readonly ClockInterface $clock,
+        private readonly ?PromoCodeRepository $promoCodes = null,
     ) {
+    }
+
+    #[LiveAction]
+    public function applyPromoCode(): void
+    {
+        $code = strtoupper(trim($this->promoCodeInput));
+        if ('' === $code || null === $this->promoCodes) {
+            $this->promoError = true;
+            $this->promoMessage = 'Veuillez saisir un code promo.';
+            return;
+        }
+
+        $promo = $this->promoCodes->findOneByCode($code);
+        $rawTotal = $this->computeRawSelectionTotal();
+
+        if (null === $promo || !$promo->isUsableAt($this->clock->now(), $rawTotal)) {
+            $this->appliedPromoCode = '';
+            $this->promoError = true;
+            $this->promoMessage = sprintf('Le code « %s » est invalide ou ne s’applique pas à cette commande.', $code);
+            return;
+        }
+
+        $this->appliedPromoCode = $promo->code();
+        $this->promoCodeInput = $promo->code();
+        $this->promoError = false;
+        $this->promoMessage = sprintf('Code %s appliqué : %s', $promo->code(), $promo->label());
+    }
+
+    #[LiveAction]
+    public function removePromoCode(): void
+    {
+        $this->appliedPromoCode = '';
+        $this->promoCodeInput = '';
+        $this->promoMessage = '';
+        $this->promoError = false;
     }
 
     /**
@@ -189,7 +239,39 @@ final class DiagnosticListComponent
             $lines[] = ['label' => $card['diagnostic']->name(), 'amount' => $card['price'], 'kind' => 'unit'];
         }
 
-        return ['lines' => $lines, 'total' => $total, 'hasOnRequest' => $hasOnRequest, 'empty' => [] === $lines];
+        $discount = Money::of('0');
+        if ('' !== $this->appliedPromoCode && null !== $this->promoCodes) {
+            $promo = $this->promoCodes->findOneByCode($this->appliedPromoCode);
+            if (null !== $promo && $promo->isUsableAt($this->clock->now(), $total)) {
+                $discount = $promo->computeDiscount($total);
+                $total = $total->sub($discount);
+            }
+        }
+
+        return [
+            'lines' => $lines,
+            'total' => $total,
+            'discount' => bccomp($discount->amount, '0', 2) > 0 ? $discount : null,
+            'hasOnRequest' => $hasOnRequest,
+            'empty' => [] === $lines,
+        ];
+    }
+
+    private function computeRawSelectionTotal(): Money
+    {
+        $total = Money::of('0');
+        foreach ($this->getPackCards() as $card) {
+            if ($card['selected']) {
+                $total = $total->add($card['comparison']->packTotal);
+            }
+        }
+        foreach ($this->getDiagnosticCards() as $card) {
+            if ($card['selected'] && !$card['covered'] && null !== $card['price']) {
+                $total = $total->add($card['price']);
+            }
+        }
+
+        return $total;
     }
 
     /** @return array<string, true> */

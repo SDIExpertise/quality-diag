@@ -133,7 +133,8 @@ final class CheckoutWizardController extends AbstractController
             try {
                 $diagnosticIds = $this->collectUlids($request->request->all('diagnostic_ids'));
                 $packageIds = $this->collectUlids($request->request->all('package_ids'));
-                $input = new DiagnosticsStepInput($diagnosticIds, $packageIds);
+                $promoCode = $this->nullable($request->request->get('promo_code'));
+                $input = new DiagnosticsStepInput($diagnosticIds, $packageIds, $promoCode);
                 $this->wizard->submitDiagnosticsStep($session, $input);
 
                 return $this->redirectToRoute('app_checkout_customer', ['token' => $token]);
@@ -281,6 +282,7 @@ final class CheckoutWizardController extends AbstractController
                     paidOnline: 'online' === ($customerData['payment_mode'] ?? ''),
                     additionalInformation: $this->nullable($customerData['additional_information'] ?? null),
                     consentGiven: (bool) ($customerData['consent'] ?? false),
+                    expressReport: (bool) $request->request->get('express_report'),
                 );
 
                 $this->wizard->submitBookingStep($session, $input);

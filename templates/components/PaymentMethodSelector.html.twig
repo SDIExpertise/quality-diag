@@ -8,8 +8,8 @@
 {% props selected = '', discountRate = '5 %' %}
 
 {% set methods = [
-    {value: 'online', title: 'Payer en ligne maintenant', desc: 'Paiement sécurisé par carte, redirection vers notre prestataire.', badge: discountRate ~ ' de remise'},
-    {value: 'deferred', title: 'Payer le jour du rendez-vous', desc: 'Réservation sans paiement immédiat, règlement sur place.', badge: null},
+    {value: 'online', title: 'Payer en ligne maintenant', desc: 'Paiement sécurisé (Carte bancaire, Apple Pay, Google Pay) via notre prestataire.', badge: discountRate ~ ' de remise'},
+    {value: 'deferred', title: 'Réserver sans paiement immédiat', desc: 'Règlement le jour du rendez-vous (CB, chèque, espèces) ou par virement bancaire.', badge: null},
 ] %}
 
 <div {{ attributes.defaults({class: 'pay-method', role: 'radiogroup', 'aria-label': 'Mode de règlement'}) }}

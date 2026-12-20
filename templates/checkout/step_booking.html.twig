@@ -14,6 +14,14 @@
         <twig:AvailabilityCalendar checkoutToken="{{ token }}" />
     </fieldset>
 
+    <label class="express-option">
+        <input type="checkbox" name="express_report" value="1">
+        <span class="express-option__body">
+            <strong>Je veux mon rapport sous 24h (option express) — +50&nbsp;€ TTC</strong>
+            <span>Gagnez du temps : votre dossier DDT complet vous est envoyé par e-mail sécurisé sous 24h après le passage sur site.</span>
+        </span>
+    </label>
+
     {% if cart is not null %}
         <twig:CartSummary
             :lines="cart.items|map(i => {label: i.label, amount: i.total, kind: i.sourceType.value})"

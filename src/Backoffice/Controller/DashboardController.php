@@ -54,6 +54,7 @@ final class DashboardController extends AbstractDashboardController
         yield MenuItem::linkTo(DiagnosticCrudController::class, 'Diagnostics', 'fa fa-clipboard-list');
         yield MenuItem::linkTo(PackageCrudController::class, 'Packs', 'fa fa-layer-group');
         yield MenuItem::linkTo(PricingRuleCrudController::class, 'Règles tarifaires', 'fa fa-tags');
+        yield MenuItem::linkTo(PromoCodeCrudController::class, 'Codes promo', 'fa fa-percent');
         yield MenuItem::linkTo(QualificationCrudController::class, 'Règles de qualification', 'fa fa-filter');
     }
 }
