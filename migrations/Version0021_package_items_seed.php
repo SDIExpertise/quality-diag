@@ -21,6 +21,48 @@ final class Version0021_package_items_seed extends AbstractMigration
 
     public function up(Schema $schema): void
     {
+        // --- Étape 1 : fixer les IDs des diagnostics (0019 les insère avec des ULIDs aléatoires) ---
+        $diagnostics = [
+            'DPE'              => '01a28faa-2219-0e69-bc71-e8a70f5e1270',
+            'PLOMB-CREP'       => '01a28faa-2219-0e69-bc71-e8a70f5e1271',
+            'AMIANTE-VENTE'    => '01a28faa-2219-0e69-bc71-e8a70f5e1272',
+            'AMIANTE-LOCATION' => '01a28faa-2219-0e69-bc71-e8a70f5e1273',
+            'AMIANTE-DTA'      => '01a28faa-2219-0e69-bc71-e8a70f5e1274',
+            'ELECTRICITE'      => '01a28faa-2219-0e69-bc71-e8a70f5e1275',
+            'GAZ'              => '01a28faa-2219-0e69-bc71-e8a70f5e1276',
+            'TERMITES'         => '01a28faa-2219-0e69-bc71-e8a70f5e1277',
+            'ERP'              => '01a28faa-2219-0e69-bc71-e8a70f5e1278',
+            'LOI-BOUTIN'       => '01a28faa-2219-0e69-bc71-e8a70f5e127a',
+        ];
+        foreach ($diagnostics as $ref => $fixedId) {
+            $this->addSql(
+                'UPDATE pricing_rule SET diagnostic_id = :fixed WHERE diagnostic_id = (SELECT id FROM diagnostic WHERE reference = :ref)',
+                ['fixed' => $fixedId, 'ref' => $ref],
+            );
+            $this->addSql(
+                'UPDATE diagnostic SET id = :fixed WHERE reference = :ref AND id <> :fixed',
+                ['fixed' => $fixedId, 'ref' => $ref],
+            );
+        }
+
+        // --- Étape 2 : fixer les IDs des packages (0019 les insère avec des ULIDs aléatoires) ---
+        $packages = [
+            'Pack Vente — Appartement'    => '01a28faa-2221-632f-2c81-797ed107f7f7',
+            'Pack Vente — Maison'         => '01a28faa-2222-19d2-1661-314535bfaaaa',
+            'Pack Location — Appartement' => '01a28faa-2222-19d2-1661-314535bfaaab',
+            'Pack Location — Maison'      => '01a28faa-2222-19d2-1661-314535bfaaac',
+            'Pack Formule — Appartement'  => '01a28faa-2222-19d2-1661-314535bfaaad',
+            'Pack Formule — Maison'       => '01a28faa-2222-19d2-1661-314535bfaaae',
+            'Pack Locaux Commerciaux'     => '01a28faa-2222-19d2-1661-314535bfaaaf',
+        ];
+        foreach ($packages as $name => $fixedId) {
+            $this->addSql(
+                'UPDATE diagnostic_package SET id = :fixed WHERE name = :name AND id <> :fixed',
+                ['fixed' => $fixedId, 'name' => $name],
+            );
+        }
+
+        // --- Étape 3 : seed des items (les IDs sont maintenant garantis) ---
         // IDs packages (voir Version0019)
         $packVenteAppt   = '01a28faa-2221-632f-2c81-797ed107f7f7';
         $packVenteMaison = '01a28faa-2222-19d2-1661-314535bfaaaa';
