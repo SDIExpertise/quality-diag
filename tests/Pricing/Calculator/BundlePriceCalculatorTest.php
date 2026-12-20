@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Pricing\Calculator;
 
 use App\Pricing\Calculator\BundlePriceCalculator;
+use App\Property\Enum\PropertyType;
 use PHPUnit\Framework\TestCase;
 
 final class BundlePriceCalculatorTest extends TestCase
@@ -38,5 +39,23 @@ final class BundlePriceCalculatorTest extends TestCase
         self::assertTrue($calc->isExcludedReference('ETAT-DES-LIEUX'));
         self::assertFalse($calc->isExcludedReference('DPE'));
         self::assertFalse($calc->isExcludedReference('ELECTRICITE'));
+    }
+
+    public function testSdiProdAssainissementAndPackDiscountRules(): void
+    {
+        $calc = new BundlePriceCalculator();
+
+        // Barème SDI prod `assainissement_price`
+        self::assertSame('210.00', $calc->assainissementPriceTtc(PropertyType::APARTMENT, 45)?->amount);
+        self::assertSame('250.00', $calc->assainissementPriceTtc(PropertyType::HOUSE, 120)?->amount);
+        self::assertNull($calc->assainissementPriceTtc(PropertyType::HOUSE, 180));
+
+        // Paliers remise pack & déplacement offert (prod `Quote.php`)
+        self::assertFalse($calc->isTravelOffered(3));
+        self::assertTrue($calc->isTravelOffered(4));
+        self::assertSame(0, $calc->packDiscountRate(4));
+        self::assertSame(10, $calc->packDiscountRate(5));
+        self::assertSame(15, $calc->packDiscountRate(6));
+        self::assertSame(20, $calc->packDiscountRate(7));
     }
 }

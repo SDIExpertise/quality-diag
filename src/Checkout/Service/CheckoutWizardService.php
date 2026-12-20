@@ -210,7 +210,14 @@ final class CheckoutWizardService
                     continue;
                 }
                 if ($this->bundlePrices->isExcludedFromBundle($diag)) {
-                    $specialTotal = $specialTotal->add($item->total());
+                    if ($this->bundlePrices->isAssainissement($diag->reference()) && null !== $property) {
+                        $assPrice = $this->bundlePrices->assainissementPriceTtc($property->type(), $property->surface(), $currency);
+                        if (null !== $assPrice) {
+                            $specialTotal = $specialTotal->add($assPrice);
+                        }
+                    } else {
+                        $specialTotal = $specialTotal->add($item->total());
+                    }
                 } else {
                     ++$standardCount;
                 }

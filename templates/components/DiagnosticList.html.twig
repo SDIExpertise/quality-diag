@@ -32,6 +32,9 @@
                         <div class="pack-builder__price">
                             <strong>{{ primary.price|money }}</strong>
                             <span>TTC · {{ primary.selectedCount }}/{{ primary.totalCount }} diagnostics</span>
+                            {% if primary.travelOffered %}
+                                <span class="pack-builder__perk">✓ Déplacement offert{% if primary.discountRate > 0 %} · Remise pack -{{ primary.discountRate }} % incluse{% endif %}</span>
+                            {% endif %}
                         </div>
                     </div>
 

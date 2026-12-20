@@ -6,6 +6,7 @@ namespace App\Pricing\Calculator;
 
 use App\Diagnostic\Entity\Diagnostic;
 use App\Package\Entity\DiagnosticPackage;
+use App\Property\Enum\PropertyType;
 use App\Shared\Money\Currency;
 use App\Shared\Money\Money;
 
@@ -28,9 +29,59 @@ final class BundlePriceCalculator
         'ETAT-DES-LIEUX',
     ];
 
+    public const int TRAVEL_FREE_THRESHOLD = 4; // > 3 diagnostics => déplacement offert (prod Quote.php)
+
     public function isExcludedFromBundle(Diagnostic $diagnostic): bool
     {
         return $this->isExcludedReference($diagnostic->reference());
+    }
+
+    public function isAssainissement(string $reference): bool
+    {
+        return str_starts_with(strtoupper(trim($reference)), 'ASSAINISSEMENT');
+    }
+
+    /**
+     * Barème ferme SDI prod (table `assainissement_price`) :
+     * - Appartement : 210 € TTC (forfait)
+     * - Maison ≤ 150 m² : 250 € TTC
+     * - Maison > 150 m² / autre : null (sur devis)
+     */
+    public function assainissementPriceTtc(PropertyType $propertyType, ?int $surface, ?Currency $currency = null): ?Money
+    {
+        $currency ??= Currency::eur();
+
+        if (PropertyType::APARTMENT === $propertyType) {
+            return Money::of('210.00', $currency);
+        }
+        if (PropertyType::HOUSE === $propertyType) {
+            if (null === $surface || $surface <= 150) {
+                return Money::of('250.00', $currency);
+            }
+
+            return null;
+        }
+
+        return null;
+    }
+
+    /**
+     * Paliers de remise pack SDI prod (`Quote.php`) sur les diagnostics packables (hors assainissement/audit/EDL) :
+     * 5 diags → 10 %, 6 diags → 15 %, 7+ diags → 20 %.
+     */
+    public function packDiscountRate(int $packableCount): int
+    {
+        return match (true) {
+            $packableCount >= 7 => 20,
+            $packableCount >= 6 => 15,
+            $packableCount >= 5 => 10,
+            default => 0,
+        };
+    }
+
+    public function isTravelOffered(int $totalItemsCount): bool
+    {
+        return $totalItemsCount >= self::TRAVEL_FREE_THRESHOLD;
     }
 
     public function isExcludedReference(string $reference): bool

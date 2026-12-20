@@ -367,7 +367,8 @@ textarea.form-field__control { resize: vertical; min-height: 5rem; }
 .pack-builder__price strong {
     display: block; font-family: var(--font-heading); font-size: 1.75rem; font-weight: 700; color: var(--color-brand-blue); line-height: 1.1;
 }
-.pack-builder__price span { font-family: var(--font-mono); font-size: 11px; color: var(--color-ink-muted); }
+.pack-builder__price span { font-family: var(--font-mono); font-size: 11px; color: var(--color-ink-muted); display: block; }
+.pack-builder__perk { color: #166534 !important; margin-top: 4px; font-weight: 500; }
 
 .pack-builder__list { list-style: none; display: grid; }
 .pack-builder__row {

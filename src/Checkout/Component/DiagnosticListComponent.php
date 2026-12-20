@@ -234,6 +234,8 @@ final class DiagnosticListComponent
             'totalCount' => $totalCount,
             'isComplete' => $isComplete,
             'price' => $dynamicPrice,
+            'discountRate' => $this->bundlePrices->packDiscountRate($selectedCount),
+            'travelOffered' => $this->bundlePrices->isTravelOffered($selectedCount),
         ];
     }
 
@@ -258,13 +260,19 @@ final class DiagnosticListComponent
                 continue;
             }
             $id = (string) $diag->id();
-            $quote = $this->prices->calculate($diag, $context);
-            $onRequest = PriceStatus::PENDING_REVIEW === $quote->status;
+            if ($this->bundlePrices->isAssainissement($ref)) {
+                $price = $this->bundlePrices->assainissementPriceTtc($this->resolvedPropertyType(), $this->surface);
+                $onRequest = null === $price;
+            } else {
+                $quote = $this->prices->calculate($diag, $context);
+                $onRequest = PriceStatus::PENDING_REVIEW === $quote->status;
+                $price = $onRequest ? null : $quote->totalTtc;
+            }
 
             $options[] = [
                 'id' => $id,
                 'diagnostic' => $diag,
-                'price' => $onRequest ? null : $quote->totalTtc,
+                'price' => $price,
                 'onRequest' => $onRequest,
                 'selected' => in_array($id, $this->selectedDiagnosticIds, true),
             ];
