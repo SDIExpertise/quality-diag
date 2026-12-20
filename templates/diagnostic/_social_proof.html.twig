@@ -1,0 +1,23 @@
+<div
+    class="qd-sp"
+    hidden
+    aria-live="polite"
+    data-controller="social-proof"
+    data-social-proof-endpoint-value="{{ path('api_social_proof') }}"
+>
+    <button type="button" class="qd-sp__close" aria-label="Fermer" data-action="click->social-proof#dismiss">×</button>
+    <div class="qd-sp__media" aria-hidden="true">
+        <svg viewBox="0 0 64 64" width="48" height="48">
+            <rect width="64" height="64" rx="10" fill="#F4F3EF"/>
+            <path d="M0 16H64M0 46H64M0 24H64M0 38H64" stroke="#E2E0D8" stroke-width="1.5"/>
+            <path d="M20 0V64M44 0V64" stroke="#D4D2CC" stroke-width="2"/>
+            <path d="M32 47s10-11.5 10-19a10 10 0 1 0-20 0c0 7.5 10 19 10 19z" fill="#173B68"/>
+            <circle cx="32" cy="28" r="4" fill="#FFFFFF"/>
+        </svg>
+    </div>
+    <div class="qd-sp__body">
+        <p class="qd-sp__line"><strong data-social-proof-target="label"></strong> <span class="qd-sp__city" data-social-proof-target="city"></span></p>
+        <p class="qd-sp__action" data-social-proof-target="action"></p>
+        <p class="qd-sp__meta"><span class="qd-sp__dot" aria-hidden="true"></span> <span data-social-proof-target="time"></span></p>
+    </div>
+</div>

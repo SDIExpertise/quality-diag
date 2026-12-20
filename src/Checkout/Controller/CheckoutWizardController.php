@@ -68,7 +68,7 @@ final class CheckoutWizardController extends AbstractController
         $token = $result['token'];
 
         $params = ['token' => $token];
-        foreach (['project', 'property_type', 'city'] as $key) {
+        foreach (['project', 'property_type', 'city', 'surface'] as $key) {
             $val = trim((string) $request->query->get($key, ''));
             if ('' !== $val) {
                 $params[$key] = $val;
@@ -718,11 +718,13 @@ final class CheckoutWizardController extends AbstractController
             $qProject = strtolower(trim((string) $request->query->get('project', '')));
             $qProp = strtolower(trim((string) $request->query->get('property_type', '')));
             $qCity = trim((string) $request->query->get('city', ''));
+            $qSurface = $this->nullableInt($request->query->get('surface'));
 
             return array_filter([
                 'project_type' => $projectMap[$qProject] ?? ($qProject ?: null),
                 'property_type' => $propMap[$qProp] ?? ($qProp ?: null),
                 'city' => '' !== $qCity ? $qCity : null,
+                'surface' => (null !== $qSurface && $qSurface > 0) ? $qSurface : null,
             ], static fn ($v) => null !== $v);
         }
         /** @var \App\Property\Entity\Property $property */

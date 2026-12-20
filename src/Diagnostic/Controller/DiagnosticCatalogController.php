@@ -62,7 +62,98 @@ final class DiagnosticCatalogController extends AbstractController
             'diagnostic' => $diagnostic,
             'startingPriceTtc' => $this->startingPriceTtc($diagnostic),
             'tariff' => $this->buildTariffGrid($diagnostic),
+            'estimator' => $this->buildEstimatorConfig($diagnostic),
         ]);
+    }
+
+    /** @return array<string, mixed> */
+    private function buildEstimatorConfig(Diagnostic $diagnostic): array
+    {
+        $ref = $diagnostic->reference();
+
+        if ($this->bundlePrices->isAssainissement($ref)) {
+            return [
+                'kind' => 'assainissement',
+                'min' => 20,
+                'max' => 200,
+                'step' => 5,
+                'default' => 80,
+                'tiers' => [
+                    'apartment' => [['min' => 0, 'max' => null, 'price' => 210]],
+                    'house' => [
+                        ['min' => 0, 'max' => 150, 'price' => 250],
+                        ['min' => 151, 'max' => null, 'price' => null],
+                    ],
+                ],
+            ];
+        }
+
+        if ($this->bundlePrices->isAuditEnergetique($ref)) {
+            return [
+                'kind' => 'audit',
+                'min' => 50,
+                'max' => 330,
+                'step' => 5,
+                'default' => 100,
+                'tiers' => [
+                    ['min' => 0, 'max' => 80, 'price' => 600],
+                    ['min' => 81, 'max' => 140, 'price' => 700],
+                    ['min' => 141, 'max' => 180, 'price' => 900],
+                    ['min' => 181, 'max' => 240, 'price' => 1100],
+                    ['min' => 241, 'max' => 320, 'price' => 1450],
+                    ['min' => 321, 'max' => null, 'price' => null],
+                ],
+            ];
+        }
+
+        if ($this->bundlePrices->isEtatDesLieux($ref)) {
+            return [
+                'kind' => 'edl',
+                'min' => 15,
+                'max' => 300,
+                'step' => 5,
+                'default' => 60,
+                'tiers' => [
+                    'unfurnished' => [
+                        ['min' => 0, 'max' => 30, 'price' => 160],
+                        ['min' => 31, 'max' => 60, 'price' => 180],
+                        ['min' => 61, 'max' => 90, 'price' => 190],
+                        ['min' => 91, 'max' => 120, 'price' => 210],
+                        ['min' => 121, 'max' => 150, 'price' => 230],
+                        ['min' => 151, 'max' => 180, 'price' => 260],
+                        ['min' => 181, 'max' => 210, 'price' => 290],
+                        ['min' => 211, 'max' => 240, 'price' => 330],
+                        ['min' => 241, 'max' => 270, 'price' => 360],
+                        ['min' => 271, 'max' => 300, 'price' => 390],
+                    ],
+                    'furnished' => [
+                        ['min' => 0, 'max' => 30, 'price' => 200],
+                        ['min' => 31, 'max' => 60, 'price' => 240],
+                        ['min' => 61, 'max' => 90, 'price' => 270],
+                        ['min' => 91, 'max' => 120, 'price' => 300],
+                        ['min' => 121, 'max' => 150, 'price' => 370],
+                        ['min' => 151, 'max' => 180, 'price' => 490],
+                        ['min' => 181, 'max' => 210, 'price' => 550],
+                        ['min' => 211, 'max' => 240, 'price' => 590],
+                        ['min' => 241, 'max' => 270, 'price' => 640],
+                        ['min' => 271, 'max' => 300, 'price' => 720],
+                    ],
+                ],
+            ];
+        }
+
+        return [
+            'kind' => 'formula',
+            'min' => 20,
+            'max' => 250,
+            'step' => 5,
+            'default' => 60,
+            'tiers' => [
+                ['min' => 0, 'max' => 110, 'price' => 170],
+                ['min' => 111, 'max' => 220, 'price' => 200],
+                ['min' => 221, 'max' => null, 'price' => 230],
+            ],
+        ];
     }
 
     private function startingPriceTtc(Diagnostic $diagnostic): int
