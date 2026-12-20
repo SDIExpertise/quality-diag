@@ -360,8 +360,10 @@
 .home-certs small { font-family: var(--font-mono); font-size: 8px; text-transform: uppercase; letter-spacing: 0.12em; color: #D4D2CC; }
 .home-certs li:hover span { color: var(--color-brand-blue); }
 .home-certs li img {
-    max-width: 130px;
-    max-height: 44px;
+    max-width: 135px;
+    max-height: 36px;
+    width: auto;
+    height: auto;
     object-fit: contain;
     display: block;
     margin: 0 auto;
@@ -372,20 +374,18 @@
 }
 .home-certs li:hover img { filter: none; opacity: 1; }
 .home-certs a { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; }
-.home-certs img { display: block; height: 28px; width: 100%; object-fit: contain; mix-blend-mode: multiply; filter: grayscale(1); transition: filter 300ms; }
-.home-certs a:hover img { filter: none; }
 
 /* ── Château / 77 ─────────────────────────────────────────────── */
-.home-chateau { position: relative; display: grid; grid-template-columns: 1fr 1fr; min-height: 70vh; border-bottom: 1px solid var(--color-border); }
+.home-chateau { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-height: 70vh; border-bottom: 1px solid var(--color-border); }
 .home-chateau__plus { left: 50%; transform: translateX(-50%); z-index: 2; }
 .home-chateau__plus--top { top: -10px; }
 .home-chateau__plus--bot { bottom: -10px; }
-.home-chateau__map { position: relative; border-right: 1px solid #1A1A1A; }
+.home-chateau__map { position: relative; min-width: 0; border-right: 1px solid #1A1A1A; }
 .home-chateau__map-inner { position: absolute; inset: 0; padding: 2.5rem; }
 .home-chateau__map-inner img { position: absolute; inset: 2.5rem; width: calc(100% - 5rem); height: calc(100% - 5rem); object-fit: contain; mix-blend-mode: multiply; }
 .home-chateau__map-blue.qd-reveal { transform: scale(0.97); transition-duration: 750ms; }
 .home-chateau__map-blue.qd-reveal.is-in { transform: none; }
-.home-chateau__text { display: flex; flex-direction: column; }
+.home-chateau__text { display: flex; flex-direction: column; min-width: 0; overflow: hidden; }
 .home-chateau__manifesto { padding: 3.5rem 3rem 2rem; display: flex; flex-direction: column; flex: 1; }
 .home-chateau__title {
     font-family: var(--font-heading); font-weight: 800; text-transform: uppercase;
@@ -394,7 +394,7 @@
 }
 .home-chateau__title em { font-weight: 300; font-style: italic; text-transform: lowercase; }
 .home-chateau__cta { align-self: flex-start; margin-top: 1.75rem; }
-.home-chateau__clients { height: 150px; border-top: 1px solid #1A1A1A; display: flex; flex-direction: column; overflow: hidden; }
+.home-chateau__clients { height: 150px; border-top: 1px solid #1A1A1A; display: flex; flex-direction: column; overflow: hidden; background: var(--color-paper); }
 .home-chateau__clients-label {
     padding: 7px 16px; border-bottom: 1px dashed #1A1A1A;
     font-family: var(--font-mono); font-size: 9px; text-transform: uppercase; letter-spacing: 0.18em;
@@ -404,6 +404,7 @@
     overflow: hidden;
     display: flex;
     align-items: stretch;
+    background: var(--color-paper);
 }
 .home-chateau__marquee-track {
     list-style: none;
@@ -412,6 +413,7 @@
     display: flex;
     align-items: stretch;
     width: max-content;
+    background: var(--color-paper);
     animation: qd-partners-marquee 28s linear infinite;
 }
 .home-chateau__marquee:hover .home-chateau__marquee-track {
@@ -432,6 +434,7 @@
     flex-shrink: 0;
     padding: 0.75rem 1rem;
     border-right: 1px dashed var(--color-border);
+    background: var(--color-paper);
 }
 .home-chateau__clients img { max-width: 105px; max-height: 40px; object-fit: contain; mix-blend-mode: multiply; filter: grayscale(1); opacity: 0.8; transition: filter 300ms, opacity 300ms; }
 .home-chateau__clients li:hover img { filter: none; opacity: 1; }
@@ -763,8 +766,8 @@
     .home-team__list { grid-template-columns: repeat(2, 1fr); }
 }
 @media (max-width: 600px) {
-    .home-certs { grid-template-columns: repeat(2, 1fr); height: auto; }
-    .home-certs li { min-height: 72px; border-bottom: 1px dashed #1A1A1A; }
+    .home-certs { grid-template-columns: repeat(3, minmax(0, 1fr)); height: auto; }
+    .home-certs li { min-height: 68px; padding: 0.5rem; }
     .home-chateau__manifesto { padding: 2rem 1.25rem; }
     .home-step:nth-child(n) { padding-left: 2.5rem; }
     .home-step:nth-child(n) .home-step__dot { left: 0.5rem; }
