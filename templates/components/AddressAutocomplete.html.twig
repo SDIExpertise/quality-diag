@@ -1,0 +1,52 @@
+{#
+  AddressAutocomplete (PRD §4.2) — champ de recherche + liste de suggestions.
+  Inclus dans PropertyForm (LiveComponent) : la frappe est « debounced » côté Live,
+  la navigation clavier (↑ ↓ Entrée Échap) est gérée par le controller Stimulus.
+  Variables :
+    query        string
+    suggestions  list<AddressSuggestion>
+    picked       bool
+#}
+<div class="addr-auto" data-controller="address-autocomplete">
+    <label class="form-field">
+        <span class="form-field__label">Rechercher l'adresse du bien</span>
+        <input type="search"
+               class="form-field__control addr-auto__input"
+               autocomplete="off"
+               role="combobox"
+               aria-expanded="{{ suggestions|length > 0 ? 'true' : 'false' }}"
+               aria-controls="addr-auto-list"
+               aria-autocomplete="list"
+               placeholder="Ex. 12 rue de la Paix, Paris"
+               value="{{ query }}"
+               data-model="debounce(300)|addressQuery"
+               data-address-autocomplete-target="input"
+               data-action="keydown->address-autocomplete#onKeydown">
+        <span class="form-field__hint">Sélectionnez une suggestion pour remplir automatiquement les champs, ou saisissez l'adresse manuellement ci-dessous.</span>
+    </label>
+
+    {% if suggestions|length > 0 %}
+        <ul id="addr-auto-list" class="addr-auto__list" role="listbox"
+            data-address-autocomplete-target="list">
+            {% for s in suggestions %}
+                <li role="presentation">
+                    <button type="button" role="option" class="addr-auto__option"
+                            data-address-autocomplete-target="option"
+                            data-action="live#action"
+                            data-live-action-param="pickAddress"
+                            data-live-street-param="{{ s.address.street }}"
+                            data-live-postal-code-param="{{ s.address.postalCode }}"
+                            data-live-city-param="{{ s.address.city }}">
+                        {{ s.label }}
+                    </button>
+                </li>
+            {% endfor %}
+        </ul>
+    {% elseif picked %}
+        <p class="addr-auto__picked">
+            <span aria-hidden="true">✓</span> Adresse sélectionnée.
+            <button type="button" class="addr-auto__link"
+                    data-action="live#action" data-live-action-param="editAddress">Modifier</button>
+        </p>
+    {% endif %}
+</div>

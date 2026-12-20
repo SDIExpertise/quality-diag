@@ -1,0 +1,27 @@
+{% extends 'checkout/_layout.html.twig' %}
+
+{% set step_title = 'Mes diagnostics' %}
+
+{% block content %}
+<form method="post" action="{{ path('app_checkout_diagnostics', {token: token}) }}" class="checkout-form" data-controller="submit-loading" data-action="submit->submit-loading#start">
+    <h1 class="checkout-form__title">Choisissez vos diagnostics</h1>
+
+    <twig:DiagnosticList
+        :projectType="project_type.value"
+        :propertyType="property ? property.type.value : 'other'"
+        :surface="property ? property.surface : null"
+        :postalCode="property ? property.address.postalCode : null"
+        :constructionYear="property ? property.constructionYear : null"
+        :selectedDiagnosticIds="selected_diagnostic_ids"
+        :selectedPackageIds="selected_package_ids" />
+
+    <div class="checkout-form__actions">
+        {{ include('components/Button.html.twig', {
+            label: 'Retour',
+            href: path('app_checkout_project', {token: token}),
+            variant: 'ghost',
+        }) }}
+        {{ include('components/Button.html.twig', {label: 'Continuer', type: 'submit', variant: 'primary'}) }}
+    </div>
+</form>
+{% endblock %}

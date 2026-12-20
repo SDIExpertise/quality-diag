@@ -1,0 +1,63 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Commande {{ order.reference() }} — Quality'Diag{% endblock %}
+
+{% block body %}
+<main class="customer-space">
+    <div class="customer-space__container">
+        <header class="customer-space__header">
+            <h1 class="customer-space__title">Commande n°&nbsp;{{ order.reference() }}</h1>
+            <a href="{{ path('customer_orders') }}" class="customer-space__back">← Mes commandes</a>
+        </header>
+
+        <section class="customer-space__section">
+            <h2>Informations</h2>
+            <dl class="customer-space__profile">
+                <dt>Date</dt>
+                <dd>{{ order.createdAt()|date('d/m/Y à H:i') }}</dd>
+                <dt>Statut</dt>
+                <dd>{{ order.status().value }}</dd>
+                <dt>Paiement</dt>
+                <dd>{{ order.paymentStatus().value }}</dd>
+                {% if order.confirmedAt() %}
+                    <dt>Confirmée le</dt>
+                    <dd>{{ order.confirmedAt()|date('d/m/Y à H:i') }}</dd>
+                {% endif %}
+            </dl>
+        </section>
+
+        <section class="customer-space__section">
+            <h2>Prestations</h2>
+            <table class="customer-space__orders-table">
+                <thead>
+                    <tr>
+                        <th>Prestation</th>
+                        <th>Réf.</th>
+                        <th>Qté</th>
+                        <th>Prix unitaire HT</th>
+                        <th>Total TTC</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in order.items() %}
+                        <tr>
+                            <td>{{ item.label() }}</td>
+                            <td>{{ item.reference() }}</td>
+                            <td>{{ item.quantity() }}</td>
+                            <td>{{ item.unitPrice()|money }}</td>
+                            <td>{{ item.total()|money }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+            <twig:PriceBreakdown
+                :subtotal="order.subtotal()"
+                :discount="order.discount()"
+                :vat="order.tax()"
+                :total="order.total()"
+            />
+        </section>
+    </div>
+</main>
+{% endblock %}

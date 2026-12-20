@@ -1,0 +1,11 @@
+Bonjour{% if customer.firstName %} {{ customer.firstName }}{% endif %},
+
+Merci pour votre commande {{ order.reference }}. Elle est bien enregistrée.
+
+{% for item in order.items %}
+- {{ item.label }}{% if item.quantity > 1 %} x {{ item.quantity }}{% endif %} : {{ item.total|money }}
+{% endfor %}
+
+Total TTC : {{ order.total|money }}
+
+Quality'Diag

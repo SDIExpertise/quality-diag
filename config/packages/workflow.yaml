@@ -1,0 +1,117 @@
+framework:
+    workflows:
+        order:
+            type: state_machine
+            audit_trail:
+                enabled: false
+            marking_store:
+                type: method
+                property: marking
+            supports:
+                - App\Order\Entity\Order
+            initial_marking: draft
+            places:
+                - draft
+                - pending_confirmation
+                - pending_payment
+                - confirmed
+                - scheduled
+                - in_progress
+                - completed
+                - cancelled
+            transitions:
+                confirm:
+                    from:
+                        - draft
+                        - pending_confirmation
+                        - pending_payment
+                    to: confirmed
+                schedule:
+                    from: confirmed
+                    to:   scheduled
+                start:
+                    from: scheduled
+                    to:   in_progress
+                complete:
+                    from: in_progress
+                    to:   completed
+                cancel:
+                    from:
+                        - draft
+                        - pending_confirmation
+                        - pending_payment
+                        - confirmed
+                        - scheduled
+                    to: cancelled
+
+        checkout:
+            type: state_machine
+            audit_trail:
+                enabled: false
+            marking_store:
+                type: method
+                property: marking
+            supports:
+                - App\Checkout\Entity\CheckoutSession
+            initial_marking: started
+            places:
+                - started
+                - project_completed
+                - property_completed
+                - qualification_completed
+                - cart_configured
+                - appointment_selected
+                - customer_information_completed
+                - pending_payment
+                - completed
+                - abandoned
+                - expired
+            transitions:
+                complete_project:
+                    from: started
+                    to:   project_completed
+                complete_property:
+                    from: project_completed
+                    to:   property_completed
+                complete_qualification:
+                    from: property_completed
+                    to:   qualification_completed
+                configure_cart:
+                    from: qualification_completed
+                    to:   cart_configured
+                select_appointment:
+                    from: cart_configured
+                    to:   appointment_selected
+                complete_customer_information:
+                    from: appointment_selected
+                    to:   customer_information_completed
+                request_payment:
+                    from: customer_information_completed
+                    to:   pending_payment
+                complete:
+                    from:
+                        - customer_information_completed
+                        - pending_payment
+                    to:   completed
+                abandon:
+                    from:
+                        - started
+                        - project_completed
+                        - property_completed
+                        - qualification_completed
+                        - cart_configured
+                        - appointment_selected
+                        - customer_information_completed
+                        - pending_payment
+                    to: abandoned
+                expire:
+                    from:
+                        - started
+                        - project_completed
+                        - property_completed
+                        - qualification_completed
+                        - cart_configured
+                        - appointment_selected
+                        - customer_information_completed
+                        - pending_payment
+                    to: expired

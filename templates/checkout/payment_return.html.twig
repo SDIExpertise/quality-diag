@@ -1,0 +1,31 @@
+{% extends 'checkout/_layout.html.twig' %}
+
+{% set step_title = 'Vérification du paiement' %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    {% if not timed_out %}
+        <meta http-equiv="refresh" content="3;url={{ path('app_checkout_payment_return', {token: token, n: attempt + 1}) }}">
+    {% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="checkout-payment">
+    {% if not timed_out %}
+        <h1 class="checkout-payment__title">Vérification de votre paiement…</h1>
+        <div class="checkout-payment__status" role="status" aria-live="polite">
+            <span class="checkout-payment__spinner" aria-hidden="true"></span>
+            <p>Nous attendons la confirmation de votre banque. Cette page se met à jour automatiquement, ne la fermez pas.</p>
+        </div>
+    {% else %}
+        <h1 class="checkout-payment__title">Paiement en attente de confirmation</h1>
+        <div class="alert alert--info" role="status">
+            <p>La confirmation de votre paiement prend plus de temps que prévu. Votre commande <strong>{{ order.reference() }}</strong> reste enregistrée : si le paiement aboutit, vous recevrez un e-mail de confirmation.</p>
+        </div>
+        <div class="checkout-form__actions">
+            {{ include('components/Button.html.twig', {label: 'Actualiser', href: path('app_checkout_payment_return', {token: token}), variant: 'primary'}) }}
+            {{ include('components/Button.html.twig', {label: 'Retour au paiement', href: path('app_checkout_payment', {token: token}), variant: 'ghost'}) }}
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

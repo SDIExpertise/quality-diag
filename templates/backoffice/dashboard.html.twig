@@ -1,0 +1,67 @@
+{% extends '@EasyAdmin/page/content.html.twig' %}
+
+{% block page_title %}Dashboard{% endblock %}
+
+{% block main %}
+<div class="row g-4 mb-4">
+
+    <div class="col-sm-6 col-xl-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="text-muted small mb-1">Commandes aujourd'hui</div>
+                <div class="display-6 fw-bold text-primary">{{ kpis.orders_today }}</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-sm-6 col-xl-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="text-muted small mb-1">Commandes cette semaine</div>
+                <div class="display-6 fw-bold text-primary">{{ kpis.orders_week }}</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-sm-6 col-xl-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="text-muted small mb-1">Commandes au total</div>
+                <div class="display-6 fw-bold text-secondary">{{ kpis.orders_total }}</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-sm-6 col-xl-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="text-muted small mb-1">En attente</div>
+                <div class="display-6 fw-bold text-warning">{{ kpis.orders_pending }}</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-sm-6 col-xl-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="text-muted small mb-1">Paiements réussis</div>
+                <div class="display-6 fw-bold text-success">{{ kpis.payments_paid }}</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-sm-6 col-xl-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="text-muted small mb-1">Paiements échoués</div>
+                <div class="display-6 fw-bold text-danger">{{ kpis.payments_failed }}</div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<div class="text-muted small">
+    Dernière mise à jour : {{ 'now'|date('d/m/Y H:i') }}
+</div>
+{% endblock %}

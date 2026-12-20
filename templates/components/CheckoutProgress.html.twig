@@ -1,0 +1,38 @@
+{#
+  CheckoutProgress
+  Props:
+    steps        array   — liste de libellés d'étapes, ex: ['Mon projet', 'Mes diagnostics', 'Ma réservation']
+    currentStep  int     — étape active (1-based)
+#}
+{% set _steps       = steps|default(['Mon projet', 'Mes diagnostics', 'Ma réservation']) %}
+{% set _currentStep = currentStep|default(1) %}
+
+<nav class="checkout-progress" aria-label="Progression de la commande">
+    {% for step in _steps %}
+        {% set index      = loop.index %}
+        {% set is_active    = (index == _currentStep) %}
+        {% set is_completed = (index < _currentStep) %}
+
+        {% set step_class = 'checkout-progress__step' %}
+        {% if is_active %}{% set step_class = step_class ~ ' checkout-progress__step--active' %}{% endif %}
+        {% if is_completed %}{% set step_class = step_class ~ ' checkout-progress__step--completed' %}{% endif %}
+
+        <div class="{{ step_class }}"
+             {% if is_active %}aria-current="step"{% endif %}>
+            <div class="checkout-progress__indicator" aria-hidden="true">
+                {% if is_completed %}
+                    <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                        <polyline points="1.5,6 4.5,9.5 10.5,2.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                {% else %}
+                    {{ index }}
+                {% endif %}
+            </div>
+            <span class="checkout-progress__label">{{ step }}</span>
+        </div>
+
+        {% if not loop.last %}
+            <div class="checkout-progress__connector" aria-hidden="true"></div>
+        {% endif %}
+    {% endfor %}
+</nav>

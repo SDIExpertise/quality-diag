@@ -1,0 +1,527 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Checkout\Controller;
+
+use App\Appointment\Repository\AppointmentRepository;
+use App\Cart\Repository\CartRepository;
+use App\Checkout\Dto\BookingStepInput;
+use App\Checkout\Dto\DiagnosticsStepInput;
+use App\Checkout\Dto\ProjectStepInput;
+use App\Checkout\Entity\CheckoutSession;
+use App\Checkout\Enum\CheckoutState;
+use App\Checkout\Service\CheckoutResumeService;
+use App\Checkout\Service\CheckoutSessionFactory;
+use App\Checkout\Service\CheckoutWizardService;
+use App\Diagnostic\Service\DiagnosticCatalog;
+use App\Order\Repository\OrderRepository;
+use App\Package\Service\PackageRecommender;
+use App\Payment\Service\PaymentIntentService;
+use App\Project\Enum\ProjectType;
+use App\Project\Repository\ProjectRepository;
+use App\Property\Enum\PropertyType;
+use App\Property\Repository\PropertyRepository;
+use App\Shared\Clock\ClockInterface;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Component\HttpFoundation\Cookie;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+use Symfony\Component\Uid\Ulid;
+
+#[Route('/checkout', name: 'app_checkout_')]
+final class CheckoutWizardController extends AbstractController
+{
+    private const string COOKIE_NAME = 'checkout_token';
+    private const int COOKIE_TTL_SECONDS = 604800; // 7 jours
+    private const int RETURN_MAX_ATTEMPTS = 20;     // ~1 min à 3 s d'intervalle
+
+    public function __construct(
+        private readonly CheckoutSessionFactory $factory,
+        private readonly CheckoutResumeService $resume,
+        private readonly CheckoutWizardService $wizard,
+        private readonly CartRepository $carts,
+        private readonly PropertyRepository $properties,
+        private readonly ProjectRepository $projects,
+        private readonly DiagnosticCatalog $catalog,
+        private readonly PackageRecommender $recommender,
+        private readonly OrderRepository $orders,
+        private readonly AppointmentRepository $appointments,
+        private readonly PaymentIntentService $paymentIntentService,
+        private readonly ClockInterface $clock,
+        #[Autowire(env: 'PAYMENT_DEFAULT_GATEWAY')]
+        private readonly string $defaultGateway,
+    ) {
+    }
+
+    #[Route('/start', name: 'start', methods: ['GET', 'POST'])]
+    public function start(): Response
+    {
+        $result = $this->factory->start();
+        $token = $result['token'];
+
+        $response = $this->redirectToRoute('app_checkout_project', ['token' => $token]);
+        $response->headers->setCookie($this->cookie($token));
+
+        return $response;
+    }
+
+    #[Route('/{token}/project', name: 'project', methods: ['GET', 'POST'])]
+    public function project(Request $request, string $token): Response
+    {
+        $session = $this->resumeOrNull($token);
+        if (null === $session) {
+            return $this->redirectToRoute('app_checkout_start');
+        }
+
+        $errors = [];
+        if ($request->isMethod('POST')) {
+            try {
+                $input = $this->buildProjectInput($request);
+                $this->wizard->submitProjectStep($session, $input);
+
+                return $this->redirectToRoute('app_checkout_diagnostics', ['token' => $token]);
+            } catch (\InvalidArgumentException|\DomainException|\ValueError $e) {
+                $errors[] = 'Veuillez sélectionner un type de projet et un type de bien.';
+            }
+        }
+
+        $property = $session->propertyId() !== null
+            ? $this->properties->findById($session->propertyId())
+            : null;
+
+        return $this->render('checkout/step_project.html.twig', [
+            'token' => $token,
+            'session' => $session,
+            'property' => $property,
+            'project_types' => ProjectType::cases(),
+            'property_types' => PropertyType::cases(),
+            'errors' => $errors,
+            'form' => $this->collectProjectFormValues($request, $property, $session),
+            'current_step' => 1,
+        ]);
+    }
+
+    #[Route('/{token}/diagnostics', name: 'diagnostics', methods: ['GET', 'POST'])]
+    public function diagnostics(Request $request, string $token): Response
+    {
+        $session = $this->resumeOrNull($token);
+        if (null === $session) {
+            return $this->redirectToRoute('app_checkout_start');
+        }
+
+        if (null === $session->projectId() || null === $session->propertyId()) {
+            return $this->redirectToRoute('app_checkout_project', ['token' => $token]);
+        }
+
+        $errors = [];
+        if ($request->isMethod('POST')) {
+            try {
+                $diagnosticIds = $this->collectUlids($request->request->all('diagnostic_ids'));
+                $packageIds = $this->collectUlids($request->request->all('package_ids'));
+                $input = new DiagnosticsStepInput($diagnosticIds, $packageIds);
+                $this->wizard->submitDiagnosticsStep($session, $input);
+
+                return $this->redirectToRoute('app_checkout_booking', ['token' => $token]);
+            } catch (\InvalidArgumentException|\DomainException $e) {
+                $errors[] = $e->getMessage();
+            }
+        }
+
+        $cart = $this->carts->findByCheckoutSession($session->id());
+        $property = $this->properties->findById($session->propertyId());
+
+        return $this->render('checkout/step_diagnostics.html.twig', [
+            'token' => $token,
+            'session' => $session,
+            'cart' => $cart,
+            'property' => $property,
+            'project_type' => $this->projectTypeOfSession($session),
+            'selected_diagnostic_ids' => $request->isMethod('POST')
+                ? array_map('strval', $this->collectUlids($request->request->all('diagnostic_ids')))
+                : $this->cartDiagnosticIds($cart),
+            'selected_package_ids' => $request->isMethod('POST')
+                ? array_map('strval', $this->collectUlids($request->request->all('package_ids')))
+                : $this->cartPackageIds($cart),
+            'errors' => $errors,
+            'current_step' => 2,
+        ]);
+    }
+
+    /** @return list<string> */
+    private function cartDiagnosticIds(?\App\Cart\Entity\Cart $cart): array
+    {
+        $ids = [];
+        foreach ($cart?->items() ?? [] as $item) {
+            if (\App\Cart\Enum\CartItemSource::UNIT === $item->sourceType()) {
+                $ids[] = (string) $item->diagnosticId();
+            }
+        }
+
+        return $ids;
+    }
+
+    /** @return list<string> */
+    private function cartPackageIds(?\App\Cart\Entity\Cart $cart): array
+    {
+        $ids = [];
+        foreach ($cart?->items() ?? [] as $item) {
+            if (null !== $item->packageId()) {
+                $ids[(string) $item->packageId()] = (string) $item->packageId();
+            }
+        }
+
+        return array_values($ids);
+    }
+
+    #[Route('/{token}/booking', name: 'booking', methods: ['GET', 'POST'])]
+    public function booking(Request $request, string $token): Response
+    {
+        $session = $this->resumeOrNull($token);
+        if (null === $session) {
+            return $this->redirectToRoute('app_checkout_start');
+        }
+
+        if ($session->state() === CheckoutState::STARTED) {
+            return $this->redirectToRoute('app_checkout_project', ['token' => $token]);
+        }
+
+        $errors = [];
+        if ($request->isMethod('POST')) {
+            try {
+                $input = $this->buildBookingInput($request);
+                $this->wizard->submitBookingStep($session, $input);
+
+                if ($input->paidOnline) {
+                    return $this->redirectToRoute('app_checkout_payment', ['token' => $token]);
+                }
+
+                return $this->redirectToRoute('app_checkout_confirmation', ['token' => $token]);
+            } catch (\InvalidArgumentException|\DomainException $e) {
+                $errors[] = $e->getMessage();
+            }
+        }
+
+        $cart = $this->carts->findByCheckoutSession($session->id());
+
+        return $this->render('checkout/step_booking.html.twig', [
+            'token' => $token,
+            'session' => $session,
+            'cart' => $cart,
+            'errors' => $errors,
+            'form' => $this->collectBookingFormValues($request, $session),
+            'current_step' => 3,
+        ]);
+    }
+
+    #[Route('/{token}/confirmation', name: 'confirmation', methods: ['GET'])]
+    public function confirmation(string $token): Response
+    {
+        $session = $this->resume->findByToken($token);
+        if (null === $session) {
+            return $this->redirectToRoute('app_checkout_start');
+        }
+
+        $order = $session->projectId() !== null
+            ? $this->orders->findByProjectId($session->projectId())
+            : null;
+
+        $appointment = ($order !== null && $order->appointmentId() !== null)
+            ? $this->appointments->findById($order->appointmentId())
+            : null;
+
+        $property = $session->propertyId() !== null
+            ? $this->properties->findById($session->propertyId())
+            : null;
+
+        return $this->render('checkout/confirmation.html.twig', [
+            'token' => $token,
+            'session' => $session,
+            'order' => $order,
+            'appointment' => $appointment,
+            'property' => $property,
+        ]);
+    }
+
+    #[Route('/{token}/payment', name: 'payment', methods: ['GET', 'POST'])]
+    public function payment(Request $request, string $token): Response
+    {
+        $session = $this->resumeOrNull($token);
+        if (null === $session) {
+            return $this->redirectToRoute('app_checkout_start');
+        }
+
+        if ($session->state() === CheckoutState::COMPLETED) {
+            return $this->redirectToRoute('app_checkout_confirmation', ['token' => $token]);
+        }
+
+        if ($session->state() !== CheckoutState::PENDING_PAYMENT) {
+            return $this->redirectToRoute('app_checkout_booking', ['token' => $token]);
+        }
+
+        $order = $session->projectId() !== null
+            ? $this->orders->findByProjectId($session->projectId())
+            : null;
+
+        if (null === $order) {
+            return $this->redirectToRoute('app_checkout_booking', ['token' => $token]);
+        }
+
+        $error = null;
+        if ($request->isMethod('POST')) {
+            try {
+                $returnUrl = $this->generateUrl(
+                    'app_checkout_payment_return',
+                    ['token' => $token],
+                    UrlGeneratorInterface::ABSOLUTE_URL,
+                );
+                $cancelUrl = $this->generateUrl(
+                    'app_checkout_payment_cancel',
+                    ['token' => $token],
+                    UrlGeneratorInterface::ABSOLUTE_URL,
+                );
+
+                $outcome = $this->paymentIntentService->createIntent(
+                    $order,
+                    $this->defaultGateway,
+                    $returnUrl,
+                    $cancelUrl,
+                );
+
+                return $this->redirect($outcome->descriptor->redirectUrl);
+            } catch (\DomainException $e) {
+                $error = $e->getMessage();
+            }
+        }
+
+        return $this->render('checkout/step_payment.html.twig', [
+            'token' => $token,
+            'session' => $session,
+            'order' => $order,
+            'error' => $error,
+            'current_step' => 3,
+        ]);
+    }
+
+    #[Route('/{token}/payment/return', name: 'payment_return', methods: ['GET'])]
+    public function paymentReturn(Request $request, string $token): Response
+    {
+        $session = $this->resumeOrNull($token);
+        if (null === $session) {
+            return $this->redirectToRoute('app_checkout_start');
+        }
+
+        $order = null !== $session->projectId()
+            ? $this->orders->findByProjectId($session->projectId())
+            : null;
+
+        if (null === $order) {
+            return $this->redirectToRoute('app_checkout_booking', ['token' => $token]);
+        }
+
+        // L'état réel vient du webhook : l'URL de retour ne prouve rien.
+        $paymentStatus = $order->paymentStatus();
+        if (CheckoutState::COMPLETED === $session->state()
+            || \App\Order\Enum\OrderPaymentStatus::PAID === $paymentStatus
+            || \App\Order\Enum\OrderPaymentStatus::AUTHORIZED === $paymentStatus) {
+            return $this->redirectToRoute('app_checkout_confirmation', ['token' => $token]);
+        }
+
+        if (\App\Order\Enum\OrderPaymentStatus::FAILED === $paymentStatus
+            || \App\Order\Enum\OrderPaymentStatus::CANCELLED === $paymentStatus) {
+            $this->addFlash('warning', 'Le paiement a échoué. Vous pouvez réessayer.');
+
+            return $this->redirectToRoute('app_checkout_payment', ['token' => $token]);
+        }
+
+        $attempt = max(0, $request->query->getInt('n'));
+
+        return $this->render('checkout/payment_return.html.twig', [
+            'token' => $token,
+            'session' => $session,
+            'order' => $order,
+            'attempt' => $attempt,
+            'timed_out' => $attempt >= self::RETURN_MAX_ATTEMPTS,
+            'current_step' => 3,
+        ]);
+    }
+
+    #[Route('/{token}/payment/cancel', name: 'payment_cancel', methods: ['GET'])]
+    public function paymentCancel(string $token): Response
+    {
+        $session = $this->resumeOrNull($token);
+        if (null === $session) {
+            return $this->redirectToRoute('app_checkout_start');
+        }
+
+        return $this->render('checkout/payment_cancel.html.twig', [
+            'token' => $token,
+            'session' => $session,
+            'current_step' => 3,
+        ]);
+    }
+
+    private function resumeOrNull(string $token): ?CheckoutSession
+    {
+        return $this->resume->resume($token);
+    }
+
+    private function buildProjectInput(Request $request): ProjectStepInput
+    {
+        $data = $request->request;
+
+        return new ProjectStepInput(
+            projectType: ProjectType::from((string) $data->get('project_type')),
+            propertyType: PropertyType::from((string) $data->get('property_type')),
+            street: trim((string) $data->get('street')),
+            postalCode: trim((string) $data->get('postal_code')),
+            city: trim((string) $data->get('city')),
+            country: trim((string) ($data->get('country') ?? 'France')),
+            complement: $this->nullable($data->get('complement')),
+            surface: $this->nullableInt($data->get('surface')),
+            constructionYear: $this->nullableInt($data->get('construction_year')),
+            floor: $this->nullableInt($data->get('floor')),
+            roomCount: $this->nullableInt($data->get('room_count')),
+            levelCount: $this->nullableInt($data->get('level_count')),
+            characteristics: [
+                'hasCellar' => (bool) $data->get('has_cellar'),
+                'hasGarage' => (bool) $data->get('has_garage'),
+                'hasDependencies' => (bool) $data->get('has_dependencies'),
+                'occupation' => $this->nullable($data->get('occupation')),
+            ],
+            additionalInformation: $this->nullable($data->get('additional_information')),
+        );
+    }
+
+    private function buildBookingInput(Request $request): BookingStepInput
+    {
+        $data = $request->request;
+        $rawSlotId = $this->nullable($data->get('selected_slot_id'));
+
+        return new BookingStepInput(
+            firstName: trim((string) $data->get('first_name')),
+            lastName: trim((string) $data->get('last_name')),
+            email: trim((string) $data->get('email')),
+            phone: trim((string) $data->get('phone')),
+            selectedSlotId: $rawSlotId,
+            paidOnline: 'online' === $data->get('payment_mode'),
+            additionalInformation: $this->nullable($data->get('additional_information')),
+            consentGiven: (bool) $data->get('consent'),
+        );
+    }
+
+    /**
+     * @param array<int, string|null> $raw
+     * @return list<Ulid>
+     */
+    private function collectUlids(array $raw): array
+    {
+        $ulids = [];
+        foreach ($raw as $value) {
+            if (!is_string($value) || '' === $value || !Ulid::isValid($value)) {
+                continue;
+            }
+            $ulids[] = Ulid::fromString($value);
+        }
+
+        return $ulids;
+    }
+
+    private function cookie(string $value): Cookie
+    {
+        return Cookie::create(
+            name: self::COOKIE_NAME,
+            value: $value,
+            expire: time() + self::COOKIE_TTL_SECONDS,
+            path: '/checkout',
+            secure: null,
+            httpOnly: true,
+            sameSite: Cookie::SAMESITE_LAX,
+        );
+    }
+
+    private function nullable(mixed $value): ?string
+    {
+        if (null === $value) {
+            return null;
+        }
+        $trimmed = trim((string) $value);
+
+        return '' === $trimmed ? null : $trimmed;
+    }
+
+    private function nullableInt(mixed $value): ?int
+    {
+        if (null === $value || '' === $value) {
+            return null;
+        }
+        if (!is_numeric($value)) {
+            return null;
+        }
+
+        return (int) $value;
+    }
+
+    private function projectTypeOfSession(CheckoutSession $session): ProjectType
+    {
+        if (null === $session->projectId()) {
+            return ProjectType::OTHER;
+        }
+
+        return $this->projects->findById($session->projectId())?->type() ?? ProjectType::OTHER;
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function collectProjectFormValues(Request $request, ?object $property, CheckoutSession $session): array
+    {
+        if ($request->isMethod('POST')) {
+            return $request->request->all();
+        }
+        if (null === $property) {
+            return [];
+        }
+        /** @var \App\Property\Entity\Property $property */
+        $address = $property->address();
+
+        return [
+            'property_type' => $property->type()->value,
+            'street' => $address->street,
+            'postal_code' => $address->postalCode,
+            'city' => $address->city,
+            'country' => $address->country,
+            'complement' => $address->complement,
+            'surface' => $property->surface(),
+            'construction_year' => $property->constructionYear(),
+            'floor' => $property->floor(),
+            'room_count' => $property->roomCount(),
+            'level_count' => $property->levelCount(),
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function collectBookingFormValues(Request $request, CheckoutSession $session): array
+    {
+        if ($request->isMethod('POST')) {
+            return $request->request->all();
+        }
+
+        $customer = $session->customer();
+        if (null === $customer) {
+            return [];
+        }
+
+        return [
+            'first_name' => $customer->firstName(),
+            'last_name' => $customer->lastName(),
+            'email' => $customer->email(),
+            'phone' => $customer->phone(),
+        ];
+    }
+}

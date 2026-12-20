@@ -1,0 +1,122 @@
+{#
+  AvailabilityCalendar (12.1 — LiveComponent)
+  Displays real available appointment slots for the current month.
+  Outputs a hidden input <selected_slot_id> picked up by the parent booking form.
+  Props:
+    checkoutToken  string  — clear checkout token (read-only)
+  State:
+    currentMonth   string  — 'Y-m'
+    selectedDay    string  — 'Y-m-d' or null
+    selectedSlotId string  — ULID or null
+#}
+{% set cal = this.calendarData %}
+
+<div {{ attributes.defaults({class: 'appt-calendar'}) }}>
+
+    {# Hidden input submitted with the parent <form> #}
+    <input type="hidden" name="selected_slot_id" value="{{ selectedSlotId ?? '' }}">
+
+    {# ── Navigation ─────────────────────────────────────────────── #}
+    <div class="appt-calendar__nav">
+        <button type="button" class="appt-calendar__nav-btn"
+                data-action="live#action"
+                data-live-action-param="previousMonth"
+                aria-label="Mois précédent">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M10 3L5 8l5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+        </button>
+        <span class="appt-calendar__month-label">{{ cal.month_label }}</span>
+        <button type="button" class="appt-calendar__nav-btn"
+                data-action="live#action"
+                data-live-action-param="nextMonth"
+                aria-label="Mois suivant">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M6 3l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+        </button>
+    </div>
+
+    {# ── Calendar grid ───────────────────────────────────────────── #}
+    <div class="appt-calendar__grid" role="grid" aria-label="Calendrier de disponibilités">
+
+        {# Day-of-week headers #}
+        {% for label in ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'] %}
+            <div class="appt-calendar__dow" aria-hidden="true">{{ label }}</div>
+        {% endfor %}
+
+        {# Empty cells before the first day of month #}
+        {% for _ in 1..(cal.start_dow - 1) %}
+            <div class="appt-calendar__cell appt-calendar__cell--empty" aria-hidden="true"></div>
+        {% endfor %}
+
+        {# Day cells #}
+        {% for d in 1..cal.days_in_month %}
+            {% set day_key = currentMonth ~ '-' ~ d|format('%02d') %}
+            {% set slots   = cal.slots_by_day[day_key] ?? [] %}
+            {% set is_today    = (day_key == cal.today) %}
+            {% set is_selected = (day_key == selectedDay) %}
+            {% set has_slots   = (slots|length > 0) %}
+
+            {% set cell_class = 'appt-calendar__cell' %}
+            {% if is_today    %}{% set cell_class = cell_class ~ ' appt-calendar__cell--today' %}{% endif %}
+            {% if is_selected %}{% set cell_class = cell_class ~ ' appt-calendar__cell--active' %}{% endif %}
+            {% if has_slots   %}{% set cell_class = cell_class ~ ' appt-calendar__cell--available' %}{% endif %}
+
+            <div class="{{ cell_class }}"
+                 role="gridcell"
+                 aria-label="{{ d }} {% if has_slots %}{{ slots|length }} créneau{{ slots|length > 1 ? 'x' : '' }} disponible{{ slots|length > 1 ? 's' : '' }}{% else %}aucun créneau{% endif %}"
+                 {% if has_slots %}
+                     data-action="live#action"
+                     data-live-action-param="selectDay"
+                     data-live-day-param="{{ day_key }}"
+                     tabindex="0"
+                 {% endif %}>
+                <span class="appt-calendar__day-num">{{ d }}</span>
+                {% if has_slots %}
+                    <span class="appt-calendar__dot" aria-hidden="true"></span>
+                {% endif %}
+            </div>
+        {% endfor %}
+    </div>
+
+    {# ── Slot panel (expanded when a day is selected) ────────────── #}
+    {% if selectedDay is not null and cal.slots_by_day[selectedDay] is defined %}
+        <div class="appt-calendar__slots" aria-label="Créneaux disponibles">
+            <p class="appt-calendar__slots-title">
+                Créneaux disponibles le <strong>{{ selectedDay|date('d/m/Y') }}</strong>
+            </p>
+            <ul class="appt-calendar__slot-list">
+                {% for slot in cal.slots_by_day[selectedDay] %}
+                    {% set is_slot_selected = (selectedSlotId == slot.id) %}
+                    <li>
+                        <button type="button"
+                                class="appt-calendar__slot-btn{% if is_slot_selected %} appt-calendar__slot-btn--selected{% endif %}"
+                                data-action="live#action"
+                                data-live-action-param="selectSlot"
+                                data-live-slot-id-param="{{ slot.id }}"
+                                aria-pressed="{{ is_slot_selected ? 'true' : 'false' }}">
+                            {{ slot.startAt|date('H:i') }} – {{ slot.endAt|date('H:i') }}
+                            {% if is_slot_selected %}
+                                <svg class="appt-calendar__slot-check" width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                                    <polyline points="2,7 5.5,10.5 12,3" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+                                </svg>
+                            {% endif %}
+                        </button>
+                    </li>
+                {% endfor %}
+            </ul>
+        </div>
+    {% elseif selectedDay is not null %}
+        <p class="appt-calendar__empty">Ce créneau n'est plus disponible. Choisissez un autre jour.</p>
+    {% endif %}
+
+    {# ── No slots in month ───────────────────────────────────────── #}
+    {% if cal.slots_by_day is empty %}
+        <p class="appt-calendar__empty">
+            Aucun créneau disponible ce mois-ci.
+            Naviguez vers un autre mois ou continuez sans sélectionner de créneau.
+        </p>
+    {% endif %}
+
+</div>

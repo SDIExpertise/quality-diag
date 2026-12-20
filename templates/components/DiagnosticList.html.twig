@@ -1,0 +1,74 @@
+{#
+  DiagnosticList (LiveComponent) — étape 2 : catalogue interactif.
+  Chaque (dé)sélection déclenche un rendu serveur : prix, couverture par pack
+  et récapitulatif sont recalculés. Les cases ont name="diagnostic_ids[]" /
+  "package_ids[]" pour la soumission du <form> parent.
+#}
+{% set summary = this.summary %}
+
+<div {{ attributes.defaults({class: 'diag-list'}) }} data-loading="addClass(is-loading)">
+
+    {% set packs = this.packCards %}
+    {% if packs|length > 0 %}
+        <section class="diag-list__section" aria-labelledby="diag-list-packs">
+            <h2 id="diag-list-packs" class="diag-list__heading">Packs recommandés pour votre projet</h2>
+            <p class="diag-list__intro">Un pack regroupe plusieurs diagnostics à un tarif avantageux.</p>
+            <div class="diag-list__packs">
+                {% for card in packs %}
+                    <twig:PackCard :package="card.package" :comparison="card.comparison" :selected="card.selected" />
+                {% endfor %}
+            </div>
+        </section>
+    {% endif %}
+
+    <div class="diag-list__layout">
+        <section class="diag-list__section" aria-labelledby="diag-list-units">
+            <h2 id="diag-list-units" class="diag-list__heading">Diagnostics à la carte</h2>
+
+            {# Cartes visibles : applicable, potentially_applicable, insufficient_data, needs_human_review #}
+            {% set visibleCards = this.diagnosticCards|filter(c => c.recommendation.value != 'not_applicable') %}
+            {% set hiddenCards  = this.diagnosticCards|filter(c => c.recommendation.value == 'not_applicable') %}
+
+            <div class="diag-list__cards">
+                {% for card in visibleCards %}
+                    <twig:DiagnosticCard
+                        :diagnostic="card.diagnostic"
+                        :price="card.price"
+                        :onRequest="card.onRequest"
+                        :selected="card.selected"
+                        :covered="card.covered"
+                        :recommendation="card.recommendation" />
+                {% else %}
+                    <p class="diag-list__empty">Aucun diagnostic disponible pour le moment.</p>
+                {% endfor %}
+            </div>
+
+            {% if hiddenCards|length > 0 %}
+            <details class="diag-list__non-applicable">
+                <summary class="diag-list__non-applicable-toggle">
+                    Diagnostics non applicables à votre situation ({{ hiddenCards|length }})
+                </summary>
+                <div class="diag-list__cards diag-list__cards--muted">
+                    {% for card in hiddenCards %}
+                        <twig:DiagnosticCard
+                            :diagnostic="card.diagnostic"
+                            :price="card.price"
+                            :onRequest="card.onRequest"
+                            :selected="card.selected"
+                            :covered="card.covered"
+                            :recommendation="card.recommendation" />
+                    {% endfor %}
+                </div>
+            </details>
+            {% endif %}
+        </section>
+
+        <div class="diag-list__aside">
+            <twig:CartSummary
+                :lines="summary.lines"
+                :total="summary.total"
+                :hasOnRequest="summary.hasOnRequest"
+                title="Votre sélection" />
+        </div>
+    </div>
+</div>

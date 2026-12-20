@@ -1,0 +1,43 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mes commandes — Quality'Diag{% endblock %}
+
+{% block body %}
+<main class="customer-space">
+    <div class="customer-space__container">
+        <header class="customer-space__header">
+            <h1 class="customer-space__title">Mes commandes</h1>
+            <a href="{{ path('customer_space') }}" class="customer-space__back">← Mon espace client</a>
+        </header>
+
+        {% if orders is empty %}
+            <p class="customer-space__empty">Vous n'avez pas encore de commande.</p>
+        {% else %}
+            <table class="customer-space__orders-table">
+                <thead>
+                    <tr>
+                        <th>Référence</th>
+                        <th>Date</th>
+                        <th>Total TTC</th>
+                        <th>Paiement</th>
+                        <th>Statut</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for order in orders %}
+                        <tr>
+                            <td>{{ order.reference() }}</td>
+                            <td>{{ order.createdAt()|date('d/m/Y') }}</td>
+                            <td>{{ order.total()|money }}</td>
+                            <td>{{ order.paymentStatus().value }}</td>
+                            <td>{{ order.status().value }}</td>
+                            <td><a href="{{ path('customer_order_detail', {reference: order.reference()}) }}">Détail</a></td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% endif %}
+    </div>
+</main>
+{% endblock %}

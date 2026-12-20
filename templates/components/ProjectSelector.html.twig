@@ -1,0 +1,42 @@
+{#
+  ProjectSelector
+  Props:
+    name      string   — nom du champ radio group (défaut: 'project_type')
+    selected  string   — valeur actuellement sélectionnée
+    options   array    — [{value, label, icon_path}]
+                         icon_path : chemin SVG inline (balise <svg>...</svg> ou fichier)
+  Exemple d'options :
+    [
+      {value: 'vente',      label: 'Vente'},
+      {value: 'location',   label: 'Location'},
+      {value: 'renovation', label: 'Rénovation'},
+      {value: 'autre',      label: 'Autre'},
+    ]
+#}
+{% set _name     = name|default('project_type') %}
+{% set _selected = selected|default('') %}
+{% set _options  = options|default([]) %}
+
+<div class="project-selector" role="group" aria-labelledby="project-selector-legend">
+    <span id="project-selector-legend" class="sr-only">Sélectionnez votre projet</span>
+    {% for option in _options %}
+        {% set is_checked = (_selected == option.value) %}
+        <label class="project-selector__option{% if is_checked %} is-selected{% endif %}"
+               for="project_{{ option.value }}">
+            <input
+                type="radio"
+                id="project_{{ option.value }}"
+                name="{{ _name }}"
+                value="{{ option.value }}"
+                {% if is_checked %}checked{% endif %}>
+
+            {% if option.icon is defined and option.icon %}
+            <span class="project-selector__icon" aria-hidden="true">
+                {{ option.icon|raw }}
+            </span>
+            {% endif %}
+
+            <span class="project-selector__label">{{ option.label }}</span>
+        </label>
+    {% endfor %}
+</div>

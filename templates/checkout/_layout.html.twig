@@ -1,0 +1,33 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ parent() }} — {{ step_title|default('Commande') }}{% endblock %}
+
+{% block nav %}{% endblock %}
+
+{% block body %}
+<main class="checkout">
+    <header class="checkout__header">
+        <a href="{{ path('app_home') }}" class="checkout__logo">
+            <img src="{{ asset('images/logo.png') }}" alt="Quality'Diag">
+        </a>
+        {{ include('components/CheckoutProgress.html.twig', {
+            steps: ['Mon projet', 'Mes diagnostics', 'Ma réservation'],
+            currentStep: current_step|default(1),
+        }) }}
+    </header>
+
+    {% if errors is defined and errors|length > 0 %}
+        <div class="checkout__errors" role="alert">
+            <ul>
+                {% for error in errors %}
+                    <li>{{ error }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+    {% endif %}
+
+    <section class="checkout__content">
+        {% block content %}{% endblock %}
+    </section>
+</main>
+{% endblock %}

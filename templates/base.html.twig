@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="fr">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>{% block title %}Quality'Diag{% endblock %}</title>
+
+        <link rel="icon" type="image/png" href="{{ asset('images/favicon.png') }}">
+
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+        {% block stylesheets %}{% endblock %}
+
+        {% block javascripts %}
+            {% block importmap %}{{ importmap('app') }}{% endblock %}
+        {% endblock %}
+
+        {% set frankenphp_hot_reload = app.request.server.get('FRANKENPHP_HOT_RELOAD') %}
+        {% if frankenphp_hot_reload %}
+        <meta name="frankenphp-hot-reload:url" content="{{ frankenphp_hot_reload }}">
+        <script src="https://cdn.jsdelivr.net/npm/idiomorph"></script>
+        <script src="https://cdn.jsdelivr.net/npm/frankenphp-hot-reload/+esm" type="module"></script>
+        {% endif %}
+    </head>
+    <body>
+        {% block nav %}
+        {# Macro: génère une grille de 40 pixels pour le hover #}
+        {% macro pixel_grid(variant) %}
+        <div class="qd-nav-pixel-grid" aria-hidden="true">
+            {% for i in 1..40 %}
+            <div class="qd-nav-pixel{% if variant == 'red' %} qd-nav-pixel--red{% endif %}"></div>
+            {% endfor %}
+        </div>
+        {% endmacro %}
+
+        <header class="site-header" id="site-header"
+                data-controller="nav"
+                onmouseleave="this.dispatchEvent(new CustomEvent('nav:closediag'))">
+
+            <div class="site-header__inner">
+
+                {# ── Logo ─────────────────────────────────────────── #}
+                <a href="{{ path('app_home') }}" class="site-header__logo" aria-label="Quality'Diag — Accueil">
+                    Quality'Diag
+                </a>
+
+                {# ── Desktop nav ──────────────────────────────────── #}
+                <nav class="site-header__nav" aria-label="Navigation principale">
+
+                    {# Diagnostics — ouvre le mega-menu #}
+                    <button class="qd-nav-cell"
+                            data-nav-target="diagTrigger"
+                            data-has-menu
+                            aria-expanded="false"
+                            aria-haspopup="true"
+                            data-action="mouseenter->nav#openDiag focus->nav#openDiag">
+                        {{ _self.pixel_grid() }}
+                        <span class="qd-nav-text-wrap">
+                            <span class="qd-nav-text-top">Nos diagnostics</span>
+                            <span class="qd-nav-text-bot" aria-hidden="true">Nos diagnostics</span>
+                        </span>
+                    </button>
+
+                    <a href="{{ path('package_index') }}"
+                       class="qd-nav-cell{% if app.request.attributes.get('_route') starts with 'package_' %}" data-active="true"{% else %}"{% endif %}
+                       data-action="mouseenter->nav#closeDiag focus->nav#closeDiag">
+                        {{ _self.pixel_grid() }}
+                        <span class="qd-nav-text-wrap">
+                            <span class="qd-nav-text-top">Packs</span>
+                            <span class="qd-nav-text-bot" aria-hidden="true">Packs</span>
+                        </span>
+                    </a>
+
+                    <a href="#"
+                       class="qd-nav-cell"
+                       data-action="mouseenter->nav#closeDiag focus->nav#closeDiag">
+                        {{ _self.pixel_grid() }}
+                        <span class="qd-nav-text-wrap">
+                            <span class="qd-nav-text-top">Conseils</span>
+                            <span class="qd-nav-text-bot" aria-hidden="true">Conseils</span>
+                        </span>
+                    </a>
+
+                </nav>
+
+                {# ── Right cluster ────────────────────────────────── #}
+                <div class="site-header__right">
+                    <a href="tel:0160434829" class="qd-nav-cell" style="gap:0.5rem;"
+                       data-action="mouseenter->nav#closeDiag">
+                        {{ _self.pixel_grid() }}
+                        <span class="relative" style="z-index:1;display:flex;align-items:center;gap:0.5rem;">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.65 3.65 2 2 0 0 1 3.62 1.5h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 9.07a16 16 0 0 0 6 6l.92-.92a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 21.5 16.5a2 2 0 0 1 .5.42z"/></svg>
+                            01 60 43 48 29
+                        </span>
+                    </a>
+
+                    {% if app.user %}
+                    <a href="{{ path('customer_space') }}" class="qd-nav-cell"
+                       data-action="mouseenter->nav#closeDiag">
+                        {{ _self.pixel_grid() }}
+                        <span class="qd-nav-text-wrap">
+                            <span class="qd-nav-text-top">Mon espace</span>
+                            <span class="qd-nav-text-bot" aria-hidden="true">Mon espace</span>
+                        </span>
+                    </a>
+                    {% else %}
+                    <a href="{{ path('app_login') }}" class="qd-nav-cell"
+                       data-action="mouseenter->nav#closeDiag">
+                        {{ _self.pixel_grid() }}
+                        <span class="qd-nav-text-wrap">
+                            <span class="qd-nav-text-top">Connexion</span>
+                            <span class="qd-nav-text-bot" aria-hidden="true">Connexion</span>
+                        </span>
+                    </a>
+                    {% endif %}
+
+                    <a href="{{ path('app_checkout_start') }}" class="qd-nav-cell qd-nav-cta"
+                       data-action="mouseenter->nav#closeDiag">
+                        {{ _self.pixel_grid('red') }}
+                        <span class="qd-nav-text-wrap" style="z-index:1;">
+                            <span class="qd-nav-text-top">Prendre RDV</span>
+                            <span class="qd-nav-text-bot" aria-hidden="true">Prendre RDV</span>
+                        </span>
+                    </a>
+                </div>
+
+                {# ── Mobile burger ─────────────────────────────────── #}
+                <button class="site-header__burger"
+                        aria-label="Ouvrir le menu"
+                        data-action="click->nav#toggleMobile">
+                    <svg class="site-header__burger-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                        <path fill-rule="evenodd" d="M3 5a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 5a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 5a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z" clip-rule="evenodd"/>
+                    </svg>
+                </button>
+
+            </div>
+
+            {# ── Mega-menu diagnostics ──────────────────────────────── #}
+            <div class="site-header__mega" data-nav-target="mega" aria-hidden="true"
+                 data-action="mouseenter->nav#openDiag mouseleave->nav#closeDiag">
+                <div class="qd-mega-grid">
+                    <div>
+                        <p style="font-family:var(--font-mono);font-size:11px;text-transform:uppercase;letter-spacing:0.14em;color:var(--color-ink-muted);opacity:0.7;">[01] / NOS DIAGNOSTICS</p>
+                        <h3 class="qd-mega-intro-title">Les diagnostics<br>immobiliers.</h3>
+                        <p style="margin-top:0.75rem;font-size:0.875rem;line-height:1.6;color:var(--color-ink-muted);max-width:30ch;">
+                            L'ensemble des diagnostics réglementaires pour vendre, louer et rénover.
+                        </p>
+                        <a href="{{ path('diagnostic_index') }}" class="qd-mega-link">Voir toutes les expertises →</a>
+                    </div>
+                    <div class="qd-mega-items">
+                        {% set megaDiags = [
+                            {name: 'DPE', slug: 'dpe', hint: 'Performance énergétique'},
+                            {name: 'Audit énergétique', slug: 'audit-energetique', hint: 'Scénarios de rénovation'},
+                            {name: 'Amiante', slug: 'amiante', hint: 'Avant 1er juillet 1997'},
+                            {name: 'Plomb (CREP)', slug: 'plomb', hint: 'Avant 1949'},
+                            {name: 'Électricité', slug: 'electricite', hint: 'Installations > 15 ans'},
+                            {name: 'Gaz', slug: 'gaz', hint: 'Installations > 15 ans'},
+                            {name: 'Termites', slug: 'termites', hint: 'Zones réglementées'},
+                            {name: 'ERP', slug: 'erp', hint: 'Risques & pollutions'},
+                            {name: 'Loi Carrez', slug: 'loi-carrez', hint: 'Mesurage copropriété'},
+                            {name: 'Loi Boutin', slug: 'loi-boutin', hint: 'Surface habitable'},
+                            {name: 'Amiante avant travaux', slug: 'amiante-avant-travaux', hint: 'Chantier rénovation'},
+                            {name: 'Assainissement', slug: 'assainissement', hint: 'Installation autonome'},
+                        ] %}
+                        {% for d in megaDiags %}
+                        <a href="{{ path('diagnostic_fiche', {reference: d.slug}) }}"
+                           class="qd-mega-cell"
+                           style="position:relative;overflow:hidden;">
+                            <div class="qd-nav-pixel-grid" aria-hidden="true">
+                                {% for i in 1..40 %}<div class="qd-nav-pixel"></div>{% endfor %}
+                            </div>
+                            <span class="qd-mega-cell-num" style="z-index:1;">{{ loop.index < 10 ? '0' ~ loop.index : loop.index }}</span>
+                            <span style="z-index:1;">
+                                <span class="qd-mega-cell-name">{{ d.name }}</span>
+                                <span class="qd-mega-cell-hint">{{ d.hint }}</span>
+                            </span>
+                        </a>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            {# ── Mobile drawer ──────────────────────────────────────── #}
+            <div class="site-header__drawer" data-nav-target="drawer">
+                <div class="site-header__drawer-nav">
+                    <div>
+                        <p class="site-header__drawer-section-title">[01] Nos diagnostics</p>
+                        <a href="{{ path('diagnostic_index') }}" class="site-header__drawer-link" data-action="click->nav#closeMobile">Tous les diagnostics</a>
+                    </div>
+                    <div style="border-top:1px solid var(--color-border);padding-top:1rem;display:flex;flex-direction:column;gap:0.25rem;">
+                        <a href="{{ path('package_index') }}" class="site-header__drawer-link" data-action="click->nav#closeMobile">Packs diagnostics</a>
+                        <a href="#" class="site-header__drawer-link" data-action="click->nav#closeMobile">Conseils</a>
+                    </div>
+                </div>
+                <div class="site-header__drawer-footer">
+                    <a href="tel:0160434829" class="site-header__drawer-btn site-header__drawer-btn--outline">01 60 43 48 29</a>
+                    <a href="{{ path('app_checkout_start') }}" class="site-header__drawer-btn site-header__drawer-btn--cta" data-action="click->nav#closeMobile">Prendre rendez-vous</a>
+                </div>
+            </div>
+
+        </header>
+        {% endblock %}
+
+        {% block body %}{% endblock %}
+
+        {# Custom cursor — desktop uniquement #}
+        <div class="qd-cursor-wrap" aria-hidden="true" data-controller="cursor">
+            <canvas class="qd-cursor-trail" data-cursor-target="canvas"></canvas>
+            <div class="qd-cursor-square" data-cursor-target="square"></div>
+        </div>
+
+    </body>
+</html>

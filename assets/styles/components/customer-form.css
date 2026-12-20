@@ -1,0 +1,130 @@
+/* ── Layout du tunnel + formulaire client (coordonnées) ───────── */
+.checkout {
+    max-width: var(--container-narrow);
+    margin: 0 auto;
+    padding: var(--space-6) var(--gutter-sm) var(--space-16);
+}
+
+.checkout__header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-6);
+    margin-bottom: var(--space-8);
+}
+
+.checkout__logo img { height: 2.5rem; width: auto; }
+
+.checkout__errors {
+    margin-bottom: var(--space-6);
+    padding: var(--space-4);
+    background-color: rgba(198, 83, 88, 0.08);
+    border: 1px solid var(--color-terracotta);
+    border-left-width: 4px;
+    border-radius: var(--radius-md);
+    color: var(--color-terracotta-dark);
+}
+
+.checkout__errors ul { margin: 0; padding-left: var(--space-5); }
+
+/* Le tunnel d'étape 2 a besoin de plus de largeur (catalogue + récap) */
+.checkout:has(.diag-list) { max-width: 64rem; }
+
+.checkout-form__title,
+.checkout-payment__title {
+    font-family: var(--font-heading);
+    font-size: var(--text-3xl);
+    color: var(--color-slate);
+    margin: 0 0 var(--space-8);
+}
+
+/* Anciennes classes des fieldsets du tunnel (coordonnées, projet) */
+.checkout-form__fieldset {
+    border: 0;
+    margin: 0 0 var(--space-8);
+    padding: 0;
+    min-width: 0;
+}
+
+.checkout-form__fieldset legend {
+    padding: 0;
+    margin-bottom: var(--space-4);
+    font-family: var(--font-heading);
+    font-size: var(--text-lg);
+    font-weight: var(--weight-semibold);
+    color: var(--color-slate);
+}
+
+.checkout-form__fieldset label:not(.checkout-form__checkbox):not(.checkout-form__radio) {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    margin-bottom: var(--space-4);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-medium);
+}
+
+.checkout-form__row {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0 var(--space-4);
+}
+
+@media (min-width: 560px) {
+    .checkout-form__row { grid-template-columns: repeat(2, 1fr); }
+}
+
+.checkout-form__hint {
+    margin: 0 0 var(--space-4);
+    font-size: var(--text-sm);
+    color: var(--color-graphite-muted);
+}
+
+.checkout-form__checkbox,
+.checkout-form__radio {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-3);
+    margin-bottom: var(--space-4);
+    font-size: var(--text-sm);
+    cursor: pointer;
+}
+
+.checkout-form__checkbox input,
+.checkout-form__radio input { accent-color: var(--color-slate); margin-top: 0.2rem; }
+
+.checkout-form__actions {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-4);
+    margin-top: var(--space-8);
+    padding-top: var(--space-6);
+    border-top: 1px solid var(--border-color);
+}
+
+/* Page paiement */
+.checkout-payment__alert {
+    margin-bottom: var(--space-4);
+    padding: var(--space-3) var(--space-4);
+    border-radius: var(--radius-md);
+    border-left: 4px solid;
+}
+.checkout-payment__alert--warning { background: rgba(120, 101, 143, 0.08); border-color: var(--color-violet); }
+.checkout-payment__alert--error { background: rgba(198, 83, 88, 0.08); border-color: var(--color-terracotta); color: var(--color-terracotta-dark); }
+
+.checkout-payment__summary,
+.checkout-payment__action {
+    margin-bottom: var(--space-8);
+    padding: var(--space-6);
+    background: var(--color-white);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+}
+
+.checkout-payment__summary-title { margin: 0 0 var(--space-4); font-size: var(--text-lg); }
+.checkout-payment__table { width: 100%; border-collapse: collapse; margin-bottom: var(--space-4); }
+.checkout-payment__table th,
+.checkout-payment__table td { padding: var(--space-2) 0; text-align: left; border-bottom: 1px solid var(--border-color); }
+.checkout-payment__table-amount { text-align: right !important; font-variant-numeric: tabular-nums; }
+.checkout-payment__secure-label { color: var(--color-graphite-muted); font-size: var(--text-sm); }
+.checkout-payment__deferred-link { margin-top: var(--space-4); font-size: var(--text-sm); }

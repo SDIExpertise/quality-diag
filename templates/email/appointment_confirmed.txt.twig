@@ -1,0 +1,10 @@
+Bonjour{% if customer.firstName %} {{ customer.firstName }}{% endif %},
+
+Votre rendez-vous est confirmé pour la commande {{ order.reference }} :
+{{ appointment.startAt|date('d/m/Y') }} de {{ appointment.startAt|date('H:i') }} à {{ appointment.endAt|date('H:i') }}{% if appointment.location %}
+
+Lieu : {{ appointment.location }}{% endif %}
+
+Merci de prévoir l'accès à l'ensemble des pièces du bien.
+
+Quality'Diag

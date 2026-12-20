@@ -1,0 +1,44 @@
+{#
+  PackComparison — détail d'un pack vs achat à l'unité (PRD §5.4).
+  Props:
+    comparison  PackageComparison
+#}
+{% props comparison %}
+
+<div class="pack-comparison">
+    <table class="pack-comparison__table">
+        <caption class="sr-only">Contenu du pack {{ comparison.package.name }}</caption>
+        <thead>
+            <tr>
+                <th scope="col">Diagnostic</th>
+                <th scope="col" class="pack-comparison__num">Qté</th>
+                <th scope="col" class="pack-comparison__num">À l'unité</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for line in comparison.lines %}
+                <tr>
+                    <td>{{ line.diagnostic.name }}</td>
+                    <td class="pack-comparison__num">{{ line.quantity }}</td>
+                    <td class="pack-comparison__num">{{ line.unitTotalTtc|money }}</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+        <tfoot>
+            <tr>
+                <th scope="row" colspan="2">Total à l'unité</th>
+                <td class="pack-comparison__num">{{ comparison.unitTotal|money }}</td>
+            </tr>
+            <tr class="pack-comparison__pack">
+                <th scope="row" colspan="2">Prix du pack</th>
+                <td class="pack-comparison__num">{{ comparison.packageTotal|money }}</td>
+            </tr>
+            {% if comparison.economy.amount > 0 %}
+                <tr class="pack-comparison__economy">
+                    <th scope="row" colspan="2">Votre économie</th>
+                    <td class="pack-comparison__num">− {{ comparison.economy|money }}</td>
+                </tr>
+            {% endif %}
+        </tfoot>
+    </table>
+</div>

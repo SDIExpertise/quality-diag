@@ -1,0 +1,125 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Nos diagnostics immobiliers — Quality'Diag{% endblock %}
+
+{% block body %}
+
+{# ── Page hero ─────────────────────────────────────────────── #}
+<section class="qd-bg-paper qd-page-hero">
+    <div class="qd-container">
+        <nav class="qd-breadcrumb" aria-label="Fil d'Ariane">
+            <a href="{{ path('diagnostic_index') }}">Accueil</a>
+            <span class="qd-breadcrumb-sep">/</span>
+            <span style="color:var(--color-brand-blue)">Diagnostics</span>
+        </nav>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:3rem;align-items:end;" class="qd-hero-grid">
+            <div>
+                <h1 class="qd-display-l">
+                    Diagnostics<br>
+                    <em>immobiliers.</em>
+                </h1>
+            </div>
+            <div>
+                <p class="qd-editorial-lead" style="color:var(--color-ink-muted);">
+                    Obligatoires ou recommandés selon votre bien et votre projet — DPE, amiante, plomb, électricité et bien d'autres.
+                </p>
+                <div style="margin-top:1.5rem;">
+                    <a href="{{ path('app_checkout_start') }}" class="qd-cell-btn">
+                        <div class="qd-nav-pixel-grid">
+                            {% for i in 1..40 %}<div class="qd-nav-pixel" style="--nav-pixel-delay:{{ (i % 10) * 15 + random(0, 70) }}ms"></div>{% endfor %}
+                        </div>
+                        <span class="qd-nav-text-wrap">
+                            <span class="qd-nav-text-top">Obtenir un devis</span>
+                            <span class="qd-nav-text-bot">Obtenir un devis</span>
+                        </span>
+                        <span class="qd-cell-btn-arrow">→</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+@media (max-width: 768px) {
+    .qd-hero-grid { grid-template-columns: 1fr !important; }
+}
+</style>
+
+{# ── Catalog sections ──────────────────────────────────────── #}
+<main>
+    {% for category in byCategory %}
+    <section style="padding-block:clamp(2.5rem, 5vw, 4rem);border-bottom:1px solid var(--color-border);">
+        <div class="qd-container">
+            <div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:2rem;">
+                <h2 style="font-family:var(--font-mono);font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:0.14em;color:var(--color-ink-muted);">
+                    {{ category.label }}
+                </h2>
+                <span style="font-family:var(--font-mono);font-size:11px;color:var(--color-ink-muted);">
+                    {{ category.items|length }} diagnostic{{ category.items|length > 1 ? 's' : '' }}
+                </span>
+            </div>
+
+            <div class="qd-catalog-grid">
+                {% for diagnostic in category.items %}
+                {% set diagId = diagnostic.id ~ '' %}
+                <a href="{{ path('diagnostic_fiche', {reference: diagnostic.reference}) }}"
+                   class="qd-catalog-item">
+                    <span class="qd-catalog-item__num">{{ loop.index < 10 ? '0' ~ loop.index : loop.index }}</span>
+                    <span class="qd-catalog-item__name">{{ diagnostic.name }}</span>
+                    <p class="qd-catalog-item__desc">{{ diagnostic.description|slice(0, 110) }}…</p>
+                    <div class="qd-catalog-item__footer">
+                        <span class="qd-catalog-item__price">
+                            {% if startingPrices[diagId] is not null %}
+                                À partir de {{ startingPrices[diagId]|number_format(0, ',', ' ') }}&nbsp;€ <span style="font-size:0.65rem;color:var(--color-ink-muted);">HT</span>
+                            {% else %}
+                                Sur devis
+                            {% endif %}
+                        </span>
+                        <span class="qd-catalog-item__duration">≈ {{ diagnostic.durationMinutes }}&nbsp;min</span>
+                    </div>
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+    {% endfor %}
+</main>
+
+{# ── CTA section ───────────────────────────────────────────── #}
+<section style="padding-block:clamp(4rem,8vw,7rem);background-color:var(--color-brand-blue);position:relative;overflow:hidden;">
+    <div class="qd-blueprint-grid" style="position:absolute;inset:0;opacity:0.4;"></div>
+    <div class="qd-container" style="position:relative;">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:3rem;align-items:center;" class="qd-cta-grid">
+            <div>
+                <h2 class="qd-display-l" style="color:var(--color-paper);">
+                    Devis<br><em>personnalisé.</em>
+                </h2>
+            </div>
+            <div>
+                <p style="color:rgba(243,241,236,0.75);line-height:1.6;margin-bottom:2rem;max-width:40ch;">
+                    Les prix varient selon la surface, le type de bien et votre projet. Obtenez votre tarif exact en 2 minutes.
+                </p>
+                <a href="{{ path('app_checkout_start') }}" class="qd-cell-btn qd-cell-btn--paper">
+                    <div class="qd-nav-pixel-grid">
+                        {% for i in 1..40 %}<div class="qd-nav-pixel" style="--nav-pixel-delay:{{ (i % 10) * 15 + random(0, 70) }}ms"></div>{% endfor %}
+                    </div>
+                    <span class="qd-nav-text-wrap">
+                        <span class="qd-nav-text-top">Commencer mon diagnostic</span>
+                        <span class="qd-nav-text-bot">Commencer mon diagnostic</span>
+                    </span>
+                    <span class="qd-cell-btn-arrow">→</span>
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+@media (max-width: 768px) {
+    .qd-cta-grid { grid-template-columns: 1fr !important; }
+}
+</style>
+
+{% endblock %}

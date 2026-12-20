@@ -1,0 +1,25 @@
+/* ── PriceBreakdown ───────────────────────────────────────────── */
+.price-breakdown { margin: 0; font-size: var(--text-sm); }
+
+.price-breakdown__row {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-4);
+    padding: var(--space-2) 0;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.price-breakdown__row dt { color: var(--color-graphite-light); }
+.price-breakdown__row dd { margin: 0; font-variant-numeric: tabular-nums; }
+.price-breakdown__row--discount dd { color: #2e7d4f; }
+
+.price-breakdown__row--total {
+    border-bottom: 0;
+    padding-top: var(--space-3);
+    font-family: var(--font-heading);
+    font-size: var(--text-lg);
+    font-weight: var(--weight-bold);
+}
+
+.price-breakdown__row--total dt,
+.price-breakdown__row--total dd { color: var(--color-slate); }

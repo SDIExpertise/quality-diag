@@ -1,0 +1,38 @@
+{#
+  Button
+  Props:
+    label    string   — texte visible (obligatoire)
+    variant  string   — primary | secondary | ghost | slate (défaut: primary)
+    size     string   — sm | lg | '' (défaut: '')
+    type     string   — button | submit | reset (défaut: button)
+    href     string   — rend une balise <a> si renseigné
+    disabled bool     — désactive le composant (défaut: false)
+    class    string   — classes supplémentaires
+    attrs    object   — attributs HTML arbitraires
+#}
+{% set _variant  = variant|default('primary') %}
+{% set _size     = size|default('') %}
+{% set _type     = type|default('button') %}
+{% set _disabled = disabled|default(false) %}
+{% set _class    = class|default('') %}
+{% set _attrs    = attrs|default({}) %}
+
+{% set _classes = 'btn btn--' ~ _variant %}
+{% if _size %}{% set _classes = _classes ~ ' btn--' ~ _size %}{% endif %}
+{% if _class %}{% set _classes = _classes ~ ' ' ~ _class %}{% endif %}
+
+{% if href is defined and href %}
+    <a href="{{ href }}"
+       class="{{ _classes }}"
+       {% if _disabled %}aria-disabled="true" tabindex="-1"{% endif %}
+       {% for key, val in _attrs %}{{ key }}="{{ val|e('html_attr') }}" {% endfor %}>
+        {{ label }}
+    </a>
+{% else %}
+    <button type="{{ _type }}"
+            class="{{ _classes }}"
+            {% if _disabled %}disabled{% endif %}
+            {% for key, val in _attrs %}{{ key }}="{{ val|e('html_attr') }}" {% endfor %}>
+        {{ label }}
+    </button>
+{% endif %}

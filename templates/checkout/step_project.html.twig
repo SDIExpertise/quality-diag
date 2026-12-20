@@ -1,0 +1,24 @@
+{% extends 'checkout/_layout.html.twig' %}
+
+{% set step_title = 'Mon projet' %}
+
+{% block content %}
+<form method="post" action="{{ path('app_checkout_project', {token: token}) }}" class="checkout-form" data-controller="submit-loading" data-action="submit->submit-loading#start">
+    <h1 class="checkout-form__title">Parlons de votre projet</h1>
+
+    <fieldset class="checkout-form__fieldset">
+        <legend>Quel est votre projet ?</legend>
+        {{ include('components/ProjectSelector.html.twig', {
+            name: 'project_type',
+            selected: form.project_type|default(''),
+            options: project_types|map(pt => {value: pt.value, label: pt.label}),
+        }) }}
+    </fieldset>
+
+    <twig:PropertyForm :values="form" />
+
+    <div class="checkout-form__actions">
+        {{ include('components/Button.html.twig', {label: 'Continuer', type: 'submit', variant: 'primary'}) }}
+    </div>
+</form>
+{% endblock %}

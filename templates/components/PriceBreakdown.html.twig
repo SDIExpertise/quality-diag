@@ -1,0 +1,30 @@
+{#
+  PriceBreakdown — décomposition HT / remise / TVA / TTC.
+  Props:
+    subtotal  Money   — sous-total HT
+    discount  ?Money  — remise HT (masquée si nulle)
+    vat       Money
+    total     Money   — total TTC
+#}
+{% props subtotal, discount = null, vat, total %}
+
+<dl {{ attributes.defaults({class: 'price-breakdown'}) }}>
+    <div class="price-breakdown__row">
+        <dt>Sous-total HT</dt>
+        <dd>{{ subtotal|money }}</dd>
+    </div>
+    {% if discount is not null and discount.amount > 0 %}
+        <div class="price-breakdown__row price-breakdown__row--discount">
+            <dt>Remise paiement en ligne</dt>
+            <dd>− {{ discount|money }}</dd>
+        </div>
+    {% endif %}
+    <div class="price-breakdown__row">
+        <dt>TVA</dt>
+        <dd>{{ vat|money }}</dd>
+    </div>
+    <div class="price-breakdown__row price-breakdown__row--total">
+        <dt>Total TTC</dt>
+        <dd>{{ total|money }}</dd>
+    </div>
+</dl>

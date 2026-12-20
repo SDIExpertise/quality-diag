@@ -1,0 +1,74 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mon espace client — Quality'Diag{% endblock %}
+
+{% block body %}
+<main class="customer-space">
+    <div class="customer-space__container">
+        <header class="customer-space__header">
+            <h1 class="customer-space__title">Mon espace client</h1>
+            {% if customer.fullName %}
+                <p class="customer-space__greeting">Bonjour, {{ customer.fullName }}.</p>
+            {% else %}
+                <p class="customer-space__greeting">Bonjour.</p>
+            {% endif %}
+        </header>
+
+        {% for label, messages in app.flashes %}
+            {% for message in messages %}
+                <div class="alert alert--{{ label }}">{{ message }}</div>
+            {% endfor %}
+        {% endfor %}
+
+        <section class="customer-space__section">
+            <h2>Mes commandes</h2>
+            {% if orders is empty %}
+                <p class="customer-space__empty">Vous n'avez pas encore de commande.</p>
+            {% else %}
+                <table class="customer-space__orders-table">
+                    <thead>
+                        <tr>
+                            <th>Référence</th>
+                            <th>Date</th>
+                            <th>Total TTC</th>
+                            <th>Statut</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for order in orders %}
+                            <tr>
+                                <td>{{ order.reference() }}</td>
+                                <td>{{ order.createdAt()|date('d/m/Y') }}</td>
+                                <td>{{ order.total()|money }}</td>
+                                <td>{{ order.status().value }}</td>
+                                <td><a href="{{ path('customer_order_detail', {reference: order.reference()}) }}">Voir</a></td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% endif %}
+        </section>
+
+        <section class="customer-space__section">
+            <h2>Mon profil</h2>
+            <dl class="customer-space__profile">
+                <dt>E-mail</dt>
+                <dd>{{ customer.email }}</dd>
+                {% if customer.firstName or customer.lastName %}
+                    <dt>Nom</dt>
+                    <dd>{{ customer.fullName }}</dd>
+                {% endif %}
+                {% if customer.phone %}
+                    <dt>Téléphone</dt>
+                    <dd>{{ customer.phone }}</dd>
+                {% endif %}
+            </dl>
+        </section>
+
+        <footer class="customer-space__footer">
+            <a href="{{ path('app_logout') }}" class="btn btn--secondary">Se déconnecter</a>
+        </footer>
+    </div>
+</main>
+{% endblock %}

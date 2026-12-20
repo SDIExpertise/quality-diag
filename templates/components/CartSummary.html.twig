@@ -1,0 +1,45 @@
+{#
+  CartSummary — récapitulatif de panier / sélection.
+  Props:
+    lines         list<{label: string, amount: ?Money, kind: string}>
+    total         Money
+    hasOnRequest  bool    — au moins une ligne « sur devis » (total partiel)
+    title         string
+    discount      ?Money  — remise (affichée si > 0)
+  Slot: contenu libre sous le total (ex. mention).
+#}
+{% props lines = [], total, hasOnRequest = false, title = 'Récapitulatif', discount = null %}
+
+<aside {{ attributes.defaults({class: 'cart-summary', 'aria-live': 'polite'}) }}>
+    <h3 class="cart-summary__title">{{ title }}</h3>
+
+    {% if lines is empty %}
+        <p class="cart-summary__empty">Aucun diagnostic sélectionné pour le moment.</p>
+    {% else %}
+        <ul class="cart-summary__lines">
+            {% for line in lines %}
+                <li class="cart-summary__line cart-summary__line--{{ line.kind|default('unit') }}">
+                    <span class="cart-summary__label">{{ line.label }}</span>
+                    <span class="cart-summary__amount">
+                        {% if line.amount is null %}Sur devis{% else %}{{ line.amount|money }}{% endif %}
+                    </span>
+                </li>
+            {% endfor %}
+        </ul>
+
+        {% if discount is not null and discount.amount > 0 %}
+            <p class="cart-summary__discount">
+                <span>Remise</span><span>− {{ discount|money }}</span>
+            </p>
+        {% endif %}
+
+        <p class="cart-summary__total"
+           data-controller="price-flash"
+           data-price-flash-amount-value="{{ total.amount }}">
+            <span>Total TTC{% if hasOnRequest %} (hors prestations sur devis){% endif %}</span>
+            <strong>{{ total|money }}</strong>
+        </p>
+    {% endif %}
+
+    {% block content %}{% endblock %}
+</aside>

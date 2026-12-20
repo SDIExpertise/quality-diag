@@ -1,0 +1,132 @@
+doctrine:
+    dbal:
+        url: '%env(resolve:DATABASE_URL)%'
+
+        # IMPORTANT: You MUST configure your server version,
+        # either here or in the DATABASE_URL env var (see .env file)
+        #server_version: '16'
+
+        profiling_collect_backtrace: '%kernel.debug%'
+        use_savepoints: true
+    orm:
+        auto_generate_proxy_classes: true
+        enable_lazy_ghost_objects: true
+        report_fields_where_declared: true
+        validate_xml_mapping: true
+        naming_strategy: doctrine.orm.naming_strategy.underscore_number_aware
+        identity_generation_preferences:
+            Doctrine\DBAL\Platforms\PostgreSQLPlatform: identity
+        auto_mapping: true
+        mappings:
+            App:
+                type: attribute
+                is_bundle: false
+                dir: '%kernel.project_dir%/src/Entity'
+                prefix: 'App\Entity'
+                alias: App
+            Shared:
+                type: attribute
+                is_bundle: false
+                dir: '%kernel.project_dir%/src/Shared'
+                prefix: 'App\Shared'
+                alias: Shared
+            Customer:
+                type: attribute
+                is_bundle: false
+                dir: '%kernel.project_dir%/src/Customer/Entity'
+                prefix: 'App\Customer\Entity'
+                alias: Customer
+            Diagnostic:
+                type: attribute
+                is_bundle: false
+                dir: '%kernel.project_dir%/src/Diagnostic/Entity'
+                prefix: 'App\Diagnostic\Entity'
+                alias: Diagnostic
+            Pricing:
+                type: attribute
+                is_bundle: false
+                dir: '%kernel.project_dir%/src/Pricing/Entity'
+                prefix: 'App\Pricing\Entity'
+                alias: Pricing
+            Package:
+                type: attribute
+                is_bundle: false
+                dir: '%kernel.project_dir%/src/Package/Entity'
+                prefix: 'App\Package\Entity'
+                alias: Package
+            Cart:
+                type: attribute
+                is_bundle: false
+                dir: '%kernel.project_dir%/src/Cart/Entity'
+                prefix: 'App\Cart\Entity'
+                alias: Cart
+            Checkout:
+                type: attribute
+                is_bundle: false
+                dir: '%kernel.project_dir%/src/Checkout/Entity'
+                prefix: 'App\Checkout\Entity'
+                alias: Checkout
+            Property:
+                type: attribute
+                is_bundle: false
+                dir: '%kernel.project_dir%/src/Property/Entity'
+                prefix: 'App\Property\Entity'
+                alias: Property
+            Project:
+                type: attribute
+                is_bundle: false
+                dir: '%kernel.project_dir%/src/Project/Entity'
+                prefix: 'App\Project\Entity'
+                alias: Project
+            Appointment:
+                type: attribute
+                is_bundle: false
+                dir: '%kernel.project_dir%/src/Appointment/Entity'
+                prefix: 'App\Appointment\Entity'
+                alias: Appointment
+            Order:
+                type: attribute
+                is_bundle: false
+                dir: '%kernel.project_dir%/src/Order/Entity'
+                prefix: 'App\Order\Entity'
+                alias: Order
+            Payment:
+                type: attribute
+                is_bundle: false
+                dir: '%kernel.project_dir%/src/Payment/Entity'
+                prefix: 'App\Payment\Entity'
+                alias: Payment
+            Qualification:
+                type: attribute
+                is_bundle: false
+                dir: '%kernel.project_dir%/src/Qualification/Entity'
+                prefix: 'App\Qualification\Entity'
+                alias: Qualification
+        controller_resolver:
+            auto_mapping: false
+
+when@test:
+    doctrine:
+        dbal:
+            # "TEST_TOKEN" is typically set by ParaTest
+            dbname_suffix: '_test%env(default::TEST_TOKEN)%'
+
+when@prod:
+    doctrine:
+        orm:
+            auto_generate_proxy_classes: false
+            proxy_dir: '%kernel.build_dir%/doctrine/orm/Proxies'
+            query_cache_driver:
+                type: pool
+                pool: doctrine.system_cache_pool
+            result_cache_driver:
+                type: pool
+                pool: doctrine.result_cache_pool
+
+    framework:
+        cache:
+            pools:
+                doctrine.result_cache_pool:
+                    adapter: cache.app
+                doctrine.system_cache_pool:
+                    adapter: cache.system

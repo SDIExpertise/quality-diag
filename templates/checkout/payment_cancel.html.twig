@@ -1,0 +1,16 @@
+{% extends 'checkout/_layout.html.twig' %}
+
+{% set step_title = 'Paiement annulé' %}
+
+{% block content %}
+<div class="checkout-payment">
+    <h1 class="checkout-payment__title">Paiement annulé</h1>
+    <div class="alert alert--info" role="status">
+        <p>Aucun montant n'a été débité. Votre créneau reste réservé quelques minutes : vous pouvez réessayer.</p>
+    </div>
+    <div class="checkout-form__actions">
+        {{ include('components/Button.html.twig', {label: 'Modifier ma commande', href: path('app_checkout_booking', {token: token}), variant: 'ghost'}) }}
+        {{ include('components/Button.html.twig', {label: 'Réessayer le paiement', href: path('app_checkout_payment', {token: token}), variant: 'primary'}) }}
+    </div>
+</div>
+{% endblock %}

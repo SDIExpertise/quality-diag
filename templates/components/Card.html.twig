@@ -1,0 +1,36 @@
+{#
+  Card
+  Props:
+    title    string   — titre de l'en-tête (facultatif)
+    variant  string   — elevated | slate | '' (défaut: '')
+    class    string   — classes supplémentaires
+  Blocks:
+    content  — corps de la carte (obligatoire)
+    footer   — pied de carte (facultatif)
+#}
+{% set _variant = variant|default('') %}
+{% set _class   = class|default('') %}
+
+{% set _classes = 'card' %}
+{% if _variant %}{% set _classes = _classes ~ ' card--' ~ _variant %}{% endif %}
+{% if _class %}{% set _classes = _classes ~ ' ' ~ _class %}{% endif %}
+
+<div class="{{ _classes }}">
+    {% if title is defined and title %}
+    <div class="card__header">
+        <h3 class="card__title">{{ title }}</h3>
+    </div>
+    {% endif %}
+
+    <div class="card__body">
+        {% block content %}{% endblock %}
+    </div>
+
+    {% block footer_wrapper %}
+        {% if block('footer') is defined %}
+        <div class="card__footer">
+            {% block footer %}{% endblock %}
+        </div>
+        {% endif %}
+    {% endblock %}
+</div>

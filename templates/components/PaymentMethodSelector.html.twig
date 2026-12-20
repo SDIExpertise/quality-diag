@@ -1,0 +1,33 @@
+{#
+  PaymentMethodSelector — choix du mode de règlement (étape 3).
+  Valeurs postées (payment_mode) : "online" | "deferred" (cf. CheckoutWizardController).
+  Props:
+    selected      string  — valeur présélectionnée
+    discountRate  string  — libellé de la remise en ligne (ex. "5 %")
+#}
+{% props selected = '', discountRate = '5 %' %}
+
+{% set methods = [
+    {value: 'online', title: 'Payer en ligne maintenant', desc: 'Paiement sécurisé par carte, redirection vers notre prestataire.', badge: discountRate ~ ' de remise'},
+    {value: 'deferred', title: 'Payer le jour du rendez-vous', desc: 'Réservation sans paiement immédiat, règlement sur place.', badge: null},
+] %}
+
+<div {{ attributes.defaults({class: 'pay-method', role: 'radiogroup', 'aria-label': 'Mode de règlement'}) }}
+     data-controller="selectable">
+    {% for method in methods %}
+        {% set checked = selected == method.value %}
+        <label class="pay-method__option{% if checked %} is-selected{% endif %}">
+            <input type="radio" name="payment_mode" value="{{ method.value }}" required
+                   data-action="selectable#pick"
+                   {% if checked %}checked{% endif %}>
+            <span class="pay-method__radio" aria-hidden="true"></span>
+            <span class="pay-method__text">
+                <strong>{{ method.title }}</strong>
+                <span>{{ method.desc }}</span>
+            </span>
+            {% if method.badge %}
+                <span class="pay-method__badge">{{ method.badge }}</span>
+            {% endif %}
+        </label>
+    {% endfor %}
+</div>

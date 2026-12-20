@@ -1,0 +1,67 @@
+{#
+  DiagnosticCard — carte sélectionnable d'un diagnostic (étape 2).
+  Props:
+    diagnostic      Diagnostic
+    price           ?Money    — prix TTC unitaire (null = sur devis)
+    onRequest       bool
+    selected        bool
+    covered         bool              — déjà inclus dans un pack (PRD §5.6)
+    recommendation  RecommendationLevel|null
+    modelName       string            — modèle LiveComponent lié à la case
+#}
+{% props diagnostic, price = null, onRequest = false, selected = false, covered = false, recommendation = null, modelName = 'selectedDiagnosticIds[]' %}
+
+{% set recBadge = null %}
+{% if recommendation %}
+    {% set recValue = recommendation.value %}
+    {% if recValue == 'applicable' %}
+        {% set recBadge = {label: 'Obligatoire', class: 'diag-card__badge--required'} %}
+    {% elseif recValue == 'potentially_applicable' %}
+        {% set recBadge = {label: 'Recommandé', class: 'diag-card__badge--recommended'} %}
+    {% elseif recValue == 'needs_human_review' %}
+        {% set recBadge = {label: 'À vérifier', class: 'diag-card__badge--review'} %}
+    {% elseif recValue == 'insufficient_data' %}
+        {% set recBadge = {label: 'Selon votre situation', class: 'diag-card__badge--unknown'} %}
+    {% endif %}
+{% endif %}
+
+<label class="diag-card{% if selected %} is-selected{% endif %}{% if covered %} is-covered{% endif %}"
+       data-controller="selectable"
+       data-selectable-selected-class="is-selected">
+    <input type="checkbox"
+           class="diag-card__input"
+           name="diagnostic_ids[]"
+           value="{{ diagnostic.id }}"
+           data-model="{{ modelName }}"
+           data-action="selectable#toggle"
+           {% if selected %}checked{% endif %}>
+
+    <span class="diag-card__check" aria-hidden="true">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3 7.5l2.5 2.5L11 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </span>
+
+    <span class="diag-card__body">
+        <span class="diag-card__header">
+            <strong class="diag-card__name">{{ diagnostic.name }}</strong>
+            <span class="diag-card__ref">{{ diagnostic.reference }}</span>
+        </span>
+        <span class="diag-card__desc">{{ diagnostic.description }}</span>
+        <span class="diag-card__meta">
+            <span class="diag-card__duration">≈ {{ diagnostic.durationMinutes }} min</span>
+            {% if covered %}
+                <span class="diag-card__badge">Inclus dans votre pack</span>
+            {% elseif recBadge %}
+                <span class="diag-card__badge {{ recBadge.class }}">{{ recBadge.label }}</span>
+            {% endif %}
+        </span>
+    </span>
+
+    <span class="diag-card__price{% if covered %} is-struck{% endif %}">
+        {% if onRequest or price is null %}
+            <span class="diag-card__on-request">Sur devis</span>
+        {% else %}
+            {{ price|money }}
+            <small>TTC</small>
+        {% endif %}
+    </span>
+</label>

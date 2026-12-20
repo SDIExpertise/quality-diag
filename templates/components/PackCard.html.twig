@@ -1,0 +1,46 @@
+{#
+  PackCard — carte sélectionnable d'un pack, avec comparatif repliable (PRD §5.3).
+  Props:
+    package     DiagnosticPackage
+    comparison  PackageComparison
+    selected    bool
+    modelName   string
+#}
+{% props package, comparison, selected = false, modelName = 'selectedPackageIds[]' %}
+
+<div class="pack-card{% if selected %} is-selected{% endif %}"
+     data-controller="selectable"
+     data-selectable-selected-class="is-selected">
+    {% if comparison.economy.amount > 0 %}
+        <span class="pack-card__ribbon">Économisez {{ comparison.economy|money }}</span>
+    {% endif %}
+
+    <label class="pack-card__main">
+        <input type="checkbox"
+               class="pack-card__input"
+               name="package_ids[]"
+               value="{{ package.id }}"
+               data-model="{{ modelName }}"
+               data-action="selectable#toggle"
+               {% if selected %}checked{% endif %}>
+        <span class="pack-card__check" aria-hidden="true">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3 7.5l2.5 2.5L11 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+        <span class="pack-card__text">
+            <strong class="pack-card__name">{{ package.name }}</strong>
+            <span class="pack-card__desc">{{ package.description }}</span>
+        </span>
+        <span class="pack-card__price">
+            {% if comparison.economy.amount > 0 %}
+                <s class="pack-card__old">{{ comparison.unitTotal|money }}</s>
+            {% endif %}
+            <span class="pack-card__total">{{ comparison.packageTotal|money }}</span>
+            <small>TTC</small>
+        </span>
+    </label>
+
+    <details class="pack-card__details">
+        <summary>Voir le détail et la comparaison</summary>
+        <twig:PackComparison :comparison="comparison" />
+    </details>
+</div>

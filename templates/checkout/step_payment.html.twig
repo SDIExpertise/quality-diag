@@ -1,0 +1,57 @@
+{% extends 'checkout/_layout.html.twig' %}
+
+{% set step_title = 'Paiement' %}
+
+{% block content %}
+<div class="checkout-payment">
+
+    <h1 class="checkout-payment__title">Finaliser votre commande</h1>
+
+    {% for message in app.flashes('warning') %}
+        <div class="checkout-payment__alert checkout-payment__alert--warning">{{ message }}</div>
+    {% endfor %}
+
+    {% if error is not null %}
+        <div class="checkout-payment__alert checkout-payment__alert--error">{{ error }}</div>
+    {% endif %}
+
+    <section class="checkout-payment__summary">
+        <h2 class="checkout-payment__summary-title">Récapitulatif</h2>
+        <table class="checkout-payment__table">
+            <thead>
+                <tr>
+                    <th>Prestation</th>
+                    <th class="checkout-payment__table-amount">Total TTC</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in order.items() %}
+                    <tr>
+                        <td>{{ item.label() }}</td>
+                        <td class="checkout-payment__table-amount">{{ item.total()|money }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <twig:PriceBreakdown :subtotal="order.subtotal" :discount="order.discount" :vat="order.tax" :total="order.total" />
+    </section>
+
+    <section class="checkout-payment__action">
+        <p class="checkout-payment__secure-label">Paiement sécurisé — vous allez être redirigé vers notre prestataire de paiement.</p>
+
+        <form method="post" action="{{ path('app_checkout_payment', {token: token}) }}" data-controller="submit-loading" data-action="submit->submit-loading#start">
+            {{ include('components/Button.html.twig', {
+                label: 'Payer maintenant',
+                type: 'submit',
+                variant: 'primary',
+            }) }}
+        </form>
+
+        <p class="checkout-payment__deferred-link">
+            <a href="{{ path('app_checkout_booking', {token: token}) }}">Modifier ma commande</a>
+        </p>
+    </section>
+
+</div>
+{% endblock %}

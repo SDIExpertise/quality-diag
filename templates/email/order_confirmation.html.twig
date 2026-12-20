@@ -1,0 +1,8 @@
+{% extends 'email/_layout.html.twig' %}
+{% block content %}
+<p style="margin:0 0 16px;">Merci pour votre commande <strong>{{ order.reference }}</strong>. Elle est bien enregistrée.</p>
+{{ include('email/_order_table.html.twig') }}
+{% if order.paymentStatus.value in ['pending', 'processing'] %}
+    <p style="margin:0;">Le règlement s'effectuera selon le mode choisi lors de la commande.</p>
+{% endif %}
+{% endblock %}

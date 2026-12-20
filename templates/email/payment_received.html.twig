@@ -1,0 +1,6 @@
+{% extends 'email/_layout.html.twig' %}
+{% block content %}
+<p style="margin:0 0 16px;">Nous avons bien reçu votre paiement de <strong>{{ order.total|money }}</strong> pour la commande <strong>{{ order.reference }}</strong>.</p>
+{{ include('email/_order_table.html.twig') }}
+<p style="margin:0;">Conservez cet e-mail comme justificatif.</p>
+{% endblock %}

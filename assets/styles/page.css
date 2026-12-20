@@ -1,0 +1,468 @@
+/* ── Page utilities — Quality'Diag ─────────────────────────── */
+
+/* Container */
+.qd-container {
+    width: 100%;
+    max-width: 1440px;
+    margin-inline: auto;
+    padding-inline: clamp(1.25rem, 4vw, 3rem);
+}
+
+/* Section rhythm */
+.qd-section {
+    padding-block: var(--section-spacing);
+}
+
+/* Tech label monospace */
+.qd-tech-label {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 400;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--color-ink-muted);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+.qd-tech-label::before {
+    content: "";
+    width: 24px;
+    height: 1px;
+    background: currentColor;
+    opacity: 0.5;
+}
+
+/* Display typography */
+.qd-display-xxl {
+    font-family: var(--font-heading);
+    font-weight: 800;
+    font-size: clamp(2.75rem, 7.5vw, 7rem);
+    line-height: 0.92;
+    letter-spacing: -0.035em;
+    text-transform: uppercase;
+    color: var(--color-ink);
+}
+.qd-display-xl {
+    font-family: var(--font-heading);
+    font-weight: 800;
+    font-size: clamp(2.25rem, 5.5vw, 6rem);
+    line-height: 0.94;
+    letter-spacing: -0.035em;
+    text-transform: uppercase;
+    color: var(--color-ink);
+}
+.qd-display-l {
+    font-family: var(--font-heading);
+    font-weight: 800;
+    font-size: clamp(2.5rem, 7vw, 5.75rem);
+    line-height: 0.94;
+    letter-spacing: -0.035em;
+    text-transform: uppercase;
+    color: var(--color-ink);
+}
+.qd-display-xxl em,
+.qd-display-xl em,
+.qd-display-l em {
+    font-weight: 300;
+    font-style: italic;
+    text-transform: lowercase;
+    letter-spacing: -0.02em;
+}
+.qd-editorial-lead {
+    font-family: var(--font-body);
+    font-size: clamp(1.05rem, 1.4vw, 1.25rem);
+    line-height: 1.5;
+    color: var(--color-ink);
+    max-width: 52ch;
+}
+
+/* Backgrounds */
+.qd-bg-paper { background-color: var(--color-paper); }
+.qd-bg-stone { background-color: var(--color-stone); }
+.qd-bg-blue  { background-color: var(--color-brand-blue); color: var(--color-paper); }
+.qd-bg-blue h1, .qd-bg-blue h2, .qd-bg-blue h3 { color: var(--color-paper); }
+
+/* Tick-plus corner markers */
+.qd-tick-plus {
+    position: absolute;
+    width: 14px; height: 14px;
+    pointer-events: none;
+    background-image:
+        linear-gradient(to right, var(--color-ink) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--color-ink) 1px, transparent 1px);
+    background-size: 14px 1px, 1px 14px;
+    background-repeat: no-repeat;
+    background-position: center center;
+    opacity: 0.65;
+}
+.qd-tick-plus--sm { width: 10px; height: 10px; background-size: 10px 1px, 1px 10px; }
+.qd-tick-plus--lg { width: 20px; height: 20px; background-size: 20px 1px, 1px 20px; opacity: 0.8; }
+
+/* Blueprint grid */
+.qd-blueprint-grid {
+    background-image:
+        linear-gradient(to right, rgba(36,73,106,0.06) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(36,73,106,0.06) 1px, transparent 1px);
+    background-size: 48px 48px;
+}
+
+/* Grid + markers */
+.qd-grid-plus {
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'><g fill='none' stroke='%23292D32' stroke-width='1' stroke-opacity='0.22'><path d='M48 42v12M42 48h12'/></g></svg>");
+    background-size: 96px 96px;
+}
+
+/* Hairlines */
+.qd-hairline { height: 1px; background: var(--color-border); }
+.qd-hairline-vertical { width: 1px; background: var(--color-border); }
+
+/* Section label [001] */
+.qd-section-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--color-ink-muted);
+}
+.qd-section-label::before {
+    content: "";
+    display: block;
+    width: 32px;
+    height: 1px;
+    background: var(--color-border);
+}
+
+/* Scroll reveal */
+.qd-reveal {
+    opacity: 0;
+    transform: translateY(16px);
+    transition: opacity 600ms var(--ease-out), transform 600ms var(--ease-out);
+}
+.qd-reveal.is-in {
+    opacity: 1;
+    transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+    .qd-reveal { opacity: 1; transform: none; transition: none; }
+}
+
+/* Marquee ticker */
+.qd-marquee {
+    position: relative;
+    overflow: hidden;
+    border-top: 1px solid var(--color-border);
+    border-bottom: 1px solid var(--color-border);
+    height: 44px;
+    display: flex;
+    align-items: center;
+    background-color: var(--color-paper);
+}
+.qd-marquee-track {
+    display: inline-flex;
+    gap: 2.5rem;
+    white-space: nowrap;
+    animation: qd-marquee-scroll 40s linear infinite;
+    padding-left: 2.5rem;
+}
+.qd-marquee-item {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--color-ink);
+    display: inline-flex;
+    align-items: center;
+    gap: 2.5rem;
+}
+.qd-marquee-item::after {
+    content: "◉";
+    color: var(--color-brand-red);
+    font-size: 8px;
+}
+@keyframes qd-marquee-scroll {
+    from { transform: translateX(0); }
+    to   { transform: translateX(-50%); }
+}
+@keyframes qd-grid-in {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+.qd-grid-in { animation: qd-grid-in 0.38s cubic-bezier(0.16, 1, 0.3, 1) both; }
+
+/* Button fill (Heron) */
+.qd-btn-fill {
+    position: relative;
+    display: inline-flex;
+    align-items: stretch;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    line-height: 1;
+    background-color: var(--color-brand-red);
+    color: var(--color-paper);
+    cursor: pointer;
+    transition: background-color 500ms var(--ease-out);
+    overflow: hidden;
+    border: 1px solid var(--color-brand-red);
+    text-decoration: none;
+}
+.qd-btn-fill:hover { background-color: var(--color-ink); border-color: var(--color-ink); color: var(--color-paper); }
+.qd-btn-fill::before {
+    content: "";
+    position: absolute;
+    top: 4px; right: 4px;
+    width: 10px; height: 10px;
+    border-top: 1px solid currentColor;
+    border-right: 1px solid currentColor;
+    opacity: 0;
+    transition: opacity 220ms var(--ease-out) 180ms;
+    pointer-events: none;
+    z-index: 2;
+}
+.qd-btn-fill:hover::before { opacity: 1; }
+
+.qd-btn-fill[data-variant="outline"] {
+    background-color: transparent;
+    color: var(--color-ink);
+    border-color: var(--color-ink);
+}
+.qd-btn-fill[data-variant="outline"]:hover {
+    background-color: var(--color-ink);
+    color: var(--color-paper);
+}
+
+.qd-btn-fill-label {
+    position: relative;
+    display: inline-block;
+    overflow: hidden;
+    padding: 14px 20px;
+    line-height: 1;
+}
+.qd-btn-fill-label-top,
+.qd-btn-fill-label-bot {
+    display: block;
+    transition: transform 500ms cubic-bezier(0.645, 0.045, 0.355, 1);
+    will-change: transform;
+}
+.qd-btn-fill-label-bot {
+    position: absolute;
+    inset: 0;
+    padding: 14px 20px;
+    transform: translateY(100%);
+}
+.qd-btn-fill:hover .qd-btn-fill-label-top { transform: translateY(-100%); }
+.qd-btn-fill:hover .qd-btn-fill-label-bot { transform: translateY(0); }
+
+.qd-btn-fill-icon {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    padding: 14px 16px;
+    min-width: 42px;
+    border-left: 1px solid currentColor;
+    opacity: 0.9;
+}
+.qd-btn-fill-icon-top,
+.qd-btn-fill-icon-bot {
+    display: inline-block;
+    transition: transform 500ms cubic-bezier(0.645, 0.045, 0.355, 1);
+}
+.qd-btn-fill-icon-bot {
+    position: absolute;
+    inset: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transform: translateX(-120%);
+}
+.qd-btn-fill:hover .qd-btn-fill-icon-top { transform: translateX(120%); }
+.qd-btn-fill:hover .qd-btn-fill-icon-bot { transform: translateX(0); }
+
+/* Cell button — pixel-grid hover, same mechanism as nav cells */
+.qd-cell-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    height: 48px;
+    padding: 0 20px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--color-paper);
+    background-color: var(--color-brand-red);
+    border: 1px solid var(--color-brand-red);
+    transition: color 180ms var(--ease-out);
+    cursor: pointer;
+    overflow: hidden;
+    isolation: isolate;
+    text-decoration: none;
+    white-space: nowrap;
+    gap: 1rem;
+}
+.qd-cell-btn:hover { color: var(--color-paper); }
+.qd-cell-btn .qd-nav-pixel { background-color: var(--color-brand-blue); }
+
+.qd-cell-btn--paper {
+    background-color: transparent;
+    color: var(--color-paper);
+    border-color: rgba(243, 241, 236, 0.4);
+}
+.qd-cell-btn--paper:hover { color: var(--color-ink); }
+.qd-cell-btn--paper .qd-nav-pixel { background-color: var(--color-paper); }
+.qd-cell-btn--paper .qd-nav-text-bot { color: var(--color-ink); }
+
+.qd-cell-btn-arrow {
+    position: relative;
+    z-index: 1;
+    display: inline-block;
+    transition: transform 250ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.qd-cell-btn:hover .qd-cell-btn-arrow { transform: translateX(4px); }
+
+/* Outline CTA button */
+.qd-outline-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--color-ink);
+    border: 1px solid var(--color-ink);
+    padding: 0;
+    background: transparent;
+    text-decoration: none;
+    transition: background-color 200ms var(--ease-out), color 200ms var(--ease-out);
+}
+.qd-outline-cta > .qd-outline-cta-label { padding: 14px 20px; }
+.qd-outline-cta > .qd-outline-cta-arrow {
+    padding: 14px 18px;
+    border-left: 1px solid var(--color-ink);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 48px;
+}
+.qd-outline-cta:hover {
+    background-color: var(--color-ink);
+    color: var(--color-paper);
+}
+
+/* Architectural card (no radius, no shadow) */
+.qd-card-arch {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding: 1.5rem;
+    background: var(--color-paper);
+    border: 1px solid var(--color-border);
+    text-decoration: none;
+    color: inherit;
+    transition: border-color 150ms, background-color 150ms;
+    position: relative;
+    overflow: hidden;
+}
+.qd-card-arch:hover {
+    border-color: var(--color-brand-blue);
+    background-color: var(--color-white);
+}
+
+/* Page hero section */
+.qd-page-hero {
+    padding-block: clamp(3rem, 7vw, 6rem);
+    border-bottom: 1px solid var(--color-border);
+}
+
+/* Breadcrumb */
+.qd-breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    color: var(--color-ink-muted);
+    margin-bottom: 2rem;
+}
+.qd-breadcrumb a {
+    color: inherit;
+    text-decoration: none;
+    transition: color 150ms;
+}
+.qd-breadcrumb a:hover { color: var(--color-brand-blue); }
+.qd-breadcrumb-sep { opacity: 0.4; }
+
+/* Catalog grid (architectural, no radius) */
+.qd-catalog-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    border-left: 1px solid var(--color-border);
+    border-top: 1px solid var(--color-border);
+}
+.qd-catalog-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding: 1.5rem;
+    background: var(--color-paper);
+    border-right: 1px solid var(--color-border);
+    border-bottom: 1px solid var(--color-border);
+    text-decoration: none;
+    color: inherit;
+    transition: background-color 150ms;
+    position: relative;
+}
+.qd-catalog-item:hover { background-color: var(--color-white); }
+.qd-catalog-item__num {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--color-brand-red);
+    tabular-nums: tabular;
+}
+.qd-catalog-item__name {
+    font-family: var(--font-heading);
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--color-brand-blue);
+    line-height: 1.25;
+}
+.qd-catalog-item__desc {
+    font-size: 0.875rem;
+    color: var(--color-ink-muted);
+    line-height: 1.6;
+    flex: 1;
+}
+.qd-catalog-item__footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--color-border);
+    margin-top: auto;
+}
+.qd-catalog-item__price {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--color-ink);
+}
+.qd-catalog-item__duration {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--color-ink-muted);
+}

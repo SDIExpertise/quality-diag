@@ -1,0 +1,118 @@
+{#
+  PropertyForm (LiveComponent) — adresse + type + caractéristiques du bien.
+  Les `name` des champs correspondent à CheckoutWizardController::buildProjectInput().
+  Les champs « norender » synchronisent le modèle sans déclencher de rendu serveur.
+#}
+<div {{ attributes.defaults({class: 'property-form'}) }}>
+
+    <fieldset class="form-fieldset">
+        <legend class="form-fieldset__legend">Adresse du bien</legend>
+
+        {{ include('components/AddressAutocomplete.html.twig', {
+            query: addressQuery,
+            suggestions: this.suggestions,
+            picked: addressPicked,
+        }) }}
+
+        <label class="form-field">
+            <span class="form-field__label">Rue et numéro <abbr title="obligatoire">*</abbr></span>
+            <input type="text" name="street" class="form-field__control" required autocomplete="address-line1"
+                   value="{{ street }}" data-model="norender|street">
+        </label>
+        <label class="form-field">
+            <span class="form-field__label">Complément</span>
+            <input type="text" name="complement" class="form-field__control" autocomplete="address-line2"
+                   value="{{ complement }}" data-model="norender|complement">
+        </label>
+        <div class="form-row">
+            <label class="form-field">
+                <span class="form-field__label">Code postal <abbr title="obligatoire">*</abbr></span>
+                <input type="text" name="postal_code" class="form-field__control" required inputmode="numeric"
+                       autocomplete="postal-code" value="{{ postalCode }}" data-model="norender|postalCode">
+            </label>
+            <label class="form-field">
+                <span class="form-field__label">Ville <abbr title="obligatoire">*</abbr></span>
+                <input type="text" name="city" class="form-field__control" required autocomplete="address-level2"
+                       value="{{ city }}" data-model="norender|city">
+            </label>
+        </div>
+        <label class="form-field">
+            <span class="form-field__label">Pays</span>
+            <input type="text" name="country" class="form-field__control" autocomplete="country-name"
+                   value="{{ country }}" data-model="norender|country">
+        </label>
+    </fieldset>
+
+    <fieldset class="form-fieldset">
+        <legend class="form-fieldset__legend">Type de bien <abbr title="obligatoire">*</abbr></legend>
+        <div class="form-choices">
+            {% for pt in this.propertyTypes %}
+                <label class="form-choice{% if propertyType == pt.value %} is-selected{% endif %}">
+                    <input type="radio" name="property_type" value="{{ pt.value }}" required
+                           data-model="norender|propertyType"
+                           {% if propertyType == pt.value %}checked{% endif %}>
+                    <span>{{ pt.label }}</span>
+                </label>
+            {% endfor %}
+        </div>
+    </fieldset>
+
+    <fieldset class="form-fieldset">
+        <legend class="form-fieldset__legend">Caractéristiques</legend>
+        <div class="form-row">
+            <label class="form-field">
+                <span class="form-field__label">Surface (m²)</span>
+                <input type="number" name="surface" class="form-field__control" min="1" inputmode="numeric"
+                       value="{{ surface }}" data-model="norender|surface">
+            </label>
+            <label class="form-field">
+                <span class="form-field__label">Année de construction</span>
+                <input type="number" name="construction_year" class="form-field__control" min="1000" inputmode="numeric"
+                       value="{{ constructionYear }}" data-model="norender|constructionYear">
+            </label>
+        </div>
+        <div class="form-row form-row--3">
+            <label class="form-field">
+                <span class="form-field__label">Pièces</span>
+                <input type="number" name="room_count" class="form-field__control" min="0"
+                       value="{{ roomCount }}" data-model="norender|roomCount">
+            </label>
+            <label class="form-field">
+                <span class="form-field__label">Niveaux</span>
+                <input type="number" name="level_count" class="form-field__control" min="0"
+                       value="{{ levelCount }}" data-model="norender|levelCount">
+            </label>
+            <label class="form-field">
+                <span class="form-field__label">Étage</span>
+                <input type="number" name="floor" class="form-field__control"
+                       value="{{ floor }}" data-model="norender|floor">
+            </label>
+        </div>
+
+        <div class="form-choices">
+            <label class="form-check">
+                <input type="checkbox" name="has_cellar" value="1" data-model="norender|hasCellar" {% if hasCellar %}checked{% endif %}>
+                <span>Cave</span>
+            </label>
+            <label class="form-check">
+                <input type="checkbox" name="has_garage" value="1" data-model="norender|hasGarage" {% if hasGarage %}checked{% endif %}>
+                <span>Garage</span>
+            </label>
+            <label class="form-check">
+                <input type="checkbox" name="has_dependencies" value="1" data-model="norender|hasDependencies" {% if hasDependencies %}checked{% endif %}>
+                <span>Dépendances</span>
+            </label>
+        </div>
+
+        <label class="form-field">
+            <span class="form-field__label">Occupation</span>
+            <input type="text" name="occupation" class="form-field__control" placeholder="Occupé, vacant, loué…"
+                   value="{{ occupation }}" data-model="norender|occupation">
+        </label>
+        <label class="form-field">
+            <span class="form-field__label">Informations complémentaires</span>
+            <textarea name="additional_information" class="form-field__control" rows="3"
+                      data-model="norender|additionalInformation">{{ additionalInformation }}</textarea>
+        </label>
+    </fieldset>
+</div>
