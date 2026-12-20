@@ -771,4 +771,22 @@
 .qd-cb-status.is-error { background: #FEF2F2; color: #991B1B; border: 1px solid #FECACA; }
 </style>
 
+{% set _diag_price = startingPrice is defined and startingPrice is not null ? (startingPrice + 0) : 0 %}
+<script type="application/json" data-qd-track-payload>
+{{ {
+    event: 'view_item',
+    ecommerce: {
+        currency: 'EUR',
+        value: _diag_price,
+        items: [{
+            item_id: diagnostic.reference,
+            item_name: diagnostic.name,
+            item_category: diagnostic.category.label(),
+            price: _diag_price,
+            quantity: 1
+        }]
+    }
+}|json_encode|raw }}
+</script>
+
 {% endblock %}

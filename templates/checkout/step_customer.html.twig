@@ -80,4 +80,29 @@
         {{ include('components/Button.html.twig', {label: 'Prendre rendez-vous →', type: 'submit', variant: 'primary', size: 'lg'}) }}
     </div>
 </form>
+{% set _cust_items = [] %}
+{% set _cust_total = 0 %}
+{% if cart is defined and cart is not null %}
+    {% for item in cart.items() %}
+        {% set _p = item.unitPrice().amount + 0 %}
+        {% set _cust_total = _cust_total + (_p * item.quantity()) %}
+        {% set _cust_items = _cust_items|merge([{
+            item_id: item.diagnosticId() ? (item.diagnosticId() ~ '') : ('item_' ~ loop.index),
+            item_name: item.label(),
+            price: _p,
+            quantity: item.quantity()
+        }]) %}
+    {% endfor %}
+{% endif %}
+<script type="application/json" data-qd-track-payload>
+{{ {
+    event: 'add_payment_info',
+    ecommerce: {
+        currency: 'EUR',
+        value: _cust_total,
+        payment_type: form.payment_mode|default('deferred') == 'online' ? 'online' : 'on_site',
+        items: _cust_items
+    }
+}|json_encode|raw }}
+</script>
 {% endblock %}

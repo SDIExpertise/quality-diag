@@ -41,4 +41,14 @@
         {{ include('components/Button.html.twig', {label: 'Continuer →', type: 'submit', variant: 'primary', size: 'lg'}) }}
     </div>
 </form>
+<script type="application/json" data-qd-track-payload>
+{{ {
+    event: 'begin_checkout',
+    params: {
+        project_type: form.project_type|default(''),
+        property_type: form.property_type|default(''),
+        postal_code: form.postal_code|default('')
+    }
+}|json_encode|raw }}
+</script>
 {% endblock %}

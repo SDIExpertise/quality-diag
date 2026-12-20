@@ -1,0 +1,55 @@
+{# Initialisation dataLayer + Google Consent Mode v2 (default denied) + Umami (cookie-less)
+   Doit être inclus tout en haut de <head>, AVANT GTM / Tarteaucitron / importmap. #}
+{% set _route = app.request ? (app.request.attributes.get('_route') ?? 'unknown') : 'unknown' %}
+{% set _page_type =
+    _route == 'app_home' ? 'home' :
+    (_route == 'diagnostic_index' ? 'diagnostic_catalog' :
+    (_route == 'diagnostic_fiche' ? 'diagnostic_detail' :
+    (_route starts with 'app_checkout' ? 'checkout' :
+    (_route starts with 'content_conseils' ? 'conseils' :
+    (_route starts with 'content_commune' ? 'communes' :
+    (_route == 'content_cabinet' ? 'cabinet' :
+    (_route == 'content_contact' ? 'contact' :
+    (_route starts with 'customer_' ? 'account' :
+    (_route in ['content_mentions', 'content_confidentialite'] ? 'legal' : 'page')))))))))
+%}
+<script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag() { window.dataLayer.push(arguments); }
+
+    gtag('consent', 'default', {
+        ad_storage: 'denied',
+        ad_user_data: 'denied',
+        ad_personalization: 'denied',
+        analytics_storage: 'denied',
+        functionality_storage: 'granted',
+        security_storage: 'granted',
+        wait_for_update: 500
+    });
+    gtag('set', 'ads_data_redaction', true);
+    gtag('set', 'url_passthrough', true);
+
+    window.dataLayer.push({
+        event: 'qd_page_context',
+        page_route: {{ _route|json_encode|raw }},
+        page_type: {{ _page_type|json_encode|raw }},
+        environment: {{ app.environment|json_encode|raw }}{% if gtm_server_url %},
+        server_container_url: {{ gtm_server_url|trim('/')|json_encode(constant('JSON_UNESCAPED_SLASHES'))|raw }}{% endif %}
+    });
+</script>
+{% if umami_script_url and umami_website_id %}
+<script>
+    (function () {
+        try {
+            if (window.localStorage && window.localStorage.getItem('umami.disabled') === '1') {
+                return;
+            }
+        } catch (e) {}
+        var s = document.createElement('script');
+        s.defer = true;
+        s.src = {{ umami_script_url|json_encode(constant('JSON_UNESCAPED_SLASHES'))|raw }};
+        s.setAttribute('data-website-id', {{ umami_website_id|json_encode|raw }});
+        document.head.appendChild(s);
+    })();
+</script>
+{% endif %}

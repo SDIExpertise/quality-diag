@@ -3,6 +3,7 @@
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
+        {{ include('_partials/tracking_head.html.twig') }}
         <title>{% block title %}Quality'Diag{% endblock %}</title>
         {% block meta %}
             <meta name="description" content="Cabinet de diagnostic immobilier en Seine-et-Marne (77) et Île-de-France — DPE, amiante, plomb, gaz, électricité, ERP, audit énergétique.">
@@ -30,7 +31,7 @@
         <script src="https://cdn.jsdelivr.net/npm/frankenphp-hot-reload/+esm" type="module"></script>
         {% endif %}
     </head>
-    <body>
+    <body data-controller="tracking">
         {% block nav %}
         {# Macro: génère une grille de 40 pixels pour le hover #}
         {% macro pixel_grid(variant) %}

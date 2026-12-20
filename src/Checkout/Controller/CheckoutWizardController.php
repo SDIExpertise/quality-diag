@@ -278,6 +278,7 @@ final class CheckoutWizardController extends AbstractController
         return $this->render('checkout/step_customer.html.twig', [
             'token' => $token,
             'session' => $session,
+            'cart' => $cart,
             'errors' => $errors,
             'form' => $form,
             'requires_ademe' => $requiresAdeme,
@@ -427,13 +428,56 @@ final class CheckoutWizardController extends AbstractController
             ? $this->properties->findById($session->propertyId())
             : null;
 
+        $enhancedUserData = $this->buildEnhancedConversionUserData($order, $session);
+
         return $this->render('checkout/confirmation.html.twig', [
             'token' => $token,
             'session' => $session,
             'order' => $order,
             'appointment' => $appointment,
             'property' => $property,
+            'enhanced_conversion_user_data' => $enhancedUserData,
         ]);
+    }
+
+    /**
+     * Retourne uniquement les empreintes SHA-256 (Google Ads Enhanced Conversions via sGTM).
+     * Aucune PII en clair n'est exposée au DOM ni au dataLayer GA4.
+     *
+     * @return array{sha256_email_address?: string, sha256_phone_number?: string}
+     */
+    private function buildEnhancedConversionUserData(?\App\Order\Entity\Order $order, CheckoutSession $session): array
+    {
+        $customerId = $order?->customerId() ?? $session->customerId();
+        if (null === $customerId) {
+            return [];
+        }
+
+        $customer = $this->em->find(\App\Customer\Entity\Customer::class, $customerId);
+        if (!$customer instanceof \App\Customer\Entity\Customer) {
+            return [];
+        }
+
+        $out = [];
+        $email = strtolower(trim($customer->email()));
+        if ('' !== $email) {
+            $out['sha256_email_address'] = hash('sha256', $email);
+        }
+
+        $rawPhone = (string) ($customer->phone() ?? '');
+        $digits = preg_replace('/\D+/', '', $rawPhone) ?? '';
+        if ('' !== $digits) {
+            if (10 === strlen($digits) && str_starts_with($digits, '0')) {
+                $e164 = '+33'.substr($digits, 1);
+            } elseif (str_starts_with($digits, '33') && strlen($digits) >= 11) {
+                $e164 = '+'.$digits;
+            } else {
+                $e164 = '+'.$digits;
+            }
+            $out['sha256_phone_number'] = hash('sha256', $e164);
+        }
+
+        return $out;
     }
 
     #[Route('/{token}/payment', name: 'payment', methods: ['GET', 'POST'])]

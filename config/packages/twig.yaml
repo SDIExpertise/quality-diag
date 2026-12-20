@@ -2,7 +2,10 @@ twig:
     file_name_pattern: '*.twig'
     globals:
         gtm_id: '%env(default::GTM_ID)%'
+        gtm_server_url: '%env(default::GTM_SERVER_URL)%'
         ga4_id: '%env(default::GA4_ID)%'
+        umami_script_url: '%env(default::UMAMI_SCRIPT_URL)%'
+        umami_website_id: '%env(default::UMAMI_WEBSITE_ID)%'
 
 when@test:
     twig:

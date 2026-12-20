@@ -152,4 +152,32 @@
         </div>
     {% endif %}
 </div>
+{% if order is not null %}
+{% set _order_items = [] %}
+{% for item in order.items() %}
+    {% set _order_items = _order_items|merge([{
+        item_id: item.diagnosticId() ? (item.diagnosticId() ~ '') : ('item_' ~ loop.index),
+        item_name: item.label(),
+        price: item.unitPrice().amount + 0,
+        quantity: item.quantity()
+    }]) %}
+{% endfor %}
+{% set _purchase_payload = {
+    event: 'purchase',
+    ecommerce: {
+        transaction_id: order.reference(),
+        currency: 'EUR',
+        value: order.total().amount + 0,
+        tax: order.tax().amount + 0,
+        shipping: 0,
+        items: _order_items
+    }
+} %}
+{% if enhanced_conversion_user_data is defined and enhanced_conversion_user_data is not empty %}
+    {% set _purchase_payload = _purchase_payload|merge({ user_data: enhanced_conversion_user_data }) %}
+{% endif %}
+<script type="application/json" data-qd-track-payload>
+{{ _purchase_payload|json_encode|raw }}
+</script>
+{% endif %}
 {% endblock %}

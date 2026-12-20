@@ -24,9 +24,10 @@
     {num: '05', id: 'securite', title: 'Sécurité', body: [
         'Le site est servi en HTTPS avec les en-têtes de sécurité recommandés. Les accès aux systèmes d’information de Quality’Diag sont protégés et tracés.',
     ]},
-    {num: '06', id: 'cookies', title: 'Cookies', body: [
-        'Le site utilise Tarteaucitron pour recueillir et gérer votre consentement relatif aux cookies non essentiels (mesure d’audience anonymisée).',
-        'Aucun cookie de mesure tiers n’est déposé avant votre consentement explicite. Vous pouvez modifier ou retirer vos choix à tout moment.',
+    {num: '06', id: 'cookies', title: 'Cookies & mesure d’audience', body: [
+        'Le site utilise Tarteaucitron pour recueillir et gérer votre consentement relatif aux cookies non essentiels (Google Analytics 4, Google Ads via Google Tag Manager).',
+        'Aucun cookie publicitaire ou de mesure tiers n’est déposé avant votre consentement explicite (Google Consent Mode v2 configuré par défaut en mode refusé). Vous pouvez modifier ou retirer vos choix à tout moment.',
+        'Quality’Diag utilise également Umami, un outil de mesure d’audience auto-hébergé sans cookies ni données personnelles (conforme aux recommandations CNIL). Vous pouvez vous y opposer ci-dessous.',
     ]},
     {num: '07', id: 'contact', title: 'Contact', body: [
         'Pour toute question relative à cette politique de confidentialité ou à la gestion de vos données, écrivez à contact@qualitydiag.fr ou appelez le 01 60 43 48 29.',
@@ -74,6 +75,26 @@
                 <p class="home-eyebrow"><span class="home-eyebrow__line"></span><span class="home-eyebrow__num">{{ s.num }}</span> {{ s.title }}</p>
                 <h2>{{ s.title }}</h2>
                 {% for p in s.body %}<p>{{ p }}</p>{% endfor %}
+                {% if s.id == 'cookies' %}
+                <div style="margin-top:1rem;display:flex;flex-wrap:wrap;gap:0.75rem;align-items:center;">
+                    <button type="button" class="qd-outline-cta" onclick="window.tarteaucitron && tarteaucitron.userInterface.openPanel()">
+                        <span class="qd-outline-cta-label">Gérer mes préférences cookies</span>
+                        <span class="qd-outline-cta-arrow" aria-hidden="true">⚙</span>
+                    </button>
+                    <button type="button" class="qd-outline-cta" id="qd-umami-optout" onclick="(function(btn){try{var off=localStorage.getItem('umami.disabled')==='1';if(off){localStorage.removeItem('umami.disabled');btn.querySelector('.qd-outline-cta-label').textContent='Désactiver la mesure Umami (sans cookies)';}else{localStorage.setItem('umami.disabled','1');btn.querySelector('.qd-outline-cta-label').textContent='Mesure Umami désactivée (cliquer pour réactiver)';}}catch(e){}})(this)">
+                        <span class="qd-outline-cta-label">Désactiver la mesure Umami (sans cookies)</span>
+                        <span class="qd-outline-cta-arrow" aria-hidden="true">⊘</span>
+                    </button>
+                </div>
+                <script>
+                    try {
+                        if (localStorage.getItem('umami.disabled') === '1') {
+                            var b = document.getElementById('qd-umami-optout');
+                            if (b) b.querySelector('.qd-outline-cta-label').textContent = 'Mesure Umami désactivée (cliquer pour réactiver)';
+                        }
+                    } catch (e) {}
+                </script>
+                {% endif %}
             </article>
             {% endfor %}
         </div>

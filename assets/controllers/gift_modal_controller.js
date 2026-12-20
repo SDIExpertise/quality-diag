@@ -43,6 +43,9 @@ export default class extends Controller {
         sessionStorage.setItem(SESSION_KEY, '1');
         if (!this.dialogTarget.open) {
             this.dialogTarget.showModal();
+            window.dispatchEvent(new CustomEvent('qd:track', {
+                detail: { event: 'promo_modal_opened', params: { placement: 'gift_modal' } },
+            }));
         }
     }
 
@@ -84,6 +87,10 @@ export default class extends Controller {
 
             this.stepFormTarget.hidden = true;
             this.stepScratchTarget.hidden = false;
+
+            window.dispatchEvent(new CustomEvent('qd:track', {
+                detail: { event: 'generate_lead', params: { lead_type: 'promo_scratch' } },
+            }));
 
             // Initialise le canvas de la carte à gratter dès qu'elle est visible
             if (this.hasScratchRootTarget) {

@@ -103,6 +103,9 @@ export default class extends Controller {
                     this.callbackStatusTarget.classList.add('is-ok');
                     this.callbackStatusTarget.textContent = data.message;
                     form.reset();
+                    window.dispatchEvent(new CustomEvent('qd:track', {
+                        detail: { event: 'generate_lead', params: { lead_type: 'callback_large_surface' } },
+                    }));
                 } else {
                     this.callbackStatusTarget.classList.add('is-error');
                     this.callbackStatusTarget.textContent = data.error || 'Une erreur est survenue.';

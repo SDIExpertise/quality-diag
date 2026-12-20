@@ -82,11 +82,39 @@
                 </label>
 
                 <div class="quote-modal__actions">
-                    <button type="submit" name="delivery" value="email" class="btn btn--secondary">Recevoir par mail</button>
-                    <button type="submit" name="delivery" value="pdf" class="btn btn--primary">Téléchargement PDF</button>
+                    <button type="submit" name="delivery" value="email" class="btn btn--secondary" data-track-event="generate_lead" data-track-lead-type="quote_email">Recevoir par mail</button>
+                    <button type="submit" name="delivery" value="pdf" class="btn btn--primary" data-track-event="generate_lead" data-track-lead-type="quote_pdf">Téléchargement PDF</button>
                 </div>
             </form>
         </div>
     </dialog>
 </div>
+{% set _cart_items = [] %}
+{% set _cart_total = 0 %}
+{% if cart is defined and cart is not null %}
+    {% for item in cart.items() %}
+        {% set _p = item.unitPrice().amount + 0 %}
+        {% set _cart_total = _cart_total + (_p * item.quantity()) %}
+        {% set _cart_items = _cart_items|merge([{
+            item_id: item.diagnosticId() ? (item.diagnosticId() ~ '') : ('item_' ~ loop.index),
+            item_name: item.label(),
+            price: _p,
+            quantity: item.quantity()
+        }]) %}
+    {% endfor %}
+{% endif %}
+<script type="application/json" data-qd-track-payload>
+{{ {
+    event: 'view_cart',
+    params: {
+        project_type: project_type.value,
+        property_type: property ? property.type.value : 'other'
+    },
+    ecommerce: {
+        currency: 'EUR',
+        value: _cart_total,
+        items: _cart_items
+    }
+}|json_encode|raw }}
+</script>
 {% endblock %}

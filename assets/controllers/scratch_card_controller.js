@@ -252,6 +252,10 @@ export default class extends Controller {
         this.restLight();
         this.sweepLight();
 
+        window.dispatchEvent(new CustomEvent('qd:track', {
+            detail: { event: 'promo_code_revealed', params: { promo_code: this.codeValue } },
+        }));
+
         this.fadeTimer = setTimeout(() => {
             this.cleared = true;
             if (this.hasStripTarget) this.stripTarget.hidden = true;

@@ -122,4 +122,27 @@
 }
 </style>
 
+{% set _list_items = [] %}
+{% for category in byCategory %}
+    {% for diagnostic in category.items %}
+        {% set _diagId = diagnostic.id ~ '' %}
+        {% set _list_items = _list_items|merge([{
+            item_id: diagnostic.reference,
+            item_name: diagnostic.name,
+            item_category: category.label,
+            price: startingPrices[_diagId] is not null ? (startingPrices[_diagId] + 0) : 0,
+            quantity: 1
+        }]) %}
+    {% endfor %}
+{% endfor %}
+<script type="application/json" data-qd-track-payload>
+{{ {
+    event: 'view_item_list',
+    ecommerce: {
+        currency: 'EUR',
+        item_list_name: 'catalogue_diagnostics',
+        items: _list_items
+    }
+}|json_encode|raw }}
+</script>
 {% endblock %}

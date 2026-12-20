@@ -1,40 +1,95 @@
-{# Bannière cookies Tarteaucitron — auto-hébergée dans public/tarteaucitron #}
+{# Bannière cookies Tarteaucitron — auto-hébergée dans public/tarteaucitron
+   Synchronisée avec Google Consent Mode v2 + support GTM Server-Side (GTM_SERVER_URL). #}
 <link rel="stylesheet" href="/tarteaucitron/css/tarteaucitron.css">
 <script src="/tarteaucitron/tarteaucitron.js"></script>
 <script src="/tarteaucitron/lang/tarteaucitron.fr.js"></script>
 <script>
-    tarteaucitron.init({
-        privacyUrl: '/politique-confidentialite#cookies',
-        bodyPosition: 'bottom',
-        hashtag: '#tarteaucitron',
-        cookieName: 'tarteaucitron',
-        orientation: 'bottom',
-        groupServices: false,
-        showDetailsOnClick: true,
-        serviceDefaultState: 'wait',
-        showAlertSmall: false,
-        cookieslist: false,
-        closePopup: false,
-        showIcon: true,
-        iconPosition: 'BottomRight',
-        adblocker: false,
-        DenyAllCta: true,
-        AcceptAllCta: true,
-        highPrivacy: true,
-        handleBrowserDNTRequest: false,
-        removeCredit: false,
-        moreInfoLink: true,
-        useExternalCss: false,
-        useExternalJs: false,
-        mandatory: false,
-        googleConsentMode: 'advanced'
-    });
-    tarteaucitron.job = tarteaucitron.job || [];
-    {% if gtm_id %}
-    tarteaucitron.user.gtmId = '{{ gtm_id|e('js') }}';
-    tarteaucitron.job.push('gtm');
-    {% elseif ga4_id %}
-    tarteaucitron.user.gtagUa = '{{ ga4_id|e('js') }}';
-    tarteaucitron.job.push('gtag');
-    {% endif %}
+    (function () {
+        function syncGoogleConsent(granted) {
+            if (typeof window.gtag !== 'function') {
+                return;
+            }
+            var state = granted ? 'granted' : 'denied';
+            window.gtag('consent', 'update', {
+                ad_storage: state,
+                ad_user_data: state,
+                ad_personalization: state,
+                analytics_storage: state
+            });
+            window.dataLayer = window.dataLayer || [];
+            window.dataLayer.push({
+                event: 'qd_consent_updated',
+                consent_analytics: state,
+                consent_ads: state
+            });
+        }
+
+        document.addEventListener('gtm_allowed', function () { syncGoogleConsent(true); });
+        document.addEventListener('gtm_disallowed', function () { syncGoogleConsent(false); });
+        document.addEventListener('gtag_allowed', function () { syncGoogleConsent(true); });
+        document.addEventListener('gtag_disallowed', function () { syncGoogleConsent(false); });
+        document.addEventListener('qd_sgtm_allowed', function () { syncGoogleConsent(true); });
+        document.addEventListener('qd_sgtm_disallowed', function () { syncGoogleConsent(false); });
+
+        tarteaucitron.init({
+            privacyUrl: '/politique-confidentialite#cookies',
+            bodyPosition: 'bottom',
+            hashtag: '#tarteaucitron',
+            cookieName: 'tarteaucitron',
+            orientation: 'bottom',
+            groupServices: false,
+            showDetailsOnClick: true,
+            serviceDefaultState: 'wait',
+            showAlertSmall: false,
+            cookieslist: false,
+            closePopup: false,
+            showIcon: true,
+            iconPosition: 'BottomRight',
+            adblocker: false,
+            DenyAllCta: true,
+            AcceptAllCta: true,
+            highPrivacy: true,
+            handleBrowserDNTRequest: false,
+            removeCredit: false,
+            moreInfoLink: true,
+            useExternalCss: false,
+            useExternalJs: false,
+            mandatory: false,
+            googleConsentMode: 'advanced'
+        });
+
+        tarteaucitron.job = tarteaucitron.job || [];
+
+        {% if gtm_id and gtm_server_url %}
+        {# Mode GTM Server-Side (first-party loader via GTM_SERVER_URL) — zéro doublon avec gtag.js #}
+        tarteaucitron.services.qd_sgtm = {
+            key: 'qd_sgtm',
+            type: 'analytic',
+            name: 'Google Tag Manager (First-Party)',
+            uri: 'https://policies.google.com/privacy',
+            needConsent: true,
+            cookies: ['_ga', '_gid', '_gcl_au', '_gat'],
+            js: function () {
+                'use strict';
+                syncGoogleConsent(true);
+                window.dataLayer = window.dataLayer || [];
+                window.dataLayer.push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
+                tarteaucitron.addScript({{ (gtm_server_url|trim('/') ~ '/gtm.js?id=' ~ gtm_id)|json_encode(constant('JSON_UNESCAPED_SLASHES'))|raw }});
+            },
+            fallback: function () {
+                'use strict';
+                syncGoogleConsent(false);
+            }
+        };
+        tarteaucitron.job.push('qd_sgtm');
+        {% elseif gtm_id %}
+        {# Mode GTM Web standard — zéro doublon avec gtag.js #}
+        tarteaucitron.user.gtmId = '{{ gtm_id|e('js') }}';
+        tarteaucitron.job.push('gtm');
+        {% elseif ga4_id %}
+        {# Fallback GA4 direct uniquement si GTM_ID n'est pas configuré #}
+        tarteaucitron.user.gtagUa = '{{ ga4_id|e('js') }}';
+        tarteaucitron.job.push('gtag');
+        {% endif %}
+    })();
 </script>
