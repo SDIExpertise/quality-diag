@@ -210,11 +210,11 @@ final class CheckoutWizardService
                     continue;
                 }
                 if ($this->bundlePrices->isExcludedFromBundle($diag)) {
-                    if ($this->bundlePrices->isAssainissement($diag->reference()) && null !== $property) {
-                        $assPrice = $this->bundlePrices->assainissementPriceTtc($property->type(), $property->surface(), $currency);
-                        if (null !== $assPrice) {
-                            $specialTotal = $specialTotal->add($assPrice);
-                        }
+                    $specialPrice = null !== $property
+                        ? $this->bundlePrices->specialOptionPriceTtc($diag->reference(), $property->type(), $property->surface(), false, $currency)
+                        : null;
+                    if (null !== $specialPrice) {
+                        $specialTotal = $specialTotal->add($specialPrice);
                     } else {
                         $specialTotal = $specialTotal->add($item->total());
                     }

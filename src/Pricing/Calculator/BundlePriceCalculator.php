@@ -41,6 +41,90 @@ final class BundlePriceCalculator
         return str_starts_with(strtoupper(trim($reference)), 'ASSAINISSEMENT');
     }
 
+    public function isAuditEnergetique(string $reference): bool
+    {
+        return str_starts_with(strtoupper(trim($reference)), 'AUDIT-ENERGETIQUE');
+    }
+
+    public function isEtatDesLieux(string $reference): bool
+    {
+        return str_starts_with(strtoupper(trim($reference)), 'ETAT-DES-LIEUX');
+    }
+
+    /**
+     * Barème officiel Audit Énergétique (maisons / immeuble monopropriétaire, obligatoire E/F/G depuis 2025) :
+     * ≤ 80 m² : 600 €, 81–140 : 700 €, 141–180 : 900 €, 181–240 : 1 100 €, 241–320 : 1 450 €, > 320 : sur devis.
+     */
+    public function auditEnergetiquePriceTtc(?int $surface, ?Currency $currency = null): ?Money
+    {
+        $currency ??= Currency::eur();
+        $s = $surface ?? 70;
+
+        $price = match (true) {
+            $s <= 80 => '600.00',
+            $s <= 140 => '700.00',
+            $s <= 180 => '900.00',
+            $s <= 240 => '1100.00',
+            $s <= 320 => '1450.00',
+            default => null,
+        };
+
+        return null !== $price ? Money::of($price, $currency) : null;
+    }
+
+    /**
+     * Barème officiel État des lieux (Non meublé / Meublé) jusqu'à 300 m² (sur devis au-delà).
+     */
+    public function etatDesLieuxPriceTtc(?int $surface, bool $furnished = false, ?Currency $currency = null): ?Money
+    {
+        $currency ??= Currency::eur();
+        $s = $surface ?? 60;
+
+        $tiers = [
+            [30,  '160.00', '200.00'],
+            [60,  '180.00', '240.00'],
+            [90,  '190.00', '270.00'],
+            [120, '210.00', '300.00'],
+            [150, '230.00', '370.00'],
+            [180, '260.00', '490.00'],
+            [210, '290.00', '550.00'],
+            [240, '330.00', '590.00'],
+            [270, '360.00', '640.00'],
+            [300, '390.00', '720.00'],
+        ];
+
+        foreach ($tiers as [$max, $unfurnishedPrice, $furnishedPrice]) {
+            if ($s <= $max) {
+                return Money::of($furnished ? $furnishedPrice : $unfurnishedPrice, $currency);
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Calcule le prix TTC d'une prestation hors pack (Assainissement, Audit Énergétique, État des lieux).
+     */
+    public function specialOptionPriceTtc(
+        string $reference,
+        PropertyType $propertyType,
+        ?int $surface,
+        bool $furnished = false,
+        ?Currency $currency = null,
+    ): ?Money {
+        if ($this->isAssainissement($reference)) {
+            return $this->assainissementPriceTtc($propertyType, $surface, $currency);
+        }
+        if ($this->isAuditEnergetique($reference)) {
+            return $this->auditEnergetiquePriceTtc($surface, $currency);
+        }
+        if ($this->isEtatDesLieux($reference)) {
+            return $this->etatDesLieuxPriceTtc($surface, $furnished, $currency);
+        }
+
+        return null;
+    }
+
     /**
      * Barème ferme SDI prod (table `assainissement_price`) :
      * - Appartement : 210 € TTC (forfait)

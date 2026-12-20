@@ -6,6 +6,7 @@ namespace App\Tests\Pricing\Calculator;
 
 use App\Pricing\Calculator\BundlePriceCalculator;
 use App\Property\Enum\PropertyType;
+use App\Qualification\Service\CityZoneResolver;
 use PHPUnit\Framework\TestCase;
 
 final class BundlePriceCalculatorTest extends TestCase
@@ -57,5 +58,32 @@ final class BundlePriceCalculatorTest extends TestCase
         self::assertSame(10, $calc->packDiscountRate(5));
         self::assertSame(15, $calc->packDiscountRate(6));
         self::assertSame(20, $calc->packDiscountRate(7));
+    }
+
+    public function testAuditEnergetiqueAndEtatDesLieuxTariffsAndCityZones(): void
+    {
+        $calc = new BundlePriceCalculator();
+
+        // Audit énergétique (barème officiel)
+        self::assertSame('600.00', $calc->auditEnergetiquePriceTtc(70)?->amount);
+        self::assertSame('700.00', $calc->auditEnergetiquePriceTtc(120)?->amount);
+        self::assertSame('900.00', $calc->auditEnergetiquePriceTtc(160)?->amount);
+        self::assertSame('1100.00', $calc->auditEnergetiquePriceTtc(210)?->amount);
+        self::assertSame('1450.00', $calc->auditEnergetiquePriceTtc(300)?->amount);
+        self::assertNull($calc->auditEnergetiquePriceTtc(350));
+
+        // État des lieux (Non meublé / Meublé)
+        self::assertSame('160.00', $calc->etatDesLieuxPriceTtc(25, false)?->amount);
+        self::assertSame('200.00', $calc->etatDesLieuxPriceTtc(25, true)?->amount);
+        self::assertSame('190.00', $calc->etatDesLieuxPriceTtc(70, false)?->amount);
+        self::assertSame('270.00', $calc->etatDesLieuxPriceTtc(70, true)?->amount);
+        self::assertSame('390.00', $calc->etatDesLieuxPriceTtc(290, false)?->amount);
+        self::assertSame('720.00', $calc->etatDesLieuxPriceTtc(290, true)?->amount);
+        self::assertNull($calc->etatDesLieuxPriceTtc(310, false));
+
+        // Zones termites (source SDI prod)
+        $zones = new CityZoneResolver();
+        self::assertTrue($zones->isTermitesZone('75001'));
+        self::assertFalse($zones->isTermitesZone('77700'));
     }
 }

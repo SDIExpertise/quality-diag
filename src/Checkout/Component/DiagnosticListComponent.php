@@ -21,6 +21,7 @@ use App\Property\Enum\PropertyType;
 use App\Qualification\Dto\QualificationResult;
 use App\Qualification\Enum\RecommendationLevel;
 use App\Qualification\Rule\RuleEvaluator;
+use App\Qualification\Service\CityZoneResolver;
 use App\Shared\Address\Address;
 use App\Shared\Clock\ClockInterface;
 use App\Shared\Money\Money;
@@ -89,6 +90,7 @@ final class DiagnosticListComponent
         private readonly ClockInterface $clock,
         private readonly ?PromoCodeRepository $promoCodes = null,
         private readonly BundlePriceCalculator $bundlePrices = new BundlePriceCalculator(),
+        private readonly CityZoneResolver $cityZones = new CityZoneResolver(),
     ) {
     }
 
@@ -200,7 +202,7 @@ final class DiagnosticListComponent
         foreach ($pack->items() as $item) {
             $id = (string) $item->diagnosticId();
             $diag = $byId[$id] ?? null;
-            if (null === $diag) {
+            if (null === $diag || !$this->isEligibleForPropertyAndZone($diag)) {
                 continue;
             }
             $included = in_array($id, $this->selectedDiagnosticIds, true);
@@ -260,14 +262,8 @@ final class DiagnosticListComponent
                 continue;
             }
             $id = (string) $diag->id();
-            if ($this->bundlePrices->isAssainissement($ref)) {
-                $price = $this->bundlePrices->assainissementPriceTtc($this->resolvedPropertyType(), $this->surface);
-                $onRequest = null === $price;
-            } else {
-                $quote = $this->prices->calculate($diag, $context);
-                $onRequest = PriceStatus::PENDING_REVIEW === $quote->status;
-                $price = $onRequest ? null : $quote->totalTtc;
-            }
+            $price = $this->bundlePrices->specialOptionPriceTtc($ref, $this->resolvedPropertyType(), $this->surface);
+            $onRequest = null === $price;
 
             $options[] = [
                 'id' => $id,
@@ -366,12 +362,40 @@ final class DiagnosticListComponent
     /** @return list<string> */
     private function packDiagnosticIds(DiagnosticPackage $pack): array
     {
+        $byId = $this->catalogById();
         $ids = [];
         foreach ($pack->items() as $item) {
-            $ids[] = (string) $item->diagnosticId();
+            $id = (string) $item->diagnosticId();
+            $diag = $byId[$id] ?? null;
+            if (null !== $diag && $this->isEligibleForPropertyAndZone($diag)) {
+                $ids[] = $id;
+            }
         }
 
         return $ids;
+    }
+
+    /**
+     * Règles métier par bien & zone géographique (alignées SDI prod) :
+     * - Plomb (CREP) : uniquement avant 1949
+     * - Amiante : uniquement avant 1997
+     * - Termites : uniquement en zone couverte par arrêté préfectoral (`city_zones.json`)
+     */
+    private function isEligibleForPropertyAndZone(Diagnostic $diag): bool
+    {
+        $ref = strtoupper($diag->reference());
+
+        if (str_starts_with($ref, 'PLOMB') && null !== $this->constructionYear && $this->constructionYear >= 1949) {
+            return false;
+        }
+        if (str_starts_with($ref, 'AMIANTE') && null !== $this->constructionYear && $this->constructionYear >= 1997) {
+            return false;
+        }
+        if ('TERMITES' === $ref && null !== $this->postalCode && '' !== trim($this->postalCode)) {
+            return $this->cityZones->isTermitesZone($this->postalCode);
+        }
+
+        return true;
     }
 
     /** @return array<string, Diagnostic> */
