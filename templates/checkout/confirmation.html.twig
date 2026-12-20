@@ -1,7 +1,7 @@
 {% extends 'checkout/_layout.html.twig' %}
 
 {% set step_title = 'Confirmation' %}
-{% set current_step = 3 %}
+{% set current_step = 5 %}
 
 {% block content %}
 <div class="checkout-confirmation">
@@ -31,7 +31,7 @@
                     <tr>
                         <td>{{ item.label() }}</td>
                         <td class="checkout-confirmation__table-qty">{{ item.quantity() }}</td>
-                        <td class="checkout-confirmation__table-amount">{{ item.total().amount|number_format(2, ',', '\u{202F}') }}&nbsp;€</td>
+                        <td class="checkout-confirmation__table-amount">{{ item.unitPrice().amount|number_format(2, ',', '\u{202F}') }}&nbsp;€</td>
                     </tr>
                     {% endfor %}
                 </tbody>

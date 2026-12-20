@@ -247,12 +247,6 @@
 
         {% block footer %}{{ include('_partials/footer.html.twig') }}{% endblock %}
 
-        {# Custom cursor — desktop uniquement #}
-        <div class="qd-cursor-wrap" aria-hidden="true" data-controller="cursor">
-            <canvas class="qd-cursor-trail" data-cursor-target="canvas"></canvas>
-            <div class="qd-cursor-square" data-cursor-target="square"></div>
-        </div>
-
         {{ include('_partials/cookies.html.twig') }}
     </body>
 </html>

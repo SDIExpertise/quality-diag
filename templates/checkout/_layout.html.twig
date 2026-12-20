@@ -8,7 +8,7 @@
 
 {% set _step = current_step|default(1) %}
 {% set _pct = (_step >= 4 ? 100 : (_step * 25)) %}
-{% set _stepUrls = (token is defined and token) ? [
+{% set _stepUrls = (token is defined and token and _step <= 4) ? [
     path('app_checkout_project', {token: token}),
     path('app_checkout_diagnostics', {token: token}),
     path('app_checkout_customer', {token: token}),
