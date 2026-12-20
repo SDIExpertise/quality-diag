@@ -2,11 +2,19 @@
 
 {% set step_title = 'Votre bien' %}
 
+{% set project_icons = {
+    sale: '<svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M8 22L24 9L40 22V39C40 40.1 39.1 41 38 41H10C8.9 41 8 40.1 8 39V22Z" fill="#EEF2F6" stroke="#24496A" stroke-width="2" stroke-linejoin="round"/><path d="M5 23L24 7L43 23" stroke="#C65358" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><rect x="19" y="28" width="10" height="13" rx="1" fill="#24496A"/><circle cx="26.5" cy="34.5" r="1.2" fill="#FFFFFF"/><rect x="13" y="21" width="5" height="5" rx="0.8" fill="#C65358" fill-opacity="0.2" stroke="#C65358" stroke-width="1.5"/><rect x="30" y="21" width="5" height="5" rx="0.8" fill="#C65358" fill-opacity="0.2" stroke="#C65358" stroke-width="1.5"/></svg>',
+    rental: '<svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="11" y="9" width="20" height="32" rx="2" fill="#EEF2F6" stroke="#24496A" stroke-width="2"/><rect x="16" y="14" width="4" height="4" rx="0.6" fill="#24496A"/><rect x="22" y="14" width="4" height="4" rx="0.6" fill="#24496A"/><rect x="16" y="21" width="4" height="4" rx="0.6" fill="#24496A"/><rect x="22" y="21" width="4" height="4" rx="0.6" fill="#24496A"/><rect x="18" y="31" width="6" height="10" fill="#24496A"/><circle cx="34" cy="27" r="6" fill="#FFFFFF" stroke="#C65358" stroke-width="2"/><circle cx="34" cy="27" r="2" fill="#C65358"/><path d="M34 33V42M34 38H38M34 41H37" stroke="#C65358" stroke-width="2" stroke-linecap="round"/></svg>',
+    renovation: '<svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M9 22L24 10L39 22V39H9V22Z" fill="#EEF2F6" stroke="#24496A" stroke-width="2" stroke-linejoin="round"/><path d="M18 33L28 23" stroke="#C65358" stroke-width="2.5" stroke-linecap="round"/><path d="M26 21L30 25L33 22L29 18L26 21Z" fill="#C65358"/><path d="M15 36L19 32" stroke="#24496A" stroke-width="3" stroke-linecap="round"/><circle cx="34" cy="33" r="5" fill="#FFFFFF" stroke="#24496A" stroke-width="1.8"/><path d="M34 30.5V35.5M31.5 33H36.5" stroke="#C65358" stroke-width="1.8" stroke-linecap="round"/></svg>',
+    other: '<svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="10" y="7" width="24" height="32" rx="2" fill="#EEF2F6" stroke="#24496A" stroke-width="2"/><path d="M15 15H29M15 21H29M15 27H23" stroke="#24496A" stroke-width="2" stroke-linecap="round"/><circle cx="33" cy="32" r="6" fill="#FFFFFF" stroke="#C65358" stroke-width="2"/><path d="M37.5 36.5L41 40" stroke="#C65358" stroke-width="2.5" stroke-linecap="round"/></svg>',
+} %}
+
 {% block content %}
 <form method="post" action="{{ path('app_checkout_project', {token: token}) }}" class="checkout-form checkout-form--focused" data-controller="submit-loading" data-action="submit->submit-loading#start">
     <div class="checkout-form__intro">
-        <h1 class="checkout-form__title">Votre estimation en 1 étape</h1>
-        <p class="checkout-form__subtitle">Une estimation claire et rapide avant de commander votre intervention.</p>
+        <span class="checkout-form__badge">En 2 minutes !</span>
+        <h1 class="checkout-form__title">Estimez vos diagnostics <span class="checkout-form__accent">sur mesure</span></h1>
+        <p class="checkout-form__subtitle">Tarif transparent calculé immédiatement selon votre bien, sans engagement.</p>
     </div>
 
     <fieldset class="checkout-form__fieldset">
@@ -14,13 +22,22 @@
         {{ include('components/ProjectSelector.html.twig', {
             name: 'project_type',
             selected: form.project_type|default(''),
-            options: project_types|map(pt => {value: pt.value, label: pt.label}),
+            options: project_types|map(pt => {
+                value: pt.value,
+                label: pt.label,
+                icon: project_icons[pt.value]|default(project_icons.other),
+            }),
         }) }}
     </fieldset>
 
     <twig:PropertyForm :values="form" />
 
     <div class="checkout-form__actions">
+        {{ include('components/Button.html.twig', {
+            label: '← Retour à l’accueil',
+            href: path('app_home'),
+            variant: 'ghost',
+        }) }}
         {{ include('components/Button.html.twig', {label: 'Continuer →', type: 'submit', variant: 'primary', size: 'lg'}) }}
     </div>
 </form>
