@@ -312,6 +312,13 @@
 }
 .qd-cell-btn:hover { color: var(--color-paper); }
 .qd-cell-btn .qd-nav-pixel { background-color: var(--color-brand-blue); }
+.qd-cell-btn:hover .qd-nav-pixel {
+    opacity: 1;
+    transition: opacity 150ms ease-out;
+    transition-delay: var(--nav-pixel-delay, 0ms);
+}
+.qd-cell-btn:hover .qd-nav-text-top { transform: translateY(-100%); }
+.qd-cell-btn:hover .qd-nav-text-bot { transform: translateY(0); }
 
 .qd-cell-btn--paper {
     background-color: transparent;
@@ -465,4 +472,48 @@
     font-family: var(--font-mono);
     font-size: 0.75rem;
     color: var(--color-ink-muted);
+}
+
+/* Error pages (404 / generic) */
+.qd-error {
+    position: relative;
+    min-height: calc(100vh - 64px);
+    display: flex;
+    align-items: center;
+    background-color: var(--color-paper);
+    overflow: hidden;
+    padding-block: clamp(4rem, 10vw, 8rem);
+}
+.qd-error__bg {
+    position: absolute;
+    inset: 0;
+    background-image: url('/images/404-QD.svg');
+    background-repeat: no-repeat;
+    background-position: right center;
+    background-size: min(85vw, 960px) auto;
+    opacity: 0.65;
+    pointer-events: none;
+}
+.qd-error__inner {
+    position: relative;
+    z-index: 1;
+}
+.qd-error__title {
+    font-size: clamp(2.25rem, 5.5vw, 4.75rem);
+    max-width: 18ch;
+}
+.qd-error__lead {
+    margin-top: 1.5rem;
+    color: var(--color-ink-muted);
+    max-width: 44ch;
+}
+.qd-error__actions {
+    margin-top: 2.25rem;
+}
+@media (max-width: 768px) {
+    .qd-error__bg {
+        background-position: center bottom;
+        background-size: 100% auto;
+        opacity: 0.3;
+    }
 }

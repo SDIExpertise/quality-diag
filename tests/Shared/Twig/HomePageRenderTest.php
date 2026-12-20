@@ -56,4 +56,14 @@ final class HomePageRenderTest extends KernelTestCase
         self::assertStringNotContainsString('site-footer', $html);
         self::assertStringContainsString('tarteaucitron.init', $html);
     }
+
+    public function testError404PageRendersWithBackgroundAndPixelButton(): void
+    {
+        $html = $this->twig()->render('bundles/TwigBundle/Exception/error404.html.twig');
+
+        self::assertStringContainsString('Cette pièce ne figure pas', $html);
+        self::assertStringContainsString('qd-error__bg', $html);
+        self::assertStringContainsString('qd-nav-pixel-grid', $html);
+        self::assertStringContainsString('href="/"', $html);
+    }
 }

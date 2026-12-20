@@ -1,0 +1,31 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}404 — Pièce introuvable sur le plan — Quality'Diag{% endblock %}
+
+{% block body %}
+<section class="qd-error">
+    <div class="qd-error__bg" aria-hidden="true"></div>
+    <div class="qd-container qd-error__inner">
+        <p class="home-eyebrow"><span class="home-eyebrow__line"></span><span class="home-eyebrow__num">404</span> Anomalie détectée</p>
+        <h1 class="qd-display-l qd-error__title">
+            Cette pièce ne figure pas<br>
+            <em>sur le plan.</em>
+        </h1>
+        <p class="qd-editorial-lead qd-error__lead">
+            Nos diagnostiqueurs ont tout vérifié (même sous le plancher) : cette page n’existe pas ou a changé d’adresse.
+        </p>
+        <div class="qd-error__actions">
+            <a href="{{ path('app_home') }}" class="qd-cell-btn">
+                <div class="qd-nav-pixel-grid" aria-hidden="true">
+                    {% for i in 1..40 %}<div class="qd-nav-pixel" style="--nav-pixel-delay:{{ (i % 10) * 15 + ((i * 19) % 70) }}ms"></div>{% endfor %}
+                </div>
+                <span class="qd-nav-text-wrap">
+                    <span class="qd-nav-text-top">Retour à l’accueil</span>
+                    <span class="qd-nav-text-bot" aria-hidden="true">Retour à l’accueil</span>
+                </span>
+                <span class="qd-cell-btn-arrow" aria-hidden="true">→</span>
+            </a>
+        </div>
+    </div>
+</section>
+{% endblock %}
