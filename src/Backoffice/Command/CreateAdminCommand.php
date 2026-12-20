@@ -56,7 +56,7 @@ final class CreateAdminCommand extends Command
         }
 
         $now = $this->clock->now();
-        $existing = $this->customers->findByEmail($email);
+        $existing = $this->customers->findOneByEmail($email);
 
         if (null !== $existing) {
             $existing->grantRole('ROLE_ADMIN', $now);
@@ -74,7 +74,7 @@ final class CreateAdminCommand extends Command
         $admin->grantRole('ROLE_ADMIN', $now);
         $admin->markVerified($now);
 
-        $this->customers->save($admin);
+        $this->em->persist($admin);
         $this->em->flush();
 
         $io->success(sprintf('Compte administrateur créé : %s (ROLE_ADMIN).', $admin->email()));

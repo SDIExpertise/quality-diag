@@ -53,7 +53,7 @@ final class PasswordResetController extends AbstractController
             } elseif ('' === $emailValue || !filter_var($emailValue, FILTER_VALIDATE_EMAIL)) {
                 $error = 'Veuillez saisir une adresse e-mail valide.';
             } else {
-                $customer = $this->customers->findByEmail($emailValue);
+                $customer = $this->customers->findOneByEmail($emailValue);
                 if (null !== $customer) {
                     $now = $this->clock->now();
                     $resetToken = new AccountActivationToken($customer, $now);
