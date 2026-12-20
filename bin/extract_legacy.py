@@ -104,9 +104,16 @@ def main():
     pages = [{'legacyId': r['textid'], 'slug': slugify(r['titre']), 'title': r['titre'], 'body': fix(r['code']),
               'metaDescription': r['metadescription'] or None, 'menu': r['menu'], 'typediag': r['typediag']}
              for r in data.get('text', [])]
-    communes = [{'legacyId': r['communesid'], 'slug': slugify(f"{r['commune']}-{r['cp']}"), 'name': r['commune'],
-                 'postalCode': r['cp'], 'description': fix(r['description']), 'lat': r['lat'], 'lng': r['lng'],
-                 'metaDescription': r['metadescription'] or None} for r in data.get('communes', [])]
+    seen_communes = set()
+    communes = []
+    for r in data.get('communes', []):
+        slug = slugify(f"{r['commune']}-{r['cp']}")
+        if slug in seen_communes:
+            continue
+        seen_communes.add(slug)
+        communes.append({'legacyId': r['communesid'], 'slug': slug, 'name': r['commune'],
+                         'postalCode': r['cp'], 'description': fix(r['description']), 'lat': r['lat'], 'lng': r['lng'],
+                         'metaDescription': r['metadescription'] or None})
     contacts = {r['contactid']: r for r in data.get('contact', [])}
     reviews = []
     for r in data.get('livredor', []):

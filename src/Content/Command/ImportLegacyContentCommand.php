@@ -108,10 +108,15 @@ final class ImportLegacyContentCommand extends Command
     {
         $repo = $this->em->getRepository(Commune::class);
         [$c, $u] = [0, 0];
+        $seen = [];
         foreach ($rows as $r) {
+            if (isset($seen[$r['slug']])) {
+                continue;
+            }
+            $seen[$r['slug']] = true;
             $lat = null !== $r['lat'] ? (float) $r['lat'] : null;
             $lng = null !== $r['lng'] ? (float) $r['lng'] : null;
-            $e = $repo->findOneBy(['legacyId' => $r['legacyId']]);
+            $e = $repo->findOneBy(['legacyId' => $r['legacyId']]) ?? $repo->findOneBy(['slug' => $r['slug']]);
             if ($e instanceof Commune) {
                 $e->update($r['slug'], $r['name'], $r['postalCode'], $r['description'], $lat, $lng, $r['metaDescription']);
                 ++$u;
