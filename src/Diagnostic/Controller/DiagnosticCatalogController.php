@@ -9,9 +9,19 @@ use App\Diagnostic\Enum\DiagnosticCategory;
 use App\Diagnostic\Repository\DiagnosticRepository;
 use App\Pricing\Calculator\BundlePriceCalculator;
 use App\Pricing\Repository\PricingRuleRepository;
+use App\Quote\Entity\PromoLead;
+use App\Quote\Repository\PromoLeadRepository;
 use App\Shared\Clock\ClockInterface;
+use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
+use Symfony\Component\Mailer\MailerInterface;
+use Symfony\Component\Mime\Address;
+use Symfony\Component\Mime\Email;
 use Symfony\Component\Routing\Attribute\Route;
 
 #[Route('/diagnostics', name: 'diagnostic_')]
@@ -22,6 +32,15 @@ final class DiagnosticCatalogController extends AbstractController
         private readonly PricingRuleRepository $pricingRepo,
         private readonly ClockInterface $clock,
         private readonly BundlePriceCalculator $bundlePrices = new BundlePriceCalculator(),
+        private readonly ?PromoLeadRepository $leads = null,
+        private readonly ?EntityManagerInterface $em = null,
+        private readonly ?MailerInterface $mailer = null,
+        #[Autowire(env: 'MAILER_FROM')]
+        private readonly string $mailerFrom = "Quality'Diag <no-reply@qualitydiag.local>",
+        #[Autowire(env: 'ADMIN_NOTIFICATION_EMAIL')]
+        private readonly string $adminNotificationEmail = '',
+        #[Autowire(env: 'ADMIN_EMAIL')]
+        private readonly string $adminEmail = '',
     ) {
     }
 
@@ -63,6 +82,82 @@ final class DiagnosticCatalogController extends AbstractController
             'startingPriceTtc' => $this->startingPriceTtc($diagnostic),
             'tariff' => $this->buildTariffGrid($diagnostic),
             'estimator' => $this->buildEstimatorConfig($diagnostic),
+        ]);
+    }
+
+    #[Route('/{reference}/callback', name: 'callback', methods: ['POST'])]
+    public function callback(string $reference, Request $request): JsonResponse
+    {
+        $diagnostic = $this->diagnosticRepo->findOneByReference($reference);
+        if (null === $diagnostic) {
+            return new JsonResponse(['error' => 'Diagnostic introuvable.'], Response::HTTP_NOT_FOUND);
+        }
+
+        if (!$this->isCsrfTokenValid('diag_callback_'.$reference, (string) $request->request->get('_token'))) {
+            return new JsonResponse(['error' => 'Session expirée, veuillez recharger la page.'], Response::HTTP_FORBIDDEN);
+        }
+
+        $name = trim((string) $request->request->get('name', ''));
+        $email = strtolower(trim((string) $request->request->get('email', '')));
+        $phone = trim((string) $request->request->get('phone', ''));
+        $city = trim((string) $request->request->get('city', ''));
+        $surface = trim((string) $request->request->get('surface', ''));
+        $message = trim((string) $request->request->get('message', ''));
+        $consent = (bool) $request->request->get('consent');
+
+        if ('' === $phone) {
+            return new JsonResponse(['error' => 'Veuillez renseigner votre numéro de téléphone.'], Response::HTTP_UNPROCESSABLE_ENTITY);
+        }
+        if ('' === $email || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            return new JsonResponse(['error' => 'Veuillez renseigner une adresse e-mail valide.'], Response::HTTP_UNPROCESSABLE_ENTITY);
+        }
+        if (!$consent) {
+            return new JsonResponse(['error' => 'Veuillez accepter d’être recontacté.e (RGPD).'], Response::HTTP_UNPROCESSABLE_ENTITY);
+        }
+
+        if (null !== $this->leads && null !== $this->em) {
+            $lead = new PromoLead(
+                email: $email,
+                phone: $phone,
+                propertyType: '' !== $surface ? sprintf('%s m² (%s)', $surface, '' !== $city ? $city : 'IDF') : ('' !== $city ? $city : 'Grande surface'),
+                projectType: sprintf('Rappel %s', $diagnostic->name()),
+                promoCode: 'SUR-DEVIS',
+                consentGiven: true,
+                createdAt: $this->clock->now(),
+            );
+            $this->leads->save($lead);
+            $this->em->flush();
+        }
+
+        $admin = trim($this->adminNotificationEmail) ?: trim($this->adminEmail);
+        if ('' !== $admin && null !== $this->mailer) {
+            $body = sprintf(
+                "Demande de rappel (grande surface / sur devis)\n\nDiagnostic : %s\nNom : %s\nTéléphone : %s\nE-mail : %s\nVille / CP : %s\nSurface : %s m²\nPrécisions : %s\nConsentement RGPD : Oui",
+                $diagnostic->name(),
+                '' !== $name ? $name : 'Non précisé',
+                $phone,
+                $email,
+                '' !== $city ? $city : 'Non précisée',
+                '' !== $surface ? $surface : 'Non précisée',
+                '' !== $message ? $message : '—',
+            );
+            try {
+                $this->mailer->send(
+                    (new Email())
+                        ->from(Address::create($this->mailerFrom))
+                        ->to($admin)
+                        ->replyTo($email)
+                        ->subject(sprintf('[Demande de rappel] %s — %s m² — %s', $diagnostic->name(), '' !== $surface ? $surface : '?', $phone))
+                        ->text($body)
+                );
+            } catch (TransportExceptionInterface) {
+                // lead already saved in DB
+            }
+        }
+
+        return new JsonResponse([
+            'ok' => true,
+            'message' => 'Merci ! Votre demande est bien enregistrée. Un diagnostiqueur vous rappelle sous 2 h ouvrées.',
         ]);
     }
 
@@ -145,13 +240,13 @@ final class DiagnosticCatalogController extends AbstractController
         return [
             'kind' => 'formula',
             'min' => 20,
-            'max' => 250,
+            'max' => 200,
             'step' => 5,
             'default' => 60,
             'tiers' => [
                 ['min' => 0, 'max' => 110, 'price' => 170],
-                ['min' => 111, 'max' => 220, 'price' => 200],
-                ['min' => 221, 'max' => null, 'price' => 230],
+                ['min' => 111, 'max' => 199, 'price' => 200],
+                ['min' => 200, 'max' => null, 'price' => null],
             ],
         ];
     }

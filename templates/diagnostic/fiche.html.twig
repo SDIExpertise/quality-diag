@@ -310,6 +310,7 @@
                         <a
                             href="{{ path('app_checkout_start', {diagnostic: diagnostic.reference}) }}"
                             class="qd-est__btn"
+                            data-diag-estimator-target="ctaBtn"
                             data-action="click->diag-estimator#openModal"
                         >
                             Prendre rendez-vous →
@@ -407,7 +408,77 @@
     </div>
 </section>
 
-{# ── 5. CTA final bleu ardoise ────────────────────────────── #}
+{# ── 5. Formulaire de rappel (grandes surfaces / sur devis) ── #}
+<section class="qd-cb-section" id="rappel-devis" data-diag-estimator-target="callbackSection">
+    <div class="qd-container qd-cb-grid">
+        <div>
+            <p class="qd-cb-eyebrow">Devis personnalisé · Grande surface</p>
+            <h2 class="qd-display-m" style="margin:0.5rem 0 1rem;">Être rappelé.e pour votre {{ diagnostic.name }}</h2>
+            <p style="color:var(--color-ink-muted);line-height:1.65;max-width:44ch;">
+                Bien de plus de 200&nbsp;m², configuration spécifique ou besoin d’un chiffrage sur-mesure&nbsp;? Laissez vos coordonnées&nbsp;: un diagnostiqueur certifié Quality’Diag vous rappelle sous 2&nbsp;h ouvrées.
+            </p>
+        </div>
+
+        <form
+            method="post"
+            action="{{ path('diagnostic_callback', {reference: diagnostic.reference}) }}"
+            class="qd-cb-form"
+            data-diag-estimator-target="callbackForm"
+            data-action="submit->diag-estimator#submitCallback"
+        >
+            <input type="hidden" name="_token" value="{{ csrf_token('diag_callback_' ~ diagnostic.reference) }}">
+
+            <div class="qd-cb-row">
+                <label class="qd-cb-field">
+                    <span>Nom &amp; prénom</span>
+                    <input type="text" name="name" placeholder="Ex. Claire Martin" autocomplete="name">
+                </label>
+                <label class="qd-cb-field">
+                    <span>Téléphone <abbr title="obligatoire">*</abbr></span>
+                    <input type="tel" name="phone" required placeholder="06 12 34 56 78" autocomplete="tel">
+                </label>
+            </div>
+
+            <div class="qd-cb-row">
+                <label class="qd-cb-field">
+                    <span>E-mail <abbr title="obligatoire">*</abbr></span>
+                    <input type="email" name="email" required placeholder="vous@exemple.fr" autocomplete="email">
+                </label>
+                <label class="qd-cb-field">
+                    <span>Ville / Code postal</span>
+                    <input type="text" name="city" placeholder="Ex. Serris 77700">
+                </label>
+            </div>
+
+            <div class="qd-cb-row">
+                <label class="qd-cb-field">
+                    <span>Surface estimée (m²)</span>
+                    <input type="text" name="surface" placeholder="Ex. 220" data-diag-estimator-target="callbackSurface">
+                </label>
+                <label class="qd-cb-field">
+                    <span>Précisions (optionnel)</span>
+                    <input type="text" name="message" placeholder="Maison, immeuble, urgence…">
+                </label>
+            </div>
+
+            <label class="qd-cb-consent">
+                <input type="checkbox" name="consent" value="1" required>
+                <span>
+                    J’accepte d’être recontacté.e par Quality’Diag et je consens au traitement de mes données personnelles
+                    (<a href="{{ path('content_confidentialite') }}" target="_blank">politique de confidentialité</a>). <abbr title="obligatoire">*</abbr>
+                </span>
+            </label>
+
+            <div class="qd-cb-status" data-diag-estimator-target="callbackStatus" hidden role="status"></div>
+
+            <button type="submit" class="qd-est__btn" style="width:100%;border:0;cursor:pointer;">
+                Demander mon rappel gratuit →
+            </button>
+        </form>
+    </div>
+</section>
+
+{# ── 6. CTA final bleu ardoise ────────────────────────────── #}
 <section class="diag-lp-cta">
     <div class="qd-container diag-lp-cta__grid">
         <div>
@@ -620,6 +691,52 @@
     color: var(--color-ink-muted); text-decoration: underline;
 }
 .qd-pack-modal__skip:hover { color: #1A1A1A; }
+
+/* Formulaire de rappel #rappel-devis */
+.qd-cb-section {
+    background: var(--color-paper);
+    border-top: 1px solid var(--color-border);
+    padding-block: clamp(3rem, 6vw, 4.5rem);
+    scroll-margin-top: 5.5rem;
+}
+.qd-cb-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    gap: 2.5rem;
+    align-items: start;
+}
+@media (max-width: 860px) { .qd-cb-grid { grid-template-columns: 1fr; } }
+.qd-cb-eyebrow {
+    margin: 0; font-family: var(--font-mono); font-size: 11px; text-transform: uppercase;
+    letter-spacing: 0.16em; color: var(--color-brand-red);
+}
+.qd-cb-form {
+    background: #FFFFFF;
+    border: 1px solid var(--color-border);
+    border-radius: 16px;
+    padding: 1.75rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+.qd-cb-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.85rem; }
+@media (max-width: 560px) { .qd-cb-row { grid-template-columns: 1fr; } }
+.qd-cb-field { display: flex; flex-direction: column; gap: 0.35rem; font-size: 13px; font-weight: 600; color: #1A1A1A; }
+.qd-cb-field input {
+    padding: 0.7rem 0.85rem; border: 1px solid var(--color-border); border-radius: 8px;
+    font: inherit; font-weight: 400; color: #1A1A1A; background: #FFFFFF;
+}
+.qd-cb-field input:focus { outline: 2px solid var(--color-brand-blue); outline-offset: 0; border-color: var(--color-brand-blue); }
+.qd-cb-consent {
+    display: flex; align-items: flex-start; gap: 0.65rem; font-size: 12.5px; line-height: 1.5;
+    color: var(--color-ink-muted); cursor: pointer;
+}
+.qd-cb-consent input { margin-top: 3px; accent-color: var(--color-brand-blue); flex-shrink: 0; }
+.qd-cb-consent a { color: var(--color-brand-blue); text-decoration: underline; }
+.qd-cb-status { padding: 0.75rem 1rem; border-radius: 8px; font-size: 13px; font-weight: 500; }
+.qd-cb-status[hidden] { display: none !important; }
+.qd-cb-status.is-ok { background: #ECFDF5; color: #166534; border: 1px solid #BBF7D0; }
+.qd-cb-status.is-error { background: #FEF2F2; color: #991B1B; border: 1px solid #FECACA; }
 </style>
 
 {% endblock %}

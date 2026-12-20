@@ -6,11 +6,16 @@ export default class extends Controller {
         'surfaceVal',
         'priceVal',
         'priceNote',
+        'ctaBtn',
         'variantBtn',
         'modal',
         'modalPrice',
         'unitLink',
         'packLink',
+        'callbackSection',
+        'callbackSurface',
+        'callbackForm',
+        'callbackStatus',
     ];
 
     static values = {
@@ -51,10 +56,67 @@ export default class extends Controller {
 
     openModal(event) {
         event.preventDefault();
+        const surface = this.currentSurface();
+        const price = this.lookupPrice(surface);
+
+        if (price === null && this.hasCallbackSectionTarget) {
+            if (this.hasCallbackSurfaceTarget) {
+                const max = this.hasRangeTarget ? parseInt(this.rangeTarget.max, 10) : 200;
+                this.callbackSurfaceTarget.value = surface >= max ? `${max}+` : String(surface);
+            }
+            this.callbackSectionTarget.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            const phoneInput = this.callbackSectionTarget.querySelector('input[name="phone"]');
+            if (phoneInput) {
+                window.setTimeout(() => phoneInput.focus({ preventScroll: true }), 450);
+            }
+            return;
+        }
+
         if (!this.hasModalTarget) return;
         this.updateModalLinks();
         this.modalTarget.hidden = false;
         document.body.style.overflow = 'hidden';
+    }
+
+    async submitCallback(event) {
+        event.preventDefault();
+        if (!this.hasCallbackFormTarget) return;
+        const form = this.callbackFormTarget;
+        const btn = form.querySelector('button[type="submit"]');
+        if (btn) btn.disabled = true;
+
+        if (this.hasCallbackStatusTarget) {
+            this.callbackStatusTarget.hidden = true;
+            this.callbackStatusTarget.className = 'qd-cb-status';
+        }
+
+        try {
+            const res = await fetch(form.action, {
+                method: 'POST',
+                body: new FormData(form),
+                headers: { Accept: 'application/json' },
+            });
+            const data = await res.json();
+            if (this.hasCallbackStatusTarget) {
+                this.callbackStatusTarget.hidden = false;
+                if (res.ok && data.ok) {
+                    this.callbackStatusTarget.classList.add('is-ok');
+                    this.callbackStatusTarget.textContent = data.message;
+                    form.reset();
+                } else {
+                    this.callbackStatusTarget.classList.add('is-error');
+                    this.callbackStatusTarget.textContent = data.error || 'Une erreur est survenue.';
+                }
+            }
+        } catch {
+            if (this.hasCallbackStatusTarget) {
+                this.callbackStatusTarget.hidden = false;
+                this.callbackStatusTarget.classList.add('is-error');
+                this.callbackStatusTarget.textContent = 'Impossible d’envoyer la demande. Appelez le 01 60 43 48 29.';
+            }
+        } finally {
+            if (btn) btn.disabled = false;
+        }
     }
 
     closeModal() {
@@ -107,8 +169,12 @@ export default class extends Controller {
         }
         if (this.hasPriceNoteTarget) {
             this.priceNoteTarget.textContent = price === null
-                ? 'Grande surface : devis personnalisé par un conseiller'
+                ? 'Grande surface : on établit un devis personnalisé et un diagnostiqueur vous rappelle.'
                 : 'Tarif ferme TTC · déplacement inclus';
+        }
+        if (this.hasCtaBtnTarget) {
+            this.ctaBtnTarget.textContent = price === null ? 'Être rappelé.e →' : 'Prendre rendez-vous →';
+            this.ctaBtnTarget.setAttribute('href', price === null ? '#rappel-devis' : this.unitUrlValue);
         }
 
         this.updateModalLinks();
