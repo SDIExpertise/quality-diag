@@ -25,4 +25,29 @@ enum OrderStatus: string
             default => false,
         };
     }
+
+    public function label(): string
+    {
+        return match ($this) {
+            self::DRAFT => 'Brouillon',
+            self::PENDING_CONFIRMATION => 'À confirmer',
+            self::PENDING_PAYMENT => 'En attente de paiement',
+            self::CONFIRMED => 'En cours de traitement',
+            self::SCHEDULED => 'Planifiée',
+            self::IN_PROGRESS => 'En cours',
+            self::COMPLETED => 'Terminée',
+            self::CANCELLED => 'Annulée',
+        };
+    }
+
+    public function badgeVariant(): string
+    {
+        return match ($this) {
+            self::DRAFT, self::PENDING_CONFIRMATION, self::PENDING_PAYMENT => 'secondary',
+            self::CONFIRMED, self::IN_PROGRESS => 'warning',
+            self::SCHEDULED => 'info',
+            self::COMPLETED => 'success',
+            self::CANCELLED => 'danger',
+        };
+    }
 }

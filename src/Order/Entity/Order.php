@@ -311,4 +311,34 @@ class Order
         $this->ademeConsentChannel = $channel;
         $this->ensureAdemeToken();
     }
+
+    public function isPaid(): bool
+    {
+        return OrderPaymentStatus::PAID === $this->paymentStatus;
+    }
+
+    public function paymentModeLabel(): string
+    {
+        $mode = $this->pricingSnapshot['paymentMode'] ?? null;
+        if ('online' === $mode) {
+            return 'Carte bancaire';
+        }
+        if ('on_site' === $mode) {
+            return 'Sur place';
+        }
+
+        return (OrderStatus::PENDING_PAYMENT === $this->status || OrderPaymentStatus::PAID === $this->paymentStatus)
+            ? 'Carte bancaire'
+            : 'Sur place';
+    }
+
+    public function setStatus(OrderStatus $status): void
+    {
+        $this->status = $status;
+    }
+
+    public function setPaymentStatus(OrderPaymentStatus $paymentStatus): void
+    {
+        $this->paymentStatus = $paymentStatus;
+    }
 }

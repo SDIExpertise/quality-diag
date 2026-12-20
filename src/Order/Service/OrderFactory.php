@@ -86,7 +86,7 @@ class OrderFactory
             discount: $cart->discount(),
             tax: $cart->tax(),
             total: $cart->total(),
-            pricingSnapshot: $this->buildPricingSnapshot($session, $cart),
+            pricingSnapshot: $this->buildPricingSnapshot($session, $cart, $paidOnline),
             status: $status,
             paymentStatus: $paymentStatus,
             createdAt: $now,
@@ -170,7 +170,7 @@ class OrderFactory
     /**
      * @return array<string, mixed>
      */
-    private function buildPricingSnapshot(CheckoutSession $session, Cart $cart): array
+    private function buildPricingSnapshot(CheckoutSession $session, Cart $cart, bool $paidOnline): array
     {
         $lines = [];
         foreach ($cart->items() as $item) {
@@ -188,6 +188,7 @@ class OrderFactory
 
         return [
             'pricingVersion' => $session->pricingVersion(),
+            'paymentMode' => $paidOnline ? 'online' : 'on_site',
             'currency' => $cart->currency()->code,
             'subtotal' => $cart->subtotal()->amount,
             'discount' => $cart->discount()->amount,

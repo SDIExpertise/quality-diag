@@ -39,7 +39,7 @@ final class DashboardController extends AbstractDashboardController
     public function configureDashboard(): Dashboard
     {
         return Dashboard::new()
-            ->setTitle('Quality\'Diag — Back-office')
+            ->setTitle('<img src="/images/logo.webp" alt="Quality\'Diag" style="height:28px;width:auto;vertical-align:middle;">')
             ->setFaviconPath('favicon.ico')
             ->renderContentMaximized();
     }
