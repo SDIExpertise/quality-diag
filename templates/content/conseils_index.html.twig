@@ -3,6 +3,15 @@
 {% block title %}Conseils & actualités — Quality'Diag{% endblock %}
 
 {% block body %}
+{% set catGradients = {
+    'DPE': 'linear-gradient(135deg, #24496A 0%, #193750 60%, #0F2235 100%)',
+    'Audit énergétique': 'linear-gradient(135deg, #193750 0%, #24496A 50%, #2E5878 100%)',
+    'Amiante': 'linear-gradient(135deg, #3D2B1F 0%, #6B4226 60%, #8B5E3C 100%)',
+    'Location': 'linear-gradient(135deg, #C65358 0%, #A94349 50%, #8A3038 100%)',
+    'Vente': 'linear-gradient(135deg, #2D5A27 0%, #3D7A36 50%, #24496A 100%)',
+    'Réglementation': 'linear-gradient(135deg, #292D32 0%, #3D4349 50%, #24496A 100%)',
+} %}
+
 <section class="qd-bg-paper qd-page-hero">
     <div class="qd-container">
         <nav class="qd-breadcrumb" aria-label="Fil d'Ariane">
@@ -17,32 +26,78 @@
     </div>
 </section>
 
-<section class="qd-bg-paper content-section">
-    <div class="qd-container">
-        <h2 class="content-subhead">Articles récents ({{ articles|length }})</h2>
+{% set resolvedItems = items is defined ? items : articles|default([])|map(a => {article: a, category: 'Réglementation'}) %}
+{% set resolvedCategories = categories is defined ? categories : [{name: 'Tous', count: resolvedItems|length}] %}
 
-        {% if articles is empty %}
+<section class="qd-bg-paper" data-controller="conseils-filter">
+    {% if resolvedItems is empty %}
+        <div class="qd-container content-section">
             <p class="content-empty">Les articles seront disponibles dès l’import de la base de données (<code>bin/console app:legacy:import</code>).</p>
-        {% else %}
-            <div class="content-articles-grid">
-                {% for a in articles %}
-                <a href="{{ path('content_conseils_show', {slug: a.slug}) }}" class="content-article-card">
-                    {% if a.coverImage %}
-                    <div class="content-article-card__img">
-                        <img src="{{ a.coverImage }}" alt="{{ a.title }}" loading="lazy">
-                    </div>
-                    {% endif %}
-                    <div class="content-article-card__body">
-                        <time class="content-article-card__date" datetime="{{ a.publishedAt|date('Y-m-d') }}">{{ a.publishedAt|date('d/m/Y') }}</time>
-                        <h3 class="content-article-card__title">{{ a.title }}</h3>
-                        <p class="content-article-card__excerpt">{{ a.excerpt(150) }}</p>
-                        <span class="content-article-card__more">Lire l’article →</span>
-                    </div>
-                </a>
+        </div>
+    {% else %}
+        <div class="conseils-tabs-bar" role="tablist" aria-label="Filtrer les articles par catégorie">
+            <div class="conseils-tabs">
+                {% for cat in resolvedCategories %}
+                    <button
+                        type="button"
+                        role="tab"
+                        class="conseils-tab{{ loop.first ? ' is-active' }}"
+                        aria-selected="{{ loop.first ? 'true' : 'false' }}"
+                        data-conseils-filter-target="tab"
+                        data-category="{{ cat.name }}"
+                        data-action="click->conseils-filter#select"
+                    >
+                        <span>{{ cat.name }}</span>
+                        <sup class="conseils-tab__count">[{{ cat.count }}]</sup>
+                        <span class="conseils-tab__bar" aria-hidden="true"></span>
+                    </button>
                 {% endfor %}
             </div>
-        {% endif %}
-    </div>
+        </div>
+
+        <ul class="conseils-grid" role="list">
+            {% for item in resolvedItems %}
+                {% set a = item.article %}
+                {% set cat = item.category %}
+                {% set bg = catGradients[cat]|default('linear-gradient(135deg, #24496A 0%, #292D32 100%)') %}
+                <li class="conseils-card-cell" data-conseils-filter-target="card" data-category="{{ cat }}">
+                    <a href="{{ path('content_conseils_show', {slug: a.slug}) }}" class="conseils-card">
+                        <span class="conseils-card__bg" aria-hidden="true"></span>
+
+                        <div class="conseils-card__media">
+                            <div class="conseils-card__frame">
+                                {% if a.coverImage %}
+                                    <img src="{{ a.coverImage }}" alt="{{ a.title }}" loading="lazy">
+                                {% else %}
+                                    <div class="conseils-card__placeholder" style="background:{{ bg }};">
+                                        <span class="conseils-card__placeholder-glow" aria-hidden="true"></span>
+                                    </div>
+                                {% endif %}
+                                <span class="conseils-card__plus conseils-card__plus--tl" aria-hidden="true">+</span>
+                                <span class="conseils-card__plus conseils-card__plus--tr" aria-hidden="true">+</span>
+                                <span class="conseils-card__plus conseils-card__plus--bl" aria-hidden="true">+</span>
+                                <span class="conseils-card__plus conseils-card__plus--br" aria-hidden="true">+</span>
+                            </div>
+                        </div>
+
+                        <div class="conseils-card__body">
+                            <div class="conseils-card__meta">
+                                <span class="conseils-card__cat">{{ cat }}</span>
+                                <span class="conseils-card__sep" aria-hidden="true">|</span>
+                                <time class="conseils-card__date" datetime="{{ a.publishedAt|date('Y-m-d') }}">{{ a.publishedAt|date('d/m/Y') }}</time>
+                            </div>
+                            <h2 class="conseils-card__title">{{ a.title }}</h2>
+                            <p class="conseils-card__excerpt">{{ a.excerpt(140) }}</p>
+                        </div>
+                    </a>
+                </li>
+            {% endfor %}
+        </ul>
+
+        <div class="qd-container content-section" data-conseils-filter-target="empty" hidden>
+            <p class="content-empty">Aucun article dans cette catégorie pour l’instant.</p>
+        </div>
+    {% endif %}
 </section>
 
 {% if guides is not empty %}

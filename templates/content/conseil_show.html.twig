@@ -25,64 +25,271 @@
 {% endblock %}
 
 {% block body %}
-<article class="qd-bg-paper">
-    <header class="qd-page-hero">
-        <div class="qd-container">
-            <nav class="qd-breadcrumb" aria-label="Fil d'Ariane">
-                <a href="{{ path('app_home') }}">Accueil</a>
-                <span class="qd-breadcrumb-sep">/</span>
-                <a href="{{ path('content_conseils_index') }}">Conseils</a>
-                <span class="qd-breadcrumb-sep">/</span>
-                <span style="color:var(--color-brand-blue)">Article</span>
-            </nav>
-            <time class="content-article-card__date" datetime="{{ article.publishedAt|date('Y-m-d') }}">Publié le {{ article.publishedAt|date('d/m/Y') }}</time>
-            <h1 class="content-article-title">{{ article.title }}</h1>
-            {% if article.author %}
-                <a href="{{ path('content_team_show', {slug: article.author.slug}) }}" class="article-author-chip">
-                    <span class="article-author-chip__avatar">
-                        {% if article.author.photoPath %}
-                            <img src="{{ article.author.photoPath }}" alt="{{ article.author.fullName }}">
-                        {% else %}
-                            {{ article.author.initials }}
-                        {% endif %}
-                    </span>
-                    <span>
-                        Rédigé par <strong>{{ article.author.fullName }}</strong> · {{ article.author.role }}
-                        {% if article.author.isCertified %} · <em>Certifié COFRAC</em>{% endif %}
-                    </span>
-                </a>
-            {% endif %}
+{% set articleUrl = app.request.schemeAndHttpHost ~ path('content_conseils_show', {slug: article.slug}) %}
+{% set encodedUrl = articleUrl|url_encode %}
+{% set encodedTitle = article.title|url_encode %}
+{% set shortTitle = article.title|length > 48 ? article.title|slice(0, 48)|trim ~ '…' : article.title %}
+{% set category = category|default('Réglementation') %}
+{% set headings = headings|default([]) %}
+{% set firstHalf = firstHalf|default(article.body) %}
+{% set secondHalf = secondHalf|default('') %}
+{% set readingTime = readingTime|default('2 min') %}
+{% set related = related|default([]) %}
+
+<div class="article-page qd-bg-paper" data-controller="article-actions">
+    {# ── HEADER ÉDITORIAL ── #}
+    <header class="article-header">
+        <div class="qd-container article-header__container">
+            <div class="article-meta-bar">
+                <nav aria-label="Fil d'Ariane" class="article-breadcrumb">
+                    <a href="{{ path('app_home') }}">Accueil</a>
+                    <span class="article-breadcrumb__chev" aria-hidden="true">›</span>
+                    <a href="{{ path('content_conseils_index') }}">Conseils</a>
+                    <span class="article-breadcrumb__chev" aria-hidden="true">›</span>
+                    <span class="article-breadcrumb__current">{{ shortTitle }}</span>
+                </nav>
+                <span class="article-meta-bar__sep" aria-hidden="true"></span>
+                <time datetime="{{ article.publishedAt|date('Y-m-d') }}" class="article-meta-bar__item">{{ article.publishedAt|date('d/m/Y') }}</time>
+                <span class="article-meta-bar__sep" aria-hidden="true"></span>
+                <span class="article-meta-bar__cat">{{ category }}</span>
+                <span class="article-meta-bar__sep" aria-hidden="true"></span>
+                <span class="article-meta-bar__item">{{ readingTime }} de lecture</span>
+            </div>
+
+            <div class="article-hero-grid">
+                {% if article.coverImage %}
+                    <div class="article-hero-grid__media">
+                        <img src="{{ article.coverImage }}" alt="{{ article.title }}">
+                    </div>
+                {% else %}
+                    <div class="article-hero-grid__placeholder">
+                        <span>{{ category }}</span>
+                    </div>
+                {% endif %}
+
+                <div class="article-hero-grid__content">
+                    <h1 class="article-hero-grid__title">{{ article.title }}</h1>
+                    <p class="article-hero-grid__excerpt">{{ article.excerpt(210) }}</p>
+                    {% if article.author %}
+                        <a href="{{ path('content_team_show', {slug: article.author.slug}) }}" class="article-author-chip">
+                            <span class="article-author-chip__avatar">
+                                {% if article.author.photoPath %}
+                                    <img src="{{ article.author.photoPath }}" alt="{{ article.author.fullName }}">
+                                {% else %}
+                                    {{ article.author.initials }}
+                                {% endif %}
+                            </span>
+                            <span>
+                                Rédigé par <strong>{{ article.author.fullName }}</strong> · {{ article.author.role }}
+                                {% if article.author.isCertified %} · <em>Certifié COFRAC</em>{% endif %}
+                            </span>
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
         </div>
     </header>
 
-    <div class="qd-container content-article-layout">
-        <div class="content-prose">
-            {{ article.body|raw }}
+    {# ── CORPS 2 COLONNES (28% / 72%) ── #}
+    <div class="qd-container article-body-wrap">
+        <div class="article-body-grid">
+            <aside class="article-sidebar">
+                <div class="article-sidebar__sticky">
+                    {% if headings is not empty %}
+                        <nav
+                            class="hook-sidebar"
+                            data-slot="hook-sidebar"
+                            aria-label="Sommaire de l'article"
+                            data-controller="hook-sidebar"
+                            data-hook-sidebar-active-index-value="0"
+                            data-hook-sidebar-spy-value="true"
+                        >
+                            <span class="hook-sidebar__label" data-slot="hook-sidebar-label">Sommaire</span>
+                            <div
+                                class="hook-sidebar__list"
+                                data-hook-sidebar-target="list"
+                                data-action="mouseleave->hook-sidebar#onMouseLeave"
+                            >
+                                {# Rail de survol fantôme #}
+                                <span class="hook-sidebar__rail hook-sidebar__rail--hover" aria-hidden="true" data-hook-sidebar-target="hoverRail">
+                                    <span class="hook-sidebar__line hook-sidebar__line--dashed" data-hook-sidebar-target="hoverLine"></span>
+                                    <svg class="hook-sidebar__hook" width="12" height="7" viewBox="0 0 12 7" fill="none" data-hook-sidebar-target="hoverHook">
+                                        <path d="M0.5 0a6 6 0 0 0 6 6H12" stroke="currentColor" stroke-dasharray="2 2" />
+                                    </svg>
+                                </span>
+
+                                {# Rail actif rouge Quality'Diag #}
+                                <span class="hook-sidebar__rail hook-sidebar__rail--active" aria-hidden="true" data-hook-sidebar-target="activeRail">
+                                    <span class="hook-sidebar__line hook-sidebar__line--dashed" data-hook-sidebar-target="activeLine"></span>
+                                    <svg class="hook-sidebar__hook" width="12" height="7" viewBox="0 0 12 7" fill="none" data-hook-sidebar-target="activeHook">
+                                        <path d="M0.5 0a6 6 0 0 0 6 6H12" stroke="currentColor" stroke-dasharray="2 2" />
+                                    </svg>
+                                </span>
+
+                                {% for h in headings %}
+                                    <a
+                                        href="#{{ h.id }}"
+                                        class="hook-sidebar__item"
+                                        data-slot="hook-sidebar-item"
+                                        data-hook-sidebar-target="item"
+                                        data-active="{{ loop.first ? 'true' : 'false' }}"
+                                        data-action="mouseenter->hook-sidebar#onMouseEnter focus->hook-sidebar#onFocus blur->hook-sidebar#onBlur click->hook-sidebar#onSelect"
+                                    >
+                                        <span class="hook-sidebar__num">[{{ h.num }}]</span>
+                                        <span>{{ h.text }}</span>
+                                    </a>
+                                {% endfor %}
+                            </div>
+                        </nav>
+                    {% endif %}
+
+                    <div class="article-share">
+                        <p class="article-sidebar__eyebrow">Partager</p>
+                        <div class="article-share__row">
+                            <a href="https://www.facebook.com/sharer/sharer.php?u={{ encodedUrl }}" target="_blank" rel="noopener noreferrer" aria-label="Partager sur Facebook" class="article-share__btn">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
+                            </a>
+                            <a href="https://twitter.com/intent/tweet?url={{ encodedUrl }}&text={{ encodedTitle }}" target="_blank" rel="noopener noreferrer" aria-label="Partager sur X" class="article-share__btn">
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+                            </a>
+                            <a href="https://www.linkedin.com/sharing/share-offsite/?url={{ encodedUrl }}" target="_blank" rel="noopener noreferrer" aria-label="Partager sur LinkedIn" class="article-share__btn">
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6zM2 9h4v12H2z"/><circle cx="4" cy="4" r="2"/></svg>
+                            </a>
+                            <button type="button" class="article-share__btn" aria-label="Copier le lien" data-url="{{ articleUrl }}" data-article-actions-target="copyBtn" data-action="click->article-actions#copyLink">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-article-actions-target="copyIcon" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--color-brand-red)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" data-article-actions-target="checkIcon" hidden aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="article-sidebar__cta">
+                        <p class="article-sidebar__eyebrow">Un projet dans le 77 ?</p>
+                        <p class="article-sidebar__cta-text">Diagnostic immobilier en Seine-et-Marne, disponible sous 24–48&nbsp;h.</p>
+                        <a href="{{ path('app_checkout_start') }}" class="article-sidebar__cta-btn">
+                            Obtenir mon devis →
+                        </a>
+                    </div>
+                </div>
+            </aside>
+
+            <article class="article-main">
+                <div class="content-prose article-prose">
+                    {{ firstHalf|raw }}
+                </div>
+
+                <div class="article-cta-mid">
+                    <p class="article-cta-mid__title">Besoin d’un diagnostic immobilier en Seine-et-Marne&nbsp;?</p>
+                    <p class="article-cta-mid__text">
+                        Obtenez votre devis en ligne en 2 minutes et réservez votre intervention sous 24–48&nbsp;h avec nos diagnostiqueurs salariés certifiés COFRAC.
+                    </p>
+                    <div class="article-cta-mid__actions">
+                        <a href="{{ path('app_checkout_start') }}" class="article-cta-mid__btn">Demander un devis →</a>
+                        <a href="tel:0160434829" class="article-cta-mid__tel">01 60 43 48 29</a>
+                    </div>
+                </div>
+
+                {% if secondHalf is not empty %}
+                    <div class="content-prose article-prose">
+                        {{ secondHalf|raw }}
+                    </div>
+                {% endif %}
+
+                <div class="article-disclaimer">
+                    <p>Cet article est à vocation pédagogique et ne remplace pas l’analyse réglementaire d’un diagnostiqueur certifié. Pour une situation précise, le cabinet reste à votre disposition.</p>
+                </div>
+            </article>
         </div>
-
-        <aside class="content-sidebar">
-            <div class="content-sidebar__box">
-                <p class="content-sidebar__label">Besoin d’un diagnostic ?</p>
-                <p class="content-sidebar__text">Obtenez votre devis en 2 minutes et réservez votre intervention en Seine-et-Marne.</p>
-                <a href="{{ path('app_checkout_start') }}" class="qd-outline-cta" style="margin-top:1.25rem;">
-                    <span class="qd-outline-cta-label">Demander un devis</span>
-                    <span class="qd-outline-cta-arrow" aria-hidden="true">→</span>
-                </a>
-            </div>
-
-            {% if recent is not empty %}
-            <div class="content-sidebar__recent">
-                <p class="content-sidebar__label">Derniers articles</p>
-                <ul>
-                    {% for r in recent %}
-                        {% if r.slug != article.slug %}
-                        <li><a href="{{ path('content_conseils_show', {slug: r.slug}) }}">{{ r.title }}</a></li>
-                        {% endif %}
-                    {% endfor %}
-                </ul>
-            </div>
-            {% endif %}
-        </aside>
     </div>
-</article>
+
+    {# ── VOTE + AUTEUR E-E-A-T ── #}
+    <section class="article-foot-band">
+        <div class="qd-container article-foot-wrap">
+            <div class="article-body-grid">
+                <div class="article-foot-spacer" aria-hidden="true"></div>
+                <div class="article-foot-content">
+                    <div class="article-vote" data-article-actions-target="votePrompt">
+                        <span class="article-vote__label">Cet article vous a-t-il aidé&nbsp;?</span>
+                        <div class="article-vote__btns">
+                            <button type="button" class="article-vote__btn" data-action="click->article-actions#vote">Oui</button>
+                            <button type="button" class="article-vote__btn" data-action="click->article-actions#vote">Non</button>
+                        </div>
+                    </div>
+                    <div class="article-vote-thanks" data-article-actions-target="voteThanks" hidden>
+                        <span class="article-vote-thanks__line" aria-hidden="true"></span>
+                        <span>Merci pour votre retour</span>
+                        <span class="article-vote-thanks__line" aria-hidden="true"></span>
+                    </div>
+
+                    <div class="article-author-box">
+                        <div class="article-author-box__visual">
+                            {% if article.author and article.author.photoPath %}
+                                <img src="{{ article.author.photoPath }}" alt="{{ article.author.fullName }}" class="article-author-box__photo">
+                            {% elseif article.author %}
+                                <span class="article-author-box__initials">{{ article.author.initials }}</span>
+                            {% else %}
+                                <img src="/brand/logo-qualitydiag-nav.webp" alt="Quality'Diag" class="article-author-box__logo">
+                            {% endif %}
+                        </div>
+                        <div class="article-author-box__body">
+                            <p class="article-author-box__eyebrow">Auteur</p>
+                            {% if article.author %}
+                                <p class="article-author-box__name">
+                                    <a href="{{ path('content_team_show', {slug: article.author.slug}) }}">{{ article.author.fullName }}</a>
+                                </p>
+                                <p class="article-author-box__role">
+                                    {{ article.author.role }}{% if article.author.isCertified %} · Certifié COFRAC{% endif %}
+                                </p>
+                                <p class="article-author-box__bio">
+                                    {{ article.author.bio ?: "Expert en diagnostic immobilier chez Quality’Diag en Seine-et-Marne (77), accompagnant vendeurs, bailleurs et professionnels dans leurs obligations réglementaires." }}
+                                </p>
+                            {% else %}
+                                <p class="article-author-box__name">L’équipe Quality’Diag</p>
+                                <p class="article-author-box__role">Diagnostiqueurs certifiés COFRAC</p>
+                                <p class="article-author-box__bio">
+                                    Experts en diagnostic immobilier en Seine-et-Marne (77), nos diagnostiqueurs accompagnent vendeurs, bailleurs et propriétaires dans toutes leurs obligations réglementaires — DPE, amiante, plomb, électricité, gaz, Carrez et audit énergétique.
+                                </p>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    {# ── ARTICLES LIÉS ── #}
+    {% if related is not empty %}
+        <section class="article-related">
+            <div class="qd-container article-related__wrap">
+                <div class="article-related__head">
+                    <h2 class="article-related__title">Articles liés</h2>
+                    <a href="{{ path('content_conseils_index') }}" class="article-related__all">Tous les articles →</a>
+                </div>
+                <div class="article-related__grid">
+                    {% for rel in related %}
+                        {% set r = rel.article %}
+                        <a href="{{ path('content_conseils_show', {slug: r.slug}) }}" class="article-related__card">
+                            <div class="article-related__media">
+                                {% if r.coverImage %}
+                                    <img src="{{ r.coverImage }}" alt="{{ r.title }}" loading="lazy">
+                                {% else %}
+                                    <div class="article-related__placeholder"><span>{{ rel.category }}</span></div>
+                                {% endif %}
+                            </div>
+                            <div class="article-related__body">
+                                <div class="article-related__meta">
+                                    <span class="article-related__cat">{{ rel.category }}</span>
+                                    <span aria-hidden="true">•</span>
+                                    <time datetime="{{ r.publishedAt|date('Y-m-d') }}">{{ r.publishedAt|date('d/m/Y') }}</time>
+                                </div>
+                                <h3 class="article-related__name">{{ r.title }}</h3>
+                                <p class="article-related__excerpt">{{ r.excerpt(120) }}</p>
+                                <span class="article-related__more">Lire l’article ↗</span>
+                            </div>
+                        </a>
+                    {% endfor %}
+                </div>
+            </div>
+        </section>
+    {% endif %}
+</div>
 {% endblock %}
