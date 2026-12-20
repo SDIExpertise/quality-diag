@@ -10,7 +10,6 @@
             <span class="qd-breadcrumb-sep">/</span>
             <span style="color:var(--color-brand-blue)">Le cabinet</span>
         </nav>
-        <p class="home-eyebrow"><span class="home-eyebrow__line"></span><span class="home-eyebrow__num">CAB</span> Qui sommes-nous</p>
         <h1 class="qd-display-l">Le cabinet<br><em>Quality’Diag.</em></h1>
         <p class="qd-editorial-lead" style="margin-top:1.5rem;color:var(--color-ink-muted);">
             Cabinet de diagnostic immobilier implanté à Serris en Seine-et-Marne, affilié au groupe SDI Expertise.
@@ -47,10 +46,12 @@
     </div>
 </section>
 
-<div id="engagements">
-    {{ include('home/_valeur.html.twig') }}
-</div>
-<div id="equipe">
-    {{ include('home/_equipe.html.twig') }}
+<div class="home" data-controller="reveal">
+    <div id="engagements">
+        {{ include('home/_valeur.html.twig') }}
+    </div>
+    <div id="equipe">
+        {{ include('home/_equipe.html.twig') }}
+    </div>
 </div>
 {% endblock %}

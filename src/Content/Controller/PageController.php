@@ -6,6 +6,7 @@ namespace App\Content\Controller;
 
 use App\Content\Repository\CommuneRepository;
 use App\Content\Repository\ContentPageRepository;
+use App\Content\Repository\TeamMemberRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -16,6 +17,7 @@ final class PageController extends AbstractController
     public function __construct(
         private readonly ContentPageRepository $pages,
         private readonly CommuneRepository $communes,
+        private readonly TeamMemberRepository $teamMembers,
     ) {
     }
 
@@ -24,6 +26,7 @@ final class PageController extends AbstractController
     {
         return $this->render('content/cabinet.html.twig', [
             'page' => $this->pages->findOneBySlug('qui-sommes-nous'),
+            'team_members' => $this->teamMembers->findActiveForHome(),
         ]);
     }
 
