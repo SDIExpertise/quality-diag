@@ -14,6 +14,14 @@ final class SecurityController extends AbstractController
     #[Route('/login', name: 'app_login', methods: ['GET', 'POST'])]
     public function login(AuthenticationUtils $authenticationUtils): Response
     {
+        if (null !== $this->getUser()) {
+            if ($this->isGranted('ROLE_ADMIN') || $this->isGranted('ROLE_EDITOR')) {
+                return $this->redirectToRoute('admin_dashboard');
+            }
+
+            return $this->redirectToRoute('customer_space');
+        }
+
         return $this->render('security/login.html.twig', [
             'last_username' => $authenticationUtils->getLastUsername(),
             'error' => $authenticationUtils->getLastAuthenticationError(),

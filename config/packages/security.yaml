@@ -33,6 +33,8 @@ security:
                 secret: '%kernel.secret%'
                 lifetime: 2592000
                 path: /
+                secure: auto
+                samesite: lax
                 remember_me_parameter: _remember_me
             logout:
                 path: app_logout
