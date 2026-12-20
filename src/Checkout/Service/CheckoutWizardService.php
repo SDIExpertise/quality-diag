@@ -18,6 +18,7 @@ use App\Diagnostic\Repository\DiagnosticRepository;
 use App\Order\Entity\Order;
 use App\Order\Notification\OrderNotifier;
 use App\Order\Service\OrderFactory;
+use App\Package\Repository\DiagnosticPackageItemRepository;
 use App\Package\Repository\DiagnosticPackageRepository;
 use App\Pricing\Calculator\BundlePriceCalculator;
 use App\Pricing\Calculator\DiscountCalculator;
@@ -63,6 +64,7 @@ final class CheckoutWizardService
         private readonly ?PromoCodeRepository $promoCodes = null,
         private readonly ?DiscountCalculator $discounts = null,
         private readonly BundlePriceCalculator $bundlePrices = new BundlePriceCalculator(),
+        private readonly ?DiagnosticPackageItemRepository $packageItems = null,
     ) {
     }
 
@@ -225,7 +227,10 @@ final class CheckoutWizardService
 
             if ($standardCount > 0) {
                 $primaryPack = null !== $input->primaryPackageId ? $this->packages->find($input->primaryPackageId) : null;
-                $isComplete = null !== $primaryPack && $primaryPack->items()->count() > 0 && $standardCount >= $primaryPack->items()->count();
+                $packItemsCount = (null !== $primaryPack && null !== $this->packageItems)
+                    ? count($this->packageItems->findByPackage($primaryPack))
+                    : 0;
+                $isComplete = $packItemsCount > 0 && $standardCount >= $packItemsCount;
                 $bundleTotal = $this->bundlePrices->standardBundleTotalTtc(
                     $standardCount,
                     $property?->surface(),

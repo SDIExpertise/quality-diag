@@ -7,6 +7,7 @@ namespace App\Checkout\Component;
 use App\Diagnostic\Entity\Diagnostic;
 use App\Diagnostic\Service\DiagnosticCatalog;
 use App\Package\Entity\DiagnosticPackage;
+use App\Package\Repository\DiagnosticPackageItemRepository;
 use App\Package\Service\PackageComparator;
 use App\Package\Service\PackageRecommender;
 use App\Pricing\Calculator\BundlePriceCalculator;
@@ -91,6 +92,7 @@ final class DiagnosticListComponent
         private readonly ?PromoCodeRepository $promoCodes = null,
         private readonly BundlePriceCalculator $bundlePrices = new BundlePriceCalculator(),
         private readonly CityZoneResolver $cityZones = new CityZoneResolver(),
+        private readonly ?DiagnosticPackageItemRepository $packageItems = null,
     ) {
     }
 
@@ -199,7 +201,7 @@ final class DiagnosticListComponent
         $items = [];
         $selectedCount = 0;
 
-        foreach ($pack->items() as $item) {
+        foreach ($this->packageItems?->findByPackage($pack) ?? [] as $item) {
             $id = (string) $item->diagnosticId();
             $diag = $byId[$id] ?? null;
             if (null === $diag || !$this->isEligibleForPropertyAndZone($diag)) {
@@ -364,7 +366,7 @@ final class DiagnosticListComponent
     {
         $byId = $this->catalogById();
         $ids = [];
-        foreach ($pack->items() as $item) {
+        foreach ($this->packageItems?->findByPackage($pack) ?? [] as $item) {
             $id = (string) $item->diagnosticId();
             $diag = $byId[$id] ?? null;
             if (null !== $diag && $this->isEligibleForPropertyAndZone($diag)) {
