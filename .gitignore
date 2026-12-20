@@ -22,6 +22,10 @@ error-vault/
 errors-vault/
 docs/
 
+# Internal project docs (not for repo)
+PRD.md
+CLAUDE.md
+
 ###> symfony/framework-bundle ###
 /.env.local
 /.env.local.php
