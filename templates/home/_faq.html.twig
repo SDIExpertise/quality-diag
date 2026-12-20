@@ -1,30 +1,54 @@
 {% set faqs = [
-    {q: 'Combien de temps faut-il pour obtenir mes diagnostics ?', a: 'Nous intervenons généralement sous 24 à 48 h après votre réservation. Le dossier complet vous est remis sous 24 h après le passage sur site.'},
-    {q: 'Quels diagnostics sont obligatoires pour vendre mon bien ?', a: 'Cela dépend de l’année de construction, du type de bien et de sa localisation : DPE, amiante, plomb, électricité, gaz, termites, ERP… Notre simulateur détermine les diagnostics réellement applicables à votre situation.'},
-    {q: 'Vos diagnostiqueurs sont-ils certifiés ?', a: 'Oui. Nos diagnostiqueurs sont certifiés COFRAC et couverts par une assurance RC Professionnelle jusqu’à 5 000 000 € par dossier.'},
-    {q: 'Dans quelles zones intervenez-vous ?', a: 'Nous intervenons dans toute la Seine-et-Marne (77), du studio au château. Pour un bien situé hors zone, contactez-nous.'},
-    {q: 'Comment obtenir un devis ?', a: 'Renseignez votre projet et votre bien dans notre simulateur : vous obtenez un devis détaillé en 2 minutes et pouvez réserver votre créneau en ligne.'},
-    {q: 'Les rapports sont-ils recevables par le notaire ?', a: 'Oui. Nos rapports sont conformes à la réglementation et immédiatement exploitables par tous les notaires.'},
+    {id: 'delai', q: 'Combien de temps faut-il pour obtenir mes diagnostics ?', a: 'Nous intervenons généralement sous 24 à 48 h après votre réservation. Le dossier complet vous est remis sous 24 h après le passage sur site.'},
+    {id: 'vente', q: 'Quels diagnostics sont obligatoires pour vendre mon bien ?', a: 'Cela dépend de la période de construction, du type de bien et de sa localisation : DPE, amiante, plomb, électricité, gaz, termites, ERP… Notre simulateur détermine les diagnostics réellement applicables à votre situation.'},
+    {id: 'certif', q: 'Vos diagnostiqueurs sont-ils certifiés ?', a: 'Oui. Nos diagnostiqueurs sont certifiés COFRAC et couverts par une assurance RC Professionnelle jusqu’à 5 000 000 € par dossier.'},
+    {id: 'zones', q: 'Dans quelles zones intervenez-vous ?', a: 'Nous intervenons dans toute la Seine-et-Marne (77) et l’Île-de-France, du studio au château. Pour un bien spécifique, contactez-nous directement.'},
+    {id: 'devis', q: 'Comment obtenir un devis ?', a: 'Renseignez votre projet et votre bien dans notre simulateur : vous obtenez un devis détaillé en 2 minutes et pouvez réserver votre créneau en ligne.'},
+    {id: 'notaire', q: 'Les rapports sont-ils recevables par le notaire ?', a: 'Oui. Nos rapports sont conformes à la réglementation en vigueur et immédiatement exploitables par tous les notaires.'},
 ] %}
 <section class="home-faq">
     <div class="qd-container home-faq__grid">
         <div class="qd-reveal">
             <h2 class="qd-display-l home-faq__title">Les réponses,<br><em>sans détours.</em></h2>
-            <p class="home-faq__lead">Une sélection des questions les plus fréquentes. Pour un cas précis, l’équipe reste à votre disposition.</p>
+            <p class="home-faq__lead">Cliquez sur une question pour afficher notre réponse. Pour un cas précis, l’équipe reste à votre disposition.</p>
         </div>
-        <ul class="home-faq__list qd-reveal">
+
+        <div class="faq-chat qd-reveal"
+             data-controller="faq-chat"
+             data-action="keydown->faq-chat#keydown">
             {% for f in faqs %}
-            <li>
-                <details class="home-faq__item">
-                    <summary>
-                        <span class="home-faq__num">{{ loop.index < 10 ? '0' ~ loop.index : loop.index }}</span>
-                        <span class="home-faq__q">{{ f.q }}</span>
-                        <span class="home-faq__icon" aria-hidden="true">+</span>
-                    </summary>
-                    <p class="home-faq__a">{{ f.a }}</p>
-                </details>
-            </li>
+                <div class="faq-chat__pair">
+                    <button type="button"
+                            id="faq-q-{{ f.id }}"
+                            class="faq-chat__question"
+                            data-faq-chat-target="question"
+                            data-faq-id="{{ f.id }}"
+                            data-action="click->faq-chat#toggle"
+                            aria-expanded="false"
+                            aria-controls="faq-a-{{ f.id }}">
+                        {{ f.q }}
+                    </button>
+
+                    <div class="faq-chat__answer-wrap"
+                         data-faq-chat-target="answer"
+                         data-faq-id="{{ f.id }}"
+                         aria-hidden="true">
+                        <div class="faq-chat__answer-inner">
+                            <div class="faq-chat__answer">
+                                <div id="faq-a-{{ f.id }}"
+                                     role="region"
+                                     aria-labelledby="faq-q-{{ f.id }}"
+                                     class="faq-chat__bubble">
+                                    {{ f.a }}
+                                </div>
+                                <span class="faq-chat__avatar" aria-hidden="true">
+                                    <img src="{{ asset('images/logo.png') }}" alt="">
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             {% endfor %}
-        </ul>
+        </div>
     </div>
 </section>
