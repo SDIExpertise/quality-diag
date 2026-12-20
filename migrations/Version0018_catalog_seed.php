@@ -129,10 +129,23 @@ final class Version0018_catalog_seed extends AbstractMigration
         // ----------------------------------------------------------------
         // Insert
         // ----------------------------------------------------------------
+        $fixedIds = [
+            'DPE'              => '01a28faa-2219-0e69-bc71-e8a70f5e1270',
+            'PLOMB-CREP'       => '01a28faa-2219-0e69-bc71-e8a70f5e1271',
+            'AMIANTE-VENTE'    => '01a28faa-2219-0e69-bc71-e8a70f5e1272',
+            'AMIANTE-LOCATION' => '01a28faa-2219-0e69-bc71-e8a70f5e1273',
+            'AMIANTE-DTA'      => '01a28faa-2219-0e69-bc71-e8a70f5e1274',
+            'ELECTRICITE'      => '01a28faa-2219-0e69-bc71-e8a70f5e1275',
+            'GAZ'              => '01a28faa-2219-0e69-bc71-e8a70f5e1276',
+            'TERMITES'         => '01a28faa-2219-0e69-bc71-e8a70f5e1277',
+            'ERP'              => '01a28faa-2219-0e69-bc71-e8a70f5e1278',
+            'LOI-BOUTIN'       => '01a28faa-2219-0e69-bc71-e8a70f5e127a',
+        ];
+
         $diagnosticIds = [];
 
         foreach ($catalog as [$ref, $name, $desc, $category, $duration]) {
-            $id = (new Ulid())->toRfc4122();
+            $id = $fixedIds[$ref] ?? (new Ulid())->toRfc4122();
             $diagnosticIds[$ref] = $id;
 
             $this->addSql(

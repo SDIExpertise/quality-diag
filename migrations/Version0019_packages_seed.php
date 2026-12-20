@@ -6,7 +6,6 @@ namespace DoctrineMigrations;
 
 use Doctrine\DBAL\Schema\Schema;
 use Doctrine\Migrations\AbstractMigration;
-use Symfony\Component\Uid\Ulid;
 
 /**
  * Seed des 7 packs diagnostics avec grilles tarifaires TTC 2D.
@@ -26,6 +25,7 @@ final class Version0019_packages_seed extends AbstractMigration
 
         $packages = [
             [
+                'id'           => '01a28faa-2221-632f-2c81-797ed107f7f7',
                 'name'         => 'Pack Vente — Appartement',
                 'description'  => 'Regroupement complet des diagnostics obligatoires pour la vente d\'un appartement : DPE, Plomb (avant 1949), Amiante (avant 1997), Électricité, Gaz, Termites, ERP. Tarif dégressif selon l\'année de construction.',
                 'project_type' => 'sale',
@@ -47,6 +47,7 @@ final class Version0019_packages_seed extends AbstractMigration
                 ],
             ],
             [
+                'id'           => '01a28faa-2222-19d2-1661-314535bfaaaa',
                 'name'         => 'Pack Vente — Maison',
                 'description'  => 'Regroupement complet des diagnostics obligatoires pour la vente d\'une maison individuelle : DPE, Plomb (avant 1949), Amiante (avant 1997), Électricité, Gaz, Termites, ERP. Tarif selon surface et ancienneté.',
                 'project_type' => 'sale',
@@ -70,6 +71,7 @@ final class Version0019_packages_seed extends AbstractMigration
                 ],
             ],
             [
+                'id'           => '01a28faa-2222-19d2-1661-314535bfaaab',
                 'name'         => 'Pack Location — Appartement',
                 'description'  => 'Diagnostics obligatoires pour la mise en location d\'un appartement : DPE, Plomb DAAP (avant 1949), Électricité, Gaz, Termites, ERP. Tarif selon nombre de pièces et année de construction.',
                 'project_type' => 'rental',
@@ -91,6 +93,7 @@ final class Version0019_packages_seed extends AbstractMigration
                 ],
             ],
             [
+                'id'           => '01a28faa-2222-19d2-1661-314535bfaaac',
                 'name'         => 'Pack Location — Maison',
                 'description'  => 'Diagnostics obligatoires pour la mise en location d\'une maison individuelle : DPE, Plomb DAAP (avant 1949), Électricité, Gaz, Termites, ERP, Loi Boutin. Tarif selon surface et ancienneté.',
                 'project_type' => 'rental',
@@ -114,6 +117,7 @@ final class Version0019_packages_seed extends AbstractMigration
                 ],
             ],
             [
+                'id'           => '01a28faa-2222-19d2-1661-314535bfaaad',
                 'name'         => 'Pack Formule — Appartement',
                 'description'  => 'Formule flexible pour appartement : choisissez 1, 2 ou 3 diagnostics parmi notre catalogue. Idéal pour compléter un dossier ou réaliser des diagnostics ponctuels à tarif avantageux.',
                 'project_type' => 'renovation',
@@ -131,6 +135,7 @@ final class Version0019_packages_seed extends AbstractMigration
                 ],
             ],
             [
+                'id'           => '01a28faa-2222-19d2-1661-314535bfaaae',
                 'name'         => 'Pack Formule — Maison',
                 'description'  => 'Formule flexible pour maison individuelle : choisissez 1, 2 ou 3 diagnostics parmi notre catalogue. Idéal pour compléter un dossier ou réaliser des diagnostics ponctuels à tarif avantageux.',
                 'project_type' => 'renovation',
@@ -148,6 +153,7 @@ final class Version0019_packages_seed extends AbstractMigration
                 ],
             ],
             [
+                'id'           => '01a28faa-2222-19d2-1661-314535bfaaaf',
                 'name'         => 'Pack Locaux Commerciaux',
                 'description'  => 'Diagnostics immobiliers réglementaires pour les locaux commerciaux, bureaux et entrepôts : Amiante DTA, Électricité, ERP. Tarif selon surface et année de construction.',
                 'project_type' => 'other',
@@ -174,7 +180,7 @@ final class Version0019_packages_seed extends AbstractMigration
         ];
 
         foreach ($packages as $p) {
-            $id = (new Ulid())->toRfc4122();
+            $id = $p['id'];
 
             $this->addSql(
                 'INSERT INTO diagnostic_package (id, name, description, project_type, pricing_mode, fixed_price_amount, fixed_price_currency, discount_rules, conditions, priority, active, valid_from, valid_to, created_at, updated_at) VALUES (:id, :name, :desc, :type, :mode, NULL, NULL, :rules, :cond, :priority, true, NULL, NULL, :now, :now)',
