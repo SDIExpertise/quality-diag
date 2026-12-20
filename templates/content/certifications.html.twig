@@ -1,0 +1,78 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Certifications de nos diagnostiqueurs — Quality'Diag{% endblock %}
+{% block meta_description %}Consultez et vérifiez les certifications COFRAC en cours de validité des diagnostiqueurs immobiliers Quality'Diag sur l'annuaire officiel du Ministère.{% endblock %}
+
+{% block body %}
+<section class="qd-bg-paper qd-page-hero">
+    <div class="qd-container">
+        <nav class="qd-breadcrumb" aria-label="Fil d'Ariane">
+            <a href="{{ path('app_home') }}">Accueil</a>
+            <span class="qd-breadcrumb-sep">/</span>
+            <a href="{{ path('content_team_index') }}">Équipe</a>
+            <span class="qd-breadcrumb-sep">/</span>
+            <span style="color:var(--color-brand-blue)">Certifications</span>
+        </nav>
+
+        <h1 class="qd-display-l">Certifications de nos<br><em>diagnostiqueurs.</em></h1>
+        <p class="qd-editorial-lead" style="color:var(--color-ink-muted);max-width:46rem;margin-top:1rem;">
+            Tous nos diagnostiqueurs sont salariés Quality’Diag et certifiés par des organismes accrédités par le COFRAC.
+            Retrouvez ci-dessous leurs certifications en cours de validité et le lien vers leur carte professionnelle électronique officielle sur l’Annuaire du Ministère.
+        </p>
+    </div>
+</section>
+
+<main class="qd-bg-paper" style="padding-bottom:clamp(4rem, 7vw, 6rem);">
+    <div class="qd-container certs-directory">
+        {% for tech in technicians %}
+            <section class="certs-tech-card">
+                <div class="certs-tech-card__head">
+                    <div class="certs-tech-card__who">
+                        <div class="team-card__avatar team-card__avatar--sm">
+                            {% if tech.photoPath %}
+                                <img src="{{ tech.photoPath }}" alt="{{ tech.fullName }}">
+                            {% else %}
+                                <span>{{ tech.initials }}</span>
+                            {% endif %}
+                        </div>
+                        <div>
+                            <h2 class="certs-tech-card__name">
+                                <a href="{{ path('content_team_show', {slug: tech.slug}) }}">{{ tech.fullName }}</a>
+                            </h2>
+                            <span class="certs-tech-card__role">{{ tech.role }}</span>
+                        </div>
+                    </div>
+
+                    <div class="certs-tech-card__actions">
+                        {% if tech.ministryDirectoryUrl %}
+                            <a href="{{ tech.ministryDirectoryUrl }}" target="_blank" rel="noopener noreferrer" class="team-profile__btn team-profile__btn--primary">
+                                Vérifier sur l’annuaire du Ministère ↗
+                            </a>
+                        {% endif %}
+                        <a href="{{ path('content_contact') }}" class="team-profile__btn">
+                            Demander les attestations PDF
+                        </a>
+                    </div>
+                </div>
+
+                {% if tech.certifications is not empty %}
+                    <ul class="team-certs__list" role="list">
+                        {% for cert in tech.certifications %}
+                            <li class="team-certs__item">
+                                <strong>{{ cert.domain }}</strong>
+                                <span>
+                                    {% if cert.number is defined and cert.number %}{{ cert.number }}{% endif %}
+                                    {% if cert.organization is defined and cert.organization %} · {{ cert.organization }}{% endif %}
+                                    {% if cert.validUntil is defined and cert.validUntil %} · {{ cert.validUntil }}{% endif %}
+                                </span>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+            </section>
+        {% else %}
+            <p style="color:var(--color-ink-muted);">Aucune certification publiée pour le moment.</p>
+        {% endfor %}
+    </div>
+</main>
+{% endblock %}

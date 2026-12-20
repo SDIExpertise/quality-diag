@@ -62,6 +62,7 @@ final class DashboardController extends AbstractDashboardController
         yield MenuItem::linkTo(QualificationCrudController::class, 'Règles de qualification', 'fa fa-filter')->setPermission('ROLE_ADMIN');
 
         yield MenuItem::section('CMS & Contenu');
+        yield MenuItem::linkTo(TeamMemberCrudController::class, 'Équipe & Certifications', 'fa fa-id-badge');
         yield MenuItem::linkTo(ArticleCrudController::class, 'Articles / Conseils', 'fa fa-newspaper');
         yield MenuItem::linkTo(ContentPageCrudController::class, 'Guides & Pages', 'fa fa-book-open');
         yield MenuItem::linkTo(ReviewCrudController::class, 'Avis clients', 'fa fa-star');

@@ -19,6 +19,10 @@ class Article
     #[ORM\Column(type: 'ulid', unique: true)]
     private Ulid $id;
 
+    #[ORM\ManyToOne(targetEntity: TeamMember::class)]
+    #[ORM\JoinColumn(name: 'author_id', referencedColumnName: 'id', nullable: true, onDelete: 'SET NULL')]
+    private ?TeamMember $author = null;
+
     public function __construct(
         #[ORM\Column(type: Types::INTEGER, nullable: true)]
         private ?int $legacyId = null,
@@ -44,6 +48,8 @@ class Article
     public function setCoverImage(?string $coverImage): void { $this->coverImage = $coverImage; }
     public function setPublishedAt(\DateTimeImmutable $publishedAt): void { $this->publishedAt = $publishedAt; }
     public function setPublished(bool $published): void { $this->published = $published; }
+    public function author(): ?TeamMember { return $this->author; }
+    public function setAuthor(?TeamMember $author): void { $this->author = $author; }
 
     public function update(string $slug, string $title, string $body, ?string $coverImage, \DateTimeImmutable $publishedAt, bool $published): void
     {

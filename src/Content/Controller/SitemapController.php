@@ -7,6 +7,7 @@ namespace App\Content\Controller;
 use App\Content\Repository\ArticleRepository;
 use App\Content\Repository\CommuneRepository;
 use App\Content\Repository\ContentPageRepository;
+use App\Content\Repository\TeamMemberRepository;
 use App\Diagnostic\Service\DiagnosticCatalog;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
@@ -20,6 +21,7 @@ final class SitemapController extends AbstractController
         private readonly ArticleRepository $articles,
         private readonly ContentPageRepository $pages,
         private readonly CommuneRepository $communes,
+        private readonly ?TeamMemberRepository $team = null,
     ) {
     }
 
@@ -34,6 +36,8 @@ final class SitemapController extends AbstractController
             ['route' => 'content_conseils_index', 'priority' => '0.8', 'changefreq' => 'weekly'],
             ['route' => 'content_communes_index', 'priority' => '0.8', 'changefreq' => 'monthly'],
             ['route' => 'content_cabinet', 'priority' => '0.7', 'changefreq' => 'monthly'],
+            ['route' => 'content_team_index', 'priority' => '0.7', 'changefreq' => 'monthly'],
+            ['route' => 'content_certifications', 'priority' => '0.7', 'changefreq' => 'monthly'],
             ['route' => 'content_contact', 'priority' => '0.7', 'changefreq' => 'monthly'],
             ['route' => 'content_mentions_legales', 'priority' => '0.3', 'changefreq' => 'yearly'],
             ['route' => 'content_confidentialite', 'priority' => '0.3', 'changefreq' => 'yearly'],
@@ -80,6 +84,17 @@ final class SitemapController extends AbstractController
                 'priority' => '0.6',
                 'lastmod' => null,
             ];
+        }
+
+        if (null !== $this->team) {
+            foreach ($this->team->findAllActive() as $m) {
+                $urls[] = [
+                    'loc' => $this->generateUrl('content_team_show', ['slug' => $m->slug()], UrlGeneratorInterface::ABSOLUTE_URL),
+                    'changefreq' => 'monthly',
+                    'priority' => '0.6',
+                    'lastmod' => null,
+                ];
+            }
         }
 
         $xml = $this->renderView('content/sitemap.xml.twig', ['urls' => $urls]);

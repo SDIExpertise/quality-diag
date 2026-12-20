@@ -1,12 +1,18 @@
-{% set team = [
-    {initials: 'SD', name: 'S. Durand', role: 'Co-fondateur', tag: 'COFRAC · DPE · AMIANTE · PLOMB', f: false},
-    {initials: 'ML', name: 'M. Leroy', role: 'Responsable technique', tag: 'COFRAC · GAZ · ÉLEC · TERMITES', f: false},
-    {initials: 'AB', name: 'A. Bernard', role: 'Diagnostiqueur senior', tag: 'COFRAC · DPE · CARREZ · ERP', f: true},
-    {initials: 'CV', name: 'C. Vidal', role: 'Diagnostiqueur', tag: 'COFRAC · AMIANTE · PLOMB · GAZ', f: false},
+{% set fallback_team = [
+    {slug: 'zoulikha-sebaa', fullName: 'Zoulikha Sebaa', role: 'Fondatrice', initials: 'ZS', photoPath: null, isCertified: false, tag: 'DIRECTION · QUALITÉ'},
+    {slug: 'djemel-mebarki', fullName: 'Djemel Mebarki', role: "Directeur d'agence", initials: 'DM', photoPath: null, isCertified: false, tag: 'DIRECTION · SERRIS 77'},
+    {slug: 'sebastien', fullName: 'Sébastien', role: 'Diagnostiqueur certifié', initials: 'SE', photoPath: null, isCertified: true, tag: 'COFRAC · DPE · AMIANTE · PLOMB'},
+    {slug: 'andre', fullName: 'André', role: 'Diagnostiqueur certifié', initials: 'AN', photoPath: null, isCertified: true, tag: 'COFRAC · DPE · ÉLEC · GAZ'},
+    {slug: 'lucas', fullName: 'Lucas', role: 'Diagnostiqueur certifié', initials: 'LU', photoPath: null, isCertified: true, tag: 'COFRAC · AMIANTE · TERMITES · ERP'},
+    {slug: 'virginie', fullName: 'Virginie', role: 'Service client', initials: 'VI', photoPath: null, isCertified: false, tag: 'SUIVI DOSSIERS · RDV'},
+    {slug: 'celine', fullName: 'Céline', role: 'Service client', initials: 'CE', photoPath: null, isCertified: false, tag: 'RELATION CLIENTS · NOTAIRES'},
+    {slug: 'joeffrey', fullName: 'Joeffrey', role: 'Technico-Commercial', initials: 'JO', photoPath: null, isCertified: false, tag: 'DEVIS · CONSEIL RÉGLEMENTAIRE'},
 ] %}
+{% set members = (team_members is defined and team_members is not empty) ? team_members : fallback_team %}
+
 <section class="home-team">
     <div class="qd-container">
-        <div class="home-team__frame qd-reveal">
+        <div class="home-team__frame qd-reveal" data-controller="team-carousel">
             <span class="qd-tick-plus qd-tick-plus--sm" style="top:-5px;left:-5px" aria-hidden="true"></span>
             <span class="qd-tick-plus qd-tick-plus--sm" style="top:-5px;right:-5px" aria-hidden="true"></span>
             <span class="qd-tick-plus qd-tick-plus--sm" style="bottom:-5px;left:-5px" aria-hidden="true"></span>
@@ -14,44 +20,52 @@
 
             <div class="home-team__intro">
                 <div>
-                    <p class="home-team__label">L’équipe</p>
-                    <h3 class="home-team__title">Des diagnostiqueurs<br>certifiés, pas des sous-traitants.</h3>
-                    <p class="home-team__text">Chaque membre de l’équipe est employé directement par Quality’Diag, formé en interne et certifié COFRAC. Aucun intermédiaire entre votre bien et notre rapport.</p>
+                    <p class="home-team__label">L’équipe Quality’Diag</p>
+                    <h3 class="home-team__title">Des experts salariés,<br>pas des sous-traitants.</h3>
+                    <p class="home-team__text">Direction, diagnostiqueurs certifiés COFRAC, service client et conseil technique : toute notre équipe est basée en Seine-et-Marne et à votre écoute.</p>
                 </div>
-                <a href="{{ path('content_cabinet') }}#equipe" class="home-team__more">Découvrir l’équipe</a>
+
+                <div class="home-team__foot">
+                    <div class="home-team__links">
+                        <a href="{{ path('content_team_index') }}" class="home-team__more">Toute l’équipe ({{ members|length }})</a>
+                        <a href="{{ path('content_certifications') }}" class="home-team__more home-team__more--blue">Vérifier nos certifications</a>
+                    </div>
+                    <div class="home-team__controls" aria-label="Navigation du carousel équipe">
+                        <button type="button" class="home-team__nav-btn" data-team-carousel-target="prevBtn" data-action="click->team-carousel#prev" aria-label="Membres précédents">←</button>
+                        <button type="button" class="home-team__nav-btn" data-team-carousel-target="nextBtn" data-action="click->team-carousel#next" aria-label="Membres suivants">→</button>
+                    </div>
+                </div>
             </div>
 
-            <ul class="home-team__list">
-                {% for m in team %}
-                <li class="home-member">
-                    <div class="home-member__photo">
-                        <svg viewBox="0 0 100 120" fill="none" aria-hidden="true">
-                            <rect width="100" height="120" fill="#173B68"/>
-                            <g stroke="#F4F3EF" stroke-width="0.8">
-                                <ellipse cx="50" cy="38" rx="17" ry="20"/>
-                                {% if m.f %}
-                                <path d="M33 34 Q30 16 50 17 Q70 16 67 34"/><path d="M33 38 Q26 62 29 73"/><path d="M67 38 Q74 62 71 73"/>
-                                {% else %}
-                                <path d="M33 34 Q33 18 50 19 Q67 18 67 34"/>
-                                {% endif %}
-                                <line x1="40" y1="36" x2="44" y2="36"/><line x1="56" y1="36" x2="60" y2="36"/>
-                                <path d="M44 46 Q50 49 56 46"/>
-                                <line x1="44" y1="58" x2="42" y2="66"/><line x1="56" y1="58" x2="58" y2="66"/>
-                                <path d="M4 110 Q18 76 42 66 L58 66 Q72 76 96 110"/>
-                                {% if m.f %}<path d="M42 66 Q50 74 58 66"/>{% else %}<path d="M42 66 L48 76 L50 74 L52 76 L58 66"/>{% endif %}
-                            </g>
-                            <text x="50" y="100" font-size="11" font-family="monospace" fill="#F4F3EF" opacity="0.18" text-anchor="middle">{{ m.initials }}</text>
-                            <line x1="0" y1="119" x2="100" y2="119" stroke="#E63900" stroke-width="1.5"/>
-                        </svg>
-                    </div>
-                    <div class="home-member__info">
-                        <span class="home-member__name">{{ m.name }}</span>
-                        <span class="home-member__role">{{ m.role }}</span>
-                        <span class="home-member__tag">{{ m.tag }}</span>
-                    </div>
-                </li>
-                {% endfor %}
-            </ul>
+            <div class="home-team__carousel">
+                <ul class="home-team__track" data-team-carousel-target="track" role="list">
+                    {% for m in members %}
+                        {% set hasPhoto = m.photoPath is defined and m.photoPath %}
+                        {% set tagText = m.tag is defined ? m.tag : (m.expertises is not empty ? m.expertises|slice(0, 3)|join(' · ') : m.departmentLabel) %}
+                        <li class="home-member">
+                            <a href="{{ path('content_team_show', {slug: m.slug}) }}" class="home-member__link">
+                                <div class="home-member__photo">
+                                    {% if hasPhoto %}
+                                        <img src="{{ m.photoPath }}" alt="{{ m.fullName }}" loading="lazy">
+                                    {% else %}
+                                        <div class="home-member__monogram" aria-hidden="true">
+                                            <span>{{ m.initials }}</span>
+                                        </div>
+                                    {% endif %}
+                                    {% if m.isCertified %}
+                                        <span class="home-member__cert-pill">✓ COFRAC</span>
+                                    {% endif %}
+                                </div>
+                                <div class="home-member__info">
+                                    <span class="home-member__name">{{ m.fullName }}</span>
+                                    <span class="home-member__role">{{ m.role }}</span>
+                                    <span class="home-member__tag">{{ tagText }}</span>
+                                </div>
+                            </a>
+                        </li>
+                    {% endfor %}
+                </ul>
+            </div>
         </div>
     </div>
 </section>

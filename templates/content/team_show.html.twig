@@ -1,0 +1,170 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ member.fullName }} — {{ member.role }} | Quality'Diag{% endblock %}
+{% block meta_description %}{{ member.fullName }}, {{ member.role }} chez Quality'Diag. {{ member.bio ? member.bio|slice(0, 140) : 'Découvrez son parcours, ses expertises et ses certifications.' }}{% endblock %}
+
+{% block head %}
+    {{ parent() }}
+    {% set personSchema = {
+        '@context': 'https://schema.org',
+        '@type': 'Person',
+        'name': member.fullName,
+        'jobTitle': member.role,
+        'url': app.request.schemeAndHttpHost ~ path('content_team_show', {slug: member.slug}),
+        'worksFor': {
+            '@type': 'Organization',
+            'name': "Quality'Diag",
+            'url': app.request.schemeAndHttpHost,
+        },
+    } %}
+    {% if member.linkedinUrl %}
+        {% set personSchema = personSchema|merge({'sameAs': [member.linkedinUrl]}) %}
+    {% endif %}
+    {% if member.expertises is not empty %}
+        {% set personSchema = personSchema|merge({'knowsAbout': member.expertises}) %}
+    {% endif %}
+    <script type="application/ld+json">{{ personSchema|json_encode(constant('JSON_UNESCAPED_SLASHES') b-or constant('JSON_UNESCAPED_UNICODE'))|raw }}</script>
+{% endblock %}
+
+{% block body %}
+<article class="qd-bg-paper team-profile">
+    <header class="qd-page-hero team-profile__hero">
+        <div class="qd-container">
+            <nav class="qd-breadcrumb" aria-label="Fil d'Ariane">
+                <a href="{{ path('app_home') }}">Accueil</a>
+                <span class="qd-breadcrumb-sep">/</span>
+                <a href="{{ path('content_team_index') }}">Équipe</a>
+                <span class="qd-breadcrumb-sep">/</span>
+                <span style="color:var(--color-brand-blue)">{{ member.fullName }}</span>
+            </nav>
+
+            <div class="team-profile__header">
+                <div class="team-profile__avatar">
+                    {% if member.photoPath %}
+                        <img src="{{ member.photoPath }}" alt="{{ member.fullName }}">
+                    {% else %}
+                        <span>{{ member.initials }}</span>
+                    {% endif %}
+                    {% if member.isCertified %}
+                        <span class="team-card__verified team-card__verified--lg" title="Diagnostiqueur certifié COFRAC">✓</span>
+                    {% endif %}
+                </div>
+
+                <div class="team-profile__identity">
+                    <h1 class="team-profile__name">{{ member.fullName }}</h1>
+                    <p class="team-profile__role">{{ member.role }}</p>
+
+                    {% if member.expertises is not empty %}
+                        <ul class="team-profile__tags" role="list">
+                            {% for tag in member.expertises %}
+                                <li>{{ tag }}</li>
+                            {% endfor %}
+                        </ul>
+                    {% endif %}
+
+                    <div class="team-profile__links">
+                        {% if member.ministryDirectoryUrl %}
+                            <a href="{{ member.ministryDirectoryUrl }}" target="_blank" rel="noopener noreferrer" class="team-profile__btn team-profile__btn--primary">
+                                Vérifier sur l’annuaire officiel du Ministère ↗
+                            </a>
+                        {% endif %}
+                        {% if member.linkedinUrl %}
+                            <a href="{{ member.linkedinUrl }}" target="_blank" rel="noopener noreferrer" class="team-profile__btn">
+                                LinkedIn ↗
+                            </a>
+                        {% endif %}
+                        <a href="{{ path('content_contact') }}" class="team-profile__btn">
+                            Contacter le cabinet
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="qd-container team-profile__layout">
+        <div class="team-profile__main">
+            {% if member.missionQuote %}
+                <blockquote class="team-profile__quote">
+                    <span class="team-profile__quote-label">Sa mission pour nos clients</span>
+                    <p>«&nbsp;{{ member.missionQuote }}&nbsp;»</p>
+                </blockquote>
+            {% endif %}
+
+            {% if member.bio %}
+                <div class="team-profile__bio">
+                    <p>{{ member.bio|nl2br }}</p>
+                </div>
+            {% endif %}
+
+            {% if member.isCertified %}
+                <section class="team-certs" aria-labelledby="member-certs-title">
+                    <div class="team-certs__head">
+                        <h2 id="member-certs-title">Certifications COFRAC de {{ member.firstName }}</h2>
+                        {% if member.ministryDirectoryUrl %}
+                            <a href="{{ member.ministryDirectoryUrl }}" target="_blank" rel="noopener noreferrer" class="home-link" style="margin-top:0;">
+                                Carte professionnelle officielle ↗
+                            </a>
+                        {% endif %}
+                    </div>
+
+                    {% if member.certifications is not empty %}
+                        <ul class="team-certs__list" role="list">
+                            {% for cert in member.certifications %}
+                                <li class="team-certs__item">
+                                    <strong>{{ cert.domain }}</strong>
+                                    <span>
+                                        {% if cert.number is defined and cert.number %}{{ cert.number }}{% endif %}
+                                        {% if cert.organization is defined and cert.organization %} · {{ cert.organization }}{% endif %}
+                                        {% if cert.validUntil is defined and cert.validUntil %} · {{ cert.validUntil }}{% endif %}
+                                    </span>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    {% else %}
+                        <p class="team-certs__empty">Attestations COFRAC en cours de validité disponibles sur simple demande auprès du cabinet.</p>
+                    {% endif %}
+                </section>
+            {% endif %}
+        </div>
+
+        <aside class="team-profile__aside">
+            <div class="team-aside-card">
+                <p class="team-aside-card__eyebrow">À propos de {{ member.firstName }}</p>
+                <p class="team-aside-card__title">Chez Quality’Diag{% if member.joinedYear %} depuis {{ member.joinedYear }}{% endif %}</p>
+                {% if articles|length > 0 %}
+                    <p class="team-aside-card__stat"><strong>{{ articles|length }}</strong> publication{{ articles|length > 1 ? 's' : '' }} signée{{ articles|length > 1 ? 's' : '' }}</p>
+                {% endif %}
+                <dl class="team-aside-card__dl">
+                    <dt>Pôle</dt>
+                    <dd>{{ member.departmentLabel }}</dd>
+                    {% if member.education %}
+                        <dt>Formation / Accréditation</dt>
+                        <dd>{{ member.education }}</dd>
+                    {% endif %}
+                    {% if member.isCertified %}
+                        <dt>Statut</dt>
+                        <dd>✓ Diagnostiqueur salarié certifié COFRAC</dd>
+                    {% endif %}
+                </dl>
+            </div>
+        </aside>
+    </div>
+
+    {% if articles is not empty %}
+        <section class="qd-container team-profile__articles">
+            <h2 class="team-dept__title">Les dernières publications de {{ member.firstName }}</h2>
+            <div class="content-articles-grid">
+                {% for a in articles %}
+                    <a href="{{ path('content_conseils_show', {slug: a.slug}) }}" class="content-article-card">
+                        <time class="content-article-card__date" datetime="{{ a.publishedAt|date('Y-m-d') }}">{{ a.publishedAt|date('d/m/Y') }}</time>
+                        <h3 class="content-article-card__title">{{ a.title }}</h3>
+                        <p class="content-article-card__excerpt">{{ a.excerpt(130) }}</p>
+                        <span class="home-link" style="margin-top:0.75rem;">Lire la suite →</span>
+                    </a>
+                {% endfor %}
+            </div>
+        </section>
+    {% endif %}
+</article>
+{% endblock %}

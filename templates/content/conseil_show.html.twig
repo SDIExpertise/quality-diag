@@ -2,6 +2,28 @@
 
 {% block title %}{{ article.title }} — Quality'Diag{% endblock %}
 
+{% block head %}
+    {{ parent() }}
+    {% set articleSchema = {
+        '@context': 'https://schema.org',
+        '@type': 'Article',
+        'headline': article.title,
+        'datePublished': article.publishedAt|date('c'),
+        'publisher': {'@type': 'Organization', 'name': "Quality'Diag"},
+    } %}
+    {% if article.author %}
+        {% set articleSchema = articleSchema|merge({
+            'author': {
+                '@type': 'Person',
+                'name': article.author.fullName,
+                'jobTitle': article.author.role,
+                'url': app.request.schemeAndHttpHost ~ path('content_team_show', {slug: article.author.slug}),
+            }
+        }) %}
+    {% endif %}
+    <script type="application/ld+json">{{ articleSchema|json_encode(constant('JSON_UNESCAPED_SLASHES') b-or constant('JSON_UNESCAPED_UNICODE'))|raw }}</script>
+{% endblock %}
+
 {% block body %}
 <article class="qd-bg-paper">
     <header class="qd-page-hero">
@@ -15,6 +37,21 @@
             </nav>
             <time class="content-article-card__date" datetime="{{ article.publishedAt|date('Y-m-d') }}">Publié le {{ article.publishedAt|date('d/m/Y') }}</time>
             <h1 class="content-article-title">{{ article.title }}</h1>
+            {% if article.author %}
+                <a href="{{ path('content_team_show', {slug: article.author.slug}) }}" class="article-author-chip">
+                    <span class="article-author-chip__avatar">
+                        {% if article.author.photoPath %}
+                            <img src="{{ article.author.photoPath }}" alt="{{ article.author.fullName }}">
+                        {% else %}
+                            {{ article.author.initials }}
+                        {% endif %}
+                    </span>
+                    <span>
+                        Rédigé par <strong>{{ article.author.fullName }}</strong> · {{ article.author.role }}
+                        {% if article.author.isCertified %} · <em>Certifié COFRAC</em>{% endif %}
+                    </span>
+                </a>
+            {% endif %}
         </div>
     </header>
 

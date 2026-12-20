@@ -1,0 +1,66 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Notre équipe — Quality'Diag{% endblock %}
+{% block meta_description %}Découvrez l'équipe Quality'Diag : direction, diagnostiqueurs immobiliers certifiés COFRAC, service client et technico-commercial en Seine-et-Marne et Île-de-France.{% endblock %}
+
+{% block body %}
+<section class="qd-bg-paper qd-page-hero">
+    <div class="qd-container">
+        <nav class="qd-breadcrumb" aria-label="Fil d'Ariane">
+            <a href="{{ path('app_home') }}">Accueil</a>
+            <span class="qd-breadcrumb-sep">/</span>
+            <span style="color:var(--color-brand-blue)">Notre équipe</span>
+        </nav>
+
+        <div class="team-page-head">
+            <div>
+                <h1 class="qd-display-l">L’équipe<br><em>Quality’Diag.</em></h1>
+            </div>
+            <div>
+                <p class="qd-editorial-lead" style="color:var(--color-ink-muted);">
+                    {{ total_count }} collaborateurs salariés — aucune sous-traitance. Cliquez sur un membre pour découvrir son parcours, ses publications et ses certifications vérifiables.
+                </p>
+                <div style="margin-top:1.25rem;display:flex;flex-wrap:wrap;gap:0.75rem;">
+                    <a href="{{ path('content_certifications') }}" class="qd-outline-cta">
+                        <span class="qd-outline-cta-label">Vérifier nos certifications COFRAC</span>
+                        <span class="qd-outline-cta-arrow" aria-hidden="true">→</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<main class="qd-bg-paper" style="padding-bottom:clamp(4rem, 7vw, 6rem);">
+    <div class="qd-container">
+        {% for group in groups %}
+            <section class="team-dept">
+                <h2 class="team-dept__title">{{ group.label }}</h2>
+                <div class="team-cards">
+                    {% for m in group.members %}
+                        <a href="{{ path('content_team_show', {slug: m.slug}) }}" class="team-card">
+                            <div class="team-card__avatar">
+                                {% if m.photoPath %}
+                                    <img src="{{ m.photoPath }}" alt="{{ m.fullName }}">
+                                {% else %}
+                                    <span>{{ m.initials }}</span>
+                                {% endif %}
+                                {% if m.isCertified %}
+                                    <span class="team-card__verified" title="Diagnostiqueur certifié COFRAC" aria-label="Certifié COFRAC">✓</span>
+                                {% endif %}
+                            </div>
+                            <div class="team-card__body">
+                                <strong class="team-card__name">{{ m.fullName }}</strong>
+                                <span class="team-card__role">{{ m.role }}</span>
+                                {% if m.isCertified %}
+                                    <span class="team-card__badge">Certifié COFRAC</span>
+                                {% endif %}
+                            </div>
+                        </a>
+                    {% endfor %}
+                </div>
+            </section>
+        {% endfor %}
+    </div>
+</main>
+{% endblock %}

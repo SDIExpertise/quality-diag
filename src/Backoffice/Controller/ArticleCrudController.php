@@ -8,6 +8,7 @@ use App\Content\Entity\Article;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Filters;
 use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractCrudController;
+use EasyCorp\Bundle\EasyAdminBundle\Field\AssociationField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\BooleanField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\DateTimeField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\SlugField;
@@ -40,6 +41,7 @@ final class ArticleCrudController extends AbstractCrudController
     public function configureFields(string $pageName): iterable
     {
         yield TextField::new('title', 'Titre');
+        yield AssociationField::new('author', 'Auteur (E-E-A-T)')->setRequired(false);
         yield SlugField::new('slug', 'Slug')->setTargetFieldName('title')->hideOnIndex();
         yield TextField::new('coverImage', 'Image de couverture (URL /userfiles/...)')->hideOnIndex();
         yield DateTimeField::new('publishedAt', 'Date de publication')->setFormat('dd/MM/yyyy HH:mm');
