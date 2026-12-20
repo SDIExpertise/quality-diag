@@ -1,0 +1,28 @@
+[NOUVELLE COMMANDE] {{ order.reference }}
+
+Client : {{ customer.fullName ?: customer.email }}
+E-mail : {{ customer.email }}
+Téléphone : {{ customer.phone ?: 'Non renseigné' }}
+Mode de paiement : {{ order.paymentModeLabel }}
+{% if order.requestedSlots is not empty %}
+
+Créneaux souhaités :
+{% for slot in order.requestedSlots %}
+- Souhait n°{{ loop.index }} : le {{ slot.date|date('d/m/Y') }} de {{ slot.start|replace({':': 'h'}) }} à {{ slot.end|replace({':': 'h'}) }}
+{% endfor %}
+{% endif %}
+{% if order.assainissementStartAt %}
+
+Créneau Assainissement : le {{ order.assainissementStartAt|date('d/m/Y') }} de {{ order.assainissementStartAt|date('H\\hi') }} à {{ order.assainissementEndAt|date('H\\hi') }}
+{% endif %}
+{% if order.customerNote %}
+
+Note client : {{ order.customerNote }}
+{% endif %}
+
+Prestations :
+{% for item in order.items %}
+- {{ item.label }}{% if item.quantity > 1 %} x {{ item.quantity }}{% endif %} : {{ item.total|money }}
+{% endfor %}
+
+Total TTC : {{ order.total|money }}

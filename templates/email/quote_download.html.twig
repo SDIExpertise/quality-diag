@@ -1,16 +1,45 @@
 {% extends 'email/_layout.html.twig' %}
 
-{% block content %}
-    <h1 style="margin:0 0 16px;font-size:20px;color:#24496A;">Votre devis {{ quote.reference }}</h1>
-    <p>Bonjour {{ quote.firstName }},</p>
-    <p>Vous trouverez en pièce jointe votre devis estimatif PDF pour le bien situé au <strong>{{ quote.propertyAddress }}</strong>.</p>
-    <p><strong>Total estimé : {{ quote.totalTtc|number_format(2, ',', ' ') }}&nbsp;€ TTC</strong> (valable 30 jours).</p>
+{% block email_title %}Votre devis {{ quote.reference }} — Quality'Diag{% endblock %}
+
+{% block hero_title %}Votre devis est <span style="border-bottom:3px solid #C81624;padding-bottom:2px;">prêt</span>&nbsp;!{% endblock %}
+{% block hero_subtitle %}Référence {{ quote.reference }} · Valable 30 jours{% endblock %}
+
+{% block hero_body %}
+    <p style="margin:0 0 12px;font-weight:700;color:#FFFFFF;">
+        Bonjour {{ quote.firstName }},
+    </p>
+    <p style="margin:0 0 18px;color:rgba(255,255,255,0.92);">
+        Vous trouverez en pièce jointe votre devis estimatif PDF pour le bien situé au <strong>{{ quote.propertyAddress }}</strong>.
+    </p>
+
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#0E2645;border-radius:8px;margin-bottom:20px;">
+        <tr>
+            <td align="center" style="padding:18px 20px;">
+                <p style="margin:0;font-size:11px;text-transform:uppercase;letter-spacing:0.14em;color:#93C5FD;">Total estimé TTC</p>
+                <p style="margin:4px 0 0;font-size:28px;font-weight:800;color:#FFFFFF;">{{ quote.totalTtc|number_format(2, ',', ' ') }}&nbsp;€</p>
+            </td>
+        </tr>
+    </table>
+
     {% if resumeUrl %}
-        <p style="margin:24px 0;">
-            <a href="{{ resumeUrl }}" style="display:inline-block;padding:12px 20px;background:#CC0000;color:#ffffff;text-decoration:none;font-weight:bold;">
-                Réserver mon intervention en ligne (-5 % en payant en ligne)
-            </a>
-        </p>
+        <table role="presentation" align="center" cellpadding="0" cellspacing="0" border="0" style="margin:0 auto;">
+            <tr>
+                <td align="center" style="border-radius:8px;background-color:#C81624;">
+                    <a href="{{ resumeUrl }}" style="display:inline-block;padding:14px 28px;font-size:15px;font-weight:700;color:#FFFFFF;text-decoration:none;">
+                        Réserver mon intervention en ligne →
+                    </a>
+                </td>
+            </tr>
+        </table>
     {% endif %}
-    <p style="font-size:13px;color:#686C72;">Notre équipe reste à votre disposition au 01 60 43 48 29.</p>
+{% endblock %}
+
+{% block content %}
+    <p style="margin:0 0 12px;font-size:15px;font-weight:700;color:#173B68;">Les avantages Quality’Diag :</p>
+    <ul style="margin:0;padding-left:18px;font-size:14px;line-height:24px;color:#374151;">
+        <li><strong>−5&nbsp;% supplémentaires</strong> offerts en réglant votre commande en ligne</li>
+        <li><strong>Diagnostiqueurs 100&nbsp;% salariés</strong> certifiés COFRAC, sans sous-traitance</li>
+        <li><strong>Rapports conformes et opposables</strong> livrés sous 24–48&nbsp;h</li>
+    </ul>
 {% endblock %}

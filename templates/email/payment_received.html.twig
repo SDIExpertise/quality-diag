@@ -1,6 +1,36 @@
 {% extends 'email/_layout.html.twig' %}
+
+{% block email_title %}Paiement reçu — {{ order.reference }} — Quality'Diag{% endblock %}
+
+{% block hero_title %}Paiement <span style="border-bottom:3px solid #16A34A;padding-bottom:2px;">reçu</span> — merci&nbsp;!{% endblock %}
+{% block hero_subtitle %}Commande {{ order.reference }}{% endblock %}
+
+{% block hero_body %}
+    <p style="margin:0 0 12px;font-weight:700;color:#FFFFFF;">
+        Bonjour{% if customer.firstName %} {{ customer.firstName }}{% endif %},
+    </p>
+    <p style="margin:0 0 16px;color:rgba(255,255,255,0.92);">
+        Nous avons bien reçu votre règlement de <strong>{{ order.total|money }}</strong> pour votre commande <strong>{{ order.reference }}</strong>.
+    </p>
+
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#0E2645;border-radius:8px;">
+        <tr>
+            <td align="center" style="padding:16px 20px;">
+                <span style="display:inline-block;padding:4px 12px;border-radius:999px;background-color:#16A34A;color:#FFFFFF;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;">Règlement validé</span>
+                <p style="margin:8px 0 0;font-size:24px;font-weight:800;color:#FFFFFF;">{{ order.total|money }}</p>
+            </td>
+        </tr>
+    </table>
+{% endblock %}
+
 {% block content %}
-<p style="margin:0 0 16px;">Nous avons bien reçu votre paiement de <strong>{{ order.total|money }}</strong> pour la commande <strong>{{ order.reference }}</strong>.</p>
-{{ include('email/_order_table.html.twig') }}
-<p style="margin:0;">Conservez cet e-mail comme justificatif.</p>
+    <h2 style="margin:0 0 14px;font-size:19px;font-weight:700;color:#173B68;text-align:center;">
+        Récapitulatif de votre <span style="border-bottom:2px solid #C81624;padding-bottom:2px;">commande</span>
+    </h2>
+
+    {{ include('email/_order_table.html.twig') }}
+
+    <p style="margin:14px 0 0;font-size:14px;color:#4B5563;">
+        Conservez cet e-mail comme justificatif de paiement.
+    </p>
 {% endblock %}

@@ -1,0 +1,63 @@
+{% extends 'email/_layout.html.twig' %}
+
+{% block email_title %}[Nouvelle commande] {{ order.reference }} — Quality'Diag{% endblock %}
+{% block hero_bg %}#C81624{% endblock %}
+{% block hero_title %}Nouvelle <span style="border-bottom:3px solid #FFFFFF;padding-bottom:2px;">commande</span> reçue{% endblock %}
+{% block hero_subtitle %}Référence {{ order.reference }} · {{ order.paymentModeLabel }}{% endblock %}
+
+{% block hero_body %}
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:rgba(0,0,0,0.22);border-radius:8px;margin-top:4px;">
+        <tr>
+            <td align="center" style="padding:18px 20px;">
+                <p style="margin:0;font-size:12px;text-transform:uppercase;letter-spacing:0.14em;color:rgba(255,255,255,0.82);">Montant Total TTC</p>
+                <p style="margin:4px 0 0;font-size:28px;font-weight:800;color:#FFFFFF;">{{ order.total|money }}</p>
+            </td>
+        </tr>
+    </table>
+{% endblock %}
+
+{% block content %}
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-bottom:20px;">
+        <tr>
+            <td class="qd-col" width="50%" valign="top" style="padding-right:16px;">
+                <p style="margin:0 0 6px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.12em;color:#C81624;">Donneur d’ordre</p>
+                <p style="margin:0;font-size:15px;font-weight:700;color:#173B68;">{{ customer.fullName ?: customer.email }}</p>
+                <p style="margin:4px 0 0;font-size:14px;color:#4B5563;">
+                    <a href="mailto:{{ customer.email }}" style="color:#173B68;text-decoration:underline;">{{ customer.email }}</a>
+                </p>
+                {% if customer.phone %}
+                    <p style="margin:4px 0 0;font-size:14px;color:#4B5563;">
+                        <a href="tel:{{ customer.phone }}" style="color:#173B68;font-weight:600;">{{ customer.phone }}</a>
+                    </p>
+                {% endif %}
+            </td>
+            <td class="qd-col" width="50%" valign="top">
+                <p style="margin:0 0 6px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.12em;color:#C81624;">Créneaux souhaités</p>
+                {% if order.requestedSlots is not empty %}
+                    {% for slot in order.requestedSlots %}
+                        <p style="margin:0 0 4px;font-size:14px;color:#1A1A1A;">
+                            <strong>#{{ loop.index }}</strong> : {{ slot.date|date('d/m/Y') }} ({{ slot.start|replace({':': 'h'}) }}–{{ slot.end|replace({':': 'h'}) }})
+                        </p>
+                    {% endfor %}
+                {% else %}
+                    <p style="margin:0;font-size:14px;color:#6B7280;">À convenir par téléphone</p>
+                {% endif %}
+                {% if order.assainissementStartAt %}
+                    <p style="margin:6px 0 0;font-size:13px;color:#0369A1;font-weight:600;">
+                        💧 Assain. : {{ order.assainissementStartAt|date('d/m/Y') }} ({{ order.assainissementStartAt|date('H\\hi') }}–{{ order.assainissementEndAt|date('H\\hi') }})
+                    </p>
+                {% endif %}
+            </td>
+        </tr>
+    </table>
+
+    {% if order.customerNote %}
+        <div style="margin:0 0 18px;padding:12px 16px;background-color:#F4F3EF;border-left:3px solid #173B68;font-size:14px;color:#1A1A1A;">
+            <strong>Note client :</strong> {{ order.customerNote|nl2br }}
+        </div>
+    {% endif %}
+
+    {{ include('email/_order_table.html.twig') }}
+{% endblock %}
+
+{% block reassurance %}{% endblock %}

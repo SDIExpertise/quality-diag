@@ -49,8 +49,8 @@ final class OrderEmailFactory
             ->to($admin)
             ->replyTo($customer->email())
             ->subject(sprintf('[Nouvelle commande] %s — %s — %s € TTC', $order->reference(), $customer->fullName(), $total))
-            ->htmlTemplate('email/order_confirmation.html.twig')
-            ->textTemplate('email/order_confirmation.txt.twig')
+            ->htmlTemplate('email/admin_order_notification.html.twig')
+            ->textTemplate('email/admin_order_notification.txt.twig')
             ->context(['order' => $order, 'customer' => $customer]);
     }
 

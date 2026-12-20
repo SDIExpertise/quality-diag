@@ -1,12 +1,33 @@
 {% extends 'email/_layout.html.twig' %}
+
+{% block email_title %}Rendez-vous confirmé — {{ order.reference }} — Quality'Diag{% endblock %}
+
+{% block hero_title %}Votre rendez-vous est <span style="border-bottom:3px solid #C81624;padding-bottom:2px;">confirmé</span>{% endblock %}
+{% block hero_subtitle %}Commande {{ order.reference }}{% endblock %}
+
+{% block hero_body %}
+    <p style="margin:0 0 12px;font-weight:700;color:#FFFFFF;">
+        Bonjour{% if customer.firstName %} {{ customer.firstName }}{% endif %},
+    </p>
+    <p style="margin:0 0 18px;color:rgba(255,255,255,0.92);">
+        Votre rendez-vous d’intervention pour la commande <strong>{{ order.reference }}</strong> est confirmé&nbsp;:
+    </p>
+
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#0E2645;border-radius:8px;">
+        <tr>
+            <td align="center" style="padding:20px 24px;">
+                <p style="margin:0;font-size:21px;font-weight:800;color:#FFFFFF;">Le {{ appointment.startAt|date('d/m/Y') }}</p>
+                <p style="margin:6px 0 0;font-size:16px;color:#93C5FD;">de {{ appointment.startAt|date('H\\hi') }} à {{ appointment.endAt|date('H\\hi') }}</p>
+                {% if appointment.location %}
+                    <p style="margin:8px 0 0;font-size:14px;color:rgba(255,255,255,0.8);">{{ appointment.location }}</p>
+                {% endif %}
+            </td>
+        </tr>
+    </table>
+{% endblock %}
+
 {% block content %}
-<p style="margin:0 0 16px;">Votre rendez-vous est confirmé pour la commande <strong>{{ order.reference }}</strong>.</p>
-<table role="presentation" cellpadding="0" cellspacing="0" style="margin:16px 0;background:#F7F8FA;border-radius:8px;padding:16px;width:100%;">
-    <tr><td style="padding:16px;">
-        <strong style="font-size:18px;color:#24496A;">{{ appointment.startAt|date('d/m/Y') }}</strong><br>
-        de {{ appointment.startAt|date('H:i') }} à {{ appointment.endAt|date('H:i') }}
-        {% if appointment.location %}<br>{{ appointment.location }}{% endif %}
-    </td></tr>
-</table>
-<p style="margin:0;">Merci de prévoir l'accès à l'ensemble des pièces du bien. Un diagnostiqueur vous sera attribué avant la visite.</p>
+    <p style="margin:0;font-size:15px;color:#374151;">
+        Merci de prévoir l’accès à l’ensemble des pièces du bien. Un diagnostiqueur certifié COFRAC interviendra sur le créneau convenu.
+    </p>
 {% endblock %}

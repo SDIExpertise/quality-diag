@@ -1,34 +1,58 @@
 {% extends 'email/_layout.html.twig' %}
+
+{% block email_title %}Commande {{ order.reference }} enregistrée — Quality'Diag{% endblock %}
+
+{% block hero_title %}Merci pour votre <span style="border-bottom:3px solid #C81624;padding-bottom:2px;">commande</span>&nbsp;!{% endblock %}
+{% block hero_subtitle %}Référence {{ order.reference }}{% endblock %}
+
+{% block hero_body %}
+    <p style="margin:0 0 12px;font-weight:700;color:#FFFFFF;">
+        Bonjour{% if customer.firstName %} {{ customer.firstName }}{% endif %},
+    </p>
+    <p style="margin:0 0 16px;color:rgba(255,255,255,0.92);">
+        Votre commande <strong>{{ order.reference }}</strong> a bien été enregistrée. Nous avons bien reçu vos <strong>créneaux souhaités</strong>&nbsp;: un conseiller Quality’Diag vous rappellera sous <strong>2&nbsp;h ouvrées</strong> pour confirmer la date définitive. Vous recevrez alors un second e-mail de confirmation de rendez-vous.
+    </p>
+
+    {% if order.requestedSlots is not empty %}
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#0E2645;border-radius:8px;margin-bottom:12px;">
+            <tr>
+                <td style="padding:16px 20px;">
+                    <p style="margin:0 0 8px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.12em;color:#93C5FD;">
+                        {{ order.requestedSlots|length > 1 ? 'Vos créneaux souhaités' : 'Votre créneau souhaité' }}
+                    </p>
+                    {% for slot in order.requestedSlots %}
+                        <p style="margin:4px 0;font-size:15px;color:#FFFFFF;">
+                            • <strong>Souhait n°{{ loop.index }} :</strong> le {{ slot.date|date('d/m/Y') }} de {{ slot.start|replace({':': 'h'}) }} à {{ slot.end|replace({':': 'h'}) }}
+                        </p>
+                    {% endfor %}
+                </td>
+            </tr>
+        </table>
+    {% endif %}
+
+    {% if order.assainissementStartAt %}
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#0C4A6E;border-left:4px solid #38BDF8;border-radius:6px;">
+            <tr>
+                <td style="padding:12px 16px;font-size:14px;color:#E0F2FE;">
+                    💧 <strong>Diagnostic assainissement :</strong> souhaité le
+                    <strong>{{ order.assainissementStartAt|date('d/m/Y') }}</strong>
+                    de {{ order.assainissementStartAt|date('H\\hi') }} à {{ order.assainissementEndAt|date('H\\hi') }}.
+                </td>
+            </tr>
+        </table>
+    {% endif %}
+{% endblock %}
+
 {% block content %}
-<p style="margin:0 0 12px;">Merci pour votre commande <strong>{{ order.reference }}</strong>. Elle est bien enregistrée.</p>
-<p style="margin:0 0 16px;color:#4a5058;">
-    Nous avons bien reçu vos <strong>créneaux souhaités</strong>. Un conseiller Quality’Diag vous rappellera sous 2&nbsp;h ouvrées pour confirmer la date définitive de votre intervention — vous recevrez alors un second e-mail de confirmation de rendez-vous.
-</p>
+    <h2 style="margin:0 0 14px;font-size:19px;font-weight:700;color:#173B68;text-align:center;">
+        Détails de votre <span style="border-bottom:2px solid #C81624;padding-bottom:2px;">commande</span>
+    </h2>
 
-{% if order.requestedSlots is not empty %}
-    <div style="margin:0 0 16px;padding:12px 16px;background:#F4F3EF;border-left:3px solid #173B68;">
-        <p style="margin:0 0 6px;font-weight:bold;color:#173B68;font-size:13px;text-transform:uppercase;letter-spacing:0.06em;">
-            {{ order.requestedSlots|length > 1 ? 'Vos créneaux souhaités' : 'Votre créneau souhaité' }}
+    {{ include('email/_order_table.html.twig') }}
+
+    {% if order.paymentStatus.value in ['pending', 'processing'] %}
+        <p style="margin:16px 0 0;font-size:14px;color:#4B5563;">
+            <strong>Règlement :</strong> le paiement s’effectuera selon le mode choisi lors de votre commande ({{ order.paymentModeLabel }}).
         </p>
-        {% for slot in order.requestedSlots %}
-            <p style="margin:2px 0;font-size:14px;">
-                • <strong>Souhait n°{{ loop.index }} :</strong> le {{ slot.date|date('d/m/Y') }} de {{ slot.start|replace({':': 'h'}) }} à {{ slot.end|replace({':': 'h'}) }}
-            </p>
-        {% endfor %}
-    </div>
-{% endif %}
-
-{% if order.assainissementStartAt %}
-    <div style="margin:0 0 16px;padding:12px 16px;background:#F0F9FF;border-left:3px solid #0284C7;">
-        <p style="margin:0;font-size:14px;color:#0C4A6E;">
-            💧 <strong>Créneau souhaité Assainissement :</strong>
-            le {{ order.assainissementStartAt|date('d/m/Y') }} de {{ order.assainissementStartAt|date('H\\hi') }} à {{ order.assainissementEndAt|date('H\\hi') }}.
-        </p>
-    </div>
-{% endif %}
-
-{{ include('email/_order_table.html.twig') }}
-{% if order.paymentStatus.value in ['pending', 'processing'] %}
-    <p style="margin:0;">Le règlement s’effectuera selon le mode choisi lors de la commande.</p>
-{% endif %}
+    {% endif %}
 {% endblock %}

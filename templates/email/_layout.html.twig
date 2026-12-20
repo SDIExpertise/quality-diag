@@ -1,20 +1,102 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"></head>
-<body style="margin:0;padding:0;background:#F7F8FA;font-family:Inter,Arial,sans-serif;color:#292D32;">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F7F8FA;padding:24px 0;">
-<tr><td align="center">
-    <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:#FFFFFF;border-radius:12px;overflow:hidden;">
-        <tr><td style="background:#24496A;padding:20px 32px;color:#FFFFFF;font-size:20px;font-weight:bold;">Quality'Diag</td></tr>
-        <tr><td style="padding:32px;font-size:16px;line-height:1.5;">
-            <p style="margin:0 0 16px;">Bonjour{% if customer.firstName %} {{ customer.firstName }}{% endif %},</p>
-            {% block content %}{% endblock %}
-        </td></tr>
-        <tr><td style="padding:16px 32px;background:#F7F8FA;font-size:12px;color:#7a8089;">
-            Cet e-mail est envoyé automatiquement, merci de ne pas y répondre.
-        </td></tr>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html lang="fr" xmlns="http://www.w3.org/1999/xhtml">
+<head>
+    <meta http-equiv="x-ua-compatible" content="ie=edge">
+    <meta name="x-apple-disable-message-reformatting">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="format-detection" content="telephone=no, date=no, address=no, email=no">
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+    <title>{% block email_title %}Quality’Diag{% endblock %}</title>
+    <style type="text/css">
+        body, table, td, p, a, span, div { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif !important; }
+        a { text-decoration: none; }
+        @media screen and (max-width: 600px) {
+            .qd-card { width: 100% !important; border-radius: 0 !important; }
+            .qd-pad { padding: 28px 20px !important; }
+            .qd-h1 { font-size: 24px !important; line-height: 30px !important; }
+            .qd-col { display: block !important; width: 100% !important; padding-right: 0 !important; padding-bottom: 16px !important; }
+        }
+    </style>
+</head>
+<body style="margin:0;padding:0;width:100%;background-color:#F4F3EF;color:#1A1A1A;-webkit-text-size-adjust:100%;-ms-text-size-adjust:100%;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;background-color:#F4F3EF;margin:0;padding:0;">
+        <tr>
+            <td align="center" style="padding:32px 16px;">
+                <!--[if (gte mso 9)|(IE)]>
+                <table role="presentation" align="center" border="0" cellpadding="0" cellspacing="0" width="600"><tr><td width="600">
+                <![endif]-->
+                <table role="presentation" class="qd-card" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;width:100%;margin:0 auto;background-color:#FFFFFF;border:1px solid #E2E0D8;border-radius:10px;overflow:hidden;border-collapse:separate;">
+                    {# ── BANDEAU HERO SOMBRE ── #}
+                    <tr>
+                        <td class="qd-pad" style="background-color:{% block hero_bg %}#173B68{% endblock %};padding:36px 40px;color:#FFFFFF;" align="left">
+                            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                                <tr>
+                                    <td align="center" style="padding-bottom:20px;">
+                                        <span style="display:inline-block;padding:6px 16px;background-color:#FFFFFF;border-radius:6px;font-size:15px;font-weight:800;letter-spacing:0.14em;text-transform:uppercase;color:#173B68;">
+                                            QUALITY<span style="color:#C81624;">’</span>DIAG
+                                        </span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td align="center" style="padding-bottom:8px;">
+                                        <h1 class="qd-h1" style="margin:0;font-size:28px;line-height:34px;font-weight:700;color:#FFFFFF;text-align:center;">
+                                            {% block hero_title %}Quality’Diag{% endblock %}
+                                        </h1>
+                                    </td>
+                                </tr>
+                                {% if block('hero_subtitle') is defined %}
+                                    {% set _sub = block('hero_subtitle')|trim %}
+                                    {% if _sub is not empty %}
+                                        <tr>
+                                            <td align="center" style="padding-bottom:24px;">
+                                                <p style="margin:0;font-size:14px;line-height:20px;color:rgba(255,255,255,0.78);text-align:center;">{{ _sub|raw }}</p>
+                                            </td>
+                                        </tr>
+                                    {% endif %}
+                                {% endif %}
+                                <tr>
+                                    <td style="padding-top:12px;font-size:15px;line-height:24px;color:#FFFFFF;">
+                                        {% block hero_body %}{% endblock %}
+                                    </td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+
+                    {# ── CORPS BLANC DÉTAILLÉ ── #}
+                    <tr>
+                        <td class="qd-pad" style="background-color:#FFFFFF;padding:34px 40px;font-size:15px;line-height:24px;color:#1A1A1A;">
+                            {% block content %}{% endblock %}
+                        </td>
+                    </tr>
+
+                    {# ── BANDEAU RÉASSURANCE / CONTACT ── #}
+                    {% block reassurance %}
+                    <tr>
+                        <td class="qd-pad" style="background-color:#F4F3EF;padding:24px 40px;border-top:1px solid #E2E0D8;">
+                            <p style="margin:0 0 6px;font-size:14px;font-weight:700;color:#173B68;">Une question ou besoin de modifier votre demande&nbsp;?</p>
+                            <p style="margin:0;font-size:14px;line-height:21px;color:#4B5563;">
+                                Notre équipe basée à Serris (77) est à votre écoute du lundi au samedi au
+                                <a href="tel:0160434829" style="color:#C81624;font-weight:700;text-decoration:underline;">01 60 43 48 29</a>
+                                ou par e-mail à <a href="mailto:contact@qualitydiag.fr" style="color:#173B68;text-decoration:underline;">contact@qualitydiag.fr</a>.
+                            </p>
+                        </td>
+                    </tr>
+                    {% endblock %}
+
+                    {# ── PIED DE PAGE LÉGAL ── #}
+                    <tr>
+                        <td style="background-color:#FFFFFF;padding:20px 40px;border-top:1px solid #E2E0D8;font-size:12px;line-height:18px;color:#6B7280;text-align:center;">
+                            <p style="margin:0 0 6px;">Quality’Diag — Cabinet de diagnostic immobilier certifié COFRAC · Groupe SDI Expertise · 21 bd Robert Thiboust, 77700 Serris</p>
+                            <p style="margin:0;">Ceci est un e-mail automatique, merci de ne pas y répondre directement.</p>
+                        </td>
+                    </tr>
+                </table>
+                <!--[if (gte mso 9)|(IE)]>
+                </td></tr></table>
+                <![endif]-->
+            </td>
+        </tr>
     </table>
-</td></tr>
-</table>
 </body>
 </html>

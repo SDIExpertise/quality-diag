@@ -8,6 +8,7 @@ use App\Quote\Entity\PromoLead;
 use App\Quote\Repository\PromoLeadRepository;
 use App\Shared\Clock\ClockInterface;
 use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -16,7 +17,6 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mime\Address;
-use Symfony\Component\Mime\Email;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
@@ -71,10 +71,15 @@ final class PromoLeadController extends AbstractController
         $this->em->flush();
 
         $checkoutUrl = $this->generateUrl('app_checkout_start', [], UrlGeneratorInterface::ABSOLUTE_URL);
-        $mail = (new Email())
+        $mail = (new TemplatedEmail())
             ->from(Address::create($this->mailerFrom))
             ->to($lead->email())
             ->subject("Votre code cadeau -10 % — Quality'Diag")
+            ->htmlTemplate('email/promo_welcome.html.twig')
+            ->context([
+                'code' => self::WELCOME_CODE,
+                'checkoutUrl' => $checkoutUrl,
+            ])
             ->text(sprintf(
                 "Bonjour,\n\nMerci pour votre intérêt pour Quality'Diag !\nVoici votre code de bienvenue offrant -10 %% sur vos diagnostics immobiliers :\n\n%s\n\nUtilisez-le directement dans notre simulateur en ligne :\n%s\n\nÀ très vite,\nL'équipe Quality'Diag — 01 60 43 48 29",
                 self::WELCOME_CODE,

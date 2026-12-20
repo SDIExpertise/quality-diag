@@ -1,0 +1,41 @@
+{% extends 'email/_layout.html.twig' %}
+
+{% block email_title %}Votre code cadeau -10 % — Quality'Diag{% endblock %}
+
+{% block hero_title %}Votre code cadeau <span style="border-bottom:3px solid #C81624;padding-bottom:2px;">−10&nbsp;%</span>{% endblock %}
+{% block hero_subtitle %}Offre de bienvenue Quality’Diag{% endblock %}
+
+{% block hero_body %}
+    <p style="margin:0 0 12px;font-weight:700;color:#FFFFFF;">Bonjour,</p>
+    <p style="margin:0 0 18px;color:rgba(255,255,255,0.92);">
+        Merci pour votre intérêt pour Quality’Diag&nbsp;! Voici votre code de bienvenue offrant <strong>−10&nbsp;%</strong> sur vos diagnostics immobiliers&nbsp;:
+    </p>
+
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#0E2645;border:2px dashed rgba(255,255,255,0.35);border-radius:10px;margin-bottom:22px;">
+        <tr>
+            <td align="center" style="padding:20px 24px;">
+                <p style="margin:0;font-size:11px;text-transform:uppercase;letter-spacing:0.16em;color:#93C5FD;">Votre code promo</p>
+                <p style="margin:6px 0 0;font-family:'Courier New',Courier,monospace;font-size:28px;font-weight:800;letter-spacing:0.12em;color:#FFFFFF;">{{ code }}</p>
+            </td>
+        </tr>
+    </table>
+
+    <table role="presentation" align="center" cellpadding="0" cellspacing="0" border="0" style="margin:0 auto;">
+        <tr>
+            <td align="center" style="border-radius:8px;background-color:#C81624;">
+                <a href="{{ checkoutUrl }}" style="display:inline-block;padding:14px 28px;font-size:15px;font-weight:700;color:#FFFFFF;text-decoration:none;">
+                    Utiliser mon code promo →
+                </a>
+            </td>
+        </tr>
+    </table>
+{% endblock %}
+
+{% block content %}
+    <p style="margin:0 0 12px;font-size:15px;font-weight:700;color:#173B68;">Comment utiliser votre code&nbsp;?</p>
+    <ol style="margin:0;padding-left:20px;font-size:14px;line-height:24px;color:#374151;">
+        <li>Renseignez votre bien et votre projet en 1 minute dans notre simulateur.</li>
+        <li>Saisissez le code <strong>{{ code }}</strong> dans le récapitulatif de votre devis.</li>
+        <li>Profitez immédiatement de <strong>−10&nbsp;%</strong>, cumulable avec nos remises pack&nbsp;!</li>
+    </ol>
+{% endblock %}
