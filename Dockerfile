@@ -25,6 +25,13 @@ COPY Caddyfile /etc/caddy/Caddyfile
 COPY docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
 RUN chmod +x /usr/local/bin/docker-entrypoint.sh
 
+# Copier le code et installer les dépendances au build
+COPY composer.json composer.lock symfony.lock ./
+RUN composer install --no-dev --optimize-autoloader --no-interaction --no-scripts
+
+COPY . .
+RUN composer run-script post-install-cmd --no-interaction 2>/dev/null || true
+
 ENV SERVER_NAME=":80"
 
 ENTRYPOINT ["docker-entrypoint.sh"]
