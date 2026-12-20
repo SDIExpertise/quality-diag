@@ -38,7 +38,7 @@ CLAUDE.md
 
 ###> symfony/asset-mapper ###
 /public/assets/
-/assets/vendor/
+# /assets/vendor/ — committé pour builds reproducibles sans accès réseau
 ###< symfony/asset-mapper ###
 
 ###> phpunit/phpunit ###

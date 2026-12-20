@@ -32,7 +32,6 @@ RUN composer install --no-dev --optimize-autoloader --no-interaction --no-script
 
 COPY . .
 RUN composer run-script post-install-cmd --no-interaction 2>/dev/null || true
-RUN php bin/console importmap:install --no-interaction
 
 ENV SERVER_NAME=":80"
 
