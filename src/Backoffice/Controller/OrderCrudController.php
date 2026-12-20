@@ -465,7 +465,7 @@ final class OrderCrudController extends AbstractCrudController
 
         return match ($appt->status()) {
             AppointmentStatus::CONFIRMED, AppointmentStatus::RESCHEDULED, AppointmentStatus::COMPLETED => '<span class="badge badge-success">Créneau confirmé</span>',
-            AppointmentStatus::CANCELLED, AppointmentStatus::EXPIRED, AppointmentStatus::NO_SHOW => '<span class="badge badge-danger">Annulé</span>',
+            AppointmentStatus::CANCELLED => '<span class="badge badge-danger">Annulé</span>',
             default => '<span class="badge badge-warning">Créneau à arbitrer</span>',
         };
     }
@@ -478,7 +478,7 @@ final class OrderCrudController extends AbstractCrudController
 
         return match ($appt->status()) {
             AppointmentStatus::CONFIRMED, AppointmentStatus::RESCHEDULED, AppointmentStatus::COMPLETED => 'Créneau confirmé',
-            AppointmentStatus::CANCELLED, AppointmentStatus::EXPIRED, AppointmentStatus::NO_SHOW => 'Annulé',
+            AppointmentStatus::CANCELLED => 'Annulé',
             default => 'Créneau à arbitrer',
         };
     }
