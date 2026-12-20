@@ -1,0 +1,17 @@
+Bonjour{% if customer.firstName %} {{ customer.firstName }}{% endif %},
+
+Suite à notre échange, votre rendez-vous pour la commande {{ order.reference }} est confirmé au :
+Le {{ startAt|date('d/m/Y') }} de {{ startAt|date('H\\hi') }} à {{ endAt|date('H\\hi') }}.
+{% if order.assainissementStartAt %}
+
+Diagnostic assainissement : le {{ order.assainissementStartAt|date('d/m/Y') }} de {{ order.assainissementStartAt|date('H\\hi') }} à {{ order.assainissementEndAt|date('H\\hi') }}.
+{% endif %}
+{% if adminMessage is defined and adminMessage %}
+
+Précision de votre conseiller :
+{{ adminMessage }}
+{% endif %}
+
+Besoin de modifier ce rendez-vous ? Contactez-nous au 01 60 43 48 29.
+
+Quality'Diag

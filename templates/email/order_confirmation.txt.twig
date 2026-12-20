@@ -2,6 +2,19 @@ Bonjour{% if customer.firstName %} {{ customer.firstName }}{% endif %},
 
 Merci pour votre commande {{ order.reference }}. Elle est bien enregistrée.
 
+Nous avons bien reçu vos créneaux souhaités. Un conseiller Quality'Diag vous rappellera sous 2 h ouvrées pour confirmer la date définitive de votre intervention — vous recevrez alors un second e-mail de confirmation de rendez-vous.
+{% if order.requestedSlots is not empty %}
+
+Vos créneaux souhaités :
+{% for slot in order.requestedSlots %}
+- Souhait n°{{ loop.index }} : le {{ slot.date|date('d/m/Y') }} de {{ slot.start|replace({':': 'h'}) }} à {{ slot.end|replace({':': 'h'}) }}
+{% endfor %}
+{% endif %}
+{% if order.assainissementStartAt %}
+
+Créneau souhaité Assainissement : le {{ order.assainissementStartAt|date('d/m/Y') }} de {{ order.assainissementStartAt|date('H\\hi') }} à {{ order.assainissementEndAt|date('H\\hi') }}.
+{% endif %}
+
 {% for item in order.items %}
 - {{ item.label }}{% if item.quantity > 1 %} x {{ item.quantity }}{% endif %} : {{ item.total|money }}
 {% endfor %}

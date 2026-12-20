@@ -101,6 +101,22 @@ class Order
     #[ORM\Column(type: Types::STRING, length: 64, nullable: true)]
     private ?string $ademeToken = null;
 
+    /** @var list<array{date: string, start: string, end: string}>|null */
+    #[ORM\Column(name: 'requested_slots', type: Types::JSON, nullable: true)]
+    private ?array $requestedSlots = null;
+
+    #[ORM\Column(name: 'slot_confirmed', type: Types::BOOLEAN, options: ['default' => false])]
+    private bool $slotConfirmed = false;
+
+    #[ORM\Column(name: 'assainissement_start_at', type: Types::DATETIME_IMMUTABLE, nullable: true)]
+    private ?\DateTimeImmutable $assainissementStartAt = null;
+
+    #[ORM\Column(name: 'assainissement_end_at', type: Types::DATETIME_IMMUTABLE, nullable: true)]
+    private ?\DateTimeImmutable $assainissementEndAt = null;
+
+    #[ORM\Column(name: 'customer_note', type: Types::TEXT, nullable: true)]
+    private ?string $customerNote = null;
+
     /**
      * @param array<string, mixed> $pricingSnapshot
      */
@@ -293,6 +309,54 @@ class Order
     public function ademeConsentIp(): ?string { return $this->ademeConsentIp; }
     public function ademeConsentChannel(): ?string { return $this->ademeConsentChannel; }
     public function ademeToken(): ?string { return $this->ademeToken; }
+
+    /** @return list<array{date: string, start: string, end: string}> */
+    public function requestedSlots(): array
+    {
+        return $this->requestedSlots ?? [];
+    }
+
+    /** @param list<array{date: string, start: string, end: string}> $slots */
+    public function setRequestedSlots(array $slots): void
+    {
+        $this->requestedSlots = [] === $slots ? null : array_values($slots);
+    }
+
+    public function isSlotConfirmed(): bool
+    {
+        return $this->slotConfirmed;
+    }
+
+    public function markSlotConfirmed(bool $confirmed = true): void
+    {
+        $this->slotConfirmed = $confirmed;
+    }
+
+    public function assainissementStartAt(): ?\DateTimeImmutable
+    {
+        return $this->assainissementStartAt;
+    }
+
+    public function assainissementEndAt(): ?\DateTimeImmutable
+    {
+        return $this->assainissementEndAt;
+    }
+
+    public function setAssainissementSlot(?\DateTimeImmutable $start, ?\DateTimeImmutable $end): void
+    {
+        $this->assainissementStartAt = $start;
+        $this->assainissementEndAt = $end;
+    }
+
+    public function customerNote(): ?string
+    {
+        return $this->customerNote;
+    }
+
+    public function setCustomerNote(?string $note): void
+    {
+        $this->customerNote = null !== $note && '' !== trim($note) ? trim($note) : null;
+    }
 
     public function ensureAdemeToken(): string
     {

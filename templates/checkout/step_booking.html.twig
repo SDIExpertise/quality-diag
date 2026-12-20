@@ -1,7 +1,8 @@
 {% extends 'checkout/_layout.html.twig' %}
 
 {% set step_title = 'Votre rendez-vous' %}
-{% set is_online_payment = (customer_form.payment_mode|default('on_site') == 'online') %}
+{% set is_online_payment = (customer_form.payment_mode|default('deferred') == 'online') %}
+{% set has_assainissement = has_assainissement|default(false) %}
 
 {% block content %}
 <form method="post"
@@ -13,13 +14,72 @@
       data-booking-summary-paid-online-value="{{ is_online_payment ? 'true' : 'false' }}"
       data-action="submit->submit-loading#start">
     <div class="checkout-form__intro">
-        <h1 class="checkout-form__title">Votre rendez-vous</h1>
-        <p class="checkout-form__subtitle">Sélectionnez la date et le créneau souhaités pour le passage de notre diagnostiqueur.</p>
+        <h1 class="checkout-form__title">Vos créneaux souhaités</h1>
+        <p class="checkout-form__subtitle">
+            Proposez-nous <strong>jusqu’à 2 dates</strong> qui vous arrangent, avec une plage horaire pour chacune.
+            {% if has_assainissement %}
+                Votre commande inclut l’<strong>assainissement</strong> : choisissez également un créneau dédié en bleu.
+            {% endif %}
+        </p>
     </div>
 
-    <fieldset class="checkout-form__fieldset">
-        <legend>Date et créneau</legend>
-        <twig:AvailabilityCalendar checkoutToken="{{ token }}" />
+    <fieldset class="checkout-form__fieldset"
+              data-controller="slot-scheduler"
+              data-slot-scheduler-has-assainissement-value="{{ has_assainissement ? 'true' : 'false' }}">
+        <legend>Choix des créneaux</legend>
+
+        <input type="hidden" name="requested_slots" data-slot-scheduler-target="requestedInput" value="[]">
+        <input type="hidden" name="assainissement_slot" data-slot-scheduler-target="assainInput" value="">
+        <input type="hidden" name="slot_date" data-slot-scheduler-target="slotDateInput" value="">
+        <input type="hidden" name="slot_period" data-slot-scheduler-target="slotPeriodInput" value="">
+
+        {% if has_assainissement %}
+            <div class="slot-modes" role="tablist" aria-label="Type de rendez-vous">
+                <button type="button"
+                        class="slot-mode-btn is-active"
+                        data-mode="classic"
+                        data-slot-scheduler-target="modeClassicBtn"
+                        data-action="click->slot-scheduler#setMode">
+                    Diagnostics <span class="slot-mode-btn__count" data-slot-scheduler-target="countClassic">0/2</span>
+                </button>
+                <button type="button"
+                        class="slot-mode-btn slot-mode-btn--assain"
+                        data-mode="assain"
+                        data-slot-scheduler-target="modeAssainBtn"
+                        data-action="click->slot-scheduler#setMode">
+                    💧 Assainissement <span class="slot-mode-btn__count" data-slot-scheduler-target="countAssain">0/1</span>
+                </button>
+            </div>
+            <p class="slot-mode-hint" data-slot-scheduler-target="modeHint">
+                Cliquez jusqu’à 2 dates qui vous arrangent pour vos diagnostics.
+            </p>
+        {% endif %}
+
+        <div class="slot-scheduler">
+            <div class="slot-cal">
+                <div class="slot-cal__header">
+                    <button type="button" class="slot-cal__nav" aria-label="Mois précédent" data-action="click->slot-scheduler#prevMonth">‹</button>
+                    <strong class="slot-cal__month" data-slot-scheduler-target="monthLabel"></strong>
+                    <button type="button" class="slot-cal__nav" aria-label="Mois suivant" data-action="click->slot-scheduler#nextMonth">›</button>
+                </div>
+                <div class="slot-cal__weekdays" aria-hidden="true">
+                    <span>lun</span><span>mar</span><span>mer</span><span>jeu</span><span>ven</span><span>sam</span><span>dim</span>
+                </div>
+                <div class="slot-cal__grid" data-slot-scheduler-target="calendarGrid"></div>
+            </div>
+
+            <div class="slot-candidates">
+                <p class="slot-candidates__empty" data-slot-scheduler-target="emptyHint">
+                    Sélectionnez une ou deux dates dans le calendrier pour choisir vos plages horaires.
+                </p>
+                <div class="slot-candidates__list" data-slot-scheduler-target="candidatesList"></div>
+            </div>
+        </div>
+
+        <div class="slot-reassurance">
+            <span aria-hidden="true">ℹ</span>
+            <span>Un conseiller Quality’Diag vous rappelle sous 2&nbsp;h ouvrées pour confirmer la date définitive de votre rendez-vous.</span>
+        </div>
     </fieldset>
 
     <label class="express-option">
@@ -77,7 +137,7 @@
             variant: 'ghost',
         }) }}
         {{ include('components/Button.html.twig', {
-            label: is_online_payment ? 'Payer et confirmer →' : 'Confirmer mon rendez-vous →',
+            label: is_online_payment ? 'Payer et valider mes créneaux →' : 'Valider mes créneaux →',
             type: 'submit',
             variant: 'primary',
             size: 'lg',

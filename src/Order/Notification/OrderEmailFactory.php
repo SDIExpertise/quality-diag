@@ -69,6 +69,25 @@ final class OrderEmailFactory
         );
     }
 
+    public function slotConfirmed(
+        Order $order,
+        \DateTimeImmutable $startAt,
+        \DateTimeImmutable $endAt,
+        ?string $adminMessage = null,
+    ): TemplatedEmail {
+        return $this->build(
+            $order,
+            'Votre rendez-vous est confirmé — commande %s',
+            'email/slot_confirmed',
+            [
+                'order' => $order,
+                'startAt' => $startAt,
+                'endAt' => $endAt,
+                'adminMessage' => $adminMessage,
+            ],
+        );
+    }
+
     /**
      * @param array<string, mixed> $context
      */

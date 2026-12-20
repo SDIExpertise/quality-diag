@@ -281,7 +281,7 @@
                     <li>-5 % supplémentaires en payant en ligne</li>
                 </ul>
 
-                <a href="{{ path('app_checkout_start', {diagnostic: diagnostic.reference}) }}" class="qd-cell-btn" style="width:100%;justify-content:center;">
+                <a href="{{ path('app_checkout_start', {diagnostic: diagnostic.reference}) }}" class="qd-cell-btn js-open-pack-modal" style="width:100%;justify-content:center;">
                     <div class="qd-nav-pixel-grid" aria-hidden="true">
                         {% for i in 1..40 %}<div class="qd-nav-pixel" style="--nav-pixel-delay:{{ (i % 10) * 15 + ((i * 17) % 70) }}ms"></div>{% endfor %}
                     </div>
@@ -387,7 +387,7 @@
         </div>
         <div>
             <p>Vente, location ou travaux : obtenez votre devis TTC personnalisé en 2 minutes et réservez votre créneau en ligne.</p>
-            <a href="{{ path('app_checkout_start', {diagnostic: diagnostic.reference}) }}" class="qd-cell-btn">
+            <a href="{{ path('app_checkout_start', {diagnostic: diagnostic.reference}) }}" class="qd-cell-btn js-open-pack-modal">
                 <div class="qd-nav-pixel-grid" aria-hidden="true">
                     {% for i in 1..40 %}<div class="qd-nav-pixel" style="--nav-pixel-delay:{{ (i % 10) * 15 + ((i * 23) % 70) }}ms"></div>{% endfor %}
                 </div>
@@ -400,5 +400,116 @@
         </div>
     </div>
 </section>
+
+{# ── Pop-up de montée en gamme : 1 prestation vs Pack ──────── #}
+<div class="qd-pack-modal" id="qdPackModal" hidden role="dialog" aria-modal="true" aria-labelledby="qdPackModalTitle">
+    <div class="qd-pack-modal__backdrop" data-close></div>
+    <div class="qd-pack-modal__card" role="document">
+        <button type="button" class="qd-pack-modal__close" data-close aria-label="Fermer">×</button>
+
+        <span class="qd-pack-modal__eyebrow"><span class="qd-pack-modal__dot" aria-hidden="true"></span> Avant de réserver</span>
+        <h3 id="qdPackModalTitle" class="qd-pack-modal__title">Et si vous faisiez le <u>pack</u>&nbsp;?</h3>
+        <p class="qd-pack-modal__lead">
+            La plupart de nos clients regroupent leurs diagnostics obligatoires (DPE, amiante, plomb, gaz, électricité, ERP…) en <strong>une seule visite</strong>&nbsp;: c’est plus avantageux (jusqu’à −20&nbsp;%) et tout est prêt d’un coup pour votre vente ou votre location.
+        </p>
+
+        <div class="qd-pack-modal__choices">
+            <a href="{{ path('app_checkout_start', {diagnostic: diagnostic.reference}) }}" class="qd-pack-modal__choice">
+                <span class="qd-pack-modal__choice-top">{{ diagnostic.name }} seul</span>
+                <span class="qd-pack-modal__choice-price">
+                    dès {{ startingPriceTtc|number_format(0, ',', ' ') }}&nbsp;€
+                </span>
+                <span class="qd-pack-modal__choice-sub">Prendre rendez-vous pour ce diagnostic →</span>
+            </a>
+
+            <a href="{{ path('app_checkout_start') }}" class="qd-pack-modal__choice qd-pack-modal__choice--pack">
+                <span class="qd-pack-modal__tag">Recommandé</span>
+                <span class="qd-pack-modal__choice-top">Pack diagnostics obligatoires</span>
+                <span class="qd-pack-modal__choice-price qd-pack-modal__choice-price--pack">Plus avantageux</span>
+                <span class="qd-pack-modal__choice-sub">Composer mon pack (vente ou location) →</span>
+            </a>
+        </div>
+
+        <a href="{{ path('app_checkout_start', {diagnostic: diagnostic.reference}) }}" class="qd-pack-modal__skip">
+            Non merci, juste {{ diagnostic.name }} →
+        </a>
+    </div>
+</div>
+
+<style>
+.qd-pack-modal { position: fixed; inset: 0; z-index: 1200; display: flex; align-items: center; justify-content: center; padding: 1.25rem; }
+.qd-pack-modal[hidden] { display: none !important; }
+.qd-pack-modal__backdrop { position: absolute; inset: 0; background: rgba(23, 59, 104, 0.55); backdrop-filter: blur(4px); }
+.qd-pack-modal__card {
+    position: relative; z-index: 1; width: 100%; max-width: 620px; background: #FFFFFF;
+    border-radius: 20px; padding: 2rem 2rem 1.65rem; box-shadow: 0 32px 80px rgba(15, 23, 42, 0.35);
+    max-height: 92vh; overflow-y: auto;
+}
+.qd-pack-modal__close {
+    position: absolute; top: 1rem; right: 1.15rem; border: 0; background: transparent;
+    font-size: 1.75rem; line-height: 1; color: var(--color-ink-muted); cursor: pointer;
+}
+.qd-pack-modal__close:hover { color: #1A1A1A; }
+.qd-pack-modal__eyebrow {
+    display: inline-flex; align-items: center; gap: 0.5rem; margin-bottom: 0.7rem;
+    font-family: var(--font-mono); font-size: 11px; font-weight: 600; text-transform: uppercase;
+    letter-spacing: 0.16em; color: var(--color-brand-blue);
+}
+.qd-pack-modal__dot { width: 8px; height: 8px; border-radius: 50%; background: #16A34A; }
+.qd-pack-modal__title {
+    margin: 0 0 0.65rem; font-family: var(--font-heading); font-weight: 700;
+    font-size: clamp(1.35rem, 3vw, 1.75rem); color: #1A1A1A; line-height: 1.15;
+}
+.qd-pack-modal__title u {
+    text-decoration: none;
+    background: linear-gradient(transparent 58%, rgba(200, 22, 36, 0.16) 58%);
+    padding: 0 3px;
+}
+.qd-pack-modal__lead { margin: 0 0 1.4rem; font-size: 0.94rem; line-height: 1.6; color: var(--color-ink-muted); }
+.qd-pack-modal__choices { display: grid; grid-template-columns: 1fr 1fr; gap: 0.9rem; }
+@media (max-width: 560px) { .qd-pack-modal__choices { grid-template-columns: 1fr; } }
+.qd-pack-modal__choice {
+    position: relative; display: flex; flex-direction: column; gap: 0.35rem; padding: 1.25rem 1.15rem;
+    border-radius: 14px; border: 1.5px solid var(--color-border); background: #FFFFFF;
+    text-decoration: none; transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+}
+.qd-pack-modal__choice:hover { transform: translateY(-2px); border-color: var(--color-brand-blue); box-shadow: 0 14px 32px rgba(23, 59, 104, 0.14); }
+.qd-pack-modal__choice--pack { background: var(--color-brand-blue); border-color: transparent; }
+.qd-pack-modal__tag {
+    position: absolute; top: -10px; right: 14px; padding: 3px 10px; border-radius: 999px;
+    background: #16A34A; color: #FFFFFF; font-family: var(--font-mono); font-size: 10px;
+    font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em;
+}
+.qd-pack-modal__choice-top { font-family: var(--font-heading); font-weight: 700; font-size: 0.96rem; color: #1A1A1A; }
+.qd-pack-modal__choice--pack .qd-pack-modal__choice-top { color: #FFFFFF; }
+.qd-pack-modal__choice-price { font-family: var(--font-heading); font-weight: 700; font-size: 1.6rem; color: var(--color-brand-blue); line-height: 1.15; }
+.qd-pack-modal__choice-price--pack { font-size: 1.25rem; color: #93C5FD; }
+.qd-pack-modal__choice-sub { margin-top: 0.25rem; font-size: 0.82rem; color: var(--color-ink-muted); }
+.qd-pack-modal__choice--pack .qd-pack-modal__choice-sub { color: rgba(255, 255, 255, 0.82); }
+.qd-pack-modal__skip {
+    display: block; width: fit-content; margin: 1.15rem auto 0; font-size: 0.85rem;
+    color: var(--color-ink-muted); text-decoration: underline;
+}
+.qd-pack-modal__skip:hover { color: #1A1A1A; }
+</style>
+
+<script>
+(function () {
+    const modal = document.getElementById('qdPackModal');
+    if (!modal) return;
+    const open = (e) => {
+        e.preventDefault();
+        modal.hidden = false;
+        document.body.style.overflow = 'hidden';
+    };
+    const close = () => {
+        modal.hidden = true;
+        document.body.style.overflow = '';
+    };
+    document.querySelectorAll('.js-open-pack-modal').forEach((el) => el.addEventListener('click', open));
+    modal.querySelectorAll('[data-close]').forEach((el) => el.addEventListener('click', close));
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !modal.hidden) close(); });
+})();
+</script>
 
 {% endblock %}

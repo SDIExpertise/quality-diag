@@ -367,6 +367,22 @@ final class CheckoutWizardService
 
         $order = $this->orderFactory->createFromCheckoutSession($session, $input->paidOnline);
 
+        if ([] !== $input->requestedSlots) {
+            $order->setRequestedSlots($input->requestedSlots);
+        }
+        if (null !== $input->assainissementSlot) {
+            try {
+                $assStart = new \DateTimeImmutable($input->assainissementSlot['date'].' '.$input->assainissementSlot['start']);
+                $assEnd = new \DateTimeImmutable($input->assainissementSlot['date'].' '.$input->assainissementSlot['end']);
+                $order->setAssainissementSlot($assStart, $assEnd);
+            } catch (\Throwable) {
+                // ignore malformed optional slot
+            }
+        }
+        if (null !== $input->additionalInformation) {
+            $order->setCustomerNote($input->additionalInformation);
+        }
+
         if (null !== $input->ademeConsent && null !== $this->ademeConsent) {
             $this->ademeConsent->apply($order, $input->ademeConsent, AdemeConsentService::CHANNEL_CHECKOUT);
         } elseif ($order->requiresAdemeConsent()) {

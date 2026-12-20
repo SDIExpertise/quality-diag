@@ -303,10 +303,21 @@ final class CheckoutWizardController extends AbstractController
             return $this->redirectToRoute('app_checkout_customer', ['token' => $token]);
         }
 
+        $cart = $this->carts->findByCheckoutSession($session->id());
+        $hasAssainissement = false;
+        foreach ($cart?->items() ?? [] as $item) {
+            if (str_contains(strtoupper($item->label()), 'ASSAINISSEMENT')) {
+                $hasAssainissement = true;
+                break;
+            }
+        }
+
         $errors = [];
         if ($request->isMethod('POST')) {
             try {
                 $customerData = is_array($savedCustomer) ? $savedCustomer : $request->request->all();
+                $requestedSlots = $this->parseRequestedSlots((string) $request->request->get('requested_slots', ''));
+                $assainSlot = $this->parseSingleSlot((string) $request->request->get('assainissement_slot', ''));
                 $slotId = $this->resolveOrCreateHeldSlotId($request, $session);
 
                 $input = new BookingStepInput(
@@ -320,6 +331,8 @@ final class CheckoutWizardController extends AbstractController
                     consentGiven: (bool) ($customerData['consent'] ?? false),
                     expressReport: (bool) $request->request->get('express_report'),
                     ademeConsent: isset($customerData['ademe_consent']) ? ('1' === (string) $customerData['ademe_consent']) : null,
+                    requestedSlots: $requestedSlots,
+                    assainissementSlot: $assainSlot,
                 );
 
                 $this->wizard->submitBookingStep($session, $input);
@@ -335,16 +348,63 @@ final class CheckoutWizardController extends AbstractController
             }
         }
 
-        $cart = $this->carts->findByCheckoutSession($session->id());
-
         return $this->render('checkout/step_booking.html.twig', [
             'token' => $token,
             'session' => $session,
             'cart' => $cart,
             'errors' => $errors,
             'customer_form' => is_array($savedCustomer) ? $savedCustomer : [],
+            'has_assainissement' => $hasAssainissement,
             'current_step' => 4,
         ]);
+    }
+
+    /** @return list<array{date: string, start: string, end: string}> */
+    private function parseRequestedSlots(string $json): array
+    {
+        if ('' === trim($json)) {
+            return [];
+        }
+        $decoded = json_decode($json, true);
+        if (!is_array($decoded)) {
+            return [];
+        }
+        $slots = [];
+        foreach (array_slice($decoded, 0, 2) as $entry) {
+            $parsed = $this->normalizeSlotEntry($entry);
+            if (null !== $parsed) {
+                $slots[] = $parsed;
+            }
+        }
+
+        return $slots;
+    }
+
+    /** @return array{date: string, start: string, end: string}|null */
+    private function parseSingleSlot(string $json): ?array
+    {
+        if ('' === trim($json)) {
+            return null;
+        }
+        $decoded = json_decode($json, true);
+
+        return $this->normalizeSlotEntry($decoded);
+    }
+
+    /** @return array{date: string, start: string, end: string}|null */
+    private function normalizeSlotEntry(mixed $entry): ?array
+    {
+        if (!is_array($entry)) {
+            return null;
+        }
+        $date = trim((string) ($entry['date'] ?? ''));
+        $start = trim((string) ($entry['start'] ?? ''));
+        $end = trim((string) ($entry['end'] ?? ''));
+        if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) || !preg_match('/^\d{2}:\d{2}$/', $start) || !preg_match('/^\d{2}:\d{2}$/', $end)) {
+            return null;
+        }
+
+        return ['date' => $date, 'start' => $start, 'end' => $end];
     }
 
     #[Route('/{token}/confirmation', name: 'confirmation', methods: ['GET'])]

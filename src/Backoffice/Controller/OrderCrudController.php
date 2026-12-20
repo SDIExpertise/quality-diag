@@ -11,6 +11,7 @@ use App\Order\Ademe\AdemeConsentService;
 use App\Order\Entity\Order;
 use App\Order\Enum\OrderPaymentStatus;
 use App\Order\Enum\OrderStatus;
+use App\Order\Notification\OrderEmailFactory;
 use App\Order\Repository\OrderRepository;
 use App\Order\Workflow\OrderWorkflow;
 use App\Project\Entity\Project;
@@ -18,6 +19,7 @@ use App\Project\Repository\ProjectRepository;
 use App\Property\Entity\Property;
 use App\Property\Enum\ConstructionPeriod;
 use App\Property\Repository\PropertyRepository;
+use Doctrine\ORM\EntityManagerInterface;
 use EasyCorp\Bundle\EasyAdminBundle\Attribute\AdminRoute;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Action;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Actions;
@@ -32,8 +34,10 @@ use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
 use EasyCorp\Bundle\EasyAdminBundle\Filter\ChoiceFilter;
 use EasyCorp\Bundle\EasyAdminBundle\Filter\DateTimeFilter;
 use EasyCorp\Bundle\EasyAdminBundle\Router\AdminUrlGenerator;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\StreamedResponse;
+use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 /**
@@ -62,6 +66,9 @@ final class OrderCrudController extends AbstractCrudController
         private readonly ProjectRepository $projects,
         private readonly AppointmentRepository $appointments,
         private readonly OrderRepository $orders,
+        private readonly EntityManagerInterface $em,
+        private readonly OrderEmailFactory $emailFactory,
+        private readonly MailerInterface $mailer,
     ) {
     }
 
@@ -198,6 +205,8 @@ final class OrderCrudController extends AbstractCrudController
             ->formatValue(fn ($v, Order $o) => $this->appointmentFor($o)?->startAt()->format('d/m/Y H:i') ?? '—');
         yield TextField::new('slotBadge', 'Créneau')->setVirtual(true)->setValue('')->renderAsHtml()->setSortable(false)
             ->formatValue(fn ($v, Order $o) => $this->renderSlotBadge($o));
+        yield TextField::new('assainCol', 'RDV assain.')->setVirtual(true)->setValue('')->setSortable(false)
+            ->formatValue(fn ($v, Order $o) => $o->assainissementStartAt()?->format('d/m/Y H:i') ?? 'Aucun(e)');
         yield TextField::new('ademeBadge', 'Consent. ADEME')->setVirtual(true)->setValue('')->renderAsHtml()->setSortable(false)
             ->formatValue(fn ($v, Order $o) => $this->renderAdemeBadge($o));
     }
@@ -234,6 +243,10 @@ final class OrderCrudController extends AbstractCrudController
             ->displayIf(static fn (Order $o) => !$o->status()->isTerminal())
             ->setCssClass('text-danger');
 
+        $confirmSlotAction = Action::new('confirmSlot', 'Fixer le créneau', 'fa fa-calendar-check')
+            ->linkToCrudAction('confirmSlot')
+            ->displayIf(static fn (Order $o) => !$o->status()->isTerminal());
+
         $ademePdfAction = Action::new('downloadAdemePdf', 'PDF ADEME', 'fa fa-file-signature')
             ->linkToCrudAction('downloadAdemePdf')
             ->setHtmlAttributes(['target' => '_blank'])
@@ -242,9 +255,11 @@ final class OrderCrudController extends AbstractCrudController
         return $actions
             ->add(Crud::PAGE_INDEX, $exportCsv)
             ->add(Crud::PAGE_INDEX, Action::DETAIL)
+            ->add(Crud::PAGE_INDEX, $confirmSlotAction)
             ->add(Crud::PAGE_INDEX, $confirmAction)
             ->add(Crud::PAGE_INDEX, $ademePdfAction)
             ->add(Crud::PAGE_INDEX, $cancelAction)
+            ->add(Crud::PAGE_DETAIL, $confirmSlotAction)
             ->add(Crud::PAGE_DETAIL, $confirmAction)
             ->add(Crud::PAGE_DETAIL, $ademePdfAction)
             ->add(Crud::PAGE_DETAIL, $cancelAction)
@@ -347,6 +362,90 @@ final class OrderCrudController extends AbstractCrudController
         return $this->redirect(
             $this->adminUrlGenerator->setController(self::class)->setAction(Crud::PAGE_INDEX)->generateUrl()
         );
+    }
+
+    #[AdminRoute('/order/{entityId}/confirm-slot', name: 'order_confirm_slot')]
+    public function confirmSlot(AdminContext $context, Request $request): Response
+    {
+        /** @var Order $order */
+        $order = $context->getEntity()->getInstance();
+        $appointment = $this->appointmentFor($order);
+
+        $timeSlots = [
+            ['start' => '09:30', 'end' => '13:30', 'label' => '09h30 – 13h30'],
+            ['start' => '13:30', 'end' => '17:30', 'label' => '13h30 – 17h30'],
+        ];
+
+        $backUrl = $this->adminUrlGenerator
+            ->setController(self::class)
+            ->setAction(Crud::PAGE_INDEX)
+            ->generateUrl();
+
+        if ($request->isMethod('POST')) {
+            if (!$this->isCsrfTokenValid('confirm-slot-'.$order->id(), (string) $request->request->get('_token'))) {
+                $this->addFlash('danger', 'Jeton CSRF invalide.');
+
+                return $this->redirect($backUrl);
+            }
+
+            $choice = (string) $request->request->get('slot_choice', 'custom');
+            $startAt = null;
+            $endAt = null;
+
+            if ('custom' !== $choice && ctype_digit($choice)) {
+                $requested = $order->requestedSlots();
+                $idx = (int) $choice;
+                if (isset($requested[$idx])) {
+                    $startAt = new \DateTimeImmutable($requested[$idx]['date'].' '.$requested[$idx]['start']);
+                    $endAt = new \DateTimeImmutable($requested[$idx]['date'].' '.$requested[$idx]['end']);
+                }
+            }
+
+            if (null === $startAt) {
+                $customDate = trim((string) $request->request->get('custom_date', ''));
+                $customSlotIdx = (int) $request->request->get('custom_slot', 0);
+                $win = $timeSlots[$customSlotIdx] ?? $timeSlots[0];
+                if ('' !== $customDate) {
+                    $startAt = new \DateTimeImmutable($customDate.' '.$win['start']);
+                    $endAt = new \DateTimeImmutable($customDate.' '.$win['end']);
+                }
+            }
+
+            if (null === $startAt || null === $endAt) {
+                $this->addFlash('danger', 'Veuillez choisir une date valide.');
+            } else {
+                if (null !== $appointment) {
+                    $appointment->reschedule($startAt, $endAt);
+                }
+                $order->markSlotConfirmed(true);
+                $this->em->flush();
+
+                $notify = (bool) $request->request->get('notify_customer');
+                $adminMsg = trim((string) $request->request->get('admin_message', ''));
+                if ($notify && null !== $order->customer()) {
+                    $email = $this->emailFactory->slotConfirmed($order, $startAt, $endAt, '' !== $adminMsg ? $adminMsg : null);
+                    $this->mailer->send($email);
+                }
+
+                $this->addFlash('success', sprintf(
+                    'Créneau fixé au %s (%s–%s) pour la commande %s%s.',
+                    $startAt->format('d/m/Y'),
+                    $startAt->format('H\hi'),
+                    $endAt->format('H\hi'),
+                    $order->reference(),
+                    $notify ? ' et e-mail de confirmation envoyé' : '',
+                ));
+
+                return $this->redirect($backUrl);
+            }
+        }
+
+        return $this->render('admin/order/confirm_slot.html.twig', [
+            'order' => $order,
+            'appointment' => $appointment,
+            'time_slots' => $timeSlots,
+            'back_url' => $backUrl,
+        ]);
     }
 
     #[AdminRoute('/order/{entityId}/ademe-pdf', name: 'order_ademe_pdf')]
@@ -458,16 +557,18 @@ final class OrderCrudController extends AbstractCrudController
 
     private function renderSlotBadge(Order $order): string
     {
+        if ($order->isSlotConfirmed()) {
+            return '<span class="badge badge-success">Créneau confirmé</span>';
+        }
         $appt = $this->appointmentFor($order);
-        if (null === $appt) {
-            return '<span class="badge badge-secondary">Aucun</span>';
+        if (null !== $appt && AppointmentStatus::CANCELLED === $appt->status()) {
+            return '<span class="badge badge-danger">Annulé</span>';
+        }
+        if ([] !== $order->requestedSlots() || null !== $appt) {
+            return '<span class="badge badge-warning">Créneau à arbitrer</span>';
         }
 
-        return match ($appt->status()) {
-            AppointmentStatus::CONFIRMED, AppointmentStatus::RESCHEDULED, AppointmentStatus::COMPLETED => '<span class="badge badge-success">Créneau confirmé</span>',
-            AppointmentStatus::CANCELLED => '<span class="badge badge-danger">Annulé</span>',
-            default => '<span class="badge badge-warning">Créneau à arbitrer</span>',
-        };
+        return '<span class="badge badge-secondary">Aucun</span>';
     }
 
     private function slotStatusLabel(?Appointment $appt): string

@@ -23,24 +23,33 @@
         {# Cartes infos clés : RDV / Adresse / Paiement #}
         <div class="checkout-confirmation__cards">
             <section class="checkout-confirmation__card">
-                <p class="checkout-confirmation__card-label">Rendez-vous</p>
-                {% if appointment is not null %}
-                    {% set appt_status = appointment.status().value %}
-                    {% if appt_status == 'confirmed' or appt_status == 'rescheduled' %}
+                <p class="checkout-confirmation__card-label">
+                    {{ order.isSlotConfirmed() ? 'Rendez-vous confirmé' : 'Créneaux souhaités' }}
+                </p>
+                {% if order.isSlotConfirmed() and appointment is not null %}
+                    <p class="checkout-confirmation__card-strong checkout-confirmation__card-strong--ok">
+                        {{ appointment.startAt()|date('d/m/Y') }} · {{ appointment.startAt()|date('H\\hi') }}–{{ appointment.endAt()|date('H\\hi') }}
+                    </p>
+                    <p class="checkout-confirmation__card-sub">Date confirmée par votre conseiller</p>
+                {% elseif order.requestedSlots() is not empty %}
+                    {% for slot in order.requestedSlots() %}
                         <p class="checkout-confirmation__card-strong">
-                            {{ appointment.startAt()|date('d/m/Y') }} · {{ appointment.startAt()|date('H\\hi') }}–{{ appointment.endAt()|date('H\\hi') }}
+                            {{ loop.index == 1 ? 'Souhait 1' : 'Alternative' }} : {{ slot.date|date('d/m/Y') }} ({{ slot.start|replace({':': 'h'}) }}–{{ slot.end|replace({':': 'h'}) }})
                         </p>
-                        <p class="checkout-confirmation__card-sub">Créneau confirmé</p>
-                    {% elseif appt_status == 'held' %}
-                        <p class="checkout-confirmation__card-strong">
-                            {{ appointment.startAt()|date('d/m/Y') }} · {{ appointment.startAt()|date('H\\hi') }}–{{ appointment.endAt()|date('H\\hi') }}
+                    {% endfor %}
+                    {% if order.assainissementStartAt() %}
+                        <p class="checkout-confirmation__card-sub" style="color:#0369A1;font-weight:600;">
+                            💧 Assainissement : {{ order.assainissementStartAt()|date('d/m/Y') }} ({{ order.assainissementStartAt()|date('H\\hi') }}–{{ order.assainissementEndAt()|date('H\\hi') }})
                         </p>
-                        <p class="checkout-confirmation__card-sub">En attente de confirmation définitive</p>
-                    {% else %}
-                        <p class="checkout-confirmation__card-sub">Notre équipe vous proposera un créneau par e-mail.</p>
                     {% endif %}
+                    <p class="checkout-confirmation__card-sub">En attente de confirmation (rappel sous 2&nbsp;h ouvrées).</p>
+                {% elseif appointment is not null %}
+                    <p class="checkout-confirmation__card-strong">
+                        {{ appointment.startAt()|date('d/m/Y') }} · {{ appointment.startAt()|date('H\\hi') }}–{{ appointment.endAt()|date('H\\hi') }}
+                    </p>
+                    <p class="checkout-confirmation__card-sub">En attente de confirmation par notre conseiller.</p>
                 {% else %}
-                    <p class="checkout-confirmation__card-sub">Notre équipe vous proposera un créneau confirmé par e-mail.</p>
+                    <p class="checkout-confirmation__card-sub">Notre équipe vous proposera un créneau par téléphone.</p>
                 {% endif %}
             </section>
 

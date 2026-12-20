@@ -1,0 +1,106 @@
+{% extends '@EasyAdmin/layout.html.twig' %}
+
+{% block content_title %}
+    {{ order.isSlotConfirmed ? 'Déplacer le rendez-vous' : 'Fixer le créneau' }} — commande {{ order.reference }}
+{% endblock %}
+
+{% block main %}
+    <form method="post" action="{{ app.request.uri }}" style="max-width:720px;">
+        <input type="hidden" name="_token" value="{{ csrf_token('confirm-slot-' ~ order.id) }}">
+
+        {% if order.isSlotConfirmed and appointment %}
+            <div class="alert alert-info">
+                Ce rendez-vous est déjà confirmé pour le
+                <strong>{{ appointment.startAt|date('d/m/Y') }}, de {{ appointment.startAt|date('H:i') }} à {{ appointment.endAt|date('H:i') }}</strong>.
+                Le valider à nouveau enverra une nouvelle confirmation au client.
+            </div>
+        {% else %}
+            <p class="text-muted">
+                Après votre appel avec le client, indiquez ici la date arrêtée ensemble.
+            </p>
+        {% endif %}
+
+        <div class="mb-4">
+            <label class="form-label fw-semibold">Créneau retenu</label>
+
+            {% for index, slot in order.requestedSlots %}
+                <div class="form-check mb-2">
+                    <input class="form-check-input" type="radio" name="slot_choice" id="slot_{{ index }}"
+                           value="{{ index }}" {{ loop.first ? 'checked' : '' }}>
+                    <label class="form-check-label" for="slot_{{ index }}">
+                        Le <strong>{{ slot.date|date('d/m/Y') }}</strong>, de {{ slot.start }} à {{ slot.end }}
+                        <span class="text-muted">— souhait n°{{ loop.index }} du client</span>
+                    </label>
+                </div>
+            {% else %}
+                <p class="text-muted">
+                    Ce client n’a pas proposé de créneau : renseignez directement la date convenue par téléphone.
+                </p>
+            {% endfor %}
+
+            <div class="form-check mt-3">
+                <input class="form-check-input" type="radio" name="slot_choice" id="slot_custom"
+                       value="custom" {{ order.requestedSlots is empty ? 'checked' : '' }}>
+                <label class="form-check-label" for="slot_custom">
+                    Autre créneau, convenu par téléphone
+                </label>
+            </div>
+
+            <div class="row g-2 mt-2 ms-3">
+                <div class="col-auto">
+                    <input type="date" name="custom_date" class="form-control"
+                           value="{{ appointment ? appointment.startAt|date('Y-m-d') : '' }}"
+                           onfocus="document.getElementById('slot_custom').checked = true">
+                </div>
+                <div class="col-auto">
+                    <select name="custom_slot" class="form-select"
+                            onfocus="document.getElementById('slot_custom').checked = true">
+                        {% for index, ts in time_slots %}
+                            <option value="{{ index }}">{{ ts.label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        {% if order.customerNote %}
+            <div class="alert alert-light border mb-3">
+                <strong>Note du client :</strong> {{ order.customerNote }}
+            </div>
+        {% endif %}
+
+        {% if order.assainissementStartAt %}
+            <div class="alert alert-info mb-3">
+                💧 Cette commande comporte un <strong>diagnostic assainissement</strong> souhaité le
+                <strong>{{ order.assainissementStartAt|date('d/m/Y') }}</strong>
+                de {{ order.assainissementStartAt|date('H:i') }} à {{ order.assainissementEndAt|date('H:i') }}.
+                Il sera rappelé dans l’e-mail envoyé au client.
+            </div>
+        {% endif %}
+
+        <div class="form-check mb-3">
+            <input class="form-check-input" type="checkbox" name="notify_customer" id="notify_customer" value="1" checked>
+            <label class="form-check-label" for="notify_customer">
+                Envoyer la confirmation écrite au client
+            </label>
+            <small class="form-text text-muted d-block">
+                Décochez si le client a déjà reçu la confirmation par un autre biais.
+            </small>
+        </div>
+
+        <div class="mb-4">
+            <label for="admin_message" class="form-label">Message ajouté à l’e-mail (optionnel)</label>
+            <textarea id="admin_message" name="admin_message" class="form-control" rows="3"></textarea>
+            <small class="form-text text-muted">
+                Par exemple une précision convenue pendant l’appel : accès, présence d’un tiers, documents à préparer.
+            </small>
+        </div>
+
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary">
+                <i class="fa fa-calendar-check me-1"></i> Enregistrer et envoyer la confirmation
+            </button>
+            <a href="{{ back_url }}" class="btn btn-secondary">Retour</a>
+        </div>
+    </form>
+{% endblock %}
