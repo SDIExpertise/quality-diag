@@ -10,7 +10,8 @@ php bin/console app:legacy:import --no-interaction || true
 echo "Ensuring admin user (if ADMIN_EMAIL/ADMIN_PASSWORD set)..."
 php bin/console app:admin:create --no-interaction || true
 
-echo "Compiling assets..."
+echo "Installing bundle assets & compiling AssetMapper..."
+php bin/console assets:install public --no-interaction
 php bin/console asset-map:compile
 
 exec frankenphp run --config /etc/caddy/Caddyfile
