@@ -4,6 +4,7 @@ RUN apt-get update \
     && apt-get install -y --no-install-recommends \
         git \
         unzip \
+        netcat-openbsd \
         libicu-dev \
         libpq-dev \
         libzip-dev \
