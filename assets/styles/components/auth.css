@@ -1,0 +1,513 @@
+/* ── Auth (Login / Mot de passe oublié / Réinitialisation) ────── */
+.auth-page {
+    min-height: 100dvh;
+    display: grid;
+    place-items: center;
+    padding: var(--space-6) var(--space-4);
+    background:
+        radial-gradient(circle at 12% 18%, rgba(23, 59, 104, 0.08), transparent 42%),
+        radial-gradient(circle at 88% 82%, rgba(204, 0, 0, 0.06), transparent 42%),
+        var(--color-paper);
+}
+
+.auth-card {
+    width: 100%;
+    max-width: 920px;
+    display: grid;
+    grid-template-columns: 1fr;
+    background: var(--color-white);
+    border: 1px solid var(--color-border);
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 24px 60px -24px rgba(23, 59, 104, 0.22);
+}
+
+@media (min-width: 820px) {
+    .auth-card {
+        grid-template-columns: 1fr 1.05fr;
+        min-height: 540px;
+    }
+}
+
+/* Panneau gauche (charte Quality'Diag bleu ardoise + quadrillage) */
+.auth-card__brand {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: var(--space-8);
+    padding: clamp(2rem, 4vw, 3rem);
+    color: var(--color-paper);
+    background:
+        linear-gradient(150deg, #173B68 0%, #0E2645 100%);
+    overflow: hidden;
+}
+
+.auth-card__brand::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image:
+        linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+    background-size: 32px 32px;
+    pointer-events: none;
+}
+
+.auth-card__logo-link {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    text-decoration: none;
+    color: var(--color-white);
+}
+
+.auth-card__logo-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.45rem 0.75rem;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.96);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
+}
+
+.auth-card__logo-pill img {
+    height: 28px;
+    width: auto;
+    display: block;
+}
+
+.auth-card__illustration {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    justify-content: center;
+    padding: var(--space-2) 0;
+}
+
+.auth-card__illustration svg {
+    width: min(220px, 65%);
+    height: auto;
+}
+
+.auth-card__pitch {
+    position: relative;
+    z-index: 1;
+}
+
+.auth-card__pitch h2 {
+    font-family: var(--font-heading);
+    font-size: clamp(1.65rem, 2.5vw, 2.15rem);
+    font-weight: 700;
+    line-height: 1.15;
+    color: var(--color-white);
+    margin: 0 0 0.75rem;
+}
+
+.auth-card__pitch p {
+    margin: 0;
+    font-size: var(--text-sm);
+    line-height: 1.6;
+    color: rgba(244, 243, 239, 0.78);
+}
+
+/* Panneau droit (formulaire) */
+.auth-card__form-panel {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: clamp(2rem, 4.5vw, 3.25rem);
+    background: var(--color-white);
+}
+
+.auth-card__title {
+    font-family: var(--font-heading);
+    font-size: clamp(1.5rem, 2.2vw, 1.85rem);
+    font-weight: 700;
+    color: #1A1A1A;
+    margin: 0 0 0.35rem;
+    letter-spacing: -0.02em;
+}
+
+.auth-card__subtitle {
+    margin: 0 0 var(--space-6);
+    font-size: var(--text-sm);
+    color: var(--color-ink-muted);
+    line-height: 1.5;
+}
+
+.auth-alert {
+    padding: 0.75rem 1rem;
+    border-radius: 10px;
+    font-size: var(--text-sm);
+    margin-bottom: var(--space-5);
+    line-height: 1.45;
+}
+.auth-alert--error {
+    background: var(--color-brand-red-soft);
+    border-left: 3px solid var(--color-brand-red);
+    color: var(--color-brand-red);
+}
+.auth-alert--success {
+    background: #ECFDF5;
+    border-left: 3px solid #10B981;
+    color: #065F46;
+}
+
+.auth-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.15rem;
+}
+
+.auth-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+}
+
+.auth-field__label {
+    font-size: var(--text-sm);
+    font-weight: 500;
+    color: #1A1A1A;
+}
+
+.auth-input-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+    height: 3rem;
+    border-radius: 12px;
+    background: #F4F3EF;
+    border: 1.5px solid transparent;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 2px 8px rgba(0, 0, 0, 0.04);
+    transition: border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease;
+}
+
+.auth-input-wrap:focus-within {
+    background: var(--color-white);
+    border-color: var(--color-brand-blue);
+    box-shadow: 0 0 0 3px rgba(23, 59, 104, 0.12);
+}
+
+.auth-input-wrap__icon {
+    position: absolute;
+    left: 0.9rem;
+    color: var(--color-ink-muted);
+    display: inline-flex;
+    pointer-events: none;
+}
+
+.auth-input {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    background: transparent;
+    padding: 0 1rem 0 2.65rem;
+    font: inherit;
+    font-size: 15px;
+    color: #1A1A1A;
+    outline: none;
+}
+
+.auth-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    flex-wrap: wrap;
+    margin-top: 0.15rem;
+}
+
+.auth-remember {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: var(--text-sm);
+    color: #1A1A1A;
+    cursor: pointer;
+    user-select: none;
+}
+.auth-remember input {
+    width: 1rem;
+    height: 1rem;
+    accent-color: var(--color-brand-blue);
+    cursor: pointer;
+}
+
+.auth-link {
+    font-size: var(--text-sm);
+    font-weight: 500;
+    color: var(--color-brand-blue);
+    text-decoration: none;
+}
+.auth-link:hover {
+    text-decoration: underline;
+    color: var(--color-brand-red);
+}
+
+.auth-submit {
+    width: 100%;
+    height: 3rem;
+    margin-top: 0.25rem;
+    border: 0;
+    border-radius: 12px;
+    background: var(--color-brand-red);
+    color: var(--color-white);
+    font-family: var(--font-heading);
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    box-shadow: 0 8px 20px -6px rgba(204, 0, 0, 0.4);
+    transition: background-color 160ms ease, transform 140ms ease, box-shadow 160ms ease;
+}
+.auth-submit:hover {
+    background: var(--color-brand-red-hover);
+    transform: translateY(-1px);
+    box-shadow: 0 12px 24px -8px rgba(204, 0, 0, 0.45);
+}
+.auth-submit:active {
+    transform: translateY(0);
+}
+
+.auth-back {
+    text-align: center;
+    margin-top: var(--space-5);
+    font-size: var(--text-xs);
+    color: var(--color-ink-muted);
+}
+.auth-back a {
+    color: var(--color-brand-blue);
+    text-decoration: none;
+    font-weight: 500;
+}
+.auth-back a:hover { text-decoration: underline; }
+
+/* ── Animated PasswordInput (Stimulus) ────────────────────────── */
+.pw-input {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+}
+
+.pw-input__field {
+    position: relative;
+    display: flex;
+    align-items: center;
+    height: 3rem;
+    border-radius: 12px;
+    background: #F4F3EF;
+    border: 1.5px solid transparent;
+    color: #1A1A1A;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 2px 8px rgba(0, 0, 0, 0.04);
+    transition: border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease;
+}
+
+.pw-input.is-focused .pw-input__field {
+    background: var(--color-white);
+    border-color: var(--color-brand-blue);
+    box-shadow: 0 0 0 3px rgba(23, 59, 104, 0.12);
+}
+
+.pw-input__control-wrap {
+    position: relative;
+    height: 100%;
+    min-width: 0;
+    flex: 1;
+}
+
+.pw-input__control {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    background: transparent;
+    border: 0;
+    padding: 0 0.5rem 0 2.65rem;
+    font-family: var(--font-mono);
+    font-size: 15px;
+    color: transparent;
+    caret-color: transparent;
+    outline: none;
+    -webkit-text-fill-color: transparent;
+}
+.pw-input__control::selection { background: transparent; }
+.pw-input__control::placeholder { color: transparent; }
+.pw-input__control::-ms-reveal { display: none; }
+
+.pw-input__display {
+    pointer-events: none;
+    position: absolute;
+    inset: 0 0.5rem 0 2.65rem;
+    overflow: hidden;
+    font-family: var(--font-mono);
+    font-size: 15px;
+}
+
+.pw-input__placeholder {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    font-family: var(--font-body);
+    font-size: 15px;
+    color: rgba(26, 26, 26, 0.42);
+}
+
+.pw-input__track {
+    position: relative;
+    display: flex;
+    align-items: center;
+    height: 100%;
+}
+
+.pw-input__selection {
+    position: absolute;
+    top: 50%;
+    height: 1.4rem;
+    transform: translateY(-50%);
+    border-radius: 4px;
+    background: rgba(204, 0, 0, 0.2);
+}
+
+.pw-input__glyph {
+    position: relative;
+    display: grid;
+    place-items: center;
+    height: 100%;
+    width: 1ch;
+    flex-shrink: 0;
+}
+
+.pw-input__dot {
+    position: absolute;
+    width: 0.38em;
+    height: 0.38em;
+    border-radius: 50%;
+    background: currentColor;
+    opacity: 1;
+    transition: opacity 120ms ease-out;
+}
+
+.pw-input__char {
+    white-space: pre;
+    opacity: 0;
+    transition: opacity 120ms ease-out;
+}
+
+.pw-input[data-visible="true"] .pw-input__dot { opacity: 0; }
+.pw-input[data-visible="true"] .pw-input__char { opacity: 1; }
+
+.pw-input__caret {
+    position: absolute;
+    top: 50%;
+    margin-left: -1px;
+    width: 2px;
+    height: 1.25rem;
+    transform: translateY(-50%);
+    border-radius: 2px;
+    background: var(--color-brand-blue);
+    animation: pw-caret-blink 1.1s steps(2, start) infinite;
+}
+
+@keyframes pw-caret-blink {
+    0%, 50% { opacity: 1; }
+    50.01%, 100% { opacity: 0; }
+}
+
+.pw-input__toggle {
+    margin-right: 0.35rem;
+    width: 2.25rem;
+    height: 2.25rem;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: rgba(26, 26, 26, 0.5);
+    cursor: pointer;
+    transition: color 150ms ease, background-color 150ms ease;
+}
+.pw-input__toggle:hover {
+    color: var(--color-brand-blue);
+    background: rgba(23, 59, 104, 0.06);
+}
+.pw-input__toggle:focus-visible {
+    outline: 2px solid var(--color-brand-blue);
+    outline-offset: 1px;
+}
+
+.pw-input__eye {
+    width: 20px;
+    height: 20px;
+    overflow: visible;
+}
+.pw-input__lash {
+    stroke-dasharray: 6;
+    stroke-dashoffset: 0;
+    opacity: 1;
+    transition: stroke-dashoffset 200ms ease 80ms, opacity 200ms ease 80ms;
+}
+.pw-input__eye.is-open .pw-input__lash {
+    stroke-dashoffset: 6;
+    opacity: 0;
+    transition: stroke-dashoffset 180ms ease, opacity 180ms ease;
+}
+
+/* Barre de force du mot de passe */
+.pw-input__strength {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transform: translateY(-4px);
+    transition: grid-template-rows 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 260ms ease, transform 260ms ease;
+}
+.pw-input__strength.is-visible {
+    grid-template-rows: 1fr;
+    opacity: 1;
+    transform: translateY(0);
+}
+.pw-input__strength-inner {
+    overflow: hidden;
+    padding: 0.65rem 0.15rem 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+}
+.pw-input__bars {
+    display: flex;
+    gap: 6px;
+}
+.pw-input__bar-bg {
+    flex: 1;
+    height: 4px;
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.08);
+    overflow: hidden;
+}
+.pw-input__bar-fill {
+    display: block;
+    height: 100%;
+    border-radius: 999px;
+    transform-origin: left center;
+    transform: scaleX(0);
+    transition: transform 320ms cubic-bezier(0.34, 1.4, 0.64, 1), background-color 220ms ease;
+}
+.pw-input__strength-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--color-ink-muted);
+}
+.pw-input__strength-label {
+    font-weight: 600;
+}

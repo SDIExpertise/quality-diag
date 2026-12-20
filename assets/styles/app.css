@@ -18,6 +18,7 @@
 @import './components/states.css';
 @import './components/footer.css';
 @import './components/cookies.css';
+@import './components/auth.css';
 @import './home.css';
 @import './content.css';
 @import './page.css';

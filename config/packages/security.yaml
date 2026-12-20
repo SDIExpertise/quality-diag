@@ -29,12 +29,19 @@ security:
             login_throttling:
                 max_attempts: 5
                 interval: '1 minute'
+            remember_me:
+                secret: '%kernel.secret%'
+                lifetime: 2592000
+                path: /
+                remember_me_parameter: _remember_me
             logout:
                 path: app_logout
                 target: app_home
 
     access_control:
         - { path: ^/login$, roles: PUBLIC_ACCESS }
+        - { path: ^/mot-de-passe-oublie$, roles: PUBLIC_ACCESS }
+        - { path: ^/reinitialiser-mot-de-passe/, roles: PUBLIC_ACCESS }
         - { path: ^/customer, roles: ROLE_USER }
         - { path: ^/admin, roles: [ROLE_ADMIN, ROLE_EDITOR] }
 
