@@ -8,6 +8,8 @@ use App\Diagnostic\Entity\Diagnostic;
 use App\Diagnostic\Enum\DiagnosticCategory;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Session\Session;
+use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
 use Twig\Environment;
 
 final class HomePageRenderTest extends KernelTestCase
@@ -15,7 +17,9 @@ final class HomePageRenderTest extends KernelTestCase
     private function twig(): Environment
     {
         self::bootKernel();
-        self::getContainer()->get('request_stack')->push(Request::create('/'));
+        $request = Request::create('/');
+        $request->setSession(new Session(new MockArraySessionStorage()));
+        self::getContainer()->get('request_stack')->push($request);
 
         return self::getContainer()->get('twig');
     }
@@ -26,7 +30,10 @@ final class HomePageRenderTest extends KernelTestCase
 
         $html = $this->twig()->render('home/index.html.twig', ['diagnostics' => [$diag]]);
 
-        self::assertStringContainsString('Votre diagnostic', $html);
+        self::assertStringContainsString('Diagnostic immobilier obligatoire', $html);
+        self::assertStringContainsString('BIENVENUE10', $html);
+        self::assertStringContainsString('Zoulikha Sebaa', $html);
+        self::assertStringNotContainsString('S. Durand', $html);
         self::assertStringContainsString('Nos diagnostics', $html);
         self::assertStringContainsString('href="/diagnostics/dpe"', $html);
         self::assertStringContainsString('La confiance de', $html);

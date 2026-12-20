@@ -1,0 +1,164 @@
+<div data-controller="gift-modal">
+    {# Bouton flottant Cadeau (bord droit, style Dimo) #}
+    <button type="button"
+            class="gift-fab"
+            data-action="click->gift-modal#open"
+            aria-label="Débloquer mon code cadeau -10 %">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/></svg>
+        <span>-10 %</span>
+    </button>
+
+    <dialog class="gift-modal"
+            data-gift-modal-target="dialog"
+            data-action="click->gift-modal#backdropClose"
+            aria-labelledby="gift-modal-title">
+        <div class="gift-modal__box">
+            <button type="button" class="gift-modal__close" aria-label="Fermer" data-action="click->gift-modal#close">×</button>
+
+            {# ── Panneau gauche brandé Quality'Diag ──────────────────── #}
+            <div class="gift-modal__left">
+                <div class="gift-modal__brand">
+                    <img src="{{ asset('images/logo.webp') }}" alt="Quality'Diag">
+                </div>
+
+                <div>
+                    <p class="gift-modal__eyebrow">Offre de bienvenue</p>
+                    <h2 id="gift-modal-title" class="gift-modal__title">-10&nbsp;% sur vos diagnostics immobiliers</h2>
+                    <ul class="gift-modal__perks" role="list">
+                        <li><span aria-hidden="true">✓</span>Valable sur votre première commande en ligne</li>
+                        <li><span aria-hidden="true">✓</span>Cumulable avec nos remises pack jusqu’à -20&nbsp;%</li>
+                        <li><span aria-hidden="true">✓</span>Code envoyé par e-mail + carte à gratter immédiate</li>
+                    </ul>
+                </div>
+
+                <p class="gift-modal__trust">
+                    ★★★★★ <strong>4,7 / 5</strong> · 53 avis vérifiés sur Google · Diagnostiqueurs certifiés COFRAC
+                </p>
+            </div>
+
+            {# ── Panneau droit : Étape 1 (Formulaire) → Étape 2 (ScratchCard) ── #}
+            <div class="gift-modal__right">
+                <div class="gift-modal__form-step" data-gift-modal-target="stepForm">
+                    <h3 class="gift-modal__form-title">Débloquez votre code cadeau</h3>
+                    <p class="gift-modal__form-sub">Renseignez votre projet pour gratter votre carte Quality’Diag.</p>
+
+                    <form method="post"
+                          action="{{ path('app_promo_lead_capture') }}"
+                          class="gift-modal__form"
+                          data-gift-modal-target="form"
+                          data-action="submit->gift-modal#submit">
+                        <input type="hidden" name="_token" value="{{ csrf_token('promo_lead_capture') }}">
+
+                        <div class="gift-modal__row2">
+                            <label class="gift-modal__field">
+                                <span>Type de bien</span>
+                                <select name="property_type" required>
+                                    <option value="">Choisir</option>
+                                    <option value="Appartement">Appartement</option>
+                                    <option value="Maison">Maison</option>
+                                    <option value="Immeuble">Immeuble</option>
+                                    <option value="Local pro">Local pro</option>
+                                    <option value="Autre">Autre</option>
+                                </select>
+                            </label>
+                            <label class="gift-modal__field">
+                                <span>Votre projet</span>
+                                <select name="project_type" required>
+                                    <option value="">Choisir</option>
+                                    <option value="Vente">Vendre</option>
+                                    <option value="Location">Louer</option>
+                                    <option value="Rénovation">Rénover</option>
+                                    <option value="Autre">Autre</option>
+                                </select>
+                            </label>
+                        </div>
+
+                        <label class="gift-modal__field">
+                            <span>Adresse e-mail *</span>
+                            <input type="email" name="email" required autocomplete="email" placeholder="prenom.nom@exemple.fr">
+                        </label>
+
+                        <label class="gift-modal__field">
+                            <span>Téléphone (pour être rappelé gratuitement)</span>
+                            <input type="tel" name="phone" autocomplete="tel" placeholder="06 12 34 56 78">
+                        </label>
+
+                        <label class="gift-modal__consent">
+                            <input type="checkbox" name="consent" value="1" required checked>
+                            <span>J’accepte de recevoir mon code promo et d’être recontacté par Quality’Diag conformément à la politique de confidentialité.</span>
+                        </label>
+
+                        <div class="gift-modal__error" data-gift-modal-target="error" role="alert" hidden></div>
+
+                        <button type="submit" class="gift-modal__submit" data-gift-modal-target="submitBtn">
+                            Débloquer ma carte à gratter 🎁
+                        </button>
+                    </form>
+                </div>
+
+                {# ── Étape 2 : Carte à Gratter Métallique Quality'Diag ── #}
+                <div class="gift-modal__scratch-step" data-gift-modal-target="stepScratch" hidden>
+                    <div>
+                        <h3 class="gift-modal__form-title">Votre carte cadeau est prête&nbsp;!</h3>
+                        <p class="gift-modal__form-sub" style="margin-bottom:0;">Grattez la zone métallique avec la souris ou le doigt.</p>
+                    </div>
+
+                    <div class="qd-scratch"
+                         data-controller="scratch-card"
+                         data-gift-modal-target="scratchRoot"
+                         data-scratch-card-code-value="BIENVENUE10"
+                         data-action="pointermove->scratch-card#cardPointerMove pointerleave->scratch-card#cardPointerLeave">
+                        <div class="qd-scratch__card" data-scratch-card-target="card">
+                            <div class="qd-scratch__metal" aria-hidden="true"></div>
+
+                            <div class="qd-scratch__content">
+                                <div class="qd-scratch__brand">
+                                    <span class="qd-scratch__brand-left">
+                                        <img src="{{ asset('images/favicon.png') }}" alt="" class="qd-scratch__favicon">
+                                        <span class="qd-scratch__brand-name">Quality’Diag</span>
+                                    </span>
+                                    <span class="qd-scratch__offer-pill">-10 %</span>
+                                </div>
+
+                                <div>
+                                    <div class="qd-scratch__labels">
+                                        <span class="qd-scratch__label qd-scratch__label--before">Grattez pour révéler votre code</span>
+                                        <span class="qd-scratch__label qd-scratch__label--after">Votre code de bienvenue (-10 %)</span>
+                                    </div>
+
+                                    <div class="qd-scratch__well">
+                                        <div class="qd-scratch__code-wrap" data-scratch-card-target="codeWrap">
+                                            <span class="qd-scratch__code" data-scratch-card-target="codeValue">BIENVENUE10</span>
+                                            <button type="button"
+                                                    class="qd-scratch__copy"
+                                                    aria-label="Copier le code"
+                                                    data-scratch-card-target="copyBtn"
+                                                    data-action="click->scratch-card#copyCode">
+                                                <span class="qd-scratch__copy-icon">
+                                                    <svg class="icon-copy" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                                                    <svg class="icon-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                                                </span>
+                                            </button>
+                                        </div>
+
+                                        <button type="button"
+                                                class="qd-scratch__strip"
+                                                aria-label="Révéler le code promo"
+                                                data-scratch-card-target="strip"
+                                                data-action="pointerdown->scratch-card#stripDown pointermove->scratch-card#stripMove pointerup->scratch-card#stripEnd pointercancel->scratch-card#stripEnd click->scratch-card#stripClick">
+                                            <canvas class="qd-scratch__canvas" data-scratch-card-target="canvas" aria-hidden="true"></canvas>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <a href="{{ path('app_checkout_start') }}" class="gift-modal__use-btn">
+                        Utiliser mon code dans le simulateur →
+                    </a>
+                </div>
+            </div>
+        </div>
+    </dialog>
+</div>

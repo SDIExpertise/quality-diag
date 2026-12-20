@@ -49,6 +49,7 @@ final class DashboardController extends AbstractDashboardController
         yield MenuItem::linkToDashboard('Dashboard', 'fa fa-home')->setPermission('ROLE_ADMIN');
 
         yield MenuItem::section('Commercial')->setPermission('ROLE_ADMIN');
+        yield MenuItem::linkTo(PromoLeadCrudController::class, 'Prospects (-10 %)', 'fa fa-gift')->setPermission('ROLE_ADMIN');
         yield MenuItem::linkTo(QuoteCrudController::class, 'Devis', 'fa fa-file-pdf')->setPermission('ROLE_ADMIN');
         yield MenuItem::linkTo(OrderCrudController::class, 'Commandes', 'fa fa-file-invoice')->setPermission('ROLE_ADMIN');
         yield MenuItem::linkTo(AppointmentCrudController::class, 'Rendez-vous', 'fa fa-calendar-check')->setPermission('ROLE_ADMIN');
