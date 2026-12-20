@@ -305,6 +305,8 @@ final class DiagnosticListComponent
             $this->selectedItemsForCalculation(),
             $promo,
             $this->clock->now(),
+            null,
+            $this->surface,
         );
     }
 
@@ -329,7 +331,7 @@ final class DiagnosticListComponent
 
     private function computeBreakdownWithoutPromo(): LiveQuoteBreakdown
     {
-        return $this->liveQuote->calculate($this->selectedItemsForCalculation());
+        return $this->liveQuote->calculate($this->selectedItemsForCalculation(), null, null, null, $this->surface);
     }
 
     /** @return list<array{price: ?Money, inPack: bool}> */
@@ -351,14 +353,19 @@ final class DiagnosticListComponent
     private function buildItemRow(Diagnostic $diag, bool $inPack): array
     {
         $id = (string) $diag->id();
+        $checked = in_array($id, $this->selectedDiagnosticIds, true);
         $price = $this->resolveDiagnosticPrice($diag);
+
+        if ($checked && $inPack && 1 === count($this->selectedDiagnosticIds)) {
+            $price = $this->bundlePrices->standardBundleTotalTtc(1, $this->surface);
+        }
 
         return [
             'id' => $id,
             'diagnostic' => $diag,
             'price' => $price,
             'inPack' => $inPack,
-            'checked' => in_array($id, $this->selectedDiagnosticIds, true),
+            'checked' => $checked,
             'onRequest' => null === $price,
         ];
     }

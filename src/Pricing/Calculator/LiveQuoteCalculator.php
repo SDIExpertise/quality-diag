@@ -38,6 +38,7 @@ final class LiveQuoteCalculator
         ?PromoCode $promo = null,
         ?\DateTimeImmutable $at = null,
         ?Currency $currency = null,
+        ?int $surface = null,
     ): LiveQuoteBreakdown {
         $currency ??= Currency::eur();
         $zero = Money::of('0', $currency);
@@ -63,7 +64,16 @@ final class LiveQuoteCalculator
             }
         }
 
-        $travelOffered = 0 === $selectedCount || $selectedCount >= self::TRAVEL_FREE_MIN_ITEMS;
+        // Prestation unique standard (ex. DPE seul, Amiante seul…) : forfait unitaire tout compris (déplacement inclus)
+        // aligné sur le barème des fiches diagnostics (170 € / 200 € / 230 € selon surface).
+        $isSingleUnitForfait = (1 === $selectedCount && 1 === $packableCount && !$hasOnRequest);
+        if ($isSingleUnitForfait) {
+            $unitForfait = (new BundlePriceCalculator())->standardBundleTotalTtc(1, $surface, null, null, false, $currency);
+            $subtotal = $unitForfait;
+            $packableSubtotal = $unitForfait;
+        }
+
+        $travelOffered = 0 === $selectedCount || $isSingleUnitForfait || $selectedCount >= self::TRAVEL_FREE_MIN_ITEMS;
         $travelAmount = $travelOffered ? $zero : Money::of(self::TRAVEL_FEE_TTC, $currency);
 
         $packDiscountRate = $this->packDiscountRate($packableCount);

@@ -134,7 +134,7 @@ final class QuoteDownloadController extends AbstractController
         }
 
         $promo = '' !== $promoCodeInput ? $this->promoCodes->findOneByCode($promoCodeInput) : null;
-        $breakdown = $this->liveQuote->calculate($calcItems, $promo, $now);
+        $breakdown = $this->liveQuote->calculate($calcItems, $promo, $now, null, $property?->surface());
 
         if ($breakdown->selectedCount > 0) {
             $items[] = [

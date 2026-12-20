@@ -236,7 +236,7 @@ final class CheckoutWizardService
             }
 
             if ([] !== $selectedItems) {
-                $breakdown = $this->liveQuote->calculate($selectedItems, $promo, $now, $currency);
+                $breakdown = $this->liveQuote->calculate($selectedItems, $promo, $now, $currency, $property?->surface());
                 $gross = $breakdown->subtotal->add($breakdown->travelAmount);
                 $totalDiscount = $breakdown->packDiscountAmount->add($breakdown->promoDiscount);
                 $cart->updateTotals(
