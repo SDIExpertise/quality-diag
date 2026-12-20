@@ -54,7 +54,7 @@
             </section>
 
             {% if property is not null %}
-                <section class="checkout-confirmation__card">
+                <section class="checkout-confirmation__card" data-umami-mask>
                     <p class="checkout-confirmation__card-label">Adresse d’intervention</p>
                     <address class="checkout-confirmation__address">
                         <strong>{{ property.address().street }}</strong>

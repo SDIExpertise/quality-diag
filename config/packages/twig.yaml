@@ -6,6 +6,10 @@ twig:
         ga4_id: '%env(default::GA4_ID)%'
         umami_script_url: '%env(default::UMAMI_SCRIPT_URL)%'
         umami_website_id: '%env(default::UMAMI_WEBSITE_ID)%'
+        umami_replays_enabled: '%env(default::UMAMI_REPLAYS_ENABLED)%'
+        umami_recorder_url: '%env(default::UMAMI_RECORDER_URL)%'
+        umami_replays_sample_rate: '%env(default::UMAMI_REPLAYS_SAMPLE_RATE)%'
+        umami_replays_mask_level: '%env(default::UMAMI_REPLAYS_MASK_LEVEL)%'
 
 when@test:
     twig:

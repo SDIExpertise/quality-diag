@@ -77,4 +77,28 @@ final class TrackingArchitectureTest extends WebTestCase
         self::assertStringContainsString("umami.disabled') === '1'", $html);
         self::assertStringContainsString('https://data.qualitydiag.fr', $html);
     }
+
+    public function testCookiesPartialRegistersUmamiReplaysServiceWhenEnabled(): void
+    {
+        self::bootKernel();
+        /** @var Environment $twig */
+        $twig = static::getContainer()->get(Environment::class);
+
+        $html = $twig->render('_partials/cookies.html.twig', [
+            'gtm_id' => '',
+            'gtm_server_url' => '',
+            'ga4_id' => '',
+            'umami_script_url' => 'https://analytics.sdiexpertise.com/script.js',
+            'umami_website_id' => 'e10cd48d-0b8a-476c-b397-cdfa553344ea',
+            'umami_replays_enabled' => '1',
+            'umami_recorder_url' => '',
+            'umami_replays_sample_rate' => '0.25',
+            'umami_replays_mask_level' => 'moderate',
+        ]);
+
+        self::assertStringContainsString("tarteaucitron.job.push('umami_replays')", $html);
+        self::assertStringContainsString('https://analytics.sdiexpertise.com/recorder.js', $html);
+        self::assertStringContainsString("setAttribute('data-sample-rate', \"0.25\")", $html);
+        self::assertStringContainsString("setAttribute('data-mask-level', \"moderate\")", $html);
+    }
 }

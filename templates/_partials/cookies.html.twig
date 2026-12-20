@@ -91,5 +91,42 @@
         tarteaucitron.user.gtagUa = '{{ ga4_id|e('js') }}';
         tarteaucitron.job.push('gtag');
         {% endif %}
+
+        {% set _replays_on = (umami_replays_enabled|default('') in ['1', 'true', 'on', true]) %}
+        {% set _recorder_url = umami_recorder_url|default('') ?: (umami_script_url|default('') ? umami_script_url|replace({'/script.js': '/recorder.js'}) : '') %}
+        {% if _replays_on and umami_website_id and _recorder_url %}
+        {# Umami Replays & Heatmaps (recorder.js) — soumis au consentement Tarteaucitron (CNIL) #}
+        tarteaucitron.services.umami_replays = {
+            key: 'umami_replays',
+            type: 'analytic',
+            name: 'Umami Replays & Heatmaps',
+            uri: '/politique-confidentialite#cookies',
+            needConsent: true,
+            cookies: [],
+            js: function () {
+                'use strict';
+                try {
+                    if (window.localStorage && window.localStorage.getItem('umami.disabled') === '1') {
+                        return;
+                    }
+                } catch (e) {}
+                if (document.querySelector('script[data-qd-umami-recorder="1"]')) {
+                    return;
+                }
+                var s = document.createElement('script');
+                s.defer = true;
+                s.src = {{ _recorder_url|json_encode(constant('JSON_UNESCAPED_SLASHES'))|raw }};
+                s.setAttribute('data-qd-umami-recorder', '1');
+                s.setAttribute('data-website-id', {{ umami_website_id|json_encode|raw }});
+                s.setAttribute('data-sample-rate', {{ (umami_replays_sample_rate|default('0.25') ?: '0.25')|json_encode|raw }});
+                s.setAttribute('data-mask-level', {{ (umami_replays_mask_level|default('moderate') ?: 'moderate')|json_encode|raw }});
+                document.head.appendChild(s);
+            },
+            fallback: function () {
+                'use strict';
+            }
+        };
+        tarteaucitron.job.push('umami_replays');
+        {% endif %}
     })();
 </script>
