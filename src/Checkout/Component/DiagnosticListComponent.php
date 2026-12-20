@@ -6,9 +6,10 @@ namespace App\Checkout\Component;
 
 use App\Diagnostic\Entity\Diagnostic;
 use App\Diagnostic\Service\DiagnosticCatalog;
-use App\Package\Dto\PackageComparison;
+use App\Package\Entity\DiagnosticPackage;
 use App\Package\Service\PackageComparator;
 use App\Package\Service\PackageRecommender;
+use App\Pricing\Calculator\BundlePriceCalculator;
 use App\Pricing\Calculator\PriceCalculator;
 use App\Pricing\Calculator\PricingContext;
 use App\Pricing\Enum\PriceStatus;
@@ -25,16 +26,13 @@ use App\Shared\Clock\ClockInterface;
 use App\Shared\Money\Money;
 use Symfony\UX\LiveComponent\Attribute\AsLiveComponent;
 use Symfony\UX\LiveComponent\Attribute\LiveAction;
+use Symfony\UX\LiveComponent\Attribute\LiveArg;
 use Symfony\UX\LiveComponent\Attribute\LiveProp;
 use Symfony\UX\LiveComponent\DefaultActionTrait;
 
 /**
- * Étape 2 — catalogue interactif : liste des diagnostics + packs recommandés,
- * récapitulatif et prix recalculés côté serveur à chaque (dé)sélection.
- *
- * Les cases cochées portent name="diagnostic_ids[]" / "package_ids[]" : la
- * soumission reste le POST du <form> parent (DiagnosticsStepInput).
- * Le prix affiché est une estimation ; le panier réel est reconstruit à la soumission.
+ * Étape 2 — Pack recommandé filtré par projet + type de bien, éditable (supprimer / réajouter)
+ * avec tarification dynamique (grille Pack / Formule + prestations hors pack + code promo).
  */
 #[AsLiveComponent('DiagnosticList')]
 final class DiagnosticListComponent
@@ -76,14 +74,11 @@ final class DiagnosticListComponent
     #[LiveProp(writable: true)]
     public bool $promoError = false;
 
-    /** @var list<array<string, mixed>>|null */
-    private ?array $diagnosticCards = null;
-
-    /** @var list<array<string, mixed>>|null */
-    private ?array $packCards = null;
-
-    /** @var array<string, QualificationResult>|null keyed by diagnosticReference */
+    /** @var array<string, QualificationResult>|null */
     private ?array $qualificationMap = null;
+
+    private ?DiagnosticPackage $primaryPackage = null;
+    private bool $primaryPackageResolved = false;
 
     public function __construct(
         private readonly DiagnosticCatalog $catalog,
@@ -93,7 +88,61 @@ final class DiagnosticListComponent
         private readonly RuleEvaluator $ruleEvaluator,
         private readonly ClockInterface $clock,
         private readonly ?PromoCodeRepository $promoCodes = null,
+        private readonly BundlePriceCalculator $bundlePrices = new BundlePriceCalculator(),
     ) {
+    }
+
+    /**
+     * Pré-sélectionne automatiquement les diagnostics du pack recommandé si aucune sélection n'existe encore.
+     *
+     * @param list<string> $selectedDiagnosticIds
+     * @param list<string> $selectedPackageIds
+     */
+    public function mount(
+        string $projectType = 'other',
+        string $propertyType = 'other',
+        ?int $surface = null,
+        ?string $postalCode = null,
+        ?int $constructionYear = null,
+        array $selectedDiagnosticIds = [],
+        array $selectedPackageIds = [],
+    ): void {
+        $this->projectType = $projectType;
+        $this->propertyType = $propertyType;
+        $this->surface = $surface;
+        $this->postalCode = $postalCode;
+        $this->constructionYear = $constructionYear;
+        $this->selectedDiagnosticIds = $selectedDiagnosticIds;
+        $this->selectedPackageIds = $selectedPackageIds;
+
+        if ([] === $this->selectedDiagnosticIds && [] === $this->selectedPackageIds) {
+            $pack = $this->resolvePrimaryPackage();
+            if (null !== $pack) {
+                $this->selectedDiagnosticIds = $this->packDiagnosticIds($pack);
+            }
+        }
+    }
+
+    #[LiveAction]
+    public function toggleDiagnostic(#[LiveArg] string $id): void
+    {
+        if (in_array($id, $this->selectedDiagnosticIds, true)) {
+            $this->selectedDiagnosticIds = array_values(array_filter(
+                $this->selectedDiagnosticIds,
+                static fn (string $v): bool => $v !== $id,
+            ));
+        } else {
+            $this->selectedDiagnosticIds[] = $id;
+        }
+    }
+
+    #[LiveAction]
+    public function resetPack(): void
+    {
+        $pack = $this->resolvePrimaryPackage();
+        if (null !== $pack) {
+            $this->selectedDiagnosticIds = $this->packDiagnosticIds($pack);
+        }
     }
 
     #[LiveAction]
@@ -132,111 +181,129 @@ final class DiagnosticListComponent
     }
 
     /**
-     * Cartes diagnostics : prix unitaire, sélection, couverture par un pack, recommandation.
+     * Pack recommandé unique (filtré par projet + type de bien) avec détail éditable.
      *
-     * Triées : applicable → potentially_applicable → insufficient_data → not_applicable.
-     *
-     * @return list<array{diagnostic: Diagnostic, price: ?Money, onRequest: bool, selected: bool, covered: bool, recommendation: RecommendationLevel}>
+     * @return array<string, mixed>|null
      */
-    public function getDiagnosticCards(): array
+    public function getPrimaryPack(): ?array
     {
-        if (null !== $this->diagnosticCards) {
-            return $this->diagnosticCards;
+        $pack = $this->resolvePrimaryPackage();
+        if (null === $pack) {
+            return null;
         }
 
-        $covered     = $this->coveredDiagnosticIds();
-        $context     = $this->context();
-        $qualif      = $this->getQualificationMap();
-        $cards       = [];
+        $qualif = $this->getQualificationMap();
+        $byId = $this->catalogById();
+        $items = [];
+        $selectedCount = 0;
 
-        foreach ($this->catalog->listActive() as $diagnostic) {
-            $id    = (string) $diagnostic->id();
-            $ref   = $diagnostic->reference();
-            $quote = $this->prices->calculate($diagnostic, $context);
+        foreach ($pack->items() as $item) {
+            $id = (string) $item->diagnosticId();
+            $diag = $byId[$id] ?? null;
+            if (null === $diag) {
+                continue;
+            }
+            $included = in_array($id, $this->selectedDiagnosticIds, true);
+            if ($included) {
+                ++$selectedCount;
+            }
+            $ref = $diag->reference();
+            $items[] = [
+                'id' => $id,
+                'diagnostic' => $diag,
+                'included' => $included,
+                'recommendation' => $qualif[$ref]->recommendation ?? RecommendationLevel::POTENTIALLY_APPLICABLE,
+            ];
+        }
+
+        $totalCount = count($items);
+        $isComplete = $totalCount > 0 && $selectedCount === $totalCount;
+        $dynamicPrice = $this->bundlePrices->standardBundleTotalTtc(
+            $selectedCount,
+            $this->surface,
+            $this->constructionYear,
+            $pack,
+            $isComplete,
+        );
+
+        return [
+            'package' => $pack,
+            'id' => (string) $pack->id(),
+            'items' => $items,
+            'selectedCount' => $selectedCount,
+            'totalCount' => $totalCount,
+            'isComplete' => $isComplete,
+            'price' => $dynamicPrice,
+        ];
+    }
+
+    /**
+     * Prestations hors grille pack/formule (Assainissement, Audit Énergétique, État des lieux).
+     *
+     * @return list<array{id: string, diagnostic: Diagnostic, price: ?Money, onRequest: bool, selected: bool}>
+     */
+    public function getSpecialOptions(): array
+    {
+        $context = $this->context();
+        $qualif = $this->getQualificationMap();
+        $options = [];
+
+        foreach ($this->catalog->listActive() as $diag) {
+            if (!$this->bundlePrices->isExcludedFromBundle($diag)) {
+                continue;
+            }
+            $ref = $diag->reference();
+            $rec = $qualif[$ref]->recommendation ?? RecommendationLevel::POTENTIALLY_APPLICABLE;
+            if (RecommendationLevel::NOT_APPLICABLE === $rec) {
+                continue;
+            }
+            $id = (string) $diag->id();
+            $quote = $this->prices->calculate($diag, $context);
             $onRequest = PriceStatus::PENDING_REVIEW === $quote->status;
 
-            $recommendation = isset($qualif[$ref])
-                ? $qualif[$ref]->recommendation
-                : RecommendationLevel::POTENTIALLY_APPLICABLE;
-
-            $cards[] = [
-                'diagnostic'     => $diagnostic,
-                'price'          => $onRequest ? null : $quote->totalTtc,
-                'onRequest'      => $onRequest,
-                'selected'       => in_array($id, $this->selectedDiagnosticIds, true),
-                'covered'        => isset($covered[$id]),
-                'recommendation' => $recommendation,
+            $options[] = [
+                'id' => $id,
+                'diagnostic' => $diag,
+                'price' => $onRequest ? null : $quote->totalTtc,
+                'onRequest' => $onRequest,
+                'selected' => in_array($id, $this->selectedDiagnosticIds, true),
             ];
         }
 
-        // Tri : applicable → potentially_applicable → insufficient_data → not_applicable
-        $order = [
-            RecommendationLevel::APPLICABLE->value             => 0,
-            RecommendationLevel::POTENTIALLY_APPLICABLE->value => 1,
-            RecommendationLevel::NEEDS_HUMAN_REVIEW->value     => 2,
-            RecommendationLevel::INSUFFICIENT_DATA->value      => 3,
-            RecommendationLevel::NOT_APPLICABLE->value         => 4,
-        ];
-        usort($cards, static function (array $a, array $b) use ($order): int {
-            return ($order[$a['recommendation']->value] ?? 5) <=> ($order[$b['recommendation']->value] ?? 5);
-        });
-
-        return $this->diagnosticCards = $cards;
+        return $options;
     }
 
     /**
-     * @return list<array{package: \App\Package\Entity\DiagnosticPackage, comparison: PackageComparison, selected: bool}>
-     */
-    public function getPackCards(): array
-    {
-        if (null !== $this->packCards) {
-            return $this->packCards;
-        }
-
-        $context = $this->context();
-        $cards = [];
-        foreach ($this->recommender->eligibleFor($this->resolvedProjectType(), $this->clock->now()) as $package) {
-            $cards[] = [
-                'package' => $package,
-                'comparison' => $this->comparator->compare($package, $context),
-                'selected' => in_array((string) $package->id(), $this->selectedPackageIds, true),
-            ];
-        }
-
-        return $this->packCards = $cards;
-    }
-
-    /**
-     * Récapitulatif estimé : packs sélectionnés + diagnostics à l'unité non couverts.
+     * Récapitulatif dynamique du panier (pack/formule + options hors pack - code promo).
      *
-     * @return array{lines: list<array{label: string, amount: ?Money, kind: string}>, total: Money, hasOnRequest: bool, empty: bool}
+     * @return array{lines: list<array{label: string, amount: ?Money, kind: string}>, total: Money, discount: ?Money, hasOnRequest: bool, empty: bool}
      */
     public function getSummary(): array
     {
-        $total = Money::of('0');
         $lines = [];
+        $total = Money::of('0');
         $hasOnRequest = false;
 
-        foreach ($this->getPackCards() as $card) {
-            if (!$card['selected']) {
-                continue;
-            }
-            $amount = $card['comparison']->packageTotal;
-            $total = $total->add($amount);
-            $lines[] = ['label' => $card['package']->name(), 'amount' => $amount, 'kind' => 'package'];
+        $primary = $this->getPrimaryPack();
+        if (null !== $primary && $primary['selectedCount'] > 0) {
+            $label = $primary['isComplete']
+                ? $primary['package']->name()
+                : sprintf('%s (%d/%d diagnostics)', $primary['package']->name(), $primary['selectedCount'], $primary['totalCount']);
+            $lines[] = ['label' => $label, 'amount' => $primary['price'], 'kind' => 'package'];
+            $total = $total->add($primary['price']);
         }
 
-        foreach ($this->getDiagnosticCards() as $card) {
-            if (!$card['selected'] || $card['covered']) {
+        foreach ($this->getSpecialOptions() as $opt) {
+            if (!$opt['selected']) {
                 continue;
             }
-            if (null === $card['price']) {
+            if (null === $opt['price']) {
                 $hasOnRequest = true;
-                $lines[] = ['label' => $card['diagnostic']->name(), 'amount' => null, 'kind' => 'unit'];
+                $lines[] = ['label' => $opt['diagnostic']->name(), 'amount' => null, 'kind' => 'unit'];
                 continue;
             }
-            $total = $total->add($card['price']);
-            $lines[] = ['label' => $card['diagnostic']->name(), 'amount' => $card['price'], 'kind' => 'unit'];
+            $total = $total->add($opt['price']);
+            $lines[] = ['label' => $opt['diagnostic']->name(), 'amount' => $opt['price'], 'kind' => 'unit'];
         }
 
         $discount = Money::of('0');
@@ -260,39 +327,57 @@ final class DiagnosticListComponent
     private function computeRawSelectionTotal(): Money
     {
         $total = Money::of('0');
-        foreach ($this->getPackCards() as $card) {
-            if ($card['selected']) {
-                $total = $total->add($card['comparison']->packTotal);
-            }
+        $primary = $this->getPrimaryPack();
+        if (null !== $primary && $primary['selectedCount'] > 0) {
+            $total = $total->add($primary['price']);
         }
-        foreach ($this->getDiagnosticCards() as $card) {
-            if ($card['selected'] && !$card['covered'] && null !== $card['price']) {
-                $total = $total->add($card['price']);
+        foreach ($this->getSpecialOptions() as $opt) {
+            if ($opt['selected'] && null !== $opt['price']) {
+                $total = $total->add($opt['price']);
             }
         }
 
         return $total;
     }
 
-    /** @return array<string, true> */
-    private function coveredDiagnosticIds(): array
+    private function resolvePrimaryPackage(): ?DiagnosticPackage
     {
-        $covered = [];
-        foreach ($this->getPackCards() as $card) {
-            if (!$card['selected']) {
-                continue;
-            }
-            foreach ($card['comparison']->lines as $line) {
-                $covered[(string) $line->diagnostic->id()] = true;
-            }
+        if ($this->primaryPackageResolved) {
+            return $this->primaryPackage;
         }
+        $this->primaryPackageResolved = true;
+        $eligible = $this->recommender->eligibleFor(
+            $this->resolvedProjectType(),
+            $this->clock->now(),
+            $this->resolvedPropertyType(),
+        );
 
-        return $covered;
+        return $this->primaryPackage = $eligible[0] ?? null;
     }
 
-    /**
-     * @return array<string, QualificationResult> keyed by diagnosticReference
-     */
+    /** @return list<string> */
+    private function packDiagnosticIds(DiagnosticPackage $pack): array
+    {
+        $ids = [];
+        foreach ($pack->items() as $item) {
+            $ids[] = (string) $item->diagnosticId();
+        }
+
+        return $ids;
+    }
+
+    /** @return array<string, Diagnostic> */
+    private function catalogById(): array
+    {
+        $map = [];
+        foreach ($this->catalog->listActive() as $diag) {
+            $map[(string) $diag->id()] = $diag;
+        }
+
+        return $map;
+    }
+
+    /** @return array<string, QualificationResult> */
     private function getQualificationMap(): array
     {
         if (null !== $this->qualificationMap) {
@@ -300,8 +385,14 @@ final class DiagnosticListComponent
         }
 
         $results = $this->ruleEvaluator->evaluateAll(
-            $this->buildProject(),
-            $this->buildProperty(),
+            new Project(type: $this->resolvedProjectType()),
+            new Property(
+                customer: null,
+                address: new Address('1 Rue de la Paix', $this->postalCode ?? '00000', 'Ville', 'France'),
+                type: $this->resolvedPropertyType(),
+                surface: $this->surface,
+                constructionYear: $this->constructionYear,
+            ),
             $this->clock->now(),
         );
 
@@ -311,23 +402,6 @@ final class DiagnosticListComponent
         }
 
         return $this->qualificationMap = $map;
-    }
-
-    private function buildProject(): Project
-    {
-        return new Project(type: $this->resolvedProjectType());
-    }
-
-    private function buildProperty(): Property
-    {
-        $postalCode = $this->postalCode ?? '00000';
-        return new Property(
-            customer: null,
-            address: new Address('1 Rue de la Paix', $postalCode, 'Ville', 'France'),
-            type: PropertyType::tryFrom($this->propertyType) ?? PropertyType::OTHER,
-            surface: $this->surface,
-            constructionYear: $this->constructionYear,
-        );
     }
 
     private function context(): PricingContext
@@ -342,5 +416,10 @@ final class DiagnosticListComponent
     private function resolvedProjectType(): ProjectType
     {
         return ProjectType::tryFrom($this->projectType) ?? ProjectType::OTHER;
+    }
+
+    private function resolvedPropertyType(): PropertyType
+    {
+        return PropertyType::tryFrom($this->propertyType) ?? PropertyType::OTHER;
     }
 }

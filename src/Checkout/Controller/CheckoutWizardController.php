@@ -134,7 +134,9 @@ final class CheckoutWizardController extends AbstractController
                 $diagnosticIds = $this->collectUlids($request->request->all('diagnostic_ids'));
                 $packageIds = $this->collectUlids($request->request->all('package_ids'));
                 $promoCode = $this->nullable($request->request->get('promo_code'));
-                $input = new DiagnosticsStepInput($diagnosticIds, $packageIds, $promoCode);
+                $rawPrimaryPack = $this->nullable($request->request->get('primary_package_id'));
+                $primaryPackId = (null !== $rawPrimaryPack && Ulid::isValid($rawPrimaryPack)) ? Ulid::fromString($rawPrimaryPack) : null;
+                $input = new DiagnosticsStepInput($diagnosticIds, $packageIds, $promoCode, $primaryPackId);
                 $this->wizard->submitDiagnosticsStep($session, $input);
 
                 return $this->redirectToRoute('app_checkout_customer', ['token' => $token]);

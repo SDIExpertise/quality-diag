@@ -19,6 +19,7 @@ use App\Order\Entity\Order;
 use App\Order\Notification\OrderNotifier;
 use App\Order\Service\OrderFactory;
 use App\Package\Repository\DiagnosticPackageRepository;
+use App\Pricing\Calculator\BundlePriceCalculator;
 use App\Pricing\Calculator\DiscountCalculator;
 use App\Pricing\Calculator\PricingContext;
 use App\Pricing\Repository\PromoCodeRepository;
@@ -61,6 +62,7 @@ final class CheckoutWizardService
         private readonly ?OrderNotifier $notifier = null,
         private readonly ?PromoCodeRepository $promoCodes = null,
         private readonly ?DiscountCalculator $discounts = null,
+        private readonly BundlePriceCalculator $bundlePrices = new BundlePriceCalculator(),
     ) {
     }
 
@@ -194,6 +196,40 @@ final class CheckoutWizardService
                 continue;
             }
             $this->cartManager->addDiagnostic($cart, $diagnostic, $context);
+        }
+
+        // Tarification dynamique de la formule / du pack (grille dégressive hors Assainissement/Audit/EDL)
+        if ([] === $input->packageIds && [] !== $input->diagnosticIds) {
+            $currency = $cart->currency();
+            $standardCount = 0;
+            $specialTotal = Money::of('0', $currency);
+
+            foreach ($cart->items() as $item) {
+                $diag = $this->diagnostics->find($item->diagnosticId());
+                if (null === $diag) {
+                    continue;
+                }
+                if ($this->bundlePrices->isExcludedFromBundle($diag)) {
+                    $specialTotal = $specialTotal->add($item->total());
+                } else {
+                    ++$standardCount;
+                }
+            }
+
+            if ($standardCount > 0) {
+                $primaryPack = null !== $input->primaryPackageId ? $this->packages->find($input->primaryPackageId) : null;
+                $isComplete = null !== $primaryPack && $primaryPack->items()->count() > 0 && $standardCount >= $primaryPack->items()->count();
+                $bundleTotal = $this->bundlePrices->standardBundleTotalTtc(
+                    $standardCount,
+                    $property?->surface(),
+                    $property?->constructionYear(),
+                    $primaryPack,
+                    $isComplete,
+                    $currency,
+                );
+                $newSubtotal = $bundleTotal->add($specialTotal);
+                $cart->updateTotals($newSubtotal, Money::of('0', $currency), $cart->tax(), $newSubtotal, $cart->pricingStatus(), $now);
+            }
         }
 
         if (null !== $input->promoCode && '' !== trim($input->promoCode) && null !== $this->promoCodes) {

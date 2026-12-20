@@ -1,67 +1,104 @@
 {#
-  DiagnosticList (LiveComponent) — étape 2 : catalogue interactif.
-  Chaque (dé)sélection déclenche un rendu serveur : prix, couverture par pack
-  et récapitulatif sont recalculés. Les cases ont name="diagnostic_ids[]" /
-  "package_ids[]" pour la soumission du <form> parent.
+  DiagnosticList (LiveComponent) — étape 2 :
+  Pack recommandé unique (filtré par projet + type de bien), directement éditable
+  (supprimer / réajouter chaque diagnostic) avec prix dynamique + options hors pack + code promo.
 #}
 {% set summary = this.summary %}
+{% set primary = this.primaryPack %}
+{% set specialOptions = this.specialOptions %}
 
 <div {{ attributes.defaults({class: 'diag-list'}) }} data-loading="addClass(is-loading)">
 
-    {% set packs = this.packCards %}
-    {% if packs|length > 0 %}
-        <section class="diag-list__section" aria-labelledby="diag-list-packs">
-            <h2 id="diag-list-packs" class="diag-list__heading">Packs recommandés pour votre projet</h2>
-            <p class="diag-list__intro">Un pack regroupe plusieurs diagnostics à un tarif avantageux.</p>
-            <div class="diag-list__packs">
-                {% for card in packs %}
-                    <twig:PackCard :package="card.package" :comparison="card.comparison" :selected="card.selected" />
-                {% endfor %}
-            </div>
-        </section>
+    {# Hidden inputs soumis par le <form> parent #}
+    {% if primary is not null %}
+        <input type="hidden" name="primary_package_id" value="{{ primary.id }}">
     {% endif %}
+    {% for diagId in selectedDiagnosticIds %}
+        <input type="hidden" name="diagnostic_ids[]" value="{{ diagId }}">
+    {% endfor %}
 
     <div class="diag-list__layout">
-        <section class="diag-list__section" aria-labelledby="diag-list-units">
-            <h2 id="diag-list-units" class="diag-list__heading">Diagnostics à la carte</h2>
+        <div class="diag-list__main">
 
-            {# Cartes visibles : applicable, potentially_applicable, insufficient_data, needs_human_review #}
-            {% set visibleCards = this.diagnosticCards|filter(c => c.recommendation.value != 'not_applicable') %}
-            {% set hiddenCards  = this.diagnosticCards|filter(c => c.recommendation.value == 'not_applicable') %}
+            {# ── Pack recommandé éditable ───────────────────────────────── #}
+            {% if primary is not null %}
+                <section class="pack-builder" aria-labelledby="pack-builder-title">
+                    <div class="pack-builder__head">
+                        <div>
+                            <span class="pack-builder__badge">Pack recommandé</span>
+                            <h2 id="pack-builder-title" class="pack-builder__title">{{ primary.package.name }}</h2>
+                            <p class="pack-builder__desc">{{ primary.package.description }}</p>
+                        </div>
+                        <div class="pack-builder__price">
+                            <strong>{{ primary.price|money }}</strong>
+                            <span>TTC · {{ primary.selectedCount }}/{{ primary.totalCount }} diagnostics</span>
+                        </div>
+                    </div>
 
-            <div class="diag-list__cards">
-                {% for card in visibleCards %}
-                    <twig:DiagnosticCard
-                        :diagnostic="card.diagnostic"
-                        :price="card.price"
-                        :onRequest="card.onRequest"
-                        :selected="card.selected"
-                        :covered="card.covered"
-                        :recommendation="card.recommendation" />
-                {% else %}
-                    <p class="diag-list__empty">Aucun diagnostic disponible pour le moment.</p>
-                {% endfor %}
-            </div>
+                    <ul class="pack-builder__list" role="list">
+                        {% for item in primary.items %}
+                            <li class="pack-builder__row{{ item.included ? '' : ' is-removed' }}">
+                                <div class="pack-builder__row-info">
+                                    <span class="pack-builder__row-name">{{ item.diagnostic.name }}</span>
+                                    <span class="pack-builder__row-meta">
+                                        ≈ {{ item.diagnostic.durationMinutes }} min
+                                        {% if item.recommendation.value == 'applicable' %}
+                                            · <strong>Obligatoire</strong>
+                                        {% endif %}
+                                    </span>
+                                </div>
+                                <button type="button"
+                                        class="pack-builder__toggle{{ item.included ? ' is-included' : '' }}"
+                                        data-action="live#action"
+                                        data-live-action-param="toggleDiagnostic"
+                                        data-live-id-param="{{ item.id }}"
+                                        aria-pressed="{{ item.included ? 'true' : 'false' }}">
+                                    {{ item.included ? '✓ Inclus · Retirer' : '+ Réajouter' }}
+                                </button>
+                            </li>
+                        {% endfor %}
+                    </ul>
 
-            {% if hiddenCards|length > 0 %}
-            <details class="diag-list__non-applicable">
-                <summary class="diag-list__non-applicable-toggle">
-                    Diagnostics non applicables à votre situation ({{ hiddenCards|length }})
-                </summary>
-                <div class="diag-list__cards diag-list__cards--muted">
-                    {% for card in hiddenCards %}
-                        <twig:DiagnosticCard
-                            :diagnostic="card.diagnostic"
-                            :price="card.price"
-                            :onRequest="card.onRequest"
-                            :selected="card.selected"
-                            :covered="card.covered"
-                            :recommendation="card.recommendation" />
-                    {% endfor %}
-                </div>
-            </details>
+                    {% if not primary.isComplete %}
+                        <div class="pack-builder__footer">
+                            <span>Tarif formule ajusté dynamiquement selon le nombre de diagnostics ({{ primary.selectedCount }}).</span>
+                            <button type="button" class="addr-auto__link"
+                                    data-action="live#action" data-live-action-param="resetPack">
+                                Tout réinclure
+                            </button>
+                        </div>
+                    {% endif %}
+                </section>
             {% endif %}
-        </section>
+
+            {# ── Options complémentaires hors pack (Audit, Assainissement…) ── #}
+            {% if specialOptions|length > 0 %}
+                <section class="pack-extras" aria-labelledby="pack-extras-title">
+                    <h3 id="pack-extras-title" class="pack-extras__title">Prestations complémentaires (hors pack)</h3>
+                    <ul class="pack-builder__list" role="list">
+                        {% for opt in specialOptions %}
+                            <li class="pack-builder__row{{ opt.selected ? '' : ' is-removed' }}">
+                                <div class="pack-builder__row-info">
+                                    <span class="pack-builder__row-name">{{ opt.diagnostic.name }}</span>
+                                    <span class="pack-builder__row-meta">
+                                        {% if opt.price is not null %}{{ opt.price|money }} TTC{% else %}Sur devis{% endif %}
+                                    </span>
+                                </div>
+                                <button type="button"
+                                        class="pack-builder__toggle{{ opt.selected ? ' is-included' : '' }}"
+                                        data-action="live#action"
+                                        data-live-action-param="toggleDiagnostic"
+                                        data-live-id-param="{{ opt.id }}"
+                                        aria-pressed="{{ opt.selected ? 'true' : 'false' }}">
+                                    {{ opt.selected ? '✓ Ajouté · Retirer' : '+ Ajouter' }}
+                                </button>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                </section>
+            {% endif %}
+
+        </div>
 
         <div class="diag-list__aside">
             <twig:CartSummary
@@ -69,7 +106,7 @@
                 :total="summary.total"
                 :discount="summary.discount"
                 :hasOnRequest="summary.hasOnRequest"
-                title="Votre sélection" />
+                title="Votre devis" />
 
             <div class="promo-box">
                 <input type="hidden" name="promo_code" value="{{ appliedPromoCode }}">

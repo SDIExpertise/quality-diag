@@ -16,6 +16,7 @@ final class DiagnosticsStepInput
         public readonly array $diagnosticIds = [],
         public readonly array $packageIds = [],
         public readonly ?string $promoCode = null,
+        public readonly ?Ulid $primaryPackageId = null,
     ) {
     }
 }
