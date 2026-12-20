@@ -1,8 +1,17 @@
 {% set agency_logos = [
-    {name: 'ORPI', file: 'orpi'}, {name: 'Foncia', file: 'foncia'}, {name: 'Laforêt', file: 'la-foret'},
-    {name: 'IAD', file: 'iad'}, {name: 'Keller Williams', file: 'keller-williams'}, {name: 'Efficity', file: 'efficity'},
-    {name: 'eXp France', file: 'exp-france'}, {name: 'Esset', file: 'esset'}, {name: '3F', file: '3f'},
-    {name: 'Sergic', file: 'sergic'}, {name: 'Inli', file: 'inli'}, {name: 'AFR Immo', file: 'afr-immo'},
+    {name: 'SDI Expertise', src: '/partners/sdi-expertise.png', url: 'https://www.sdiexpertise.fr/'},
+    {name: 'ORPI', src: '/images/partners/orpi.jpg'},
+    {name: 'Foncia', src: '/images/partners/foncia.jpg'},
+    {name: 'Laforêt', src: '/images/partners/la-foret.jpg'},
+    {name: 'IAD', src: '/images/partners/iad.jpg'},
+    {name: 'Keller Williams', src: '/images/partners/keller-williams.jpg'},
+    {name: 'Efficity', src: '/images/partners/efficity.jpg'},
+    {name: 'eXp France', src: '/images/partners/exp-france.jpg'},
+    {name: 'Esset', src: '/images/partners/esset.jpg'},
+    {name: '3F', src: '/images/partners/3f.jpg'},
+    {name: 'Sergic', src: '/images/partners/sergic.jpg'},
+    {name: 'Inli', src: '/images/partners/inli.jpg'},
+    {name: 'AFR Immo', src: '/images/partners/afr-immo.jpg'},
 ] %}
 <section class="home-chateau">
     <span class="qd-tick-plus qd-tick-plus--lg home-chateau__plus home-chateau__plus--top" aria-hidden="true"></span>
@@ -34,11 +43,21 @@
         </div>
         <div class="home-chateau__clients" aria-label="Agences partenaires">
             <p class="home-chateau__clients-label">Partenaires</p>
-            <ul>
-                {% for c in agency_logos|slice(0, 5) %}
-                <li><img src="/images/partners/{{ c.file }}.jpg" alt="{{ c.name }}" loading="lazy"></li>
-                {% endfor %}
-            </ul>
+            <div class="home-chateau__marquee">
+                <ul class="home-chateau__marquee-track">
+                    {% for pass in 1..2 %}
+                        {% for c in agency_logos %}
+                            <li{% if pass == 2 %} aria-hidden="true"{% endif %}>
+                                {% if c.url is defined %}
+                                    <a href="{{ c.url }}" target="_blank" rel="noopener noreferrer" tabindex="{{ pass == 2 ? '-1' : '0' }}"><img src="{{ c.src }}" alt="{{ c.name }}" loading="lazy"></a>
+                                {% else %}
+                                    <img src="{{ c.src }}" alt="{{ c.name }}" loading="lazy">
+                                {% endif %}
+                            </li>
+                        {% endfor %}
+                    {% endfor %}
+                </ul>
+            </div>
         </div>
     </div>
 </section>
