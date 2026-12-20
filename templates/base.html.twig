@@ -132,7 +132,16 @@
                         </span>
                     </a>
 
-                    {% if app.user %}
+                    {% if is_granted('ROLE_ADMIN') or is_granted('ROLE_EDITOR') %}
+                    <a href="{{ path('admin_dashboard') }}" class="qd-nav-cell"
+                       data-action="mouseenter->nav#closeDiag">
+                        {{ _self.pixel_grid() }}
+                        <span class="qd-nav-text-wrap">
+                            <span class="qd-nav-text-top">Back-office</span>
+                            <span class="qd-nav-text-bot" aria-hidden="true">Back-office</span>
+                        </span>
+                    </a>
+                    {% elseif app.user %}
                     <a href="{{ path('customer_space') }}" class="qd-nav-cell"
                        data-action="mouseenter->nav#closeDiag">
                         {{ _self.pixel_grid() }}
