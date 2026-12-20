@@ -21,12 +21,37 @@ final class OrderEmailFactory
         private readonly string $from,
         #[Autowire(env: 'ADMIN_NOTIFICATION_EMAIL')]
         private readonly string $adminNotificationEmail = '',
+        #[Autowire(env: 'ADMIN_EMAIL')]
+        private readonly string $adminEmail = '',
     ) {
     }
 
     public function orderConfirmation(Order $order): TemplatedEmail
     {
         return $this->build($order, 'Votre commande %s est enregistrée', 'email/order_confirmation', ['order' => $order]);
+    }
+
+    /**
+     * E-mail dédié envoyé directement à l'administrateur (sans dépendre d'un BCC).
+     */
+    public function adminOrderNotification(Order $order): ?TemplatedEmail
+    {
+        $admin = $this->resolveAdminRecipient();
+        $customer = $order->customer();
+        if ('' === $admin || null === $customer) {
+            return null;
+        }
+
+        $total = number_format((float) $order->total()->amount, 2, ',', ' ');
+
+        return (new TemplatedEmail())
+            ->from(Address::create($this->from))
+            ->to($admin)
+            ->replyTo($customer->email())
+            ->subject(sprintf('[Nouvelle commande] %s — %s — %s € TTC', $order->reference(), $customer->fullName(), $total))
+            ->htmlTemplate('email/order_confirmation.html.twig')
+            ->textTemplate('email/order_confirmation.txt.twig')
+            ->context(['order' => $order, 'customer' => $customer]);
     }
 
     public function paymentReceived(Order $order): TemplatedEmail
@@ -54,19 +79,22 @@ final class OrderEmailFactory
             throw new \DomainException(sprintf('Order "%s" has no customer to notify.', $order->reference()));
         }
 
-        $email = (new TemplatedEmail())
+        return (new TemplatedEmail())
             ->from(Address::create($this->from))
             ->to($customer->email())
             ->subject(sprintf($subject, $order->reference()))
             ->htmlTemplate($template.'.html.twig')
             ->textTemplate($template.'.txt.twig')
             ->context($context + ['customer' => $customer]);
+    }
 
-        $admin = trim($this->adminNotificationEmail);
-        if ('' !== $admin && strtolower($admin) !== strtolower($customer->email())) {
-            $email->bcc($admin);
+    private function resolveAdminRecipient(): string
+    {
+        $explicit = trim($this->adminNotificationEmail);
+        if ('' !== $explicit) {
+            return $explicit;
         }
 
-        return $email;
+        return trim($this->adminEmail);
     }
 }

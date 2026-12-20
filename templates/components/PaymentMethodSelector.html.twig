@@ -20,14 +20,16 @@
             <input type="radio" name="payment_mode" value="{{ method.value }}" required
                    data-action="selectable#pick"
                    {% if checked %}checked{% endif %}>
-            <span class="pay-method__radio" aria-hidden="true"></span>
+            <span class="pay-method__top">
+                <span class="pay-method__radio" aria-hidden="true"></span>
+                {% if method.badge %}
+                    <span class="pay-method__badge">{{ method.badge }}</span>
+                {% endif %}
+            </span>
             <span class="pay-method__text">
                 <strong>{{ method.title }}</strong>
                 <span>{{ method.desc }}</span>
             </span>
-            {% if method.badge %}
-                <span class="pay-method__badge">{{ method.badge }}</span>
-            {% endif %}
         </label>
     {% endfor %}
 </div>

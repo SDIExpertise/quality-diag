@@ -5,19 +5,79 @@
 
 {% block content %}
 <div class="checkout-confirmation">
-
-    <div class="checkout-confirmation__header">
-        <h1 class="checkout-confirmation__title">Merci&nbsp;! Votre commande a bien été enregistrée.</h1>
-        {% if order is not null %}
-            <p class="checkout-confirmation__ref">N° de commande&nbsp;: <strong>{{ order.reference() }}</strong></p>
-        {% endif %}
+    <div class="checkout-confirmation__hero">
+        <span class="checkout-confirmation__check" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        </span>
+        <div>
+            <h1 class="checkout-confirmation__title">Merci&nbsp;! Votre commande est enregistrée.</h1>
+            {% if order is not null %}
+                <p class="checkout-confirmation__ref">
+                    Référence&nbsp;: <span class="checkout-confirmation__ref-pill">{{ order.reference() }}</span>
+                </p>
+            {% endif %}
+        </div>
     </div>
 
     {% if order is not null %}
+        {# Cartes infos clés : RDV / Adresse / Paiement #}
+        <div class="checkout-confirmation__cards">
+            <section class="checkout-confirmation__card">
+                <p class="checkout-confirmation__card-label">Rendez-vous</p>
+                {% if appointment is not null %}
+                    {% set appt_status = appointment.status().value %}
+                    {% if appt_status == 'confirmed' or appt_status == 'rescheduled' %}
+                        <p class="checkout-confirmation__card-strong">
+                            {{ appointment.startAt()|date('d/m/Y') }} · {{ appointment.startAt()|date('H\\hi') }}–{{ appointment.endAt()|date('H\\hi') }}
+                        </p>
+                        <p class="checkout-confirmation__card-sub">Créneau confirmé</p>
+                    {% elseif appt_status == 'held' %}
+                        <p class="checkout-confirmation__card-strong">
+                            {{ appointment.startAt()|date('d/m/Y') }} · {{ appointment.startAt()|date('H\\hi') }}–{{ appointment.endAt()|date('H\\hi') }}
+                        </p>
+                        <p class="checkout-confirmation__card-sub">En attente de confirmation définitive</p>
+                    {% else %}
+                        <p class="checkout-confirmation__card-sub">Notre équipe vous proposera un créneau par e-mail.</p>
+                    {% endif %}
+                {% else %}
+                    <p class="checkout-confirmation__card-sub">Notre équipe vous proposera un créneau confirmé par e-mail.</p>
+                {% endif %}
+            </section>
+
+            {% if property is not null %}
+                <section class="checkout-confirmation__card">
+                    <p class="checkout-confirmation__card-label">Adresse d’intervention</p>
+                    <address class="checkout-confirmation__address">
+                        <strong>{{ property.address().street }}</strong>
+                        {% if property.address().complement %}<br>{{ property.address().complement }}{% endif %}
+                        <br>{{ property.address().postalCode }} {{ property.address().city }}
+                    </address>
+                </section>
+            {% endif %}
+
+            <section class="checkout-confirmation__card">
+                <p class="checkout-confirmation__card-label">Paiement</p>
+                {% set pay_status = order.paymentStatus().value %}
+                {% if pay_status == 'paid' %}
+                    <p class="checkout-confirmation__card-strong checkout-confirmation__card-strong--ok">Paiement reçu</p>
+                    <p class="checkout-confirmation__card-sub">Règlement en ligne confirmé.</p>
+                {% elseif pay_status == 'pending' and order.status().value == 'pending_payment' %}
+                    <p class="checkout-confirmation__card-strong">Paiement en ligne</p>
+                    <p class="checkout-confirmation__card-sub">Traité dès la confirmation du créneau.</p>
+                {% else %}
+                    <p class="checkout-confirmation__card-strong">Règlement sur place ou virement</p>
+                    <p class="checkout-confirmation__card-sub">Le jour de l’intervention (CB, chèque, espèces).</p>
+                {% endif %}
+            </section>
+        </div>
 
         {# Récapitulatif des prestations #}
-        <section class="checkout-confirmation__section">
-            <h2 class="checkout-confirmation__section-title">Prestations commandées</h2>
+        <section class="checkout-confirmation__invoice">
+            <div class="checkout-confirmation__invoice-head">
+                <h2 class="checkout-confirmation__section-title">Prestations commandées</h2>
+                <span class="checkout-confirmation__invoice-count">{{ order.items()|length }} prestation{{ order.items()|length > 1 ? 's' : '' }}</span>
+            </div>
+
             <table class="checkout-confirmation__table">
                 <thead>
                     <tr>
@@ -42,104 +102,45 @@
                         <td class="checkout-confirmation__table-amount">−{{ order.discount().amount|number_format(2, ',', '\u{202F}') }}&nbsp;€</td>
                     </tr>
                     {% endif %}
-                    <tr>
+                    <tr class="checkout-confirmation__table-sub">
                         <td colspan="2">Sous-total HT</td>
                         <td class="checkout-confirmation__table-amount">{{ order.subtotal().amount|number_format(2, ',', '\u{202F}') }}&nbsp;€</td>
                     </tr>
-                    <tr>
+                    <tr class="checkout-confirmation__table-sub">
                         <td colspan="2">TVA</td>
                         <td class="checkout-confirmation__table-amount">{{ order.tax().amount|number_format(2, ',', '\u{202F}') }}&nbsp;€</td>
                     </tr>
                     <tr class="checkout-confirmation__table-total">
-                        <td colspan="2"><strong>Total TTC</strong></td>
-                        <td class="checkout-confirmation__table-amount"><strong>{{ order.total().amount|number_format(2, ',', '\u{202F}') }}&nbsp;€</strong></td>
+                        <td colspan="2">Total TTC</td>
+                        <td class="checkout-confirmation__table-amount">{{ order.total().amount|number_format(2, ',', '\u{202F}') }}&nbsp;€</td>
                     </tr>
                 </tfoot>
             </table>
         </section>
 
-        {# Adresse du bien #}
-        {% if property is not null %}
-        <section class="checkout-confirmation__section">
-            <h2 class="checkout-confirmation__section-title">Adresse d'intervention</h2>
-            <address class="checkout-confirmation__address">
-                {{ property.address().street }}<br>
-                {% if property.address().complement %}{{ property.address().complement }}<br>{% endif %}
-                {{ property.address().postalCode }} {{ property.address().city }}
-            </address>
-        </section>
-        {% endif %}
-
-        {# Rendez-vous #}
-        <section class="checkout-confirmation__section">
-            <h2 class="checkout-confirmation__section-title">Rendez-vous</h2>
-            {% if appointment is not null %}
-                {% set appt_status = appointment.status().value %}
-                {% if appt_status == 'confirmed' or appt_status == 'rescheduled' %}
-                    <p class="checkout-confirmation__appt checkout-confirmation__appt--confirmed">
-                        Rendez-vous confirmé le&nbsp;
-                        <strong>{{ appointment.startAt()|date('d/m/Y') }}</strong>
-                        de&nbsp;<strong>{{ appointment.startAt()|date('H\\hi') }}</strong>
-                        à&nbsp;<strong>{{ appointment.endAt()|date('H\\hi') }}</strong>.
-                        {% if appointment.location() %}
-                            <br>Lieu&nbsp;: {{ appointment.location() }}
-                        {% endif %}
-                    </p>
-                {% elseif appt_status == 'held' %}
-                    <p class="checkout-confirmation__appt checkout-confirmation__appt--pending">
-                        Créneau proposé le&nbsp;
-                        <strong>{{ appointment.startAt()|date('d/m/Y') }}</strong>
-                        de&nbsp;<strong>{{ appointment.startAt()|date('H\\hi') }}</strong>
-                        à&nbsp;<strong>{{ appointment.endAt()|date('H\\hi') }}</strong>&nbsp;—
-                        en attente de confirmation définitive.
-                    </p>
-                {% else %}
-                    <p class="checkout-confirmation__appt checkout-confirmation__appt--pending">
-                        Votre demande a bien été enregistrée. Notre équipe vous proposera un créneau par e-mail.
-                    </p>
-                {% endif %}
-            {% else %}
-                <p class="checkout-confirmation__appt checkout-confirmation__appt--pending">
-                    Notre équipe de planification vous proposera un créneau de rendez-vous confirmé par e-mail.
-                </p>
-            {% endif %}
-        </section>
-
-        {# État du paiement #}
-        <section class="checkout-confirmation__section">
-            <h2 class="checkout-confirmation__section-title">Paiement</h2>
-            {% set pay_status = order.paymentStatus().value %}
-            {% if pay_status == 'paid' %}
-                <p class="checkout-confirmation__payment checkout-confirmation__payment--paid">Paiement reçu — merci&nbsp;!</p>
-            {% elseif pay_status == 'pending' and order.status().value == 'pending_payment' %}
-                <p class="checkout-confirmation__payment checkout-confirmation__payment--pending">
-                    Votre règlement en ligne sera traité dès la confirmation du créneau.
-                </p>
-            {% else %}
-                <p class="checkout-confirmation__payment checkout-confirmation__payment--pending">
-                    Le paiement sera réglé lors de l'intervention.
-                </p>
-            {% endif %}
-        </section>
-
         {# Prochaine étape #}
-        <section class="checkout-confirmation__section checkout-confirmation__next">
+        <section class="checkout-confirmation__next">
             {% set order_status = order.status().value %}
+            <p class="checkout-confirmation__next-label">Prochaine étape</p>
             {% if order_status == 'pending_payment' %}
-                <p>Prochaine étape&nbsp;: validation de votre paiement en ligne, puis confirmation de votre rendez-vous.</p>
+                <p>Validation de votre paiement en ligne, puis confirmation définitive de votre rendez-vous par e-mail.</p>
             {% elseif order_status == 'confirmed' %}
-                <p>Prochaine étape&nbsp;: notre équipe prendra contact avec vous pour confirmer les détails de l'intervention.</p>
+                <p>Un e-mail récapitulatif vient de vous être envoyé. Notre équipe reste disponible au <strong>01 60 43 48 29</strong> pour toute précision d’accès.</p>
             {% elseif order_status == 'scheduled' %}
-                <p>Prochaine étape&nbsp;: votre rendez-vous est planifié. Vous recevrez un rappel par e-mail.</p>
+                <p>Votre rendez-vous est planifié. Vous recevrez un rappel par e-mail avant le passage de notre diagnostiqueur.</p>
             {% else %}
-                <p>Prochaine étape&nbsp;: vous recevrez un e-mail de confirmation avec toutes les informations pratiques.</p>
+                <p>Vous recevrez un e-mail de confirmation avec toutes les informations pratiques de votre intervention.</p>
             {% endif %}
         </section>
 
+        <div class="checkout-confirmation__actions">
+            <a href="{{ path('app_home') }}" class="btn btn--ghost">← Retour à l’accueil</a>
+            <a href="{{ path('app_account') }}" class="btn btn--primary">Accéder à mon espace client →</a>
+        </div>
     {% else %}
-        {# Fallback si l'order n'est pas encore créé (ne devrait pas arriver en production) #}
-        <p>Votre demande a bien été enregistrée. Vous recevrez une confirmation par e-mail.</p>
+        <div class="checkout-confirmation__next">
+            <p>Votre demande a bien été enregistrée. Vous recevrez une confirmation par e-mail.</p>
+        </div>
     {% endif %}
-
 </div>
 {% endblock %}

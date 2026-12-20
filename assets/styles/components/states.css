@@ -1,19 +1,10 @@
 /* ── États : chargement / erreur / succès ─────────────────────── */
 
-/* Live Components : la classe est posée par data-loading="addClass(is-loading)" */
+/* Live Components : évite le flash blanc au clic tout en gardant un léger feedback sur le total */
 .is-loading { position: relative; }
-.is-loading::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: rgba(255, 255, 255, 0.45);
-    border-radius: inherit;
-    pointer-events: none;
-    cursor: progress;
-}
 
 .diag-list.is-loading .cart-summary__total strong,
-.property-form.is-loading .addr-auto__input { opacity: 0.6; }
+.property-form.is-loading .addr-auto__input { opacity: 0.7; transition: opacity 150ms ease; }
 
 /* Bouton en cours de soumission (controller submit-loading) */
 .btn.is-submitting {

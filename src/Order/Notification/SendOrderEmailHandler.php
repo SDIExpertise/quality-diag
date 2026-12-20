@@ -38,6 +38,13 @@ final class SendOrderEmailHandler
         if (null !== $email) {
             $this->mailer->send($email);
         }
+
+        if (OrderEmailKind::ORDER_CONFIRMATION === $message->kind) {
+            $adminEmail = $this->factory->adminOrderNotification($order);
+            if (null !== $adminEmail) {
+                $this->mailer->send($adminEmail);
+            }
+        }
     }
 
     private function appointmentEmail(\App\Order\Entity\Order $order): ?\Symfony\Bridge\Twig\Mime\TemplatedEmail

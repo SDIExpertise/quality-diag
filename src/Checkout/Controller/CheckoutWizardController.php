@@ -245,9 +245,6 @@ final class CheckoutWizardController extends AbstractController
             if (!$data['consent']) {
                 $errors[] = 'Veuillez accepter la politique de traitement des données.';
             }
-            if ($requiresAdeme && null === $data['ademe_consent']) {
-                $errors[] = 'Veuillez indiquer votre choix concernant la transmission de vos données à l’ADEME (Oui ou Non).';
-            }
 
             if ([] === $errors) {
                 $request->getSession()->set($sessionKey, $data);
