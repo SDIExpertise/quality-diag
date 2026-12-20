@@ -135,17 +135,16 @@
 .home-pillar__eyebrow span { color: #E63900; }
 .home-pillar--dark .home-pillar__eyebrow { color: rgba(244,243,239,0.65); }
 .home-pillar--dark .home-pillar__eyebrow span { color: rgba(244,243,239,0.7); }
-.home-pillar__num { margin-top: 1.25rem; font-family: var(--font-heading); font-weight: 700; font-size: clamp(4rem, 8vw, 6rem); line-height: 1; color: #E63900; font-variant-numeric: tabular-nums; }
+.home-pillar__num { font-family: var(--font-heading); font-weight: 700; font-size: clamp(4rem, 8vw, 6rem); line-height: 1; color: var(--color-brand-red); font-variant-numeric: tabular-nums; }
 .home-pillar__title { margin-top: 1.25rem; font-size: 1.5rem; font-weight: 700; line-height: 1.3; color: inherit; }
 .home-pillar__sub { margin-top: 1.25rem; font-size: var(--text-sm); color: var(--color-ink-muted); }
 .home-pillar__list { list-style: none; margin-top: 1.25rem; display: grid; gap: 0.75rem; }
 .home-pillar__list li { display: flex; gap: 0.75rem; font-size: var(--text-sm); line-height: 1.4; color: var(--color-ink-muted); }
-.home-pillar__list li span { color: #E63900; font-weight: 700; }
-.home-pillar--dark .home-pillar__sub, .home-pillar--dark .home-pillar__list li { color: rgba(244,243,239,0.65); }
-.home-pillar--dark .home-pillar__list li span { color: rgba(244,243,239,0.7); }
-.home-pillar__badge { padding: 0.75rem 1rem; border: 1px solid #1A1A1A; font-family: var(--font-mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.18em; line-height: 1.6; }
-.home-pillar--dark .home-pillar__badge { border-color: var(--color-paper); }
+.home-pillar__list li span { color: var(--color-brand-red); font-weight: 700; }
+.home-pillar--dark .home-pillar__sub, .home-pillar--dark .home-pillar__list li { color: rgba(244,243,239,0.72); }
+.home-pillar--dark .home-pillar__list li span { color: var(--color-brand-red); }
 .home-valeur__cta { margin-top: 2.5rem; display: flex; flex-wrap: wrap; gap: 0.75rem; }
+.home-valeur__rdv-btn { height: 52px; padding: 0 2rem; border: 1px solid var(--color-brand-red); }
 
 /* ── Diagnostics ──────────────────────────────────────────────── */
 .home-diag { padding-block: clamp(4rem, 8vw, 8rem); border-bottom: 1px solid var(--color-border); }
