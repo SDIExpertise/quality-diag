@@ -267,79 +267,42 @@
         </div>
     </div>
 
-    {# ── VOTE + AUTEUR E-E-A-T ── #}
+    {# ── VOTE UTILITÉ ── #}
     <section class="article-foot-band">
         <div class="qd-container article-foot-wrap">
-            <div class="article-body-grid">
-                <div class="article-foot-spacer" aria-hidden="true"></div>
-                <div class="article-foot-content">
-                    <div class="article-vote-wrap">
-                        <div class="article-vote" data-article-actions-target="votePrompt"{% if alreadyVoted %} hidden{% endif %}>
-                            <span class="article-vote__label">Cet article vous a-t-il aidé&nbsp;?</span>
-                            <div class="article-vote__btns">
-                                <button type="button" class="article-vote__btn" data-choice="yes" data-article-actions-target="voteBtn" data-action="click->article-actions#vote">Oui</button>
-                                <button type="button" class="article-vote__btn" data-choice="no" data-article-actions-target="voteBtn" data-action="click->article-actions#vote">Non</button>
-                            </div>
-                        </div>
-                        <div class="article-vote-thanks" data-article-actions-target="voteThanks"{% if not alreadyVoted %} hidden{% endif %}>
-                            <span class="article-vote-thanks__line" aria-hidden="true"></span>
-                            <span>Merci pour votre retour</span>
-                            <span class="article-vote-thanks__line" aria-hidden="true"></span>
-                        </div>
-
-                        <div class="article-vote-gauge" data-article-actions-target="voteChart"{% if voteTotal == 0 %} hidden{% endif %}>
-                            <div class="article-vote-gauge__ring" aria-hidden="true">
-                                <svg viewBox="0 0 56 56" width="56" height="56">
-                                    <circle class="article-vote-gauge__track" cx="28" cy="28" r="22" />
-                                    <circle
-                                        class="article-vote-gauge__arc"
-                                        cx="28"
-                                        cy="28"
-                                        r="22"
-                                        stroke-dasharray="{{ ringCircumference }}"
-                                        stroke-dashoffset="{{ ringOffset }}"
-                                        data-article-actions-target="gaugeArc"
-                                    />
-                                </svg>
-                                <span class="article-vote-gauge__pct" data-article-actions-target="gaugePct">{{ voteYesPct }}&nbsp;%</span>
-                            </div>
-                            <p class="article-vote-gauge__text">
-                                Jugé utile à <strong data-article-actions-target="yesStat">{{ voteYesPct }}&nbsp;%</strong> selon nos lecteurs
-                            </p>
-                        </div>
+            <div class="article-vote-wrap">
+                <div class="article-vote" data-article-actions-target="votePrompt"{% if alreadyVoted %} hidden{% endif %}>
+                    <span class="article-vote__label">Cet article vous a-t-il aidé&nbsp;?</span>
+                    <div class="article-vote__btns">
+                        <button type="button" class="article-vote__btn" data-choice="yes" data-article-actions-target="voteBtn" data-action="click->article-actions#vote">Oui</button>
+                        <button type="button" class="article-vote__btn" data-choice="no" data-article-actions-target="voteBtn" data-action="click->article-actions#vote">Non</button>
                     </div>
+                </div>
+                <div class="article-vote-thanks" data-article-actions-target="voteThanks"{% if not alreadyVoted %} hidden{% endif %}>
+                    <span class="article-vote-thanks__line" aria-hidden="true"></span>
+                    <span>Merci pour votre retour</span>
+                    <span class="article-vote-thanks__line" aria-hidden="true"></span>
+                </div>
 
-                    <div class="article-author-box">
-                        <div class="article-author-box__visual">
-                            {% if article.author and article.author.photoPath %}
-                                <img src="{{ article.author.photoPath }}" alt="{{ article.author.fullName }}" class="article-author-box__photo">
-                            {% elseif article.author %}
-                                <span class="article-author-box__initials">{{ article.author.initials }}</span>
-                            {% else %}
-                                <img src="/images/logo.webp" alt="Quality'Diag" class="article-author-box__logo">
-                            {% endif %}
-                        </div>
-                        <div class="article-author-box__body">
-                            <p class="article-author-box__eyebrow">Auteur</p>
-                            {% if article.author %}
-                                <p class="article-author-box__name">
-                                    <a href="{{ path('content_team_show', {slug: article.author.slug}) }}">{{ article.author.fullName }}</a>
-                                </p>
-                                <p class="article-author-box__role">
-                                    {{ article.author.role }}{% if article.author.isCertified %} · Certifié COFRAC{% endif %}
-                                </p>
-                                <p class="article-author-box__bio">
-                                    {{ article.author.bio ?: "Expert en diagnostic immobilier chez Quality’Diag en Seine-et-Marne (77), accompagnant vendeurs, bailleurs et professionnels dans leurs obligations réglementaires." }}
-                                </p>
-                            {% else %}
-                                <p class="article-author-box__name">L’équipe Quality’Diag</p>
-                                <p class="article-author-box__role">Diagnostiqueurs certifiés COFRAC</p>
-                                <p class="article-author-box__bio">
-                                    Experts en diagnostic immobilier en Seine-et-Marne (77), nos diagnostiqueurs accompagnent vendeurs, bailleurs et propriétaires dans toutes leurs obligations réglementaires — DPE, amiante, plomb, électricité, gaz, Carrez et audit énergétique.
-                                </p>
-                            {% endif %}
-                        </div>
+                <div class="article-vote-gauge" data-article-actions-target="voteChart"{% if voteTotal == 0 %} hidden{% endif %}>
+                    <div class="article-vote-gauge__ring" aria-hidden="true">
+                        <svg viewBox="0 0 56 56" width="56" height="56">
+                            <circle class="article-vote-gauge__track" cx="28" cy="28" r="22" />
+                            <circle
+                                class="article-vote-gauge__arc"
+                                cx="28"
+                                cy="28"
+                                r="22"
+                                stroke-dasharray="{{ ringCircumference }}"
+                                stroke-dashoffset="{{ ringOffset }}"
+                                data-article-actions-target="gaugeArc"
+                            />
+                        </svg>
+                        <span class="article-vote-gauge__pct" data-article-actions-target="gaugePct">{{ voteYesPct }}&nbsp;%</span>
                     </div>
+                    <p class="article-vote-gauge__text">
+                        Jugé utile à <strong data-article-actions-target="yesStat">{{ voteYesPct }}&nbsp;%</strong> selon nos lecteurs
+                    </p>
                 </div>
             </div>
         </div>
