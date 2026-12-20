@@ -35,7 +35,9 @@ final class ArticleCrudController extends AbstractCrudController
 
     public function configureFilters(Filters $filters): Filters
     {
-        return $filters->add(BooleanFilter::new('published', 'Publié'));
+        return $filters
+            ->add(BooleanFilter::new('published', 'Publié'))
+            ->add(BooleanFilter::new('aiAssisted', 'Assistance IA'));
     }
 
     public function configureFields(string $pageName): iterable
@@ -46,6 +48,8 @@ final class ArticleCrudController extends AbstractCrudController
         yield TextField::new('coverImage', 'Image de couverture (URL /userfiles/...)')->hideOnIndex();
         yield DateTimeField::new('publishedAt', 'Date de publication')->setFormat('dd/MM/yyyy HH:mm');
         yield BooleanField::new('published', 'Publié');
+        yield BooleanField::new('aiAssisted', 'Assistance IA')
+            ->setHelp("Affiche la mention « avec l'assistance de l'IA » à côté de l'auteur.");
         yield TextEditorField::new('body', 'Contenu')->hideOnIndex();
     }
 }

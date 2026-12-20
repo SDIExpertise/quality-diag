@@ -1,18 +1,22 @@
 import { Controller } from '@hotwired/stimulus';
 
+const RING_CIRCUMFERENCE = 138.23;
+
 export default class extends Controller {
     static targets = [
-        'copyBtn',
+        'shareAnchor',
+        'shareTrigger',
+        'sharePopover',
         'copyIcon',
         'checkIcon',
+        'copyLabel',
         'votePrompt',
         'voteThanks',
+        'voteBtn',
         'voteChart',
-        'yesBar',
-        'noBar',
+        'gaugeArc',
+        'gaugePct',
         'yesStat',
-        'noStat',
-        'totalStat',
     ];
 
     static values = {
@@ -21,15 +25,53 @@ export default class extends Controller {
     };
 
     connect() {
+        this.voted = false;
+        this.isVoting = false;
+
         if (this.hasSlugValue && this.slugValue) {
             try {
                 if (window.localStorage.getItem(`qd_article_vote_${this.slugValue}`)) {
-                    if (this.hasVotePromptTarget) this.votePromptTarget.hidden = true;
-                    if (this.hasVoteThanksTarget) this.voteThanksTarget.hidden = false;
+                    this.markVoted();
                 }
             } catch {
                 // ignore storage restrictions
             }
+        }
+
+        this.boundOutsideClick = (event) => {
+            if (!this.hasSharePopoverTarget || this.sharePopoverTarget.hidden) return;
+            if (this.hasShareAnchorTarget && !this.shareAnchorTarget.contains(event.target)) {
+                this.closeShare();
+            }
+        };
+        this.boundKeydown = (event) => {
+            if (event.key === 'Escape') this.closeShare();
+        };
+        document.addEventListener('click', this.boundOutsideClick);
+        document.addEventListener('keydown', this.boundKeydown);
+    }
+
+    disconnect() {
+        window.clearTimeout(this.copyTimer);
+        document.removeEventListener('click', this.boundOutsideClick);
+        document.removeEventListener('keydown', this.boundKeydown);
+    }
+
+    toggleShare(event) {
+        event.stopPropagation();
+        if (!this.hasSharePopoverTarget) return;
+        const willOpen = this.sharePopoverTarget.hidden;
+        this.sharePopoverTarget.hidden = !willOpen;
+        if (this.hasShareTriggerTarget) {
+            this.shareTriggerTarget.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+        }
+    }
+
+    closeShare() {
+        if (!this.hasSharePopoverTarget) return;
+        this.sharePopoverTarget.hidden = true;
+        if (this.hasShareTriggerTarget) {
+            this.shareTriggerTarget.setAttribute('aria-expanded', 'false');
         }
     }
 
@@ -44,20 +86,23 @@ export default class extends Controller {
         if (this.hasCopyIconTarget && this.hasCheckIconTarget) {
             this.copyIconTarget.hidden = true;
             this.checkIconTarget.hidden = false;
+            if (this.hasCopyLabelTarget) this.copyLabelTarget.textContent = 'Lien copié !';
             window.clearTimeout(this.copyTimer);
             this.copyTimer = window.setTimeout(() => {
                 this.copyIconTarget.hidden = false;
                 this.checkIconTarget.hidden = true;
+                if (this.hasCopyLabelTarget) this.copyLabelTarget.textContent = 'Copier le lien';
             }, 2000);
         }
     }
 
     async vote(event) {
+        if (this.voted || this.isVoting) return;
         const choice = event.currentTarget.dataset.choice;
         if (choice !== 'yes' && choice !== 'no') return;
 
-        if (this.hasVotePromptTarget) this.votePromptTarget.hidden = true;
-        if (this.hasVoteThanksTarget) this.voteThanksTarget.hidden = false;
+        this.isVoting = true;
+        this.markVoted();
 
         try {
             if (this.hasSlugValue && this.slugValue) {
@@ -67,7 +112,10 @@ export default class extends Controller {
             // ignore storage restrictions
         }
 
-        if (!this.hasVoteUrlValue || !this.voteUrlValue) return;
+        if (!this.hasVoteUrlValue || !this.voteUrlValue) {
+            this.isVoting = false;
+            return;
+        }
 
         try {
             const response = await fetch(this.voteUrlValue, {
@@ -80,40 +128,37 @@ export default class extends Controller {
             });
             if (!response.ok) return;
             const data = await response.json();
-            this.updateChart(data);
+            this.updateGauge(data);
         } catch {
             // keep thank-you state even if offline
+        } finally {
+            this.isVoting = false;
         }
     }
 
-    updateChart(data) {
+    markVoted() {
+        this.voted = true;
+        this.voteBtnTargets.forEach((btn) => { btn.disabled = true; });
+        if (this.hasVotePromptTarget) this.votePromptTarget.hidden = true;
+        if (this.hasVoteThanksTarget) this.voteThanksTarget.hidden = false;
+    }
+
+    updateGauge(data) {
         const total = Number(data.total || 0);
-        const yes = Number(data.yes || 0);
-        const no = Number(data.no || 0);
-        const yesPct = Number(data.yesPct || 0);
-        const noPct = Number(data.noPct || 0);
+        const yesPct = Math.max(0, Math.min(100, Number(data.yesPct || 0)));
 
         if (this.hasVoteChartTarget) {
             this.voteChartTarget.hidden = total <= 0;
         }
-        if (this.hasYesBarTarget) {
-            this.yesBarTarget.style.width = `${yesPct}%`;
+        if (this.hasGaugeArcTarget) {
+            const offset = RING_CIRCUMFERENCE * (1 - yesPct / 100);
+            this.gaugeArcTarget.setAttribute('stroke-dashoffset', offset.toFixed(2));
         }
-        if (this.hasNoBarTarget) {
-            this.noBarTarget.style.width = `${noPct}%`;
+        if (this.hasGaugePctTarget) {
+            this.gaugePctTarget.textContent = `${yesPct} %`;
         }
         if (this.hasYesStatTarget) {
-            this.yesStatTarget.textContent = `Oui : ${yesPct} % (${yes})`;
+            this.yesStatTarget.textContent = `${yesPct} %`;
         }
-        if (this.hasNoStatTarget) {
-            this.noStatTarget.textContent = `Non : ${noPct} % (${no})`;
-        }
-        if (this.hasTotalStatTarget) {
-            this.totalStatTarget.textContent = `${total} avis lecteur${total > 1 ? 's' : ''}`;
-        }
-    }
-
-    disconnect() {
-        window.clearTimeout(this.copyTimer);
     }
 }

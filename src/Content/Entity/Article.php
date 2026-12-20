@@ -42,6 +42,8 @@ class Article
         private int $helpfulYes = 0,
         #[ORM\Column(name: 'helpful_no', type: Types::INTEGER, options: ['default' => 0])]
         private int $helpfulNo = 0,
+        #[ORM\Column(name: 'ai_assisted', type: Types::BOOLEAN, options: ['default' => false])]
+        private bool $aiAssisted = false,
     ) {
         $this->id = new Ulid();
     }
@@ -54,6 +56,8 @@ class Article
     public function setPublished(bool $published): void { $this->published = $published; }
     public function author(): ?TeamMember { return $this->author; }
     public function setAuthor(?TeamMember $author): void { $this->author = $author; }
+    public function isAiAssisted(): bool { return $this->aiAssisted; }
+    public function setAiAssisted(bool $aiAssisted): void { $this->aiAssisted = $aiAssisted; }
 
     public function update(string $slug, string $title, string $body, ?string $coverImage, \DateTimeImmutable $publishedAt, bool $published): void
     {

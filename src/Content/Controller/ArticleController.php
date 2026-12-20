@@ -9,6 +9,7 @@ use App\Content\Repository\ContentPageRepository;
 use App\Content\Service\ArticleContentProcessor;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\Cookie;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -59,7 +60,7 @@ final class ArticleController extends AbstractController
     }
 
     #[Route('/{slug}', name: 'show', methods: ['GET'])]
-    public function show(string $slug): Response
+    public function show(string $slug, Request $request): Response
     {
         $article = $this->articles->findPublishedBySlug($slug);
         if (null === $article) {
@@ -85,6 +86,7 @@ final class ArticleController extends AbstractController
             }
         }
         $related = array_slice([...$sameCat, ...$otherCat], 0, 3);
+        $voteCookie = 'qd_vote_'.$article->id()->toBase32();
 
         return $this->render('content/conseil_show.html.twig', [
             'article' => $article,
@@ -94,6 +96,7 @@ final class ArticleController extends AbstractController
             'secondHalf' => $processed['secondHalf'],
             'readingTime' => $processed['readingLabel'],
             'related' => $related,
+            'alreadyVoted' => $request->cookies->has($voteCookie),
         ]);
     }
 
@@ -111,19 +114,31 @@ final class ArticleController extends AbstractController
             return new JsonResponse(['error' => 'Vote invalide.'], Response::HTTP_BAD_REQUEST);
         }
 
-        $article->recordVote('yes' === $choice);
-        $this->em->flush();
+        $voteCookie = 'qd_vote_'.$article->id()->toBase32();
+        $alreadyVoted = $request->cookies->has($voteCookie);
+
+        if (!$alreadyVoted) {
+            $article->recordVote('yes' === $choice);
+            $this->em->flush();
+        }
 
         $yes = $article->helpfulYes();
         $no = $article->helpfulNo();
         $total = $yes + $no;
 
-        return new JsonResponse([
-            'yes' => $yes,
-            'no' => $no,
+        $response = new JsonResponse([
+            'alreadyVoted' => $alreadyVoted,
             'total' => $total,
             'yesPct' => $total > 0 ? (int) round(($yes / $total) * 100) : 0,
             'noPct' => $total > 0 ? (int) round(($no / $total) * 100) : 0,
         ]);
+
+        if (!$alreadyVoted) {
+            $response->headers->setCookie(
+                Cookie::create($voteCookie, $choice, strtotime('+1 year'), '/', null, null, true, false, Cookie::SAMESITE_LAX)
+            );
+        }
+
+        return $response;
     }
 }
