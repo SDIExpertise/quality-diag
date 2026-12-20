@@ -27,7 +27,7 @@ final class HomePageRenderTest extends KernelTestCase
         $html = $this->twig()->render('home/index.html.twig', ['diagnostics' => [$diag]]);
 
         self::assertStringContainsString('Votre diagnostic', $html);
-        self::assertStringContainsString('Dix diagnostics', $html);
+        self::assertStringContainsString('Nos diagnostics', $html);
         self::assertStringContainsString('href="/diagnostics/dpe"', $html);
         self::assertStringContainsString('La confiance de', $html);
         self::assertStringContainsString('Les réponses,', $html);
