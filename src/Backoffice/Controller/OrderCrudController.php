@@ -102,36 +102,36 @@ final class OrderCrudController extends AbstractCrudController
         if (Crud::PAGE_DETAIL === $pageName) {
             yield FormField::addTab('Commande');
             yield TextField::new('reference', 'Référence');
-            yield TextField::new('statusBadge', 'Statut')->setVirtual(true)->renderAsHtml()
+            yield TextField::new('statusBadge', 'Statut')->setVirtual(true)->setValue('')->renderAsHtml()
                 ->formatValue(fn ($v, Order $o) => $this->renderStatusBadge($o));
-            yield TextField::new('paidBadge', 'Payée')->setVirtual(true)->renderAsHtml()
+            yield TextField::new('paidBadge', 'Payée')->setVirtual(true)->setValue('')->renderAsHtml()
                 ->formatValue(fn ($v, Order $o) => $this->renderPaidBadge($o));
-            yield TextField::new('paymentModeCol', 'Mode paiement')->setVirtual(true)
+            yield TextField::new('paymentModeCol', 'Mode paiement')->setVirtual(true)->setValue('')
                 ->formatValue(fn ($v, Order $o) => $o->paymentModeLabel());
-            yield TextField::new('itemsSummary', 'Prestations commandées')->setVirtual(true)->renderAsHtml()
+            yield TextField::new('itemsSummary', 'Prestations commandées')->setVirtual(true)->setValue('')->renderAsHtml()
                 ->formatValue(fn ($v, Order $o) => $this->renderItemsHtml($o));
-            yield TextField::new('subtotalCol', 'Sous-total')->setVirtual(true)
+            yield TextField::new('subtotalCol', 'Sous-total')->setVirtual(true)->setValue('')
                 ->formatValue(fn ($v, Order $o) => $this->formatEur($o->subtotal()->amount));
-            yield TextField::new('discountCol', 'Remise')->setVirtual(true)
+            yield TextField::new('discountCol', 'Remise')->setVirtual(true)->setValue('')
                 ->formatValue(fn ($v, Order $o) => '− '.$this->formatEur($o->discount()->amount));
-            yield TextField::new('totalCol', 'Total TTC')->setVirtual(true)
+            yield TextField::new('totalCol', 'Total TTC')->setVirtual(true)->setValue('')
                 ->formatValue(fn ($v, Order $o) => $this->formatEur($o->total()->amount));
-            yield TextField::new('ademeBadge', 'Consentement ADEME')->setVirtual(true)->renderAsHtml()
+            yield TextField::new('ademeBadge', 'Consentement ADEME')->setVirtual(true)->setValue('')->renderAsHtml()
                 ->formatValue(fn ($v, Order $o) => $this->renderAdemeDetail($o));
             yield DateTimeField::new('createdAt', 'Créée le')->setFormat('dd/MM/yyyy HH:mm');
 
             yield FormField::addTab('Bien & Projet');
-            yield TextField::new('projectTypeCol', 'Projet')->setVirtual(true)
+            yield TextField::new('projectTypeCol', 'Projet')->setVirtual(true)->setValue('')
                 ->formatValue(fn ($v, Order $o) => $this->projectFor($o)?->type()->label() ?? '—');
-            yield TextField::new('propertySummaryCol', 'Type de bien')->setVirtual(true)
+            yield TextField::new('propertySummaryCol', 'Type de bien')->setVirtual(true)->setValue('')
                 ->formatValue(fn ($v, Order $o) => $this->formatProperty($o));
-            yield TextField::new('constructionCol', 'Période de construction')->setVirtual(true)
+            yield TextField::new('constructionCol', 'Période de construction')->setVirtual(true)->setValue('')
                 ->formatValue(function ($v, Order $o) {
                     $year = $this->propertyFor($o)?->constructionYear();
 
                     return null !== $year ? ConstructionPeriod::fromYear($year)->longLabel() : '—';
                 });
-            yield TextField::new('propertyAddressCol', 'Adresse du bien')->setVirtual(true)->renderAsHtml()
+            yield TextField::new('propertyAddressCol', 'Adresse du bien')->setVirtual(true)->setValue('')->renderAsHtml()
                 ->formatValue(function ($v, Order $o) {
                     $addr = $this->propertyFor($o)?->address();
                     if (null === $addr) {
@@ -147,17 +147,17 @@ final class OrderCrudController extends AbstractCrudController
                 });
 
             yield FormField::addTab("Donneur d'ordre");
-            yield TextField::new('customerNameCol', 'Nom complet')->setVirtual(true)
+            yield TextField::new('customerNameCol', 'Nom complet')->setVirtual(true)->setValue('')
                 ->formatValue(fn ($v, Order $o) => $this->formatCustomerName($o));
-            yield TextField::new('customerEmailCol', 'E-mail')->setVirtual(true)
+            yield TextField::new('customerEmailCol', 'E-mail')->setVirtual(true)->setValue('')
                 ->formatValue(fn ($v, Order $o) => $o->customer()?->email() ?? '—');
-            yield TextField::new('customerPhoneCol', 'Téléphone')->setVirtual(true)
+            yield TextField::new('customerPhoneCol', 'Téléphone')->setVirtual(true)->setValue('')
                 ->formatValue(fn ($v, Order $o) => $o->customer()?->phone() ?? '—');
 
             yield FormField::addTab('Rendez-vous');
-            yield TextField::new('slotBadgeCol', 'État du créneau')->setVirtual(true)->renderAsHtml()
+            yield TextField::new('slotBadgeCol', 'État du créneau')->setVirtual(true)->setValue('')->renderAsHtml()
                 ->formatValue(fn ($v, Order $o) => $this->renderSlotBadge($o));
-            yield TextField::new('rdvDateCol', 'Date & créneau')->setVirtual(true)
+            yield TextField::new('rdvDateCol', 'Date & créneau')->setVirtual(true)->setValue('')
                 ->formatValue(function ($v, Order $o) {
                     $appt = $this->appointmentFor($o);
                     if (null === $appt) {
@@ -171,7 +171,7 @@ final class OrderCrudController extends AbstractCrudController
                         $appt->endAt()->format('H\hi'),
                     );
                 });
-            yield TextField::new('rdvLocationCol', 'Lieu d’intervention')->setVirtual(true)
+            yield TextField::new('rdvLocationCol', 'Lieu d’intervention')->setVirtual(true)->setValue('')
                 ->formatValue(fn ($v, Order $o) => $this->appointmentFor($o)?->location() ?? '—');
 
             return;
@@ -179,26 +179,26 @@ final class OrderCrudController extends AbstractCrudController
 
         // ── PAGE_INDEX : 12 colonnes alignées SDI prod ──────────────────
         yield TextField::new('reference', 'Référence');
-        yield TextField::new('customerCol', "Donneur d'ordre")->setVirtual(true)->setSortable(false)
+        yield TextField::new('customerCol', "Donneur d'ordre")->setVirtual(true)->setValue('')->setSortable(false)
             ->formatValue(fn ($v, Order $o) => $this->formatCustomerName($o));
-        yield TextField::new('propertyCol', 'Bien')->setVirtual(true)->setSortable(false)
+        yield TextField::new('propertyCol', 'Bien')->setVirtual(true)->setValue('')->setSortable(false)
             ->formatValue(fn ($v, Order $o) => $this->formatProperty($o));
-        yield TextField::new('cityCol', 'Ville')->setVirtual(true)->setSortable(false)
+        yield TextField::new('cityCol', 'Ville')->setVirtual(true)->setValue('')->setSortable(false)
             ->formatValue(fn ($v, Order $o) => $this->formatCity($o));
         yield TextField::new('total', 'Total')
             ->formatValue(fn ($v, Order $o) => $this->formatEur($o->total()->amount));
-        yield TextField::new('paymentModeCol', 'Mode paiement')->setVirtual(true)->setSortable(false)
+        yield TextField::new('paymentModeCol', 'Mode paiement')->setVirtual(true)->setValue('')->setSortable(false)
             ->formatValue(fn ($v, Order $o) => $o->paymentModeLabel());
-        yield TextField::new('statusBadge', 'Statut')->setVirtual(true)->renderAsHtml()->setSortable(false)
+        yield TextField::new('statusBadge', 'Statut')->setVirtual(true)->setValue('')->renderAsHtml()->setSortable(false)
             ->formatValue(fn ($v, Order $o) => $this->renderStatusBadge($o));
-        yield TextField::new('paidBadge', 'Payée')->setVirtual(true)->renderAsHtml()->setSortable(false)
+        yield TextField::new('paidBadge', 'Payée')->setVirtual(true)->setValue('')->renderAsHtml()->setSortable(false)
             ->formatValue(fn ($v, Order $o) => $this->renderPaidBadge($o));
         yield DateTimeField::new('createdAt', 'Créée le')->setFormat('dd/MM/yyyy HH:mm');
-        yield TextField::new('rdvCol', 'RDV le')->setVirtual(true)->setSortable(false)
+        yield TextField::new('rdvCol', 'RDV le')->setVirtual(true)->setValue('')->setSortable(false)
             ->formatValue(fn ($v, Order $o) => $this->appointmentFor($o)?->startAt()->format('d/m/Y H:i') ?? '—');
-        yield TextField::new('slotBadge', 'Créneau')->setVirtual(true)->renderAsHtml()->setSortable(false)
+        yield TextField::new('slotBadge', 'Créneau')->setVirtual(true)->setValue('')->renderAsHtml()->setSortable(false)
             ->formatValue(fn ($v, Order $o) => $this->renderSlotBadge($o));
-        yield TextField::new('ademeBadge', 'Consent. ADEME')->setVirtual(true)->renderAsHtml()->setSortable(false)
+        yield TextField::new('ademeBadge', 'Consent. ADEME')->setVirtual(true)->setValue('')->renderAsHtml()->setSortable(false)
             ->formatValue(fn ($v, Order $o) => $this->renderAdemeBadge($o));
     }
 
