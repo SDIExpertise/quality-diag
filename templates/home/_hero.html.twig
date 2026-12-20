@@ -6,28 +6,19 @@
         <div class="qd-container home-hero__content">
             <div class="home-hero__col">
                 <h1 class="qd-display-xxl home-hero__title">Votre diagnostic<br>immobilier,<br><em>simplement.</em></h1>
-                <p class="home-hero__lead">Obtenez un devis en 2&nbsp;minutes et réservez votre intervention en ligne, au meilleur prix.</p>
+                <p class="home-hero__lead">Obtenez un devis exact en 2&nbsp;minutes et réservez votre intervention en ligne, au meilleur prix.</p>
 
-                <form class="home-quote" action="{{ path('app_checkout_start') }}" method="get">
-                    <div class="home-quote__tabs" role="radiogroup" aria-label="Votre projet">
-                        {% for key, label in {vente: 'Je vends', location: 'Je loue', renovation: 'Je rénove'} %}
-                        <label class="home-quote__tab">
-                            <input type="radio" name="project" value="{{ key }}" {{ loop.first ? 'checked' }}>
-                            <span>{{ label }}</span>
-                        </label>
-                        {% endfor %}
-                    </div>
-                    <div class="home-quote__types" role="radiogroup" aria-label="Type de bien">
-                        {% for key, label in {appartement: 'Appartement', maison: 'Maison', immeuble: 'Immeuble', commerce: 'Commerce', tertiaire: 'Bureaux', autre: 'Autre'} %}
-                        <label class="home-quote__type">
-                            <input type="radio" name="property_type" value="{{ key }}" {{ key == 'maison' ? 'checked' }}>
-                            <span>{{ label }}</span>
-                        </label>
-                        {% endfor %}
-                    </div>
-                    <input class="home-quote__input" type="text" name="city" placeholder="Ville, code postal" autocomplete="postal-code" aria-label="Ville ou code postal">
-                    <button type="submit" class="home-quote__submit">Démarrer <span aria-hidden="true">›</span></button>
-                </form>
+                <div class="home-hero__cta">
+                    <a href="{{ path('app_checkout_start') }}" class="qd-nav-cell qd-nav-cta home-hero__start-btn">
+                        <div class="qd-nav-pixel-grid" aria-hidden="true">
+                            {% for i in 1..40 %}<div class="qd-nav-pixel qd-nav-pixel--red" style="--nav-pixel-delay:{{ (i % 10) * 15 + ((i * 19) % 70) }}ms"></div>{% endfor %}
+                        </div>
+                        <span class="qd-nav-text-wrap" style="z-index:1;">
+                            <span class="qd-nav-text-top">Démarrer →</span>
+                            <span class="qd-nav-text-bot" aria-hidden="true">Démarrer →</span>
+                        </span>
+                    </a>
+                </div>
 
                 <p class="home-hero__rating">
                     <span class="home-hero__stars" aria-hidden="true">★★★★★</span>
