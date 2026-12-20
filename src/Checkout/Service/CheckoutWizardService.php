@@ -14,6 +14,8 @@ use App\Checkout\Dto\ProjectStepInput;
 use App\Checkout\Entity\CheckoutSession;
 use App\Checkout\Enum\CheckoutStep;
 use App\Checkout\Enum\CheckoutTransition;
+use App\Customer\Entity\Customer;
+use App\Customer\Repository\CustomerRepository;
 use App\Diagnostic\Repository\DiagnosticRepository;
 use App\Order\Ademe\AdemeConsentService;
 use App\Order\Entity\Order;
@@ -69,6 +71,7 @@ final class CheckoutWizardService
         private readonly ?DiagnosticPackageItemRepository $packageItems = null,
         private readonly ?AdemeConsentService $ademeConsent = null,
         private readonly LiveQuoteCalculator $liveQuote = new LiveQuoteCalculator(),
+        private readonly ?CustomerRepository $customers = null,
     ) {
     }
 
@@ -319,6 +322,27 @@ final class CheckoutWizardService
         }
 
         $session->touchUpdated($now);
+
+        $email = strtolower(trim($input->email));
+        if ('' !== $email && null !== $this->customers) {
+            $customer = $this->customers->findOneByEmail($email);
+            if (null === $customer) {
+                $customer = new Customer(
+                    email: $email,
+                    passwordHash: bin2hex(random_bytes(32)),
+                    createdAt: $now,
+                );
+                $this->em->persist($customer);
+            }
+            $customer->updateProfile(
+                firstName: '' !== trim($input->firstName) ? trim($input->firstName) : $customer->firstName(),
+                lastName: '' !== trim($input->lastName) ? trim($input->lastName) : $customer->lastName(),
+                phone: '' !== trim($input->phone) ? trim($input->phone) : $customer->phone(),
+                customerType: $customer->customerType(),
+                at: $now,
+            );
+            $session->attachCustomer($customer, $now);
+        }
 
         $cart = $this->carts->findByCheckoutSession($session->id());
         if (null !== $cart && ($input->expressReport || $input->paidOnline)) {
