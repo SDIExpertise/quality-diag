@@ -360,6 +360,9 @@
     font-size: 15px;
     color: rgba(26, 26, 26, 0.42);
 }
+.pw-input__placeholder[hidden] {
+    display: none;
+}
 
 .pw-input__track {
     position: relative;
