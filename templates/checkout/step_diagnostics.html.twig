@@ -1,10 +1,37 @@
 {% extends 'checkout/_layout.html.twig' %}
 
-{% set step_title = 'Mes diagnostics' %}
+{% set step_title = 'Votre devis' %}
+{% set verb = {sale: 'vendez', rental: 'louez', renovation: 'rénovez', other: 'diagnostiquez'}[project_type.value]|default('diagnostiquez') %}
 
 {% block content %}
 <form method="post" action="{{ path('app_checkout_diagnostics', {token: token}) }}" class="checkout-form" data-controller="submit-loading" data-action="submit->submit-loading#start">
-    <h1 class="checkout-form__title">Choisissez vos diagnostics</h1>
+
+    <div class="checkout-recap">
+        <div class="checkout-recap__head">
+            <h1 class="checkout-recap__title">Récapitulatif</h1>
+            <a href="{{ path('app_checkout_project', {token: token}) }}" class="addr-auto__link">Modifier le bien</a>
+        </div>
+        {% if property is not null %}
+            <p class="checkout-recap__sentence">
+                Vous {{ verb }}
+                <strong>{{ property.type.label|lower }}</strong>{% if property.surface %} de <strong>{{ property.surface }}&nbsp;m²</strong>{% endif %},
+                au <strong>{{ property.address.street }}, {{ property.address.postalCode }} {{ property.address.city }}</strong>{% if property.constructionYear %}, construit en <strong>{{ property.constructionYear }}</strong>{% endif %}.
+            </p>
+        {% endif %}
+
+        <div class="checkout-recap__micro">
+            <div class="checkout-micro-q">
+                <span>Avez-vous des annexes (cave, garage) ?</span>
+                <label><input type="radio" name="has_annexes" value="1"> Oui</label>
+                <label><input type="radio" name="has_annexes" value="0" checked> Non</label>
+            </div>
+            <div class="checkout-micro-q">
+                <span>Êtes-vous en copropriété ?</span>
+                <label><input type="radio" name="is_copropriete" value="1"> Oui</label>
+                <label><input type="radio" name="is_copropriete" value="0" checked> Non</label>
+            </div>
+        </div>
+    </div>
 
     <twig:DiagnosticList
         :projectType="project_type.value"
@@ -17,11 +44,11 @@
 
     <div class="checkout-form__actions">
         {{ include('components/Button.html.twig', {
-            label: 'Retour',
+            label: '← Retour',
             href: path('app_checkout_project', {token: token}),
             variant: 'ghost',
         }) }}
-        {{ include('components/Button.html.twig', {label: 'Continuer', type: 'submit', variant: 'primary'}) }}
+        {{ include('components/Button.html.twig', {label: 'Continuer →', type: 'submit', variant: 'primary', size: 'lg'}) }}
     </div>
 </form>
 {% endblock %}

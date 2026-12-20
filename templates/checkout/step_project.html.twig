@@ -1,10 +1,13 @@
 {% extends 'checkout/_layout.html.twig' %}
 
-{% set step_title = 'Mon projet' %}
+{% set step_title = 'Votre bien' %}
 
 {% block content %}
-<form method="post" action="{{ path('app_checkout_project', {token: token}) }}" class="checkout-form" data-controller="submit-loading" data-action="submit->submit-loading#start">
-    <h1 class="checkout-form__title">Parlons de votre projet</h1>
+<form method="post" action="{{ path('app_checkout_project', {token: token}) }}" class="checkout-form checkout-form--focused" data-controller="submit-loading" data-action="submit->submit-loading#start">
+    <div class="checkout-form__intro">
+        <h1 class="checkout-form__title">Votre estimation en 1 étape</h1>
+        <p class="checkout-form__subtitle">Une estimation claire et rapide avant de commander votre intervention.</p>
+    </div>
 
     <fieldset class="checkout-form__fieldset">
         <legend>Quel est votre projet ?</legend>
@@ -18,7 +21,7 @@
     <twig:PropertyForm :values="form" />
 
     <div class="checkout-form__actions">
-        {{ include('components/Button.html.twig', {label: 'Continuer', type: 'submit', variant: 'primary'}) }}
+        {{ include('components/Button.html.twig', {label: 'Continuer →', type: 'submit', variant: 'primary', size: 'lg'}) }}
     </div>
 </form>
 {% endblock %}

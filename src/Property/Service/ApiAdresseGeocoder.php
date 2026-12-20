@@ -81,11 +81,16 @@ final class ApiAdresseGeocoder implements GeocoderInterface
             return null;
         }
 
+        $banId = trim((string) ($props['id'] ?? ''));
+        $cityCode = trim((string) ($props['citycode'] ?? ''));
+
         return new AddressSuggestion(
             label: (string) ($props['label'] ?? sprintf('%s, %s %s', $street, $postalCode, $city)),
             address: new Address($street, $postalCode, $city, 'France'),
             lat: (float) $coords[1],
             lng: (float) $coords[0],
+            banId: '' !== $banId ? $banId : null,
+            cityCode: '' !== $cityCode ? $cityCode : null,
         );
     }
 }

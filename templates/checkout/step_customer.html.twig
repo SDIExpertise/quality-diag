@@ -1,0 +1,64 @@
+{% extends 'checkout/_layout.html.twig' %}
+
+{% set step_title = 'Vos coordonnées' %}
+
+{% block content %}
+<form method="post" action="{{ path('app_checkout_customer', {token: token}) }}" class="checkout-form checkout-form--focused" data-controller="submit-loading" data-action="submit->submit-loading#start">
+    <div class="checkout-form__intro">
+        <h1 class="checkout-form__title">Vos coordonnées</h1>
+        {% if not app.user %}
+            <p class="checkout-form__subtitle">
+                Vous avez déjà un compte ? <a href="{{ path('app_login') }}" class="addr-auto__link">Connectez-vous</a>
+            </p>
+        {% endif %}
+    </div>
+
+    <fieldset class="checkout-form__fieldset">
+        <legend>Contact</legend>
+        <div class="checkout-form__row">
+            <label class="form-field">
+                <span class="form-field__label">Prénom <abbr title="obligatoire">*</abbr></span>
+                <input type="text" name="first_name" class="form-field__control" required autocomplete="given-name" value="{{ form.first_name|default('') }}">
+            </label>
+            <label class="form-field">
+                <span class="form-field__label">Nom <abbr title="obligatoire">*</abbr></span>
+                <input type="text" name="last_name" class="form-field__control" required autocomplete="family-name" value="{{ form.last_name|default('') }}">
+            </label>
+        </div>
+        <div class="checkout-form__row">
+            <label class="form-field">
+                <span class="form-field__label">E-mail <abbr title="obligatoire">*</abbr></span>
+                <input type="email" name="email" class="form-field__control" required autocomplete="email" value="{{ form.email|default('') }}">
+            </label>
+            <label class="form-field">
+                <span class="form-field__label">Téléphone <abbr title="obligatoire">*</abbr></span>
+                <input type="tel" name="phone" class="form-field__control" required autocomplete="tel" value="{{ form.phone|default('') }}">
+            </label>
+        </div>
+        <label class="form-field">
+            <span class="form-field__label">Informations complémentaires (accès, digicode…)</span>
+            <textarea name="additional_information" class="form-field__control" rows="2">{{ form.additional_information|default('') }}</textarea>
+        </label>
+    </fieldset>
+
+    <fieldset class="checkout-form__fieldset">
+        <legend>Préférence de paiement</legend>
+        <twig:PaymentMethodSelector :selected="form.payment_mode|default('deferred')" />
+    </fieldset>
+
+    <label class="checkout-form__checkbox">
+        <input type="checkbox" name="consent" value="1" required
+               {% if form.consent|default(false) %}checked{% endif %}>
+        J’accepte d’être recontacté et je consens au traitement de mes données personnelles (<a href="{{ path('content_confidentialite') }}" target="_blank" class="addr-auto__link">politique de confidentialité</a>).
+    </label>
+
+    <div class="checkout-form__actions">
+        {{ include('components/Button.html.twig', {
+            label: '← Retour',
+            href: path('app_checkout_diagnostics', {token: token}),
+            variant: 'ghost',
+        }) }}
+        {{ include('components/Button.html.twig', {label: 'Prendre rendez-vous →', type: 'submit', variant: 'primary', size: 'lg'}) }}
+    </div>
+</form>
+{% endblock %}

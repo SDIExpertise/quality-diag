@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Checkout\Controller;
 
+use App\Appointment\Entity\Appointment;
 use App\Appointment\Repository\AppointmentRepository;
 use App\Cart\Repository\CartRepository;
+use Doctrine\ORM\EntityManagerInterface;
 use App\Checkout\Dto\BookingStepInput;
 use App\Checkout\Dto\DiagnosticsStepInput;
 use App\Checkout\Dto\ProjectStepInput;
@@ -51,6 +53,7 @@ final class CheckoutWizardController extends AbstractController
         private readonly OrderRepository $orders,
         private readonly AppointmentRepository $appointments,
         private readonly PaymentIntentService $paymentIntentService,
+        private readonly EntityManagerInterface $em,
         private readonly ClockInterface $clock,
         #[Autowire(env: 'PAYMENT_DEFAULT_GATEWAY')]
         private readonly string $defaultGateway,
@@ -58,12 +61,20 @@ final class CheckoutWizardController extends AbstractController
     }
 
     #[Route('/start', name: 'start', methods: ['GET', 'POST'])]
-    public function start(): Response
+    public function start(Request $request): Response
     {
         $result = $this->factory->start();
         $token = $result['token'];
 
-        $response = $this->redirectToRoute('app_checkout_project', ['token' => $token]);
+        $params = ['token' => $token];
+        foreach (['project', 'property_type', 'city'] as $key) {
+            $val = trim((string) $request->query->get($key, ''));
+            if ('' !== $val) {
+                $params[$key] = $val;
+            }
+        }
+
+        $response = $this->redirectToRoute('app_checkout_project', $params);
         $response->headers->setCookie($this->cookie($token));
 
         return $response;
@@ -125,7 +136,7 @@ final class CheckoutWizardController extends AbstractController
                 $input = new DiagnosticsStepInput($diagnosticIds, $packageIds);
                 $this->wizard->submitDiagnosticsStep($session, $input);
 
-                return $this->redirectToRoute('app_checkout_booking', ['token' => $token]);
+                return $this->redirectToRoute('app_checkout_customer', ['token' => $token]);
             } catch (\InvalidArgumentException|\DomainException $e) {
                 $errors[] = $e->getMessage();
             }
@@ -177,6 +188,66 @@ final class CheckoutWizardController extends AbstractController
         return array_values($ids);
     }
 
+    #[Route('/{token}/customer', name: 'customer', methods: ['GET', 'POST'])]
+    public function customer(Request $request, string $token): Response
+    {
+        $session = $this->resumeOrNull($token);
+        if (null === $session) {
+            return $this->redirectToRoute('app_checkout_start');
+        }
+
+        if ($session->state() === CheckoutState::STARTED) {
+            return $this->redirectToRoute('app_checkout_project', ['token' => $token]);
+        }
+
+        $errors = [];
+        $sessionKey = 'checkout_customer_'.$token;
+
+        if ($request->isMethod('POST')) {
+            $data = [
+                'first_name' => trim((string) $request->request->get('first_name', '')),
+                'last_name' => trim((string) $request->request->get('last_name', '')),
+                'email' => trim((string) $request->request->get('email', '')),
+                'phone' => trim((string) $request->request->get('phone', '')),
+                'additional_information' => $this->nullable($request->request->get('additional_information')),
+                'payment_mode' => trim((string) $request->request->get('payment_mode', 'deferred')),
+                'consent' => (bool) $request->request->get('consent'),
+            ];
+
+            if ('' === $data['first_name'] || '' === $data['last_name']) {
+                $errors[] = 'Veuillez renseigner votre prénom et votre nom.';
+            }
+            if ('' === $data['email'] || !filter_var($data['email'], FILTER_VALIDATE_EMAIL)) {
+                $errors[] = 'Veuillez renseigner une adresse e-mail valide.';
+            }
+            if ('' === $data['phone']) {
+                $errors[] = 'Veuillez renseigner un numéro de téléphone.';
+            }
+            if (!$data['consent']) {
+                $errors[] = 'Veuillez accepter la politique de traitement des données.';
+            }
+
+            if ([] === $errors) {
+                $request->getSession()->set($sessionKey, $data);
+
+                return $this->redirectToRoute('app_checkout_booking', ['token' => $token]);
+            }
+
+            $form = $data;
+        } else {
+            $saved = $request->getSession()->get($sessionKey);
+            $form = is_array($saved) ? $saved : $this->collectBookingFormValues($request, $session);
+        }
+
+        return $this->render('checkout/step_customer.html.twig', [
+            'token' => $token,
+            'session' => $session,
+            'errors' => $errors,
+            'form' => $form,
+            'current_step' => 3,
+        ]);
+    }
+
     #[Route('/{token}/booking', name: 'booking', methods: ['GET', 'POST'])]
     public function booking(Request $request, string $token): Response
     {
@@ -189,11 +260,31 @@ final class CheckoutWizardController extends AbstractController
             return $this->redirectToRoute('app_checkout_project', ['token' => $token]);
         }
 
+        $sessionKey = 'checkout_customer_'.$token;
+        $savedCustomer = $request->getSession()->get($sessionKey);
+        if (!is_array($savedCustomer) && !$request->request->has('email')) {
+            return $this->redirectToRoute('app_checkout_customer', ['token' => $token]);
+        }
+
         $errors = [];
         if ($request->isMethod('POST')) {
             try {
-                $input = $this->buildBookingInput($request);
+                $customerData = is_array($savedCustomer) ? $savedCustomer : $request->request->all();
+                $slotId = $this->resolveOrCreateHeldSlotId($request, $session);
+
+                $input = new BookingStepInput(
+                    firstName: trim((string) ($customerData['first_name'] ?? '')),
+                    lastName: trim((string) ($customerData['last_name'] ?? '')),
+                    email: trim((string) ($customerData['email'] ?? '')),
+                    phone: trim((string) ($customerData['phone'] ?? '')),
+                    selectedSlotId: $slotId,
+                    paidOnline: 'online' === ($customerData['payment_mode'] ?? ''),
+                    additionalInformation: $this->nullable($customerData['additional_information'] ?? null),
+                    consentGiven: (bool) ($customerData['consent'] ?? false),
+                );
+
                 $this->wizard->submitBookingStep($session, $input);
+                $request->getSession()->remove($sessionKey);
 
                 if ($input->paidOnline) {
                     return $this->redirectToRoute('app_checkout_payment', ['token' => $token]);
@@ -212,8 +303,8 @@ final class CheckoutWizardController extends AbstractController
             'session' => $session,
             'cart' => $cart,
             'errors' => $errors,
-            'form' => $this->collectBookingFormValues($request, $session),
-            'current_step' => 3,
+            'customer_form' => is_array($savedCustomer) ? $savedCustomer : [],
+            'current_step' => 4,
         ]);
     }
 
@@ -477,18 +568,69 @@ final class CheckoutWizardController extends AbstractController
     /**
      * @return array<string, mixed>
      */
+    private function resolveOrCreateHeldSlotId(Request $request, CheckoutSession $session): ?string
+    {
+        $rawSlotId = $this->nullable($request->request->get('selected_slot_id'));
+        if (null !== $rawSlotId) {
+            return $rawSlotId;
+        }
+
+        $openSlot = $this->nullable($request->request->get('open_slot'));
+        if (null === $openSlot) {
+            return null;
+        }
+
+        $parts = explode('|', $openSlot);
+        if (3 !== count($parts)) {
+            throw new \InvalidArgumentException('Créneau sélectionné invalide.');
+        }
+
+        $startAt = \DateTimeImmutable::createFromFormat('Y-m-d H:i', $parts[0].' '.$parts[1]);
+        $endAt = \DateTimeImmutable::createFromFormat('Y-m-d H:i', $parts[0].' '.$parts[2]);
+        if (false === $startAt || false === $endAt || $endAt <= $startAt) {
+            throw new \InvalidArgumentException('Créneau sélectionné invalide.');
+        }
+
+        $location = null;
+        if (null !== $session->propertyId()) {
+            $property = $this->properties->findById($session->propertyId());
+            if (null !== $property) {
+                $addr = $property->address();
+                $location = sprintf('%s, %s %s', $addr->street, $addr->postalCode, $addr->city);
+            }
+        }
+
+        $appointment = new Appointment($startAt, $endAt, null, $location);
+        $appointment->hold($this->clock->now()->modify('+15 minutes'));
+        $this->appointments->save($appointment);
+        $this->em->flush();
+
+        return (string) $appointment->id();
+    }
+
     private function collectProjectFormValues(Request $request, ?object $property, CheckoutSession $session): array
     {
         if ($request->isMethod('POST')) {
             return $request->request->all();
         }
         if (null === $property) {
-            return [];
+            $projectMap = ['vente' => 'sale', 'location' => 'rental', 'renovation' => 'renovation'];
+            $propMap = ['appartement' => 'apartment', 'maison' => 'house', 'immeuble' => 'building', 'commerce' => 'commercial', 'tertiaire' => 'commercial', 'autre' => 'other'];
+            $qProject = strtolower(trim((string) $request->query->get('project', '')));
+            $qProp = strtolower(trim((string) $request->query->get('property_type', '')));
+            $qCity = trim((string) $request->query->get('city', ''));
+
+            return array_filter([
+                'project_type' => $projectMap[$qProject] ?? ($qProject ?: null),
+                'property_type' => $propMap[$qProp] ?? ($qProp ?: null),
+                'city' => '' !== $qCity ? $qCity : null,
+            ], static fn ($v) => null !== $v);
         }
         /** @var \App\Property\Entity\Property $property */
         $address = $property->address();
 
         return [
+            'project_type' => $this->projectTypeOfSession($session)->value,
             'property_type' => $property->type()->value,
             'street' => $address->street,
             'postal_code' => $address->postalCode,

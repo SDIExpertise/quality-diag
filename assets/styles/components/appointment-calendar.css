@@ -190,3 +190,12 @@
     color: var(--color-graphite-muted);
     border-top: 1px solid var(--border-color);
 }
+button.appt-calendar__cell {
+    font: inherit;
+    background: transparent;
+    border: 1px solid transparent;
+}
+button.appt-calendar__cell:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+}

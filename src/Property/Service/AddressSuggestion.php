@@ -13,5 +13,7 @@ final readonly class AddressSuggestion
         public Address $address,
         public float $lat,
         public float $lng,
+        public ?string $banId = null,
+        public ?string $cityCode = null,
     ) {}
 }

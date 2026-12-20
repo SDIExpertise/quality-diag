@@ -1,118 +1,187 @@
 {#
-  PropertyForm (LiveComponent) — adresse + type + caractéristiques du bien.
-  Les `name` des champs correspondent à CheckoutWizardController::buildProjectInput().
-  Les champs « norender » synchronisent le modèle sans déclencher de rendu serveur.
+  PropertyForm (LiveComponent) — parcours progressif type SDIExpertise :
+  1. Localisation (BAN)
+  2. Sélecteur de lot si multi-DPE (copropriété)
+  3. Données détectées de votre bien — éditables au clic sur l'icône crayon
 #}
 <div {{ attributes.defaults({class: 'property-form'}) }}>
 
-    <fieldset class="form-fieldset">
-        <legend class="form-fieldset__legend">Adresse du bien</legend>
-
+    {# ── 1. Localisation ─────────────────────────────────────────────── #}
+    <div class="property-form__block">
         {{ include('components/AddressAutocomplete.html.twig', {
             query: addressQuery,
             suggestions: this.suggestions,
             picked: addressPicked,
         }) }}
 
-        <label class="form-field">
-            <span class="form-field__label">Rue et numéro <abbr title="obligatoire">*</abbr></span>
-            <input type="text" name="street" class="form-field__control" required autocomplete="address-line1"
-                   value="{{ street }}" data-model="norender|street">
-        </label>
-        <label class="form-field">
-            <span class="form-field__label">Complément</span>
-            <input type="text" name="complement" class="form-field__control" autocomplete="address-line2"
-                   value="{{ complement }}" data-model="norender|complement">
-        </label>
-        <div class="form-row">
-            <label class="form-field">
-                <span class="form-field__label">Code postal <abbr title="obligatoire">*</abbr></span>
-                <input type="text" name="postal_code" class="form-field__control" required inputmode="numeric"
-                       autocomplete="postal-code" value="{{ postalCode }}" data-model="norender|postalCode">
-            </label>
-            <label class="form-field">
-                <span class="form-field__label">Ville <abbr title="obligatoire">*</abbr></span>
-                <input type="text" name="city" class="form-field__control" required autocomplete="address-level2"
-                       value="{{ city }}" data-model="norender|city">
-            </label>
-        </div>
-        <label class="form-field">
-            <span class="form-field__label">Pays</span>
-            <input type="text" name="country" class="form-field__control" autocomplete="country-name"
-                   value="{{ country }}" data-model="norender|country">
-        </label>
-    </fieldset>
-
-    <fieldset class="form-fieldset">
-        <legend class="form-fieldset__legend">Type de bien <abbr title="obligatoire">*</abbr></legend>
-        <div class="form-choices">
-            {% for pt in this.propertyTypes %}
-                <label class="form-choice{% if propertyType == pt.value %} is-selected{% endif %}">
-                    <input type="radio" name="property_type" value="{{ pt.value }}" required
-                           data-model="norender|propertyType"
-                           {% if propertyType == pt.value %}checked{% endif %}>
-                    <span>{{ pt.label }}</span>
+        {% if manualAddress %}
+            <div class="property-form__manual-addr">
+                <label class="form-field">
+                    <span class="form-field__label">Rue et numéro <abbr title="obligatoire">*</abbr></span>
+                    <input type="text" name="street" class="form-field__control" required autocomplete="address-line1"
+                           value="{{ street }}" data-model="norender|street">
                 </label>
-            {% endfor %}
-        </div>
-    </fieldset>
+                <div class="form-row">
+                    <label class="form-field">
+                        <span class="form-field__label">Code postal <abbr title="obligatoire">*</abbr></span>
+                        <input type="text" name="postal_code" class="form-field__control" required inputmode="numeric"
+                               autocomplete="postal-code" value="{{ postalCode }}" data-model="norender|postalCode">
+                    </label>
+                    <label class="form-field">
+                        <span class="form-field__label">Ville <abbr title="obligatoire">*</abbr></span>
+                        <input type="text" name="city" class="form-field__control" required autocomplete="address-level2"
+                               value="{{ city }}" data-model="norender|city">
+                    </label>
+                </div>
+                <input type="hidden" name="country" value="{{ country }}">
+            </div>
+        {% else %}
+            <input type="hidden" name="street" value="{{ street }}">
+            <input type="hidden" name="postal_code" value="{{ postalCode }}">
+            <input type="hidden" name="city" value="{{ city }}">
+            <input type="hidden" name="country" value="{{ country }}">
+        {% endif %}
+        <input type="hidden" name="complement" value="{{ complement }}">
+        <input type="hidden" name="floor" value="{{ floor }}">
+    </div>
 
-    <fieldset class="form-fieldset">
-        <legend class="form-fieldset__legend">Caractéristiques</legend>
-        <div class="form-row">
-            <label class="form-field">
-                <span class="form-field__label">Surface (m²)</span>
-                <input type="number" name="surface" class="form-field__control" min="1" inputmode="numeric"
-                       value="{{ surface }}" data-model="norender|surface">
-            </label>
-            <label class="form-field">
-                <span class="form-field__label">Année de construction</span>
-                <input type="number" name="construction_year" class="form-field__control" min="1000" inputmode="numeric"
-                       value="{{ constructionYear }}" data-model="norender|constructionYear">
-            </label>
-        </div>
-        <div class="form-row form-row--3">
-            <label class="form-field">
-                <span class="form-field__label">Pièces</span>
-                <input type="number" name="room_count" class="form-field__control" min="0"
-                       value="{{ roomCount }}" data-model="norender|roomCount">
-            </label>
-            <label class="form-field">
-                <span class="form-field__label">Niveaux</span>
-                <input type="number" name="level_count" class="form-field__control" min="0"
-                       value="{{ levelCount }}" data-model="norender|levelCount">
-            </label>
-            <label class="form-field">
-                <span class="form-field__label">Étage</span>
-                <input type="number" name="floor" class="form-field__control"
-                       value="{{ floor }}" data-model="norender|floor">
-            </label>
+    {# ── 2. Sélecteur multi-lots (copropriété ADEME) ─────────────────── #}
+    {% if this.readyForDetails and this.awaitingLotSelection %}
+        <div class="detected-card detected-card--lots">
+            <h2 class="detected-card__title">Plusieurs logements détectés à cette adresse</h2>
+            {% if sourceNotice %}
+                <p class="detected-card__source">{{ sourceNotice }}</p>
+            {% endif %}
+
+            <ul class="detected-lots" role="list">
+                {% for idx, c in candidates %}
+                    <li>
+                        <button type="button" class="detected-lot-btn"
+                                data-action="live#action"
+                                data-live-action-param="selectCandidate"
+                                data-live-index-param="{{ idx }}">
+                            <span class="detected-lot-btn__main">
+                                <strong>{{ c.propertyTypeLabel ?? 'Logement' }}</strong>
+                                {% if c.surface %}· {{ c.surface }} m²{% endif %}
+                                {% if c.floor is not null %}· {{ c.floor == 0 ? 'RDC' : c.floor ~ 'e étage' }}{% endif %}
+                                {% if c.complement %}· {{ c.complement }}{% endif %}
+                            </span>
+                            <span class="detected-lot-btn__meta">
+                                {% if c.dpeClass %}DPE {{ c.dpeClass }}{% endif %}
+                                {% if c.constructionYear %}· {{ c.constructionYear }}{% endif %}
+                                {% if c.dpeDate %}· {{ c.dpeDate }}{% endif %}
+                            </span>
+                        </button>
+                    </li>
+                {% endfor %}
+            </ul>
+
+            <button type="button" class="detected-card__manual-btn"
+                    data-action="live#action"
+                    data-live-action-param="switchToManual">
+                Mon logement n’est pas dans la liste — saisir manuellement
+            </button>
         </div>
 
-        <div class="form-choices">
-            <label class="form-check">
-                <input type="checkbox" name="has_cellar" value="1" data-model="norender|hasCellar" {% if hasCellar %}checked{% endif %}>
-                <span>Cave</span>
-            </label>
-            <label class="form-check">
-                <input type="checkbox" name="has_garage" value="1" data-model="norender|hasGarage" {% if hasGarage %}checked{% endif %}>
-                <span>Garage</span>
-            </label>
-            <label class="form-check">
-                <input type="checkbox" name="has_dependencies" value="1" data-model="norender|hasDependencies" {% if hasDependencies %}checked{% endif %}>
-                <span>Dépendances</span>
-            </label>
-        </div>
+    {# ── 3. Données détectées / éditables (icônes crayon) ────────────── #}
+    {% elseif this.readyForDetails %}
+        <div class="detected-card">
+            <div class="detected-card__head">
+                <h2 class="detected-card__title">
+                    {{ selectedCandidateIndex is not null ? 'Données détectées de votre bien' : 'Caractéristiques de votre bien' }}
+                </h2>
+                {% if candidates|length > 1 %}
+                    <button type="button" class="addr-auto__link"
+                            data-action="live#action" data-live-action-param="showCandidates">
+                        Changer de lot ({{ candidates|length }})
+                    </button>
+                {% endif %}
+            </div>
 
-        <label class="form-field">
-            <span class="form-field__label">Occupation</span>
-            <input type="text" name="occupation" class="form-field__control" placeholder="Occupé, vacant, loué…"
-                   value="{{ occupation }}" data-model="norender|occupation">
-        </label>
-        <label class="form-field">
-            <span class="form-field__label">Informations complémentaires</span>
-            <textarea name="additional_information" class="form-field__control" rows="3"
-                      data-model="norender|additionalInformation">{{ additionalInformation }}</textarea>
-        </label>
-    </fieldset>
+            {% if sourceNotice %}
+                <p class="detected-card__source">{{ sourceNotice }}</p>
+            {% endif %}
+
+            {# Type de logement #}
+            <div class="detected-row">
+                <span class="detected-row__label">Type de logement <abbr title="obligatoire">*</abbr></span>
+                {% if editingField == 'type' or propertyType == '' %}
+                    <div class="detected-row__edit">
+                        <div class="form-choices">
+                            {% for pt in this.propertyTypes %}
+                                <label class="form-choice{% if propertyType == pt.value %} is-selected{% endif %}">
+                                    <input type="radio" name="property_type" value="{{ pt.value }}" required
+                                           data-model="propertyType"
+                                           {% if propertyType == pt.value %}checked{% endif %}>
+                                    <span>{{ pt.label }}</span>
+                                </label>
+                            {% endfor %}
+                        </div>
+                    </div>
+                {% else %}
+                    <input type="hidden" name="property_type" value="{{ propertyType }}">
+                    <div class="detected-row__value">
+                        <span>{{ this.propertyTypeLabel }}</span>
+                        <button type="button" class="detected-row__pencil"
+                                aria-label="Modifier le type de logement"
+                                data-action="live#action"
+                                data-live-action-param="toggleEdit"
+                                data-live-field-param="type">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                        </button>
+                    </div>
+                {% endif %}
+            </div>
+
+            {# Superficie #}
+            <div class="detected-row">
+                <span class="detected-row__label">Superficie (m²) <abbr title="obligatoire">*</abbr></span>
+                {% if editingField == 'surface' or surface == '' %}
+                    <div class="detected-row__edit">
+                        <input type="number" name="surface" class="form-field__control" min="1" required inputmode="numeric"
+                               placeholder="Ex. 70" value="{{ surface }}" data-model="norender|surface">
+                    </div>
+                {% else %}
+                    <input type="hidden" name="surface" value="{{ surface }}">
+                    <div class="detected-row__value">
+                        <span>{{ surface }} m²</span>
+                        <button type="button" class="detected-row__pencil"
+                                aria-label="Modifier la superficie"
+                                data-action="live#action"
+                                data-live-action-param="toggleEdit"
+                                data-live-field-param="surface">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                        </button>
+                    </div>
+                {% endif %}
+            </div>
+
+            {# Année de construction #}
+            <div class="detected-row">
+                <span class="detected-row__label">Année de construction <abbr title="obligatoire">*</abbr></span>
+                {% if editingField == 'year' or constructionYear == '' %}
+                    <div class="detected-row__edit">
+                        <input type="number" name="construction_year" class="form-field__control" min="1600" max="2030" required inputmode="numeric"
+                               placeholder="Ex. 1978" value="{{ constructionYear }}" data-model="norender|constructionYear">
+                    </div>
+                {% else %}
+                    <input type="hidden" name="construction_year" value="{{ constructionYear }}">
+                    <div class="detected-row__value">
+                        <span>{{ constructionYear }}</span>
+                        <button type="button" class="detected-row__pencil"
+                                aria-label="Modifier l’année de construction"
+                                data-action="live#action"
+                                data-live-action-param="toggleEdit"
+                                data-live-field-param="year">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                        </button>
+                    </div>
+                {% endif %}
+            </div>
+
+            <p class="detected-card__legal">
+                Les champs marqués d’un * sont obligatoires. Vérifiez ces informations avant de continuer : elles déterminent vos diagnostics obligatoires.
+            </p>
+        </div>
+    {% endif %}
 </div>

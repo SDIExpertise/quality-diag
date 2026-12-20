@@ -1,44 +1,17 @@
 {% extends 'checkout/_layout.html.twig' %}
 
-{% set step_title = 'Ma réservation' %}
+{% set step_title = 'Votre rendez-vous' %}
 
 {% block content %}
-<form method="post" action="{{ path('app_checkout_booking', {token: token}) }}" class="checkout-form" data-controller="submit-loading" data-action="submit->submit-loading#start">
-    <h1 class="checkout-form__title">Votre rendez-vous</h1>
+<form method="post" action="{{ path('app_checkout_booking', {token: token}) }}" class="checkout-form checkout-form--focused" data-controller="submit-loading" data-action="submit->submit-loading#start">
+    <div class="checkout-form__intro">
+        <h1 class="checkout-form__title">Votre rendez-vous</h1>
+        <p class="checkout-form__subtitle">Sélectionnez la date et le créneau souhaités pour le passage de notre diagnostiqueur.</p>
+    </div>
 
     <fieldset class="checkout-form__fieldset">
-        <legend>Choisissez un créneau</legend>
-        <p class="checkout-form__hint">Sélectionnez un créneau disponible. Votre sélection est réservée 15 minutes.</p>
-
+        <legend>Date et créneau</legend>
         <twig:AvailabilityCalendar checkoutToken="{{ token }}" />
-    </fieldset>
-
-    <fieldset class="checkout-form__fieldset">
-        <legend>Vos coordonnées</legend>
-        <div class="checkout-form__row">
-            <label>Prénom
-                <input type="text" name="first_name" required value="{{ form.first_name|default('') }}">
-            </label>
-            <label>Nom
-                <input type="text" name="last_name" required value="{{ form.last_name|default('') }}">
-            </label>
-        </div>
-        <div class="checkout-form__row">
-            <label>E-mail
-                <input type="email" name="email" required value="{{ form.email|default('') }}">
-            </label>
-            <label>Téléphone
-                <input type="tel" name="phone" required value="{{ form.phone|default('') }}">
-            </label>
-        </div>
-        <label>Informations complémentaires
-            <textarea name="additional_information" rows="2">{{ form.additional_information|default('') }}</textarea>
-        </label>
-    </fieldset>
-
-    <fieldset class="form-fieldset">
-        <legend class="form-fieldset__legend">Mode de règlement</legend>
-        <twig:PaymentMethodSelector :selected="form.payment_mode|default('')" />
     </fieldset>
 
     {% if cart is not null %}
@@ -48,19 +21,18 @@
             :discount="cart.discount" />
     {% endif %}
 
-    <label class="checkout-form__checkbox">
-        <input type="checkbox" name="consent" value="1" required
-               {% if form.consent|default(false) %}checked{% endif %}>
-        J'accepte les conditions générales et la politique de traitement des données.
-    </label>
-
     <div class="checkout-form__actions">
         {{ include('components/Button.html.twig', {
-            label: 'Retour',
-            href: path('app_checkout_diagnostics', {token: token}),
+            label: '← Retour',
+            href: path('app_checkout_customer', {token: token}),
             variant: 'ghost',
         }) }}
-        {{ include('components/Button.html.twig', {label: 'Valider ma commande', type: 'submit', variant: 'primary'}) }}
+        {{ include('components/Button.html.twig', {
+            label: (customer_form.payment_mode|default('on_site') == 'online') ? 'Payer et confirmer →' : 'Confirmer mon rendez-vous →',
+            type: 'submit',
+            variant: 'primary',
+            size: 'lg',
+        }) }}
     </div>
 </form>
 {% endblock %}

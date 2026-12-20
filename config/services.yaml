@@ -42,7 +42,9 @@ services:
             $gateways: !tagged_iterator app.payment_gateway
 
     App\Property\Service\GeocoderInterface: '@App\Property\Service\ApiAdresseGeocoder'
+    App\Property\Service\PropertyEnricherInterface: '@App\Property\Service\CompositePropertyEnricher'
 
 when@test:
     services:
         App\Property\Service\GeocoderInterface: '@App\Property\Service\NullGeocoder'
+        App\Property\Service\PropertyEnricherInterface: '@App\Property\Service\NullPropertyEnricher'

@@ -13,7 +13,7 @@
             <img src="{{ asset('images/logo.png') }}" alt="Quality'Diag">
         </a>
         {{ include('components/CheckoutProgress.html.twig', {
-            steps: ['Mon projet', 'Mes diagnostics', 'Ma réservation'],
+            steps: ['Votre bien', 'Votre devis', 'Coordonnées', 'Rendez-vous'],
             currentStep: current_step|default(1),
         }) }}
     </header>

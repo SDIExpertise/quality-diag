@@ -76,7 +76,8 @@ final class UiComponentsRenderTest extends KernelTestCase
         self::assertStringContainsString('name="street"', $html);
         self::assertStringContainsString('value="1 rue X"', $html);
         self::assertStringContainsString('data-live-name-value="PropertyForm"', $html);
-        self::assertStringContainsString('value="house" required', $html);
+        self::assertStringContainsString('name="property_type" value="house"', $html);
+        self::assertStringContainsString('detected-row__pencil', $html);
     }
 
     public function testDiagnosticCardStatesAndFormContract(): void
