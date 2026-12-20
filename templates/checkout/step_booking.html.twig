@@ -1,9 +1,17 @@
 {% extends 'checkout/_layout.html.twig' %}
 
 {% set step_title = 'Votre rendez-vous' %}
+{% set is_online_payment = (customer_form.payment_mode|default('on_site') == 'online') %}
 
 {% block content %}
-<form method="post" action="{{ path('app_checkout_booking', {token: token}) }}" class="checkout-form checkout-form--focused" data-controller="submit-loading" data-action="submit->submit-loading#start">
+<form method="post"
+      action="{{ path('app_checkout_booking', {token: token}) }}"
+      class="checkout-form checkout-form--focused"
+      data-controller="submit-loading booking-summary"
+      data-booking-summary-base-total-value="{{ cart ? cart.total.amount : 0 }}"
+      data-booking-summary-express-fee-value="50"
+      data-booking-summary-paid-online-value="{{ is_online_payment ? 'true' : 'false' }}"
+      data-action="submit->submit-loading#start">
     <div class="checkout-form__intro">
         <h1 class="checkout-form__title">Votre rendez-vous</h1>
         <p class="checkout-form__subtitle">Sélectionnez la date et le créneau souhaités pour le passage de notre diagnostiqueur.</p>
@@ -15,7 +23,11 @@
     </fieldset>
 
     <label class="express-option">
-        <input type="checkbox" name="express_report" value="1">
+        <input type="checkbox"
+               name="express_report"
+               value="1"
+               data-booking-summary-target="checkbox"
+               data-action="change->booking-summary#update">
         <span class="express-option__body">
             <strong>Je veux mon rapport sous 24h (option express) — +50&nbsp;€ TTC</strong>
             <span>Gagnez du temps : votre dossier DDT complet vous est envoyé par e-mail sécurisé sous 24h après le passage sur site.</span>
@@ -23,10 +35,39 @@
     </label>
 
     {% if cart is not null %}
-        <twig:CartSummary
-            :lines="cart.items|map(i => {label: i.label, amount: i.total, kind: i.sourceType.value})"
-            :total="cart.total"
-            :discount="cart.discount" />
+        <aside class="cart-summary" aria-live="polite">
+            <h3 class="cart-summary__title">Récapitulatif</h3>
+
+            <ul class="cart-summary__lines">
+                {% for item in cart.items %}
+                    <li class="cart-summary__line cart-summary__line--{{ item.sourceType.value }}">
+                        <span class="cart-summary__label">{{ item.label }}</span>
+                        <span class="cart-summary__amount">{{ item.unitPrice|money }}</span>
+                    </li>
+                {% endfor %}
+                <li class="cart-summary__line cart-summary__line--unit" data-booking-summary-target="expressLine" hidden>
+                    <span class="cart-summary__label">Option rapport express sous 24h</span>
+                    <span class="cart-summary__amount">50,00&nbsp;€</span>
+                </li>
+            </ul>
+
+            {% if cart.discount.amount > 0 %}
+                <p class="cart-summary__discount">
+                    <span>Remise (pack / code promo)</span>
+                    <span>− {{ cart.discount|money }}</span>
+                </p>
+            {% endif %}
+
+            <p class="cart-summary__discount" data-booking-summary-target="onlineDiscountLine" {% if not is_online_payment %}hidden{% endif %}>
+                <span>Remise paiement en ligne (-5&nbsp;%)</span>
+                <span data-booking-summary-target="onlineDiscountAmount">− 0,00&nbsp;€</span>
+            </p>
+
+            <p class="cart-summary__total">
+                <span>Total TTC</span>
+                <strong data-booking-summary-target="total">{{ cart.total|money }}</strong>
+            </p>
+        </aside>
     {% endif %}
 
     <div class="checkout-form__actions">
@@ -36,7 +77,7 @@
             variant: 'ghost',
         }) }}
         {{ include('components/Button.html.twig', {
-            label: (customer_form.payment_mode|default('on_site') == 'online') ? 'Payer et confirmer →' : 'Confirmer mon rendez-vous →',
+            label: is_online_payment ? 'Payer et confirmer →' : 'Confirmer mon rendez-vous →',
             type: 'submit',
             variant: 'primary',
             size: 'lg',
