@@ -1,0 +1,51 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ article.title }} — Quality'Diag{% endblock %}
+
+{% block body %}
+<article class="qd-bg-paper">
+    <header class="qd-page-hero">
+        <div class="qd-container">
+            <nav class="qd-breadcrumb" aria-label="Fil d'Ariane">
+                <a href="{{ path('app_home') }}">Accueil</a>
+                <span class="qd-breadcrumb-sep">/</span>
+                <a href="{{ path('content_conseils_index') }}">Conseils</a>
+                <span class="qd-breadcrumb-sep">/</span>
+                <span style="color:var(--color-brand-blue)">Article</span>
+            </nav>
+            <time class="content-article-card__date" datetime="{{ article.publishedAt|date('Y-m-d') }}">Publié le {{ article.publishedAt|date('d/m/Y') }}</time>
+            <h1 class="content-article-title">{{ article.title }}</h1>
+        </div>
+    </header>
+
+    <div class="qd-container content-article-layout">
+        <div class="content-prose">
+            {{ article.body|raw }}
+        </div>
+
+        <aside class="content-sidebar">
+            <div class="content-sidebar__box">
+                <p class="content-sidebar__label">Besoin d’un diagnostic ?</p>
+                <p class="content-sidebar__text">Obtenez votre devis en 2 minutes et réservez votre intervention en Seine-et-Marne.</p>
+                <a href="{{ path('app_checkout_start') }}" class="qd-outline-cta" style="margin-top:1.25rem;">
+                    <span class="qd-outline-cta-label">Demander un devis</span>
+                    <span class="qd-outline-cta-arrow" aria-hidden="true">→</span>
+                </a>
+            </div>
+
+            {% if recent is not empty %}
+            <div class="content-sidebar__recent">
+                <p class="content-sidebar__label">Derniers articles</p>
+                <ul>
+                    {% for r in recent %}
+                        {% if r.slug != article.slug %}
+                        <li><a href="{{ path('content_conseils_show', {slug: r.slug}) }}">{{ r.title }}</a></li>
+                        {% endif %}
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+        </aside>
+    </div>
+</article>
+{% endblock %}

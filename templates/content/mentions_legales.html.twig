@@ -1,0 +1,71 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mentions légales — Quality'Diag{% endblock %}
+
+{% block body %}
+{% set sections = [
+    {num: '01', title: 'Éditeur du site', body: [
+        'Quality’Diag — SAS au capital de 10 000 €.',
+        'Siège social : 21 bd Robert Thiboust, 77700 Serris.',
+        'RCS Meaux — Contact : contact@qualitydiag.fr — 01 60 43 48 29.',
+        'Quality’Diag est un cabinet du groupe SDI Expertise.',
+    ]},
+    {num: '02', title: 'Hébergeur', body: [
+        'Le site qualitydiag.fr est hébergé par un prestataire conforme aux standards du secteur. Les informations complètes de l’hébergeur peuvent être obtenues sur simple demande à contact@qualitydiag.fr.',
+    ]},
+    {num: '03', title: 'Propriété intellectuelle', body: [
+        'L’ensemble du site (textes, illustrations, photographies, marques, logos, charte graphique, code) est protégé par le droit d’auteur et les dispositions relatives à la propriété intellectuelle.',
+        'Toute reproduction, représentation ou diffusion, intégrale ou partielle, est interdite sans l’autorisation écrite préalable de Quality’Diag.',
+    ]},
+    {num: '04', title: 'Responsabilité', body: [
+        'Les informations publiées sur ce site sont à vocation d’information générale. Elles ne se substituent pas à l’analyse réglementaire d’un diagnostiqueur certifié appliquée à un cas particulier.',
+    ]},
+    {num: '05', title: 'Certifications & assurance', body: [
+        'Les diagnostiqueurs intervenant pour Quality’Diag sont certifiés par un organisme accrédité (COFRAC) conformément à la réglementation en vigueur. Le cabinet est assuré en responsabilité civile professionnelle.',
+    ]},
+    {num: '06', title: 'Loi applicable & juridiction', body: [
+        'Les présentes mentions légales sont soumises au droit français. Tout litige relatif à l’utilisation du site relève des tribunaux compétents du ressort du siège social de l’éditeur.',
+    ]},
+] %}
+
+<section class="qd-bg-paper qd-page-hero">
+    <div class="qd-container">
+        <nav class="qd-breadcrumb" aria-label="Fil d'Ariane">
+            <a href="{{ path('app_home') }}">Accueil</a>
+            <span class="qd-breadcrumb-sep">/</span>
+            <span style="color:var(--color-brand-blue)">Mentions légales</span>
+        </nav>
+        <p class="home-eyebrow"><span class="home-eyebrow__line"></span><span class="home-eyebrow__num">LEG</span> Document légal</p>
+        <h1 class="qd-display-l">Mentions<br><em>légales.</em></h1>
+        <p class="qd-editorial-lead" style="margin-top:1.5rem;color:var(--color-ink-muted);">
+            Informations légales relatives à l’éditeur du site qualitydiag.fr.
+        </p>
+    </div>
+</section>
+
+<section class="qd-bg-paper content-section">
+    <div class="qd-container content-legal-layout">
+        <nav class="content-toc" aria-label="Sommaire">
+            <p class="content-sidebar__label">Sommaire</p>
+            <ul>
+                {% for s in sections %}
+                <li><a href="#s-{{ s.num }}"><span>{{ s.num }}</span> {{ s.title }}</a></li>
+                {% endfor %}
+            </ul>
+        </nav>
+
+        <div class="content-legal-body">
+            {% if legacyPage is defined and legacyPage is not null %}
+                <div class="content-prose">{{ legacyPage.body|raw }}</div>
+            {% endif %}
+            {% for s in sections %}
+            <article id="s-{{ s.num }}" class="content-legal-block">
+                <p class="home-eyebrow"><span class="home-eyebrow__line"></span><span class="home-eyebrow__num">{{ s.num }}</span> {{ s.title }}</p>
+                <h2>{{ s.title }}</h2>
+                {% for p in s.body %}<p>{{ p }}</p>{% endfor %}
+            </article>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

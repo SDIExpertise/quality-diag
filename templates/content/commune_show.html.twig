@@ -1,0 +1,37 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Diagnostic immobilier à {{ commune.name }} ({{ commune.postalCode }}) — Quality'Diag{% endblock %}
+
+{% block body %}
+<article class="qd-bg-paper">
+    <header class="qd-page-hero">
+        <div class="qd-container">
+            <nav class="qd-breadcrumb" aria-label="Fil d'Ariane">
+                <a href="{{ path('app_home') }}">Accueil</a>
+                <span class="qd-breadcrumb-sep">/</span>
+                <a href="{{ path('content_communes_index') }}">Zone d’intervention</a>
+                <span class="qd-breadcrumb-sep">/</span>
+                <span style="color:var(--color-brand-blue)">{{ commune.name }}</span>
+            </nav>
+            <p class="home-eyebrow"><span class="home-eyebrow__line"></span><span class="home-eyebrow__num">{{ commune.postalCode }}</span> Seine-et-Marne</p>
+            <h1 class="qd-display-l">Diagnostic immobilier<br><em>à {{ commune.name }}.</em></h1>
+        </div>
+    </header>
+
+    <div class="qd-container content-article-layout">
+        <div class="content-prose">
+            {{ commune.description|raw }}
+        </div>
+        <aside class="content-sidebar">
+            <div class="content-sidebar__box">
+                <p class="content-sidebar__label">Intervention à {{ commune.name }}</p>
+                <p class="content-sidebar__text">DPE, amiante, plomb, gaz, électricité, termites, ERP et mesurages sous 24–48 h.</p>
+                <a href="{{ path('app_checkout_start') }}" class="qd-outline-cta" style="margin-top:1.25rem;">
+                    <span class="qd-outline-cta-label">Demander un devis</span>
+                    <span class="qd-outline-cta-arrow" aria-hidden="true">→</span>
+                </a>
+            </div>
+        </aside>
+    </div>
+</article>
+{% endblock %}

@@ -1,0 +1,96 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Contact — Quality'Diag{% endblock %}
+
+{% block body %}
+<section class="qd-bg-paper qd-page-hero">
+    <div class="qd-container">
+        <nav class="qd-breadcrumb" aria-label="Fil d'Ariane">
+            <a href="{{ path('app_home') }}">Accueil</a>
+            <span class="qd-breadcrumb-sep">/</span>
+            <span style="color:var(--color-brand-blue)">Contact</span>
+        </nav>
+        <p class="home-eyebrow"><span class="home-eyebrow__line"></span><span class="home-eyebrow__num">008</span> Nous joindre</p>
+        <h1 class="qd-display-l">Contactez<br><em>notre cabinet.</em></h1>
+        <p class="qd-editorial-lead" style="margin-top:1.5rem;color:var(--color-ink-muted);">
+            Une question sur un diagnostic obligatoire, un délai ou un bien particulier ? Notre équipe à Serris vous répond sous 24 h ouvrées.
+        </p>
+    </div>
+</section>
+
+<section class="qd-bg-paper content-section">
+    <div class="qd-container content-two-col">
+        <div>
+            {% if sent %}
+                <div class="content-alert content-alert--success" role="status">
+                    Merci pour votre message. Notre équipe reviendra vers vous dans les plus brefs délais.
+                </div>
+            {% endif %}
+
+            {% if errors is not empty %}
+                <div class="content-alert content-alert--error" role="alert">
+                    <ul>
+                        {% for e in errors %}<li>{{ e }}</li>{% endfor %}
+                    </ul>
+                </div>
+            {% endif %}
+
+            <form method="post" action="{{ path('content_contact') }}" class="content-form">
+                <input type="hidden" name="_token" value="{{ csrf_token('contact_form') }}">
+
+                <div class="content-form__row">
+                    <label for="contact-name">Nom &amp; prénom *</label>
+                    <input id="contact-name" name="name" type="text" required value="{{ values.name }}">
+                </div>
+
+                <div class="content-form__grid">
+                    <div class="content-form__row">
+                        <label for="contact-email">E-mail *</label>
+                        <input id="contact-email" name="email" type="email" required value="{{ values.email }}">
+                    </div>
+                    <div class="content-form__row">
+                        <label for="contact-phone">Téléphone</label>
+                        <input id="contact-phone" name="phone" type="tel" value="{{ values.phone }}">
+                    </div>
+                </div>
+
+                <div class="content-form__row">
+                    <label for="contact-subject">Objet</label>
+                    <input id="contact-subject" name="subject" type="text" placeholder="Ex. DPE maison, vente, location…" value="{{ values.subject }}">
+                </div>
+
+                <div class="content-form__row">
+                    <label for="contact-message">Votre message *</label>
+                    <textarea id="contact-message" name="message" rows="6" required>{{ values.message }}</textarea>
+                </div>
+
+                <button type="submit" class="qd-btn-fill">
+                    <span class="qd-btn-fill-label">
+                        <span class="qd-btn-fill-label-top">Envoyer le message</span>
+                        <span class="qd-btn-fill-label-bot" aria-hidden="true">Envoyer le message</span>
+                    </span>
+                    <span class="qd-btn-fill-icon">
+                        <span class="qd-btn-fill-icon-top">→</span>
+                        <span class="qd-btn-fill-icon-bot" aria-hidden="true">→</span>
+                    </span>
+                </button>
+            </form>
+        </div>
+
+        <aside class="content-sidebar__box">
+            <p class="content-sidebar__label">Coordonnées directes</p>
+            <ul class="content-meta-list" style="margin-top:1rem;">
+                <li><strong>Cabinet :</strong> Quality’Diag (SDI Expertise)</li>
+                <li><strong>Adresse :</strong> 21 bd Robert Thiboust, 77700 Serris</li>
+                <li><strong>Téléphone :</strong> <a href="tel:0160434829">01 60 43 48 29</a></li>
+                <li><strong>E-mail :</strong> <a href="mailto:contact@qualitydiag.fr">contact@qualitydiag.fr</a></li>
+                <li><strong>Horaires :</strong> Lundi – Vendredi, 9h – 18h</li>
+            </ul>
+            <a href="{{ path('app_checkout_start') }}" class="qd-outline-cta" style="margin-top:1.5rem;">
+                <span class="qd-outline-cta-label">Simulateur de devis</span>
+                <span class="qd-outline-cta-arrow" aria-hidden="true">→</span>
+            </a>
+        </aside>
+    </div>
+</section>
+{% endblock %}

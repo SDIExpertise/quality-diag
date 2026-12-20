@@ -1,0 +1,26 @@
+<section class="home-diag">
+    <div class="qd-container">
+        <div class="home-diag__head qd-reveal">
+            <div>
+                <p class="home-eyebrow"><span class="home-eyebrow__line"></span><span class="home-eyebrow__num">004</span> Nos diagnostics</p>
+                <h2 class="qd-display-l home-diag__title">Dix diagnostics<br><em>réglementaires.</em></h2>
+            </div>
+            <div>
+                <p class="home-diag__lead">De la performance énergétique au repérage des matériaux à risque, Quality’Diag couvre l’ensemble des diagnostics applicables à votre bien.</p>
+                <a href="{{ path('diagnostic_index') }}" class="home-link">Voir tout le catalogue ↗</a>
+            </div>
+        </div>
+
+        <div class="qd-catalog-grid qd-reveal">
+            {% for d in diagnostics|slice(0, 12) %}
+            <a href="{{ path('diagnostic_fiche', {reference: d.reference|lower}) }}" class="qd-catalog-item">
+                <span class="qd-catalog-item__num">{{ loop.index < 10 ? '0' ~ loop.index : loop.index }}</span>
+                <span class="qd-catalog-item__name">{{ d.name }}</span>
+                <span class="qd-catalog-item__desc">{{ d.description|length > 110 ? d.description|slice(0, 110) ~ '…' : d.description }}</span>
+            </a>
+            {% else %}
+            <p class="home-diag__empty">Le catalogue est en cours de mise à jour.</p>
+            {% endfor %}
+        </div>
+    </div>
+</section>

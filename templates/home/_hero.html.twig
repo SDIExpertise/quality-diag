@@ -1,0 +1,46 @@
+<section class="home-hero">
+    <div class="home-hero__stage">
+        <img class="home-hero__img" src="/architectural/hero-maison-architecturale.png" alt="Illustration architecturale — maison moderne" fetchpriority="high">
+        <div class="home-hero__fade" aria-hidden="true"></div>
+
+        <div class="qd-container home-hero__content">
+            <div class="home-hero__col">
+                <h1 class="qd-display-xxl home-hero__title">Votre diagnostic<br>immobilier,<br><em>simplement.</em></h1>
+                <p class="home-hero__lead">Obtenez un devis en 2&nbsp;minutes et réservez votre intervention en ligne, au meilleur prix.</p>
+
+                <form class="home-quote" action="{{ path('app_checkout_start') }}" method="get">
+                    <div class="home-quote__tabs" role="radiogroup" aria-label="Votre projet">
+                        {% for key, label in {vente: 'Je vends', location: 'Je loue', renovation: 'Je rénove'} %}
+                        <label class="home-quote__tab">
+                            <input type="radio" name="project" value="{{ key }}" {{ loop.first ? 'checked' }}>
+                            <span>{{ label }}</span>
+                        </label>
+                        {% endfor %}
+                    </div>
+                    <div class="home-quote__types" role="radiogroup" aria-label="Type de bien">
+                        {% for key, label in {appartement: 'Appartement', maison: 'Maison', immeuble: 'Immeuble', commerce: 'Commerce', tertiaire: 'Bureaux', autre: 'Autre'} %}
+                        <label class="home-quote__type">
+                            <input type="radio" name="property_type" value="{{ key }}" {{ key == 'maison' ? 'checked' }}>
+                            <span>{{ label }}</span>
+                        </label>
+                        {% endfor %}
+                    </div>
+                    <input class="home-quote__input" type="text" name="city" placeholder="Ville, code postal" autocomplete="postal-code" aria-label="Ville ou code postal">
+                    <button type="submit" class="home-quote__submit">Démarrer <span aria-hidden="true">›</span></button>
+                </form>
+
+                <p class="home-hero__rating">
+                    <span class="home-hero__stars" aria-hidden="true">★★★★★</span>
+                    <strong>4,9</strong><span class="home-hero__sep">|</span>+200 avis sur Google
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <ul class="home-certs" aria-label="Partenaires et certifications">
+        <li><span>COFRAC</span><small>Accréditation</small></li>
+        <li><span>BUREAU VERITAS</span><small>Certification</small></li>
+        <li><span>GALIAN</span><small>Assurance RCP</small></li>
+        <li><a href="https://www.sdiexpertise.fr/" target="_blank" rel="noopener noreferrer"><img src="/partners/sdi-expertise.png" alt="SDI Expertise"></a></li>
+    </ul>
+</section>

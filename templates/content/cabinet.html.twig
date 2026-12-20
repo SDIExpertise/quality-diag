@@ -1,0 +1,56 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Le cabinet — Quality'Diag{% endblock %}
+
+{% block body %}
+<section class="qd-bg-paper qd-page-hero">
+    <div class="qd-container">
+        <nav class="qd-breadcrumb" aria-label="Fil d'Ariane">
+            <a href="{{ path('app_home') }}">Accueil</a>
+            <span class="qd-breadcrumb-sep">/</span>
+            <span style="color:var(--color-brand-blue)">Le cabinet</span>
+        </nav>
+        <p class="home-eyebrow"><span class="home-eyebrow__line"></span><span class="home-eyebrow__num">CAB</span> Qui sommes-nous</p>
+        <h1 class="qd-display-l">Le cabinet<br><em>Quality’Diag.</em></h1>
+        <p class="qd-editorial-lead" style="margin-top:1.5rem;color:var(--color-ink-muted);">
+            Cabinet de diagnostic immobilier implanté à Serris en Seine-et-Marne, affilié au groupe SDI Expertise.
+        </p>
+    </div>
+</section>
+
+<section class="qd-bg-paper content-section">
+    <div class="qd-container content-two-col">
+        <div class="content-prose">
+            {% if page is not null %}
+                <h2>{{ page.title }}</h2>
+                {{ page.body|raw }}
+            {% else %}
+                <h2>Un cabinet indépendant en Seine-et-Marne</h2>
+                <p>Quality’Diag accompagne les propriétaires vendeurs, bailleurs, agences immobilières, syndics et gestionnaires de patrimoine dans l’ensemble de leurs obligations réglementaires en Seine-et-Marne (77).</p>
+                <p>Nos diagnostiqueurs sont salariés du cabinet, certifiés COFRAC et couverts par une assurance Responsabilité Civile Professionnelle jusqu’à 5&nbsp;000&nbsp;000&nbsp;€ par dossier.</p>
+            {% endif %}
+        </div>
+
+        <aside class="content-sidebar__box" id="sdi">
+            <p class="content-sidebar__label">Groupe SDI Expertise</p>
+            <img src="/partners/sdi-expertise.png" alt="SDI Expertise" style="max-height:36px;margin-top:0.75rem;mix-blend-mode:multiply;">
+            <p class="content-sidebar__text" style="margin-top:1rem;">
+                Quality’Diag s’appuie sur la méthodologie, la veille réglementaire et la rigueur technique du groupe SDI Expertise.
+            </p>
+            <ul class="content-meta-list">
+                <li><strong>Adresse :</strong> 21 bd Robert Thiboust, 77700 Serris</li>
+                <li><strong>Téléphone :</strong> <a href="tel:0160434829">01 60 43 48 29</a></li>
+                <li><strong>E-mail :</strong> <a href="mailto:contact@qualitydiag.fr">contact@qualitydiag.fr</a></li>
+                <li><strong>Zone :</strong> <a href="{{ path('content_communes_index') }}">Voir les communes d’intervention →</a></li>
+            </ul>
+        </aside>
+    </div>
+</section>
+
+<div id="engagements">
+    {{ include('home/_valeur.html.twig') }}
+</div>
+<div id="equipe">
+    {{ include('home/_equipe.html.twig') }}
+</div>
+{% endblock %}

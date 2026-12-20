@@ -1,0 +1,36 @@
+/* ── Tarteaucitron — habillage Quality'Diag ───────────────────── */
+#tarteaucitronRoot {
+    --tac-blue: var(--color-brand-blue);
+    --tac-red: var(--color-brand-red);
+}
+#tarteaucitronRoot * { font-family: var(--font-body) !important; border-radius: 0 !important; }
+#tarteaucitronAlertBig {
+    background: var(--color-paper) !important;
+    color: var(--color-ink) !important;
+    border-top: 1px solid var(--color-ink);
+    box-shadow: 0 -8px 30px -10px rgba(36, 73, 106, 0.18);
+}
+#tarteaucitronAlertBig #tarteaucitronDisclaimerAlert { color: var(--color-ink) !important; font-size: 13px !important; }
+#tarteaucitronAlertBig #tarteaucitronPersonalize2,
+#tarteaucitronAlertBig .tarteaucitronAllow,
+#tarteaucitronRoot .tarteaucitronAllow.tarteaucitronCTAButton,
+#tarteaucitronRoot #tarteaucitronAllAllowed {
+    background-color: var(--color-brand-red) !important;
+    color: #fff !important;
+}
+#tarteaucitronAlertBig #tarteaucitronCloseAlert,
+#tarteaucitronAlertBig #tarteaucitronPersonalize {
+    background: transparent !important;
+    color: var(--color-brand-blue) !important;
+    border: 1px solid var(--color-brand-blue) !important;
+}
+#tarteaucitronAlertBig #tarteaucitronAllDenied2,
+#tarteaucitronRoot #tarteaucitronAllDenied {
+    background-color: transparent !important;
+    color: var(--color-ink) !important;
+    border: 1px solid var(--color-ink) !important;
+}
+#tarteaucitronRoot #tarteaucitronServices .tarteaucitronTitle button,
+#tarteaucitronRoot .tarteaucitronH1 { color: var(--color-brand-blue) !important; }
+#tarteaucitronRoot #tarteaucitronServices .tarteaucitronMainLine { background: var(--color-brand-blue) !important; }
+#tarteaucitronIcon #tarteaucitronManager { background: transparent !important; }

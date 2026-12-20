@@ -1,0 +1,44 @@
+{% set agency_logos = [
+    {name: 'ORPI', file: 'orpi'}, {name: 'Foncia', file: 'foncia'}, {name: 'Laforêt', file: 'la-foret'},
+    {name: 'IAD', file: 'iad'}, {name: 'Keller Williams', file: 'keller-williams'}, {name: 'Efficity', file: 'efficity'},
+    {name: 'eXp France', file: 'exp-france'}, {name: 'Esset', file: 'esset'}, {name: '3F', file: '3f'},
+    {name: 'Sergic', file: 'sergic'}, {name: 'Inli', file: 'inli'}, {name: 'AFR Immo', file: 'afr-immo'},
+] %}
+<section class="home-chateau">
+    <span class="qd-tick-plus qd-tick-plus--lg home-chateau__plus home-chateau__plus--top" aria-hidden="true"></span>
+    <span class="qd-tick-plus qd-tick-plus--lg home-chateau__plus home-chateau__plus--bot" aria-hidden="true"></span>
+
+    <div class="home-chateau__map">
+        <div class="home-chateau__map-inner">
+            <img src="/architectural/carte-77-sketch.jpg" alt="Carte de la Seine-et-Marne — dessin au trait" class="home-chateau__map-base" loading="lazy">
+            <img src="/architectural/carte-77-blue.png" alt="" class="home-chateau__map-blue qd-reveal" loading="lazy">
+        </div>
+    </div>
+
+    <div class="home-chateau__text">
+        <div class="home-chateau__manifesto">
+            <h2 class="home-chateau__title qd-reveal">
+                Du studio au château<br>
+                dans le 77,<br>
+                nous gérons l'intégralité de vos<br>
+                diagnostics immobiliers<br>
+                sous 48 h,<br>
+                prêts pour le notaire,<br>
+                pour que vous signiez<br>
+                <em>l'esprit libre.</em>
+            </h2>
+            <a href="{{ path('app_checkout_start') }}" class="qd-outline-cta home-chateau__cta">
+                <span class="qd-outline-cta-label">Demander un devis</span>
+                <span class="qd-outline-cta-arrow" aria-hidden="true">→</span>
+            </a>
+        </div>
+        <div class="home-chateau__clients" aria-label="Agences partenaires">
+            <p class="home-chateau__clients-label">Partenaires</p>
+            <ul>
+                {% for c in agency_logos|slice(0, 5) %}
+                <li><img src="/images/partners/{{ c.file }}.jpg" alt="{{ c.name }}" loading="lazy"></li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+</section>

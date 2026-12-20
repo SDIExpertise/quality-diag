@@ -1,0 +1,50 @@
+{% set pillars = [
+    {num: '01', eyebrow: 'Expertise & Garanties', title: 'Expertise & Garanties',
+     sub: 'Diagnostiqueurs certifiés COFRAC, assurance RC Pro 5 M€.',
+     bullets: ['Certifications COFRAC à jour sur l’ensemble des diagnostics réglementaires', 'Assurance RC Professionnelle couvrant jusqu’à 5 000 000 € par dossier', 'Équipements de pointe et formation technique continue de nos techniciens'],
+     badge: 'Certifié COFRAC / RC Pro : 5 000 000 € • Garantie totale', dark: false},
+    {num: '02', eyebrow: 'Indépendance absolue', title: 'Indépendance Absolue',
+     sub: '100 % neutre et impartial, sans aucun conflit d’intérêt.',
+     bullets: ['Aucun accord commercial ni commission avec agences ou entreprises de travaux', 'Neutralité légale garantie : notre unique engagement est la conformité de votre DDT', 'Rapports certifiés impartiaux, immédiatement recevables par tous les notaires'],
+     badge: '100% indépendant / Sans conflit d’intérêt • Neutralité', dark: false},
+    {num: '03', eyebrow: 'Réactivité & rapport sous 24h', title: 'Réactivité & Rapport sous 24h',
+     sub: 'Intervention rapide, dossiers clairs et immédiatement exploitables.',
+     bullets: ['Remise du dossier DDT complet sous 24h après le passage sur site', 'Rapports pédagogiques et structurés, faciles à lire et à transmettre', 'Interlocuteur technique dédié et unique du devis à la signature'],
+     badge: 'Rapport : < 24h • Disponible 6j/7', dark: true},
+] %}
+<section class="home-valeur">
+    <div class="qd-container">
+        <div class="home-valeur__head qd-reveal">
+            <p class="home-eyebrow"><span class="home-eyebrow__line"></span><span class="home-eyebrow__num">003</span> Pourquoi Quality’Diag&nbsp;?</p>
+            <div class="home-valeur__head-grid">
+                <h2 class="home-h2">La valeur d’un cabinet<br><em>qui s’engage.</em></h2>
+                <p class="home-valeur__lead">Choisir Quality’Diag, c’est choisir un prestataire certifié, indépendant et réactif, qui met la rigueur technique au service de votre projet immobilier.</p>
+            </div>
+        </div>
+
+        <div class="home-pillars qd-reveal">
+            {% for p in pillars %}
+            <article class="home-pillar{{ p.dark ? ' home-pillar--dark' }}">
+                <div>
+                    <p class="home-pillar__eyebrow"><span>{{ p.num }}&nbsp;/</span> {{ p.eyebrow }}</p>
+                    <p class="home-pillar__num" aria-hidden="true">{{ p.num }}</p>
+                    <h3 class="home-pillar__title">{{ p.title }}</h3>
+                    <p class="home-pillar__sub">{{ p.sub }}</p>
+                    <ul class="home-pillar__list">
+                        {% for b in p.bullets %}<li><span aria-hidden="true">+</span>{{ b }}</li>{% endfor %}
+                    </ul>
+                </div>
+                <p class="home-pillar__badge">{{ p.badge }}</p>
+            </article>
+            {% endfor %}
+        </div>
+
+        <div class="home-valeur__cta">
+            <a href="{{ path('content_cabinet') }}" class="qd-outline-cta"><span class="qd-outline-cta-label">Découvrir le cabinet</span><span class="qd-outline-cta-arrow" aria-hidden="true">→</span></a>
+            <a href="{{ path('app_checkout_start') }}" class="qd-btn-fill">
+                <span class="qd-btn-fill-label"><span class="qd-btn-fill-label-top">Obtenir mon devis</span><span class="qd-btn-fill-label-bot" aria-hidden="true">→ Lancer le simulateur</span></span>
+                <span class="qd-btn-fill-icon"><span class="qd-btn-fill-icon-top">→</span><span class="qd-btn-fill-icon-bot" aria-hidden="true">→</span></span>
+            </a>
+        </div>
+    </div>
+</section>

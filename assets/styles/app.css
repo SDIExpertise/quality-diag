@@ -16,4 +16,8 @@
 @import './components/price-breakdown.css';
 @import './components/payment-method-selector.css';
 @import './components/states.css';
+@import './components/footer.css';
+@import './components/cookies.css';
+@import './home.css';
+@import './content.css';
 @import './page.css';

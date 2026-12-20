@@ -1,5 +1,8 @@
 twig:
     file_name_pattern: '*.twig'
+    globals:
+        gtm_id: '%env(default::GTM_ID)%'
+        ga4_id: '%env(default::GA4_ID)%'
 
 when@test:
     twig:

@@ -1,0 +1,77 @@
+{% set footer_diags = [
+    {name: 'DPE', slug: 'dpe'},
+    {name: 'Audit énergétique', slug: 'audit-energetique'},
+    {name: 'Amiante', slug: 'amiante'},
+    {name: 'Plomb (CREP)', slug: 'plomb'},
+    {name: 'Électricité', slug: 'electricite'},
+    {name: 'Gaz', slug: 'gaz'},
+    {name: 'Termites', slug: 'termites'},
+    {name: 'ERP', slug: 'erp'},
+] %}
+{% set marquee_items = ['DPE', 'AMIANTE', 'PLOMB', 'ÉLECTRICITÉ', 'GAZ', 'CARREZ', 'TERMITES', 'ERP', 'AUDIT ÉNERGÉTIQUE', 'LOI BOUTIN', 'ASSAINISSEMENT'] %}
+
+<div class="qd-marquee" aria-hidden="true">
+    <div class="qd-marquee-track">
+        {% for i in 1..2 %}{% for item in marquee_items %}<span class="qd-marquee-item">{{ item }}</span>{% endfor %}{% endfor %}
+    </div>
+</div>
+
+<footer class="site-footer">
+    <div class="qd-container site-footer__inner">
+        <div class="site-footer__grid">
+
+            <div class="site-footer__brand">
+                <img src="{{ asset('images/logo.webp') }}" alt="Quality'Diag" class="site-footer__logo">
+                <p class="site-footer__about">
+                    Cabinet de diagnostic immobilier en Seine-et-Marne. Nous intervenons pour les particuliers,
+                    les agences, les syndics et les gestionnaires immobiliers.
+                </p>
+                <ul class="site-footer__contact">
+                    <li>21 bd Robert Thiboust<br>77700 Serris</li>
+                    <li><a href="tel:0160434829">01 60 43 48 29</a></li>
+                    <li><a href="mailto:contact@qualitydiag.fr">contact@qualitydiag.fr</a></li>
+                    <li>Lun – Ven, 9h – 18h</li>
+                </ul>
+            </div>
+
+            <div class="site-footer__col">
+                <p class="site-footer__col-title"><span>[01]</span> Expertises</p>
+                <ul>
+                    {% for d in footer_diags %}
+                    <li><a href="{{ path('diagnostic_fiche', {reference: d.slug}) }}">{{ d.name }}</a></li>
+                    {% endfor %}
+                </ul>
+            </div>
+
+            <div class="site-footer__col">
+                <p class="site-footer__col-title"><span>[02]</span> Interventions</p>
+                <ul>
+                    <li><a href="{{ path('diagnostic_index') }}">Tous les diagnostics</a></li>
+                    <li><a href="{{ path('package_index') }}">Packs diagnostics</a></li>
+                    <li><a href="{{ path('content_communes_index') }}">Zone d’intervention (77)</a></li>
+                    <li><a href="{{ path('app_checkout_start') }}">Simulateur de devis</a></li>
+                </ul>
+            </div>
+
+            <div class="site-footer__col">
+                <p class="site-footer__col-title"><span>[03]</span> Cabinet</p>
+                <ul>
+                    <li><a href="{{ path('content_cabinet') }}">Quality’Diag</a></li>
+                    <li><a href="{{ path('content_cabinet') }}#engagements">Nos engagements</a></li>
+                    <li><a href="{{ path('content_conseils_index') }}">Conseils &amp; actualités</a></li>
+                    <li><a href="{{ path('content_contact') }}">Contact</a></li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="site-footer__legal">
+            <p>© {{ 'now'|date('Y') }} QUALITY'DIAG — TOUS DROITS RÉSERVÉS</p>
+            <nav aria-label="Liens légaux">
+                <a href="{{ path('content_mentions_legales') }}">Mentions légales</a>
+                <a href="{{ path('content_confidentialite') }}">Politique de confidentialité</a>
+                <a href="{{ path('content_confidentialite') }}#cookies">Cookies</a>
+                <button type="button" onclick="window.tarteaucitron && tarteaucitron.userInterface.openPanel()">Gérer mes cookies</button>
+            </nav>
+        </div>
+    </div>
+</footer>

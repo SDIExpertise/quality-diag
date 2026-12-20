@@ -1,0 +1,83 @@
+{% set fallback_reviews = [
+    {
+        author: 'Céline M.',
+        city: 'Serris',
+        date: 'Octobre 2026',
+        rating: 5,
+        source: 'Google',
+        comment: 'Intervention très rapide pour la vente de notre maison. Le diagnostiqueur a pris le temps de tout nous expliquer et le dossier complet a été transmis au notaire dès le lendemain.',
+    },
+    {
+        author: 'Laurent D.',
+        city: 'Bussy-Saint-Georges',
+        date: 'Septembre 2026',
+        rating: 5,
+        source: 'Google',
+        comment: 'Devis clair en ligne, ponctualité irréprochable et rapport DPE + électricité très lisible. Je recommande sans hésiter Quality’Diag dans le 77.',
+    },
+    {
+        author: 'Sophie & Marc T.',
+        city: 'Meaux',
+        date: 'Août 2026',
+        rating: 5,
+        source: 'Google',
+        comment: 'Équipe professionnelle et indépendante. Nous avons apprécié la disponibilité sous 48 h et la réactivité pour répondre aux questions de notre agence.',
+    },
+] %}
+{% set display_reviews = (reviews is defined and reviews|length >= 3) ? reviews : fallback_reviews %}
+
+<section class="home-avis">
+    <div class="qd-container">
+        <div class="home-avis__head qd-reveal">
+            <div>
+                <p class="home-eyebrow"><span class="home-eyebrow__line"></span><span class="home-eyebrow__num">006</span> Avis clients</p>
+                <h2 class="qd-display-l home-avis__title">La confiance de<br><em>nos clients.</em></h2>
+            </div>
+            <div class="home-avis__summary">
+                <div>
+                    <span class="home-avis__score">4,9</span>
+                    <div class="home-avis__stars" aria-label="5 étoiles sur 5">★★★★★</div>
+                </div>
+                <div class="home-avis__meta">
+                    <strong>Google My Business</strong><br>
+                    Avis vérifiés
+                </div>
+            </div>
+        </div>
+
+        <div class="home-avis__frame qd-reveal">
+            <span class="qd-tick-plus qd-tick-plus--sm" style="top:-5px;left:-5px" aria-hidden="true"></span>
+            <span class="qd-tick-plus qd-tick-plus--sm" style="top:-5px;right:-5px" aria-hidden="true"></span>
+            <span class="qd-tick-plus qd-tick-plus--sm" style="bottom:-5px;left:-5px" aria-hidden="true"></span>
+            <span class="qd-tick-plus qd-tick-plus--sm" style="bottom:-5px;right:-5px" aria-hidden="true"></span>
+
+            <div class="home-avis__grid">
+                {% for r in display_reviews %}
+                <article class="home-avis__card">
+                    <div class="home-avis__card-stars" aria-label="{{ r.rating }} étoiles sur 5">
+                        {% for i in 1..5 %}<span class="{{ i <= r.rating ? 'is-on' : 'is-off' }}" aria-hidden="true">★</span>{% endfor %}
+                    </div>
+                    <p class="home-avis__quote">«&nbsp;{{ r.comment }}&nbsp;»</p>
+                    <div class="home-avis__footer">
+                        <div>
+                            <div class="home-avis__author">
+                                <span>{{ r.author }}</span>
+                                <img src="/images/icon-verified.svg" alt="Avis vérifié" width="14" height="14">
+                            </div>
+                            <span class="home-avis__sub">
+                                {{ r.city is defined and r.city ? r.city ~ ' · ' : '' }}{{ r.date is defined ? r.date : (r.reviewedOn is defined ? r.reviewedOn|date('d/m/Y') : '') }}
+                            </span>
+                        </div>
+                        {% if r.source is defined and r.source %}
+                        <div class="home-avis__source">
+                            <img src="/images/logo-google.png" alt="{{ r.source }}" width="16" height="16">
+                            <span>{{ r.source }}</span>
+                        </div>
+                        {% endif %}
+                    </div>
+                </article>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</section>

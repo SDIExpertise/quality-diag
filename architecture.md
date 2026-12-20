@@ -518,3 +518,12 @@ Tous les chemins sont à créer (greenfield). Nommage aligné sur PRD §14.
 - `assets/styles/tokens.css`, `assets/styles/base.css`, `assets/styles/components/*.css`
 - `templates/components/*.html.twig` (20 composants PRD §12.4)
 - `design-quality-gate.md` (règles anti-AI, lecture obligatoire avant toute UI)
+
+## Front public — Home, footer, cookies & module Content (2026-12-20)
+- `templates/home/index.html.twig` + `home/_*.html.twig` (hero, chateau, valeur, diagnostics, methode, avis, equipe, faq) ; `assets/styles/home.css` ; `assets/controllers/reveal_controller.js`
+- `templates/_partials/footer.html.twig` (block footer de `base.html.twig`, vide dans `checkout/_layout`) ; `assets/styles/components/footer.css`
+- `templates/_partials/cookies.html.twig` (Tarteaucitron auto-hébergé `public/tarteaucitron/`) ; globals Twig `gtm_id`/`ga4_id` (env `GTM_ID`/`GA4_ID`)
+- `HomeController` : `/` (home) et `/design-system` (ancien contenu)
+- Module `Content` (`src/Content/{Entity,Repository,Controller,Command}/`, `migrations/Version0023_content.php`) : entités `Article`, `ContentPage`, `Commune`, `Review` ; import idempotent `app:legacy:import` depuis `data/legacy/*.json` (extrait par `bin/extract_legacy.py` du dump MySQL legacy) ; lancé automatiquement dans `docker-entrypoint.sh`.
+- Pages publiques `templates/content/*` (`assets/styles/content.css`) : `/conseils`, `/conseils/{slug}`, `/guides/{slug}`, `/le-cabinet`, `/mentions-legales`, `/politique-confidentialite`, `/contact`, `/zone-intervention`, `/diagnostic-immobilier/{slug}`.
+- Assets statiques copiés : `public/userfiles/*`, `public/documents/politique-confidentialite-QUALITY-DIAG.pdf`, `public/architectural/*`, `public/images/*`, `public/partners/*`.

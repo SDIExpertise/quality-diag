@@ -1,0 +1,65 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Conseils & actualités — Quality'Diag{% endblock %}
+
+{% block body %}
+<section class="qd-bg-paper qd-page-hero">
+    <div class="qd-container">
+        <nav class="qd-breadcrumb" aria-label="Fil d'Ariane">
+            <a href="{{ path('app_home') }}">Accueil</a>
+            <span class="qd-breadcrumb-sep">/</span>
+            <span style="color:var(--color-brand-blue)">Conseils</span>
+        </nav>
+        <p class="home-eyebrow"><span class="home-eyebrow__line"></span><span class="home-eyebrow__num">ACTU</span> Veille réglementaire</p>
+        <h1 class="qd-display-l">Conseils &amp;<br><em>actualités.</em></h1>
+        <p class="qd-editorial-lead" style="margin-top:1.5rem;color:var(--color-ink-muted);">
+            Décryptages réglementaires, évolutions du DPE, obligations de vente ou de location et guides pratiques en Seine-et-Marne.
+        </p>
+    </div>
+</section>
+
+<section class="qd-bg-paper content-section">
+    <div class="qd-container">
+        <h2 class="content-subhead">Articles récents ({{ articles|length }})</h2>
+
+        {% if articles is empty %}
+            <p class="content-empty">Les articles seront disponibles dès l’import de la base de données (<code>bin/console app:legacy:import</code>).</p>
+        {% else %}
+            <div class="content-articles-grid">
+                {% for a in articles %}
+                <a href="{{ path('content_conseils_show', {slug: a.slug}) }}" class="content-article-card">
+                    {% if a.coverImage %}
+                    <div class="content-article-card__img">
+                        <img src="{{ a.coverImage }}" alt="{{ a.title }}" loading="lazy">
+                    </div>
+                    {% endif %}
+                    <div class="content-article-card__body">
+                        <time class="content-article-card__date" datetime="{{ a.publishedAt|date('Y-m-d') }}">{{ a.publishedAt|date('d/m/Y') }}</time>
+                        <h3 class="content-article-card__title">{{ a.title }}</h3>
+                        <p class="content-article-card__excerpt">{{ a.excerpt(150) }}</p>
+                        <span class="content-article-card__more">Lire l’article →</span>
+                    </div>
+                </a>
+                {% endfor %}
+            </div>
+        {% endif %}
+    </div>
+</section>
+
+{% if guides is not empty %}
+<section class="qd-bg-paper content-section content-section--bordered">
+    <div class="qd-container">
+        <h2 class="content-subhead">Guides pratiques ({{ guides|length }})</h2>
+        <div class="qd-catalog-grid">
+            {% for g in guides %}
+            <a href="{{ path('content_guide_show', {slug: g.slug}) }}" class="qd-catalog-item">
+                <span class="qd-catalog-item__num">{{ loop.index < 10 ? '0' ~ loop.index : loop.index }}</span>
+                <span class="qd-catalog-item__name">{{ g.menuLabel ?: g.title }}</span>
+                <span class="qd-catalog-item__desc">{{ g.title }}</span>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,39 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Zone d'intervention Seine-et-Marne (77) — Quality'Diag{% endblock %}
+
+{% block body %}
+<section class="qd-bg-paper qd-page-hero">
+    <div class="qd-container">
+        <nav class="qd-breadcrumb" aria-label="Fil d'Ariane">
+            <a href="{{ path('app_home') }}">Accueil</a>
+            <span class="qd-breadcrumb-sep">/</span>
+            <span style="color:var(--color-brand-blue)">Zone d’intervention</span>
+        </nav>
+        <p class="home-eyebrow"><span class="home-eyebrow__line"></span><span class="home-eyebrow__num">77</span> Seine-et-Marne</p>
+        <h1 class="qd-display-l">Zone<br><em>d’intervention.</em></h1>
+        <p class="qd-editorial-lead" style="margin-top:1.5rem;color:var(--color-ink-muted);">
+            Nos diagnostiqueurs interviennent sous 24 à 48 h dans toute la Seine-et-Marne ({{ communes|length }} communes couvertes).
+        </p>
+    </div>
+</section>
+
+<section class="qd-bg-paper content-section">
+    <div class="qd-container">
+        {% if communes is empty %}
+            <p class="content-empty">La liste des communes sera affichée dès l’import de la base de données (<code>bin/console app:legacy:import</code>).</p>
+        {% else %}
+            <ul class="content-communes-grid">
+                {% for c in communes %}
+                <li>
+                    <a href="{{ path('content_commune_show', {slug: c.slug}) }}">
+                        <span>{{ c.name }}</span>
+                        <small>{{ c.postalCode }}</small>
+                    </a>
+                </li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,31 @@
+{% set faqs = [
+    {q: 'Combien de temps faut-il pour obtenir mes diagnostics ?', a: 'Nous intervenons généralement sous 24 à 48 h après votre réservation. Le dossier complet vous est remis sous 24 h après le passage sur site.'},
+    {q: 'Quels diagnostics sont obligatoires pour vendre mon bien ?', a: 'Cela dépend de l’année de construction, du type de bien et de sa localisation : DPE, amiante, plomb, électricité, gaz, termites, ERP… Notre simulateur détermine les diagnostics réellement applicables à votre situation.'},
+    {q: 'Vos diagnostiqueurs sont-ils certifiés ?', a: 'Oui. Nos diagnostiqueurs sont certifiés COFRAC et couverts par une assurance RC Professionnelle jusqu’à 5 000 000 € par dossier.'},
+    {q: 'Dans quelles zones intervenez-vous ?', a: 'Nous intervenons dans toute la Seine-et-Marne (77), du studio au château. Pour un bien situé hors zone, contactez-nous.'},
+    {q: 'Comment obtenir un devis ?', a: 'Renseignez votre projet et votre bien dans notre simulateur : vous obtenez un devis détaillé en 2 minutes et pouvez réserver votre créneau en ligne.'},
+    {q: 'Les rapports sont-ils recevables par le notaire ?', a: 'Oui. Nos rapports sont conformes à la réglementation et immédiatement exploitables par tous les notaires.'},
+] %}
+<section class="home-faq">
+    <div class="qd-container home-faq__grid">
+        <div class="qd-reveal">
+            <p class="home-eyebrow"><span class="home-eyebrow__line"></span><span class="home-eyebrow__num">009</span> Questions fréquentes</p>
+            <h2 class="qd-display-l home-faq__title">Les réponses,<br><em>sans détours.</em></h2>
+            <p class="home-faq__lead">Une sélection des questions les plus fréquentes. Pour un cas précis, l’équipe reste à votre disposition.</p>
+        </div>
+        <ul class="home-faq__list qd-reveal">
+            {% for f in faqs %}
+            <li>
+                <details class="home-faq__item">
+                    <summary>
+                        <span class="home-faq__num">{{ loop.index < 10 ? '0' ~ loop.index : loop.index }}</span>
+                        <span class="home-faq__q">{{ f.q }}</span>
+                        <span class="home-faq__icon" aria-hidden="true">+</span>
+                    </summary>
+                    <p class="home-faq__a">{{ f.a }}</p>
+                </details>
+            </li>
+            {% endfor %}
+        </ul>
+    </div>
+</section>

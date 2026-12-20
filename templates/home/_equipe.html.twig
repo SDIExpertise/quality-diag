@@ -1,0 +1,57 @@
+{% set team = [
+    {initials: 'SD', name: 'S. Durand', role: 'Co-fondateur', tag: 'COFRAC · DPE · AMIANTE · PLOMB', f: false},
+    {initials: 'ML', name: 'M. Leroy', role: 'Responsable technique', tag: 'COFRAC · GAZ · ÉLEC · TERMITES', f: false},
+    {initials: 'AB', name: 'A. Bernard', role: 'Diagnostiqueur senior', tag: 'COFRAC · DPE · CARREZ · ERP', f: true},
+    {initials: 'CV', name: 'C. Vidal', role: 'Diagnostiqueur', tag: 'COFRAC · AMIANTE · PLOMB · GAZ', f: false},
+] %}
+<section class="home-team">
+    <div class="qd-container">
+        <div class="home-team__frame qd-reveal">
+            <span class="qd-tick-plus qd-tick-plus--sm" style="top:-5px;left:-5px" aria-hidden="true"></span>
+            <span class="qd-tick-plus qd-tick-plus--sm" style="top:-5px;right:-5px" aria-hidden="true"></span>
+            <span class="qd-tick-plus qd-tick-plus--sm" style="bottom:-5px;left:-5px" aria-hidden="true"></span>
+            <span class="qd-tick-plus qd-tick-plus--sm" style="bottom:-5px;right:-5px" aria-hidden="true"></span>
+
+            <div class="home-team__intro">
+                <div>
+                    <p class="home-team__label">L’équipe</p>
+                    <h3 class="home-team__title">Des diagnostiqueurs<br>certifiés, pas des sous-traitants.</h3>
+                    <p class="home-team__text">Chaque membre de l’équipe est employé directement par Quality’Diag, formé en interne et certifié COFRAC. Aucun intermédiaire entre votre bien et notre rapport.</p>
+                </div>
+                <a href="{{ path('content_cabinet') }}#equipe" class="home-team__more">Découvrir l’équipe</a>
+            </div>
+
+            <ul class="home-team__list">
+                {% for m in team %}
+                <li class="home-member">
+                    <div class="home-member__photo">
+                        <svg viewBox="0 0 100 120" fill="none" aria-hidden="true">
+                            <rect width="100" height="120" fill="#173B68"/>
+                            <g stroke="#F4F3EF" stroke-width="0.8">
+                                <ellipse cx="50" cy="38" rx="17" ry="20"/>
+                                {% if m.f %}
+                                <path d="M33 34 Q30 16 50 17 Q70 16 67 34"/><path d="M33 38 Q26 62 29 73"/><path d="M67 38 Q74 62 71 73"/>
+                                {% else %}
+                                <path d="M33 34 Q33 18 50 19 Q67 18 67 34"/>
+                                {% endif %}
+                                <line x1="40" y1="36" x2="44" y2="36"/><line x1="56" y1="36" x2="60" y2="36"/>
+                                <path d="M44 46 Q50 49 56 46"/>
+                                <line x1="44" y1="58" x2="42" y2="66"/><line x1="56" y1="58" x2="58" y2="66"/>
+                                <path d="M4 110 Q18 76 42 66 L58 66 Q72 76 96 110"/>
+                                {% if m.f %}<path d="M42 66 Q50 74 58 66"/>{% else %}<path d="M42 66 L48 76 L50 74 L52 76 L58 66"/>{% endif %}
+                            </g>
+                            <text x="50" y="100" font-size="11" font-family="monospace" fill="#F4F3EF" opacity="0.18" text-anchor="middle">{{ m.initials }}</text>
+                            <line x1="0" y1="119" x2="100" y2="119" stroke="#E63900" stroke-width="1.5"/>
+                        </svg>
+                    </div>
+                    <div class="home-member__info">
+                        <span class="home-member__name">{{ m.name }}</span>
+                        <span class="home-member__role">{{ m.role }}</span>
+                        <span class="home-member__tag">{{ m.tag }}</span>
+                    </div>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+</section>

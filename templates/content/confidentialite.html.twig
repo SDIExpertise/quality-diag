@@ -1,0 +1,83 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Politique de confidentialité & cookies — Quality'Diag{% endblock %}
+
+{% block body %}
+{% set sections = [
+    {num: '01', id: 'collecte', title: 'Données collectées', body: [
+        'Quality’Diag collecte les données strictement nécessaires au traitement de vos demandes : nom, prénom, adresse e-mail, téléphone, adresse du bien et informations complémentaires volontairement communiquées via nos formulaires.',
+        'Aucune donnée sensible au sens du RGPD n’est collectée. Aucune donnée personnelle n’est transmise à un tiers à des fins commerciales.',
+    ]},
+    {num: '02', id: 'finalites', title: 'Finalités & bases légales', body: [
+        'Les données collectées sont utilisées pour qualifier votre demande, vous adresser un devis, organiser une intervention et répondre à vos questions.',
+        'Bases légales : exécution de mesures précontractuelles ou du contrat, consentement pour la mesure d’audience, obligations légales et comptables.',
+    ]},
+    {num: '03', id: 'duree', title: 'Durée de conservation', body: [
+        'Demandes non converties en commande : 12 mois à compter du dernier contact.',
+        'Dossiers clients convertis : durée légale applicable à la relation commerciale et aux obligations comptables.',
+        'Journaux techniques du site : 6 mois maximum.',
+    ]},
+    {num: '04', id: 'droits', title: 'Vos droits', body: [
+        'Conformément au RGPD, vous disposez d’un droit d’accès, de rectification, d’effacement, de portabilité, de limitation et d’opposition sur vos données.',
+        'Pour exercer ces droits, écrivez à contact@qualitydiag.fr en précisant votre demande. Vous pouvez également saisir la CNIL (www.cnil.fr).',
+    ]},
+    {num: '05', id: 'securite', title: 'Sécurité', body: [
+        'Le site est servi en HTTPS avec les en-têtes de sécurité recommandés. Les accès aux systèmes d’information de Quality’Diag sont protégés et tracés.',
+    ]},
+    {num: '06', id: 'cookies', title: 'Cookies', body: [
+        'Le site utilise Tarteaucitron pour recueillir et gérer votre consentement relatif aux cookies non essentiels (mesure d’audience anonymisée).',
+        'Aucun cookie de mesure tiers n’est déposé avant votre consentement explicite. Vous pouvez modifier ou retirer vos choix à tout moment.',
+    ]},
+    {num: '07', id: 'contact', title: 'Contact', body: [
+        'Pour toute question relative à cette politique de confidentialité ou à la gestion de vos données, écrivez à contact@qualitydiag.fr ou appelez le 01 60 43 48 29.',
+    ]},
+] %}
+
+<section class="qd-bg-paper qd-page-hero">
+    <div class="qd-container">
+        <nav class="qd-breadcrumb" aria-label="Fil d'Ariane">
+            <a href="{{ path('app_home') }}">Accueil</a>
+            <span class="qd-breadcrumb-sep">/</span>
+            <span style="color:var(--color-brand-blue)">Politique de confidentialité</span>
+        </nav>
+        <p class="home-eyebrow"><span class="home-eyebrow__line"></span><span class="home-eyebrow__num">RGPD</span> Document légal</p>
+        <h1 class="qd-display-l">Politique de<br><em>confidentialité.</em></h1>
+        <p class="qd-editorial-lead" style="margin-top:1.5rem;color:var(--color-ink-muted);">
+            Comment Quality’Diag collecte, utilise et protège vos données personnelles et vos préférences cookies.
+        </p>
+        <div style="margin-top:1.5rem;display:flex;flex-wrap:wrap;gap:0.75rem;">
+            <button type="button" class="qd-outline-cta" onclick="window.tarteaucitron && tarteaucitron.userInterface.openPanel()">
+                <span class="qd-outline-cta-label">Gérer mes cookies</span>
+                <span class="qd-outline-cta-arrow" aria-hidden="true">⚙</span>
+            </button>
+            <a href="/documents/politique-confidentialite-QUALITY-DIAG.pdf" target="_blank" rel="noopener" class="qd-outline-cta">
+                <span class="qd-outline-cta-label">Télécharger le PDF</span>
+                <span class="qd-outline-cta-arrow" aria-hidden="true">↓</span>
+            </a>
+        </div>
+    </div>
+</section>
+
+<section class="qd-bg-paper content-section">
+    <div class="qd-container content-legal-layout">
+        <nav class="content-toc" aria-label="Sommaire">
+            <p class="content-sidebar__label">Sommaire</p>
+            <ul>
+                {% for s in sections %}
+                <li><a href="#{{ s.id }}"><span>{{ s.num }}</span> {{ s.title }}</a></li>
+                {% endfor %}
+            </ul>
+        </nav>
+
+        <div class="content-legal-body">
+            {% for s in sections %}
+            <article id="{{ s.id }}" class="content-legal-block">
+                <p class="home-eyebrow"><span class="home-eyebrow__line"></span><span class="home-eyebrow__num">{{ s.num }}</span> {{ s.title }}</p>
+                <h2>{{ s.title }}</h2>
+                {% for p in s.body %}<p>{{ p }}</p>{% endfor %}
+            </article>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

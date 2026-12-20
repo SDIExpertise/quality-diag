@@ -1,0 +1,39 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ page.title }} — Quality'Diag{% endblock %}
+
+{% block body %}
+<article class="qd-bg-paper">
+    <header class="qd-page-hero">
+        <div class="qd-container">
+            <nav class="qd-breadcrumb" aria-label="Fil d'Ariane">
+                <a href="{{ path('app_home') }}">Accueil</a>
+                <span class="qd-breadcrumb-sep">/</span>
+                <a href="{{ path('content_conseils_index') }}">Conseils &amp; guides</a>
+                <span class="qd-breadcrumb-sep">/</span>
+                <span style="color:var(--color-brand-blue)">{{ page.menuLabel ?: 'Guide' }}</span>
+            </nav>
+            <h1 class="content-article-title">{{ page.title }}</h1>
+            {% if page.metaDescription %}
+                <p class="qd-editorial-lead" style="margin-top:1rem;color:var(--color-ink-muted);">{{ page.metaDescription }}</p>
+            {% endif %}
+        </div>
+    </header>
+
+    <div class="qd-container content-article-layout">
+        <div class="content-prose">
+            {{ page.body|raw }}
+        </div>
+        <aside class="content-sidebar">
+            <div class="content-sidebar__box">
+                <p class="content-sidebar__label">Devis en ligne</p>
+                <p class="content-sidebar__text">Identifiez vos diagnostics obligatoires et réservez votre créneau en 2 minutes.</p>
+                <a href="{{ path('app_checkout_start') }}" class="qd-outline-cta" style="margin-top:1.25rem;">
+                    <span class="qd-outline-cta-label">Obtenir mon devis</span>
+                    <span class="qd-outline-cta-arrow" aria-hidden="true">→</span>
+                </a>
+            </div>
+        </aside>
+    </div>
+</article>
+{% endblock %}

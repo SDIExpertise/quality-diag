@@ -1,0 +1,25 @@
+{% set steps = [
+    {num: '01', title: 'Décrivez votre projet', desc: 'Vente, location ou travaux : renseignez votre bien et votre situation. Nous qualifions les diagnostics réellement applicables.'},
+    {num: '02', title: 'Obtenez votre estimation', desc: 'Recevez un devis détaillé, poste par poste, sans frais cachés. Adapté à votre bien et à vos échéances.'},
+    {num: '03', title: 'Réservez votre créneau', desc: 'Choisissez le créneau d’intervention qui vous convient. Un diagnostiqueur certifié se déplace à l’adresse du bien.'},
+    {num: '04', title: 'Recevez votre confirmation', desc: 'Vos rapports sont remis prêts à transmettre au notaire, au locataire ou à l’entreprise de travaux.'},
+] %}
+<section class="home-methode">
+    <div class="qd-container home-methode__grid">
+        <div class="home-methode__intro qd-reveal">
+            <p class="home-eyebrow"><span class="home-eyebrow__line"></span><span class="home-eyebrow__num">005</span> Notre méthode</p>
+            <h2 class="qd-display-l home-methode__title">Quatre étapes<br><em>zone d’ombre.</em></h2>
+            <p class="home-methode__lead">Une méthode structurée, tracée et documentée — de la qualification initiale à la remise des rapports.</p>
+        </div>
+        <ol class="home-steps">
+            {% for s in steps %}
+            <li class="home-step qd-reveal">
+                <span class="home-step__dot" aria-hidden="true"></span>
+                <p class="home-step__num">Étape {{ s.num }}</p>
+                <h3 class="home-step__title">{{ s.title }}</h3>
+                <p class="home-step__desc">{{ s.desc }}</p>
+            </li>
+            {% endfor %}
+        </ol>
+    </div>
+</section>
