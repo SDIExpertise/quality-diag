@@ -59,7 +59,7 @@
                 <strong>{{ quote.propertyAddress }}</strong><br>
                 Projet : {{ quote.projectType }} · Type : {{ quote.propertyType }}<br>
                 {% if quote.surface %}Surface : {{ quote.surface }} m²{% endif %}
-                {% if quote.constructionYear %} · Construction : {{ quote.constructionYear }}{% endif %}
+                {% if quote.constructionYear %} · Construction : {{ quote.constructionYear|construction_period }}{% endif %}
             </td>
         </tr>
     </table>

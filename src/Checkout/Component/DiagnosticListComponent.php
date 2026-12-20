@@ -381,6 +381,7 @@ final class DiagnosticListComponent
      * Règles métier par bien & zone géographique (alignées SDI prod) :
      * - Plomb (CREP) : uniquement avant 1949
      * - Amiante : uniquement avant 1997
+     * - Électricité & Gaz : uniquement pour les biens de 15 ans et plus
      * - Termites : uniquement en zone couverte par arrêté préfectoral (`city_zones.json`)
      */
     private function isEligibleForPropertyAndZone(Diagnostic $diag): bool
@@ -392,6 +393,12 @@ final class DiagnosticListComponent
         }
         if (str_starts_with($ref, 'AMIANTE') && null !== $this->constructionYear && $this->constructionYear >= 1997) {
             return false;
+        }
+        if (in_array($ref, ['ELECTRICITE', 'GAZ'], true) && null !== $this->constructionYear) {
+            $currentYear = (int) $this->clock->now()->format('Y');
+            if (($currentYear - $this->constructionYear) < 15) {
+                return false;
+            }
         }
         if ('TERMITES' === $ref && null !== $this->postalCode && '' !== trim($this->postalCode)) {
             return $this->cityZones->isTermitesZone($this->postalCode);

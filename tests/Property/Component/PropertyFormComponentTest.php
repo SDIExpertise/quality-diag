@@ -34,4 +34,13 @@ final class PropertyFormComponentTest extends TestCase
         $c->onQueryUpdated();
         self::assertFalse($c->addressPicked);
     }
+
+    public function testConstructionYearMapsToRegulatoryPeriod(): void
+    {
+        $c = new PropertyFormComponent(new NullGeocoder());
+        $c->mount(['street' => 'Rue Duguay', 'postal_code' => '95100', 'city' => 'Argenteuil', 'construction_year' => 1948]);
+
+        self::assertSame('before_1948', $c->getSelectedConstructionPeriod());
+        self::assertCount(4, $c->getConstructionPeriods());
+    }
 }

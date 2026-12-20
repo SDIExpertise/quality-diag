@@ -156,27 +156,20 @@
                 {% endif %}
             </div>
 
-            {# Année de construction #}
+            {# Période de construction (tranches réglementaires) #}
             <div class="detected-row">
-                <span class="detected-row__label">Année de construction <abbr title="obligatoire">*</abbr></span>
-                {% if editingField == 'year' or constructionYear == '' %}
-                    <div class="detected-row__edit">
-                        <input type="number" name="construction_year" class="form-field__control" min="1600" max="2030" required inputmode="numeric"
-                               placeholder="Ex. 1978" value="{{ constructionYear }}" data-model="norender|constructionYear">
-                    </div>
-                {% else %}
-                    <input type="hidden" name="construction_year" value="{{ constructionYear }}">
-                    <div class="detected-row__value">
-                        <span>{{ constructionYear }}</span>
-                        <button type="button" class="detected-row__pencil"
-                                aria-label="Modifier l’année de construction"
-                                data-action="live#action"
-                                data-live-action-param="toggleEdit"
-                                data-live-field-param="year">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>
-                        </button>
-                    </div>
-                {% endif %}
+                <span class="detected-row__label">Période de construction <abbr title="obligatoire">*</abbr></span>
+                <div class="period-choices" role="radiogroup" aria-label="Période de construction">
+                    {% set selectedPeriod = this.selectedConstructionPeriod %}
+                    {% for period in this.constructionPeriods %}
+                        <label class="period-choice{% if selectedPeriod == period.value %} is-selected{% endif %}">
+                            <input type="radio" name="construction_year" value="{{ period.year }}" required
+                                   data-model="constructionYear"
+                                   {% if selectedPeriod == period.value %}checked{% endif %}>
+                            <span>{{ period.label }}</span>
+                        </label>
+                    {% endfor %}
+                </div>
             </div>
 
             <p class="detected-card__legal">

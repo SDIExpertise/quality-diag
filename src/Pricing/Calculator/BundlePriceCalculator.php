@@ -261,7 +261,7 @@ final class BundlePriceCalculator
             return min(1, $count - 1);
         }
         $currentYear = (int) (new \DateTimeImmutable())->format('Y');
-        if ($year < 1948) {
+        if ($year < 1949) {
             return 0;
         }
         if ($year <= 1997) {

@@ -25,7 +25,7 @@
                 <p class="checkout-recap__sentence">
                     Vous {{ verb }}
                     <strong>{{ property.type.label|lower }}</strong>{% if property.surface %} de <strong>{{ property.surface }}&nbsp;m²</strong>{% endif %},
-                    au <strong>{{ default_address }}</strong>{% if property.constructionYear %}, construit en <strong>{{ property.constructionYear }}</strong>{% endif %}.
+                    au <strong>{{ default_address }}</strong>{% if property.constructionYear %}, construction <strong>{{ property.constructionYear|construction_period }}</strong>{% endif %}.
                 </p>
             {% endif %}
 

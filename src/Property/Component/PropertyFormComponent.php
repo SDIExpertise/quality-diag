@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Property\Component;
 
 use App\Property\Dto\PropertyEnrichmentResult;
+use App\Property\Enum\ConstructionPeriod;
 use App\Property\Enum\PropertyType;
 use App\Property\Service\AddressSuggestion;
 use App\Property\Service\GeocoderInterface;
@@ -124,7 +125,10 @@ final class PropertyFormComponent
         $this->country = self::str($values['country'] ?? '') ?: 'France';
         $this->propertyType = self::str($values['property_type'] ?? '');
         $this->surface = self::str($values['surface'] ?? '');
-        $this->constructionYear = self::str($values['construction_year'] ?? '');
+        $rawYear = self::str($values['construction_year'] ?? '');
+        $this->constructionYear = ctype_digit($rawYear)
+            ? (string) ConstructionPeriod::fromYear((int) $rawYear)->representativeYear()
+            : '';
         $this->roomCount = self::str($values['room_count'] ?? '');
         $this->levelCount = self::str($values['level_count'] ?? '');
         $this->floor = self::str($values['floor'] ?? '');
@@ -275,6 +279,30 @@ final class PropertyFormComponent
         return PropertyType::cases();
     }
 
+    /** @return list<array{value: string, label: string, year: string}> */
+    public function getConstructionPeriods(): array
+    {
+        $items = [];
+        foreach (ConstructionPeriod::cases() as $period) {
+            $items[] = [
+                'value' => $period->value,
+                'label' => $period->label(),
+                'year' => (string) $period->representativeYear(),
+            ];
+        }
+
+        return $items;
+    }
+
+    public function getSelectedConstructionPeriod(): ?string
+    {
+        if ('' === $this->constructionYear || !ctype_digit($this->constructionYear)) {
+            return null;
+        }
+
+        return ConstructionPeriod::fromYear((int) $this->constructionYear)->value;
+    }
+
     private function applyCandidate(int $index): void
     {
         $c = $this->candidates[$index];
@@ -286,7 +314,7 @@ final class PropertyFormComponent
             $this->surface = (string) $c['surface'];
         }
         if (isset($c['constructionYear']) && is_int($c['constructionYear'])) {
-            $this->constructionYear = (string) $c['constructionYear'];
+            $this->constructionYear = (string) ConstructionPeriod::fromYear($c['constructionYear'])->representativeYear();
         }
         if (isset($c['floor']) && is_int($c['floor'])) {
             $this->floor = (string) $c['floor'];
