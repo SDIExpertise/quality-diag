@@ -11,6 +11,8 @@ use App\Package\Repository\DiagnosticPackageItemRepository;
 use App\Package\Service\PackageComparator;
 use App\Package\Service\PackageRecommender;
 use App\Pricing\Calculator\BundlePriceCalculator;
+use App\Pricing\Calculator\LiveQuoteBreakdown;
+use App\Pricing\Calculator\LiveQuoteCalculator;
 use App\Pricing\Calculator\PriceCalculator;
 use App\Pricing\Calculator\PricingContext;
 use App\Pricing\Enum\PriceStatus;
@@ -18,6 +20,7 @@ use App\Pricing\Repository\PromoCodeRepository;
 use App\Project\Entity\Project;
 use App\Project\Enum\ProjectType;
 use App\Property\Entity\Property;
+use App\Property\Enum\ConstructionPeriod;
 use App\Property\Enum\PropertyType;
 use App\Qualification\Dto\QualificationResult;
 use App\Qualification\Enum\RecommendationLevel;
@@ -33,8 +36,12 @@ use Symfony\UX\LiveComponent\Attribute\LiveProp;
 use Symfony\UX\LiveComponent\DefaultActionTrait;
 
 /**
- * Étape 2 — Pack recommandé filtré par projet + type de bien, éditable (supprimer / réajouter)
- * avec tarification dynamique (grille Pack / Formule + prestations hors pack + code promo).
+ * Étape 2 — « Vos diagnostics obligatoires » (modèle SDI prod) :
+ * - Liste unifiée cochable (prix unitaire affiché, description dépliable)
+ * - Assainissement pré-coché avec mention « (Hors pack) » si la commune est en zone Assainissement ;
+ *   grisé lorsqu'on le décoche
+ * - Récapitulatif sticky avec calcul en direct (Sous-total, Offre Pack 10/15/20 %, Frais déplacement 60 €
+ *   offerts dès 4 diagnostics, Code promo, Total à payer).
  */
 #[AsLiveComponent('DiagnosticList')]
 final class DiagnosticListComponent
@@ -54,7 +61,22 @@ final class DiagnosticListComponent
     public ?string $postalCode = null;
 
     #[LiveProp]
+    public ?string $city = null;
+
+    #[LiveProp]
+    public ?string $street = null;
+
+    #[LiveProp]
     public ?int $constructionYear = null;
+
+    #[LiveProp]
+    public string $editPropertyUrl = '';
+
+    #[LiveProp(writable: true)]
+    public bool $hasAnnexes = false;
+
+    #[LiveProp(writable: true)]
+    public bool $isCopropriete = false;
 
     /** @var list<string> */
     #[LiveProp(writable: true)]
@@ -93,11 +115,13 @@ final class DiagnosticListComponent
         private readonly BundlePriceCalculator $bundlePrices = new BundlePriceCalculator(),
         private readonly CityZoneResolver $cityZones = new CityZoneResolver(),
         private readonly ?DiagnosticPackageItemRepository $packageItems = null,
+        private readonly LiveQuoteCalculator $liveQuote = new LiveQuoteCalculator(),
     ) {
     }
 
     /**
-     * Pré-sélectionne automatiquement les diagnostics du pack recommandé si aucune sélection n'existe encore.
+     * Pré-sélectionne automatiquement les diagnostics obligatoires (y compris Assainissement si zone)
+     * lorsqu'aucune sélection n'existe encore.
      *
      * @param list<string> $selectedDiagnosticIds
      * @param list<string> $selectedPackageIds
@@ -107,7 +131,10 @@ final class DiagnosticListComponent
         string $propertyType = 'other',
         ?int $surface = null,
         ?string $postalCode = null,
+        ?string $city = null,
+        ?string $street = null,
         ?int $constructionYear = null,
+        string $editPropertyUrl = '',
         array $selectedDiagnosticIds = [],
         array $selectedPackageIds = [],
     ): void {
@@ -115,15 +142,16 @@ final class DiagnosticListComponent
         $this->propertyType = $propertyType;
         $this->surface = $surface;
         $this->postalCode = $postalCode;
+        $this->city = $city;
+        $this->street = $street;
         $this->constructionYear = $constructionYear;
+        $this->editPropertyUrl = $editPropertyUrl;
+        $this->isCopropriete = PropertyType::APARTMENT->value === $propertyType;
         $this->selectedDiagnosticIds = $selectedDiagnosticIds;
         $this->selectedPackageIds = $selectedPackageIds;
 
         if ([] === $this->selectedDiagnosticIds && [] === $this->selectedPackageIds) {
-            $pack = $this->resolvePrimaryPackage();
-            if (null !== $pack) {
-                $this->selectedDiagnosticIds = $this->packDiagnosticIds($pack);
-            }
+            $this->selectedDiagnosticIds = $this->defaultMandatoryIds();
         }
     }
 
@@ -141,12 +169,9 @@ final class DiagnosticListComponent
     }
 
     #[LiveAction]
-    public function resetPack(): void
+    public function resetSelection(): void
     {
-        $pack = $this->resolvePrimaryPackage();
-        if (null !== $pack) {
-            $this->selectedDiagnosticIds = $this->packDiagnosticIds($pack);
-        }
+        $this->selectedDiagnosticIds = $this->defaultMandatoryIds();
     }
 
     #[LiveAction]
@@ -160,7 +185,7 @@ final class DiagnosticListComponent
         }
 
         $promo = $this->promoCodes->findOneByCode($code);
-        $rawTotal = $this->computeRawSelectionTotal();
+        $rawTotal = $this->computeBreakdownWithoutPromo()->total;
 
         if (null === $promo || !$promo->isUsableAt($this->clock->now(), $rawTotal)) {
             $this->appliedPromoCode = '';
@@ -184,77 +209,73 @@ final class DiagnosticListComponent
         $this->promoError = false;
     }
 
-    /**
-     * Pack recommandé unique (filtré par projet + type de bien) avec détail éditable.
-     *
-     * @return array<string, mixed>|null
-     */
-    public function getPrimaryPack(): ?array
+    public function getPrimaryPackageId(): ?string
     {
         $pack = $this->resolvePrimaryPackage();
-        if (null === $pack) {
-            return null;
-        }
 
-        $qualif = $this->getQualificationMap();
-        $byId = $this->catalogById();
-        $items = [];
-        $selectedCount = 0;
-
-        foreach ($this->packageItems?->findByPackage($pack) ?? [] as $item) {
-            $id = (string) $item->diagnosticId();
-            $diag = $byId[$id] ?? null;
-            if (null === $diag || !$this->isEligibleForPropertyAndZone($diag)) {
-                continue;
-            }
-            $included = in_array($id, $this->selectedDiagnosticIds, true);
-            if ($included) {
-                ++$selectedCount;
-            }
-            $ref = $diag->reference();
-            $items[] = [
-                'id' => $id,
-                'diagnostic' => $diag,
-                'included' => $included,
-                'recommendation' => $qualif[$ref]->recommendation ?? RecommendationLevel::POTENTIALLY_APPLICABLE,
-            ];
-        }
-
-        $totalCount = count($items);
-        $isComplete = $totalCount > 0 && $selectedCount === $totalCount;
-        $dynamicPrice = $this->bundlePrices->standardBundleTotalTtc(
-            $selectedCount,
-            $this->surface,
-            $this->constructionYear,
-            $pack,
-            $isComplete,
-        );
-
-        return [
-            'package' => $pack,
-            'id' => (string) $pack->id(),
-            'items' => $items,
-            'selectedCount' => $selectedCount,
-            'totalCount' => $totalCount,
-            'isComplete' => $isComplete,
-            'price' => $dynamicPrice,
-            'discountRate' => $this->bundlePrices->packDiscountRate($selectedCount),
-            'travelOffered' => $this->bundlePrices->isTravelOffered($selectedCount),
-        ];
+        return null !== $pack ? (string) $pack->id() : null;
     }
 
     /**
-     * Prestations hors grille pack/formule (Assainissement, Audit Énergétique, État des lieux).
+     * Liste unifiée « Vos diagnostics obligatoires » (incluant Assainissement hors pack si zone).
      *
-     * @return list<array{id: string, diagnostic: Diagnostic, price: ?Money, onRequest: bool, selected: bool}>
+     * @return list<array{id: string, diagnostic: Diagnostic, price: ?Money, inPack: bool, checked: bool, onRequest: bool}>
      */
-    public function getSpecialOptions(): array
+    public function getMandatoryItems(): array
     {
-        $context = $this->context();
+        $byId = $this->catalogById();
+        $items = [];
+        $seenIds = [];
+
+        $pack = $this->resolvePrimaryPackage();
+        if (null !== $pack) {
+            foreach ($this->packageItems?->findByPackage($pack) ?? [] as $pkgItem) {
+                $id = (string) $pkgItem->diagnosticId();
+                $diag = $byId[$id] ?? null;
+                if (null === $diag || !$this->isEligibleForPropertyAndZone($diag)) {
+                    continue;
+                }
+                $seenIds[$id] = true;
+                $items[] = $this->buildItemRow($diag, inPack: !$this->bundlePrices->isExcludedFromBundle($diag));
+            }
+        }
+
+        // Règle métier zone Assainissement : ajouté directement dans la liste principale (Hors pack)
+        if ($this->isAssainissementMandatory()) {
+            $ass = $this->findCatalogByReference('ASSAINISSEMENT');
+            if (null !== $ass) {
+                $assId = (string) $ass->id();
+                if (!isset($seenIds[$assId])) {
+                    $seenIds[$assId] = true;
+                    $items[] = $this->buildItemRow($ass, inPack: false);
+                }
+            }
+        }
+
+        return $items;
+    }
+
+    /**
+     * Prestations complémentaires facultatives (Audit Énergétique, État des lieux,
+     * ou Assainissement si la commune n'est pas en zone obligatoire).
+     *
+     * @return list<array{id: string, diagnostic: Diagnostic, price: ?Money, inPack: bool, checked: bool, onRequest: bool}>
+     */
+    public function getOptionalExtras(): array
+    {
+        $mandatoryIds = [];
+        foreach ($this->getMandatoryItems() as $row) {
+            $mandatoryIds[$row['id']] = true;
+        }
+
         $qualif = $this->getQualificationMap();
-        $options = [];
+        $extras = [];
 
         foreach ($this->catalog->listActive() as $diag) {
+            $id = (string) $diag->id();
+            if (isset($mandatoryIds[$id])) {
+                continue;
+            }
             if (!$this->bundlePrices->isExcludedFromBundle($diag)) {
                 continue;
             }
@@ -263,87 +284,155 @@ final class DiagnosticListComponent
             if (RecommendationLevel::NOT_APPLICABLE === $rec) {
                 continue;
             }
-            $id = (string) $diag->id();
-            $price = $this->bundlePrices->specialOptionPriceTtc($ref, $this->resolvedPropertyType(), $this->surface);
-            $onRequest = null === $price;
 
-            $options[] = [
-                'id' => $id,
-                'diagnostic' => $diag,
-                'price' => $price,
-                'onRequest' => $onRequest,
-                'selected' => in_array($id, $this->selectedDiagnosticIds, true),
-            ];
+            $extras[] = $this->buildItemRow($diag, inPack: false);
         }
 
-        return $options;
+        return $extras;
     }
 
     /**
-     * Récapitulatif dynamique du panier (pack/formule + options hors pack - code promo).
-     *
-     * @return array{lines: list<array{label: string, amount: ?Money, kind: string}>, total: Money, discount: ?Money, hasOnRequest: bool, empty: bool}
+     * Calcul temps réel complet du devis (modèle SDI prod).
      */
-    public function getSummary(): array
+    public function getQuoteBreakdown(): LiveQuoteBreakdown
     {
-        $lines = [];
-        $total = Money::of('0');
-        $hasOnRequest = false;
-
-        $primary = $this->getPrimaryPack();
-        if (null !== $primary && $primary['selectedCount'] > 0) {
-            $label = $primary['isComplete']
-                ? $primary['package']->name()
-                : sprintf('%s (%d/%d diagnostics)', $primary['package']->name(), $primary['selectedCount'], $primary['totalCount']);
-            $lines[] = ['label' => $label, 'amount' => $primary['price'], 'kind' => 'package'];
-            $total = $total->add($primary['price']);
-        }
-
-        foreach ($this->getSpecialOptions() as $opt) {
-            if (!$opt['selected']) {
-                continue;
-            }
-            if (null === $opt['price']) {
-                $hasOnRequest = true;
-                $lines[] = ['label' => $opt['diagnostic']->name(), 'amount' => null, 'kind' => 'unit'];
-                continue;
-            }
-            $total = $total->add($opt['price']);
-            $lines[] = ['label' => $opt['diagnostic']->name(), 'amount' => $opt['price'], 'kind' => 'unit'];
-        }
-
-        $discount = Money::of('0');
+        $promo = null;
         if ('' !== $this->appliedPromoCode && null !== $this->promoCodes) {
             $promo = $this->promoCodes->findOneByCode($this->appliedPromoCode);
-            if (null !== $promo && $promo->isUsableAt($this->clock->now(), $total)) {
-                $discount = $promo->computeDiscount($total);
-                $total = $total->sub($discount);
+        }
+
+        return $this->liveQuote->calculate(
+            $this->selectedItemsForCalculation(),
+            $promo,
+            $this->clock->now(),
+        );
+    }
+
+    public function getProjectTypeLabel(): string
+    {
+        return $this->resolvedProjectType()->label();
+    }
+
+    public function getPropertyTypeLabel(): string
+    {
+        return $this->resolvedPropertyType()->label();
+    }
+
+    public function getConstructionPeriodLabel(): string
+    {
+        if (null === $this->constructionYear) {
+            return '';
+        }
+
+        return ConstructionPeriod::fromYear($this->constructionYear)->longLabel();
+    }
+
+    private function computeBreakdownWithoutPromo(): LiveQuoteBreakdown
+    {
+        return $this->liveQuote->calculate($this->selectedItemsForCalculation());
+    }
+
+    /** @return list<array{price: ?Money, inPack: bool}> */
+    private function selectedItemsForCalculation(): array
+    {
+        $selected = [];
+        foreach (array_merge($this->getMandatoryItems(), $this->getOptionalExtras()) as $row) {
+            if ($row['checked']) {
+                $selected[] = ['price' => $row['price'], 'inPack' => $row['inPack']];
             }
         }
 
+        return $selected;
+    }
+
+    /**
+     * @return array{id: string, diagnostic: Diagnostic, price: ?Money, inPack: bool, checked: bool, onRequest: bool}
+     */
+    private function buildItemRow(Diagnostic $diag, bool $inPack): array
+    {
+        $id = (string) $diag->id();
+        $price = $this->resolveDiagnosticPrice($diag);
+
         return [
-            'lines' => $lines,
-            'total' => $total,
-            'discount' => bccomp($discount->amount, '0', 2) > 0 ? $discount : null,
-            'hasOnRequest' => $hasOnRequest,
-            'empty' => [] === $lines,
+            'id' => $id,
+            'diagnostic' => $diag,
+            'price' => $price,
+            'inPack' => $inPack,
+            'checked' => in_array($id, $this->selectedDiagnosticIds, true),
+            'onRequest' => null === $price,
         ];
     }
 
-    private function computeRawSelectionTotal(): Money
+    private function resolveDiagnosticPrice(Diagnostic $diag): ?Money
     {
-        $total = Money::of('0');
-        $primary = $this->getPrimaryPack();
-        if (null !== $primary && $primary['selectedCount'] > 0) {
-            $total = $total->add($primary['price']);
+        if ($this->bundlePrices->isExcludedFromBundle($diag)) {
+            return $this->bundlePrices->specialOptionPriceTtc(
+                $diag->reference(),
+                $this->resolvedPropertyType(),
+                $this->surface,
+            );
         }
-        foreach ($this->getSpecialOptions() as $opt) {
-            if ($opt['selected'] && null !== $opt['price']) {
-                $total = $total->add($opt['price']);
+
+        $quote = $this->prices->calculate($diag, $this->context());
+        if (PriceStatus::PENDING_REVIEW === $quote->status) {
+            return null;
+        }
+
+        // Les grilles seedées (Version0018) contiennent directement les tarifs unitaires TTC SDI prod
+        return $quote->subtotalHt;
+    }
+
+    /** @return list<string> */
+    private function defaultMandatoryIds(): array
+    {
+        $ids = [];
+        $byId = $this->catalogById();
+        $pack = $this->resolvePrimaryPackage();
+        if (null !== $pack) {
+            foreach ($this->packageItems?->findByPackage($pack) ?? [] as $item) {
+                $id = (string) $item->diagnosticId();
+                $diag = $byId[$id] ?? null;
+                if (null !== $diag && $this->isEligibleForPropertyAndZone($diag)) {
+                    $ids[] = $id;
+                }
             }
         }
 
-        return $total;
+        if ($this->isAssainissementMandatory()) {
+            $ass = $this->findCatalogByReference('ASSAINISSEMENT');
+            if (null !== $ass) {
+                $assId = (string) $ass->id();
+                if (!in_array($assId, $ids, true)) {
+                    $ids[] = $assId;
+                }
+            }
+        }
+
+        return $ids;
+    }
+
+    private function isAssainissementMandatory(): bool
+    {
+        if (ProjectType::SALE !== $this->resolvedProjectType()) {
+            return false;
+        }
+        if (null === $this->postalCode || '' === trim($this->postalCode)) {
+            return false;
+        }
+
+        return $this->cityZones->isAssainissementZone($this->postalCode);
+    }
+
+    private function findCatalogByReference(string $reference): ?Diagnostic
+    {
+        $upper = strtoupper($reference);
+        foreach ($this->catalog->listActive() as $diag) {
+            if (strtoupper($diag->reference()) === $upper) {
+                return $diag;
+            }
+        }
+
+        return null;
     }
 
     private function resolvePrimaryPackage(): ?DiagnosticPackage
@@ -361,28 +450,13 @@ final class DiagnosticListComponent
         return $this->primaryPackage = $eligible[0] ?? null;
     }
 
-    /** @return list<string> */
-    private function packDiagnosticIds(DiagnosticPackage $pack): array
-    {
-        $byId = $this->catalogById();
-        $ids = [];
-        foreach ($this->packageItems?->findByPackage($pack) ?? [] as $item) {
-            $id = (string) $item->diagnosticId();
-            $diag = $byId[$id] ?? null;
-            if (null !== $diag && $this->isEligibleForPropertyAndZone($diag)) {
-                $ids[] = $id;
-            }
-        }
-
-        return $ids;
-    }
-
     /**
      * Règles métier par bien & zone géographique (alignées SDI prod) :
      * - Plomb (CREP) : uniquement avant 1949
      * - Amiante : uniquement avant 1997
      * - Électricité & Gaz : uniquement pour les biens de 15 ans et plus
      * - Termites : uniquement en zone couverte par arrêté préfectoral (`city_zones.json`)
+     * - Loi Carrez : exclue pour les maisons hors copropriété
      */
     private function isEligibleForPropertyAndZone(Diagnostic $diag): bool
     {
@@ -402,6 +476,9 @@ final class DiagnosticListComponent
         }
         if ('TERMITES' === $ref && null !== $this->postalCode && '' !== trim($this->postalCode)) {
             return $this->cityZones->isTermitesZone($this->postalCode);
+        }
+        if ('LOI-CARREZ' === $ref && !$this->isCopropriete && PropertyType::HOUSE === $this->resolvedPropertyType()) {
+            return false;
         }
 
         return true;
@@ -429,7 +506,7 @@ final class DiagnosticListComponent
             new Project(type: $this->resolvedProjectType()),
             new Property(
                 customer: null,
-                address: new Address('1 Rue de la Paix', $this->postalCode ?? '00000', 'Ville', 'France'),
+                address: new Address('1 Rue de la Paix', $this->postalCode ?? '00000', $this->city ?? 'Ville', 'France'),
                 type: $this->resolvedPropertyType(),
                 surface: $this->surface,
                 constructionYear: $this->constructionYear,

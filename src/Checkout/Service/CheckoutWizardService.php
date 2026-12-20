@@ -23,6 +23,7 @@ use App\Package\Repository\DiagnosticPackageItemRepository;
 use App\Package\Repository\DiagnosticPackageRepository;
 use App\Pricing\Calculator\BundlePriceCalculator;
 use App\Pricing\Calculator\DiscountCalculator;
+use App\Pricing\Calculator\LiveQuoteCalculator;
 use App\Pricing\Calculator\PricingContext;
 use App\Pricing\Repository\PromoCodeRepository;
 use App\Project\Entity\Project;
@@ -67,6 +68,7 @@ final class CheckoutWizardService
         private readonly BundlePriceCalculator $bundlePrices = new BundlePriceCalculator(),
         private readonly ?DiagnosticPackageItemRepository $packageItems = null,
         private readonly ?AdemeConsentService $ademeConsent = null,
+        private readonly LiveQuoteCalculator $liveQuote = new LiveQuoteCalculator(),
     ) {
     }
 
@@ -202,64 +204,61 @@ final class CheckoutWizardService
             $this->cartManager->addDiagnostic($cart, $diagnostic, $context);
         }
 
-        // Tarification dynamique de la formule / du pack (grille dégressive hors Assainissement/Audit/EDL)
+        // Tarification dynamique alignée SDI prod (somme unitaires + remise pack 10/15/20 % hors Assainissement + déplacement 60 € offerts dès 4 diags + promo)
+        $promo = null;
+        if (null !== $input->promoCode && '' !== trim($input->promoCode) && null !== $this->promoCodes) {
+            $promo = $this->promoCodes->findOneByCode(strtoupper(trim($input->promoCode)));
+        }
+
         if ([] === $input->packageIds && [] !== $input->diagnosticIds) {
             $currency = $cart->currency();
-            $standardCount = 0;
-            $specialTotal = Money::of('0', $currency);
+            $selectedItems = [];
 
             foreach ($cart->items() as $item) {
                 $diag = $this->diagnostics->find($item->diagnosticId());
                 if (null === $diag) {
                     continue;
                 }
-                if ($this->bundlePrices->isExcludedFromBundle($diag)) {
-                    $specialPrice = null !== $property
+                $inPack = !$this->bundlePrices->isExcludedFromBundle($diag);
+                if (!$inPack) {
+                    $price = null !== $property
                         ? $this->bundlePrices->specialOptionPriceTtc($diag->reference(), $property->type(), $property->surface(), false, $currency)
                         : null;
-                    if (null !== $specialPrice) {
-                        $specialTotal = $specialTotal->add($specialPrice);
-                    } else {
-                        $specialTotal = $specialTotal->add($item->total());
-                    }
+                    $price ??= $item->unitPrice();
                 } else {
-                    ++$standardCount;
+                    $price = $item->unitPrice();
                 }
+
+                $selectedItems[] = ['price' => $price, 'inPack' => $inPack];
             }
 
-            if ($standardCount > 0) {
-                $primaryPack = null !== $input->primaryPackageId ? $this->packages->find($input->primaryPackageId) : null;
-                $packItemsCount = (null !== $primaryPack && null !== $this->packageItems)
-                    ? count($this->packageItems->findByPackage($primaryPack))
-                    : 0;
-                $isComplete = $packItemsCount > 0 && $standardCount >= $packItemsCount;
-                $bundleTotal = $this->bundlePrices->standardBundleTotalTtc(
-                    $standardCount,
-                    $property?->surface(),
-                    $property?->constructionYear(),
-                    $primaryPack,
-                    $isComplete,
-                    $currency,
-                );
-                $newSubtotal = $bundleTotal->add($specialTotal);
-                $cart->updateTotals($newSubtotal, Money::of('0', $currency), $cart->tax(), $newSubtotal, $cart->pricingStatus(), $now);
-            }
-        }
-
-        if (null !== $input->promoCode && '' !== trim($input->promoCode) && null !== $this->promoCodes) {
-            $promo = $this->promoCodes->findOneByCode($input->promoCode);
-            if (null !== $promo && $promo->isUsableAt($now, $cart->subtotal())) {
-                $promoDiscount = $promo->computeDiscount($cart->subtotal());
+            if ([] !== $selectedItems) {
+                $breakdown = $this->liveQuote->calculate($selectedItems, $promo, $now, $currency);
+                $gross = $breakdown->subtotal->add($breakdown->travelAmount);
+                $totalDiscount = $breakdown->packDiscountAmount->add($breakdown->promoDiscount);
                 $cart->updateTotals(
-                    $cart->subtotal(),
-                    $promoDiscount,
+                    $gross,
+                    $totalDiscount,
                     $cart->tax(),
-                    $cart->subtotal()->sub($promoDiscount),
+                    $breakdown->total,
                     $cart->pricingStatus(),
                     $now,
                 );
-                $promo->incrementUsedCount();
+                if (null !== $promo && bccomp($breakdown->promoDiscount->amount, '0', 2) > 0) {
+                    $promo->incrementUsedCount();
+                }
             }
+        } elseif (null !== $promo && $promo->isUsableAt($now, $cart->subtotal())) {
+            $promoDiscount = $promo->computeDiscount($cart->subtotal());
+            $cart->updateTotals(
+                $cart->subtotal(),
+                $promoDiscount,
+                $cart->tax(),
+                $cart->subtotal()->sub($promoDiscount),
+                $cart->pricingStatus(),
+                $now,
+            );
+            $promo->incrementUsedCount();
         }
 
         if ($this->stateMachine->can($session, CheckoutTransition::CONFIGURE_CART)) {

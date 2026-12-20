@@ -1,138 +1,231 @@
 {#
-  DiagnosticList (LiveComponent) — étape 2 :
-  Pack recommandé unique (filtré par projet + type de bien), directement éditable
-  (supprimer / réajouter chaque diagnostic) avec prix dynamique + options hors pack + code promo.
+  DiagnosticList (LiveComponent) — étape 2 (modèle SDI prod) :
+  - Colonne gauche : liste unifiée « Vos diagnostics obligatoires » avec cases à cocher,
+    prix unitaire TTC, mention (Hors pack) pour l'Assainissement, état grisé au décochage,
+    et accordéon « Voir la description ».
+  - Colonne droite : sidebar Récapitulatif sticky avec infos du bien et calcul temps réel
+    (Sous-total, Offre Pack 10/15/20 %, Frais déplacement 60 € offerts dès 4 diags, Code promo, Total).
 #}
-{% set summary = this.summary %}
-{% set primary = this.primaryPack %}
-{% set specialOptions = this.specialOptions %}
+{% set mandatory = this.mandatoryItems %}
+{% set extras = this.optionalExtras %}
+{% set breakdown = this.quoteBreakdown %}
+{% set primaryPackageId = this.primaryPackageId %}
 
 <div {{ attributes.defaults({class: 'diag-list'}) }} data-loading="addClass(is-loading)">
 
-    {# Hidden inputs soumis par le <form> parent #}
-    {% if primary is not null %}
-        <input type="hidden" name="primary_package_id" value="{{ primary.id }}">
+    {# Hidden inputs soumis par le <form> parent et recopiés dans la modale Devis #}
+    {% if primaryPackageId is not null %}
+        <input type="hidden" name="primary_package_id" value="{{ primaryPackageId }}">
     {% endif %}
     {% for diagId in selectedDiagnosticIds %}
         <input type="hidden" name="diagnostic_ids[]" value="{{ diagId }}">
     {% endfor %}
+    <input type="hidden" name="promo_code" value="{{ appliedPromoCode }}">
+    <input type="hidden" name="has_annexes" value="{{ hasAnnexes ? '1' : '0' }}">
+    <input type="hidden" name="is_copropriete" value="{{ isCopropriete ? '1' : '0' }}">
 
-    <div class="diag-list__layout">
+    <div class="diag-list__layout diag-list__layout--sdi">
+        {# ── Colonne gauche : cartes cochables ──────────────────────── #}
         <div class="diag-list__main">
+            <div class="diag-check-list" role="list">
+                {% for item in mandatory %}
+                    <article class="diag-check-card{{ item.checked ? '' : ' is-unchecked' }}{{ not item.inPack ? ' is-out-of-pack' : '' }}" role="listitem">
+                        <div class="diag-check-card__top">
+                            <label class="diag-check-card__check">
+                                <input type="checkbox"
+                                       {% if item.checked %}checked{% endif %}
+                                       data-action="live#action"
+                                       data-live-action-param="toggleDiagnostic"
+                                       data-live-id-param="{{ item.id }}">
+                                <span class="diag-check-card__box" aria-hidden="true">
+                                    {% if item.checked %}
+                                        <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><polyline points="2,6.2 4.8,9 10,3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                                    {% endif %}
+                                </span>
+                                <span class="diag-check-card__title">
+                                    <strong>{{ item.diagnostic.name }}</strong>
+                                    {% if not item.inPack %}
+                                        <small class="diag-check-card__tag">(Hors pack)</small>
+                                    {% endif %}
+                                </span>
+                            </label>
 
-            {# ── Pack recommandé éditable ───────────────────────────────── #}
-            {% if primary is not null %}
-                <section class="pack-builder" aria-labelledby="pack-builder-title">
-                    <div class="pack-builder__head">
-                        <div>
-                            <span class="pack-builder__badge">Pack recommandé</span>
-                            <h2 id="pack-builder-title" class="pack-builder__title">{{ primary.package.name }}</h2>
-                            <p class="pack-builder__desc">{{ primary.package.description }}</p>
+                            <div class="diag-check-card__price">
+                                {% if item.onRequest %}
+                                    <span>Sur devis</span>
+                                {% elseif item.price.amount == '0.00' %}
+                                    <span>offert</span>
+                                {% else %}
+                                    <strong>{{ item.price|money }}</strong>
+                                {% endif %}
+                            </div>
                         </div>
-                        <div class="pack-builder__price">
-                            <strong>{{ primary.price|money }}</strong>
-                            <span>TTC · {{ primary.selectedCount }}/{{ primary.totalCount }} diagnostics</span>
-                            {% if primary.travelOffered %}
-                                <span class="pack-builder__perk">✓ Déplacement offert{% if primary.discountRate > 0 %} · Remise pack -{{ primary.discountRate }} % incluse{% endif %}</span>
-                            {% endif %}
-                        </div>
-                    </div>
 
-                    <ul class="pack-builder__list" role="list">
-                        {% for item in primary.items %}
-                            <li class="pack-builder__row{{ item.included ? '' : ' is-removed' }}">
-                                <div class="pack-builder__row-info">
-                                    <span class="pack-builder__row-name">{{ item.diagnostic.name }}</span>
-                                    <span class="pack-builder__row-meta">
-                                        ≈ {{ item.diagnostic.durationMinutes }} min
-                                        {% if item.recommendation.value == 'applicable' %}
-                                            · <strong>Obligatoire</strong>
+                        {% if item.diagnostic.description %}
+                            <details class="diag-check-card__desc">
+                                <summary>Voir la description</summary>
+                                <p>{{ item.diagnostic.description }}</p>
+                            </details>
+                        {% endif %}
+                    </article>
+                {% endfor %}
+            </div>
+
+            {% if extras|length > 0 %}
+                <details class="diag-extras-details">
+                    <summary class="diag-extras-details__summary">
+                        Prestations complémentaires facultatives ({{ extras|length }})
+                    </summary>
+                    <div class="diag-check-list diag-check-list--extras" role="list">
+                        {% for opt in extras %}
+                            <article class="diag-check-card{{ opt.checked ? '' : ' is-unchecked' }} is-out-of-pack" role="listitem">
+                                <div class="diag-check-card__top">
+                                    <label class="diag-check-card__check">
+                                        <input type="checkbox"
+                                               {% if opt.checked %}checked{% endif %}
+                                               data-action="live#action"
+                                               data-live-action-param="toggleDiagnostic"
+                                               data-live-id-param="{{ opt.id }}">
+                                        <span class="diag-check-card__box" aria-hidden="true">
+                                            {% if opt.checked %}
+                                                <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><polyline points="2,6.2 4.8,9 10,3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                                            {% endif %}
+                                        </span>
+                                        <span class="diag-check-card__title">
+                                            <strong>{{ opt.diagnostic.name }}</strong>
+                                            <small class="diag-check-card__tag">(Hors pack)</small>
+                                        </span>
+                                    </label>
+                                    <div class="diag-check-card__price">
+                                        {% if opt.onRequest %}
+                                            <span>Sur devis</span>
+                                        {% else %}
+                                            <strong>{{ opt.price|money }}</strong>
                                         {% endif %}
-                                    </span>
+                                    </div>
                                 </div>
-                                <button type="button"
-                                        class="pack-builder__toggle{{ item.included ? ' is-included' : '' }}"
-                                        data-action="live#action"
-                                        data-live-action-param="toggleDiagnostic"
-                                        data-live-id-param="{{ item.id }}"
-                                        aria-pressed="{{ item.included ? 'true' : 'false' }}">
-                                    {{ item.included ? '✓ Inclus · Retirer' : '+ Réajouter' }}
-                                </button>
-                            </li>
+                                {% if opt.diagnostic.description %}
+                                    <details class="diag-check-card__desc">
+                                        <summary>Voir la description</summary>
+                                        <p>{{ opt.diagnostic.description }}</p>
+                                    </details>
+                                {% endif %}
+                            </article>
                         {% endfor %}
-                    </ul>
-
-                    {% if not primary.isComplete %}
-                        <div class="pack-builder__footer">
-                            <span>Tarif formule ajusté dynamiquement selon le nombre de diagnostics ({{ primary.selectedCount }}).</span>
-                            <button type="button" class="addr-auto__link"
-                                    data-action="live#action" data-live-action-param="resetPack">
-                                Tout réinclure
-                            </button>
-                        </div>
-                    {% endif %}
-                </section>
+                    </div>
+                </details>
             {% endif %}
-
-            {# ── Options complémentaires hors pack (Audit, Assainissement…) ── #}
-            {% if specialOptions|length > 0 %}
-                <section class="pack-extras" aria-labelledby="pack-extras-title">
-                    <h3 id="pack-extras-title" class="pack-extras__title">Prestations complémentaires (hors pack)</h3>
-                    <ul class="pack-builder__list" role="list">
-                        {% for opt in specialOptions %}
-                            <li class="pack-builder__row{{ opt.selected ? '' : ' is-removed' }}">
-                                <div class="pack-builder__row-info">
-                                    <span class="pack-builder__row-name">{{ opt.diagnostic.name }}</span>
-                                    <span class="pack-builder__row-meta">
-                                        {% if opt.price is not null %}{{ opt.price|money }} TTC{% else %}Sur devis{% endif %}
-                                    </span>
-                                </div>
-                                <button type="button"
-                                        class="pack-builder__toggle{{ opt.selected ? ' is-included' : '' }}"
-                                        data-action="live#action"
-                                        data-live-action-param="toggleDiagnostic"
-                                        data-live-id-param="{{ opt.id }}"
-                                        aria-pressed="{{ opt.selected ? 'true' : 'false' }}">
-                                    {{ opt.selected ? '✓ Ajouté · Retirer' : '+ Ajouter' }}
-                                </button>
-                            </li>
-                        {% endfor %}
-                    </ul>
-                </section>
-            {% endif %}
-
         </div>
 
-        <div class="diag-list__aside">
-            <twig:CartSummary
-                :lines="summary.lines"
-                :total="summary.total"
-                :discount="summary.discount"
-                :hasOnRequest="summary.hasOnRequest"
-                title="Votre devis" />
-
-            <div class="promo-box">
-                <input type="hidden" name="promo_code" value="{{ appliedPromoCode }}">
-                <label class="promo-box__label" for="checkout-promo-code">Code promo</label>
-                <div class="promo-box__row">
-                    <input id="checkout-promo-code"
-                           type="text"
-                           class="form-field__control promo-box__input"
-                           placeholder="Ex. BIENVENUE10"
-                           value="{{ promoCodeInput }}"
-                           data-model="norender|promoCodeInput">
-                    {% if appliedPromoCode %}
-                        <button type="button" class="promo-box__btn promo-box__btn--remove"
-                                data-action="live#action" data-live-action-param="removePromoCode">Retirer</button>
-                    {% else %}
-                        <button type="button" class="promo-box__btn"
-                                data-action="live#action" data-live-action-param="applyPromoCode">Appliquer →</button>
+        {# ── Colonne droite : Récapitulatif sticky temps réel ────────── #}
+        <aside class="diag-list__aside">
+            <div class="recap-sidebar">
+                <div class="recap-sidebar__head">
+                    <h2 class="recap-sidebar__title">Récapitulatif</h2>
+                    {% if editPropertyUrl %}
+                        <a href="{{ editPropertyUrl }}" class="recap-sidebar__edit">Modifier</a>
                     {% endif %}
                 </div>
-                {% if promoMessage %}
-                    <p class="promo-box__msg{{ promoError ? ' promo-box__msg--error' : ' promo-box__msg--ok' }}">{{ promoMessage }}</p>
-                {% endif %}
+
+                <ul class="recap-sidebar__info" role="list">
+                    <li><span>Projet :</span> <strong>{{ this.projectTypeLabel }}</strong></li>
+                    <li><span>Bien :</span> <strong>{{ this.propertyTypeLabel }}</strong></li>
+                    {% if city or postalCode %}
+                        <li><span>Lieu :</span> <strong>{{ city }}{% if postalCode %} ({{ postalCode }}){% endif %}</strong></li>
+                    {% endif %}
+                    {% if constructionYear %}
+                        <li><span>Construction :</span> <strong>{{ this.constructionPeriodLabel }}</strong></li>
+                    {% endif %}
+                    {% if surface %}
+                        <li><span>Surface :</span> <strong>{{ surface }}&nbsp;m²</strong></li>
+                    {% endif %}
+                    <li class="recap-sidebar__toggle-row">
+                        <span>Copropriété :</span>
+                        <span class="recap-sidebar__radios">
+                            <label><input type="checkbox" data-model="isCopropriete" {% if isCopropriete %}checked{% endif %}> {{ isCopropriete ? 'Oui' : 'Non' }}</label>
+                        </span>
+                    </li>
+                    <li class="recap-sidebar__toggle-row">
+                        <span>Annexes :</span>
+                        <span class="recap-sidebar__radios">
+                            <label><input type="checkbox" data-model="hasAnnexes" {% if hasAnnexes %}checked{% endif %}> {{ hasAnnexes ? 'Oui' : 'Non' }}</label>
+                        </span>
+                    </li>
+                </ul>
+
+                <div class="recap-sidebar__prices">
+                    <div class="recap-sidebar__line">
+                        <span>Vos diagnostics</span>
+                        <strong>{{ breakdown.selectedCount }} diagnostic{{ breakdown.selectedCount > 1 ? 's' : '' }}</strong>
+                    </div>
+                    <div class="recap-sidebar__line">
+                        <span>Sous-total</span>
+                        <strong>{{ breakdown.subtotal|money }}</strong>
+                    </div>
+                    {% if breakdown.packDiscountRate > 0 %}
+                        <div class="recap-sidebar__line recap-sidebar__line--discount">
+                            <span>Offre Pack (-{{ breakdown.packDiscountRate }}&nbsp;%)</span>
+                            <strong>− {{ breakdown.packDiscountAmount|money }}</strong>
+                        </div>
+                    {% endif %}
+                    <div class="recap-sidebar__line">
+                        <span>Frais déplacement</span>
+                        <strong>
+                            {% if breakdown.selectedCount == 0 %}
+                                —
+                            {% elseif breakdown.travelOffered %}
+                                offerts
+                            {% else %}
+                                {{ breakdown.travelAmount|money }}
+                            {% endif %}
+                        </strong>
+                    </div>
+                    {% if breakdown.promoDiscount.amount != '0.00' %}
+                        <div class="recap-sidebar__line recap-sidebar__line--discount">
+                            <span>Code {{ appliedPromoCode }}</span>
+                            <strong>− {{ breakdown.promoDiscount|money }}</strong>
+                        </div>
+                    {% endif %}
+                    <div class="recap-sidebar__line recap-sidebar__line--total">
+                        <span>Total à payer</span>
+                        <strong>{{ breakdown.total|money }}</strong>
+                    </div>
+                    {% if breakdown.hasOnRequest %}
+                        <p class="recap-sidebar__note">+ prestation(s) sur devis</p>
+                    {% endif %}
+                </div>
+
+                {# Code promo compact intégré #}
+                <div class="recap-sidebar__promo">
+                    <div class="recap-sidebar__promo-row">
+                        <input id="checkout-promo-code"
+                               type="text"
+                               class="recap-sidebar__promo-input"
+                               placeholder="Code promo (ex. BIENVENUE10)"
+                               value="{{ promoCodeInput }}"
+                               data-model="norender|promoCodeInput">
+                        {% if appliedPromoCode %}
+                            <button type="button" class="recap-sidebar__promo-btn"
+                                    data-action="live#action" data-live-action-param="removePromoCode">✕</button>
+                        {% else %}
+                            <button type="button" class="recap-sidebar__promo-btn"
+                                    data-action="live#action" data-live-action-param="applyPromoCode">OK</button>
+                        {% endif %}
+                    </div>
+                    {% if promoMessage %}
+                        <p class="recap-sidebar__promo-msg{{ promoError ? ' is-error' : '' }}">{{ promoMessage }}</p>
+                    {% endif %}
+                </div>
+
+                <div class="recap-sidebar__actions">
+                    <button type="button" class="recap-sidebar__btn recap-sidebar__btn--outline" data-action="quote-modal#open">
+                        Obtenir un devis
+                    </button>
+                    <button type="submit" class="recap-sidebar__btn recap-sidebar__btn--primary" {% if breakdown.selectedCount == 0 %}disabled{% endif %}>
+                        Prendre RDV →
+                    </button>
+                </div>
             </div>
-        </div>
+        </aside>
     </div>
 </div>

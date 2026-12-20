@@ -1,7 +1,6 @@
 {% extends 'checkout/_layout.html.twig' %}
 
-{% set step_title = 'Votre devis' %}
-{% set verb = {sale: 'vendez', rental: 'louez', renovation: 'rénovez', other: 'diagnostiquez'}[project_type.value]|default('diagnostiquez') %}
+{% set step_title = 'Vos diagnostics obligatoires' %}
 {% set default_address = property ? property.address.street ~ ', ' ~ property.address.postalCode ~ ' ' ~ property.address.city : '' %}
 
 {% block content %}
@@ -16,31 +15,9 @@
 
     <form method="post" action="{{ path('app_checkout_diagnostics', {token: token}) }}" class="checkout-form" data-controller="submit-loading" data-action="submit->submit-loading#start">
 
-        <div class="checkout-recap">
-            <div class="checkout-recap__head">
-                <h1 class="checkout-recap__title">Récapitulatif</h1>
-                <a href="{{ path('app_checkout_project', {token: token}) }}" class="addr-auto__link">Modifier le bien</a>
-            </div>
-            {% if property is not null %}
-                <p class="checkout-recap__sentence">
-                    Vous {{ verb }}
-                    <strong>{{ property.type.label|lower }}</strong>{% if property.surface %} de <strong>{{ property.surface }}&nbsp;m²</strong>{% endif %},
-                    au <strong>{{ default_address }}</strong>{% if property.constructionYear %}, construction <strong>{{ property.constructionYear|construction_period }}</strong>{% endif %}.
-                </p>
-            {% endif %}
-
-            <div class="checkout-recap__micro">
-                <div class="checkout-micro-q">
-                    <span>Avez-vous des annexes (cave, garage) ?</span>
-                    <label><input type="radio" name="has_annexes" value="1"> Oui</label>
-                    <label><input type="radio" name="has_annexes" value="0" checked> Non</label>
-                </div>
-                <div class="checkout-micro-q">
-                    <span>Êtes-vous en copropriété ?</span>
-                    <label><input type="radio" name="is_copropriete" value="1"> Oui</label>
-                    <label><input type="radio" name="is_copropriete" value="0" checked> Non</label>
-                </div>
-            </div>
+        <div class="step-diag-head">
+            <h1 class="step-diag-head__title">Vos diagnostics obligatoires</h1>
+            <p class="step-diag-head__sub">Cochez ou décochez un diagnostic : votre récapitulatif et vos tarifs se mettent à jour instantanément.</p>
         </div>
 
         <twig:DiagnosticList
@@ -48,22 +25,19 @@
             :propertyType="property ? property.type.value : 'other'"
             :surface="property ? property.surface : null"
             :postalCode="property ? property.address.postalCode : null"
+            :city="property ? property.address.city : null"
+            :street="property ? property.address.street : null"
             :constructionYear="property ? property.constructionYear : null"
+            :editPropertyUrl="path('app_checkout_project', {token: token})"
             :selectedDiagnosticIds="selected_diagnostic_ids"
             :selectedPackageIds="selected_package_ids" />
 
         <div class="checkout-form__actions">
             {{ include('components/Button.html.twig', {
-                label: '← Retour',
+                label: '← Modifier mon bien',
                 href: path('app_checkout_project', {token: token}),
                 variant: 'ghost',
             }) }}
-            <div class="checkout-form__actions-right">
-                <button type="button" class="btn btn--secondary" data-action="quote-modal#open">
-                    Télécharger le devis
-                </button>
-                {{ include('components/Button.html.twig', {label: 'Commander →', type: 'submit', variant: 'primary', size: 'lg'}) }}
-            </div>
         </div>
     </form>
 
@@ -71,7 +45,7 @@
     <dialog class="quote-modal" data-quote-modal-target="dialog" data-action="click->quote-modal#backdropClose" aria-labelledby="quote-modal-title">
         <div class="quote-modal__panel">
             <div class="quote-modal__head">
-                <h2 id="quote-modal-title" class="quote-modal__title">Télécharger un devis</h2>
+                <h2 id="quote-modal-title" class="quote-modal__title">Obtenir un devis</h2>
                 <button type="button" class="quote-modal__close" aria-label="Fermer" data-action="quote-modal#close">×</button>
             </div>
 

@@ -9,6 +9,7 @@ use App\Diagnostic\Repository\DiagnosticRepository;
 use App\Package\Repository\DiagnosticPackageItemRepository;
 use App\Package\Repository\DiagnosticPackageRepository;
 use App\Pricing\Calculator\BundlePriceCalculator;
+use App\Pricing\Calculator\LiveQuoteCalculator;
 use App\Pricing\Calculator\PriceCalculator;
 use App\Pricing\Calculator\PricingContext;
 use App\Pricing\Enum\PriceStatus;
@@ -48,6 +49,7 @@ final class QuoteDownloadController extends AbstractController
         private readonly QuoteMailer $quoteMailer,
         private readonly EntityManagerInterface $em,
         private readonly ClockInterface $clock,
+        private readonly LiveQuoteCalculator $liveQuote = new LiveQuoteCalculator(),
     ) {
     }
 
@@ -91,9 +93,8 @@ final class QuoteDownloadController extends AbstractController
 
         $primaryPack = ('' !== $rawPackId && Ulid::isValid($rawPackId)) ? $this->packages->find(Ulid::fromString($rawPackId)) : null;
 
-        $standardNames = [];
-        $specialLines = [];
-        $specialTotal = Money::of('0');
+        $items = [];
+        $calcItems = [];
         $context = new PricingContext(
             at: $now,
             surface: $property?->surface(),
@@ -108,64 +109,45 @@ final class QuoteDownloadController extends AbstractController
             if (null === $diag) {
                 continue;
             }
-            if ($this->bundlePrices->isExcludedFromBundle($diag)) {
-                $specialPrice = $this->bundlePrices->specialOptionPriceTtc(
+            $inPack = !$this->bundlePrices->isExcludedFromBundle($diag);
+            if (!$inPack) {
+                $price = $this->bundlePrices->specialOptionPriceTtc(
                     $diag->reference(),
                     $property?->type() ?? PropertyType::OTHER,
                     $property?->surface(),
                 );
-                if (null === $specialPrice) {
+                if (null === $price) {
                     $q = $this->prices->calculate($diag, $context);
-                    $specialPrice = PriceStatus::PENDING_REVIEW === $q->status ? null : $q->totalTtc;
+                    $price = PriceStatus::PENDING_REVIEW === $q->status ? null : $q->subtotalHt;
                 }
-                if (null !== $specialPrice) {
-                    $specialTotal = $specialTotal->add($specialPrice);
-                }
-                $specialLines[] = [
-                    'label' => $diag->name(),
-                    'amount' => $specialPrice?->amount,
-                    'kind' => 'unit',
-                ];
             } else {
-                $standardNames[] = $diag->name();
+                $q = $this->prices->calculate($diag, $context);
+                $price = PriceStatus::PENDING_REVIEW === $q->status ? null : $q->subtotalHt;
             }
+
+            $calcItems[] = ['price' => $price, 'inPack' => $inPack];
+            $items[] = [
+                'label' => $inPack ? $diag->name() : $diag->name().' (Hors pack)',
+                'amount' => $price?->amount,
+                'kind' => $inPack ? 'package' : 'unit',
+            ];
         }
 
-        $items = [];
-        $subtotal = Money::of('0');
-        $standardCount = count($standardNames);
-        if ($standardCount > 0) {
-            $packCount = null !== $primaryPack ? count($this->packageItems->findByPackage($primaryPack)) : 0;
-            $isComplete = $packCount > 0 && $standardCount >= $packCount;
-            $bundlePrice = $this->bundlePrices->standardBundleTotalTtc(
-                $standardCount,
-                $property?->surface(),
-                $property?->constructionYear(),
-                $primaryPack,
-                $isComplete,
-            );
-            $label = null !== $primaryPack
-                ? sprintf('%s (%s)', $primaryPack->name(), implode(', ', $standardNames))
-                : sprintf('Formule %d diagnostics (%s)', $standardCount, implode(', ', $standardNames));
-            $items[] = ['label' => $label, 'amount' => $bundlePrice->amount, 'kind' => 'package'];
-            $subtotal = $subtotal->add($bundlePrice);
+        $promo = '' !== $promoCodeInput ? $this->promoCodes->findOneByCode($promoCodeInput) : null;
+        $breakdown = $this->liveQuote->calculate($calcItems, $promo, $now);
+
+        if ($breakdown->selectedCount > 0) {
+            $items[] = [
+                'label' => $breakdown->travelOffered ? 'Frais de déplacement (offerts dès 4 diagnostics)' : 'Frais de déplacement',
+                'amount' => $breakdown->travelAmount->amount,
+                'kind' => 'travel',
+            ];
         }
 
-        foreach ($specialLines as $line) {
-            $items[] = $line;
-        }
-        $subtotal = $subtotal->add($specialTotal);
-
-        $discount = Money::of('0');
-        $appliedPromo = null;
-        if ('' !== $promoCodeInput) {
-            $promo = $this->promoCodes->findOneByCode($promoCodeInput);
-            if (null !== $promo && $promo->isUsableAt($now, $subtotal)) {
-                $discount = $promo->computeDiscount($subtotal);
-                $appliedPromo = $promo->code();
-            }
-        }
-        $total = $subtotal->sub($discount);
+        $subtotal = $breakdown->subtotal->add($breakdown->travelAmount);
+        $discount = $breakdown->packDiscountAmount->add($breakdown->promoDiscount);
+        $appliedPromo = bccomp($breakdown->promoDiscount->amount, '0', 2) > 0 && null !== $promo ? $promo->code() : null;
+        $total = $breakdown->total;
 
         $addr = $property?->address();
         $propertyAddress = null !== $addr
