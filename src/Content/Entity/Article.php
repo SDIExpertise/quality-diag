@@ -38,6 +38,10 @@ class Article
         private \DateTimeImmutable $publishedAt = new \DateTimeImmutable(),
         #[ORM\Column(type: Types::BOOLEAN)]
         private bool $published = true,
+        #[ORM\Column(name: 'helpful_yes', type: Types::INTEGER, options: ['default' => 0])]
+        private int $helpfulYes = 0,
+        #[ORM\Column(name: 'helpful_no', type: Types::INTEGER, options: ['default' => 0])]
+        private int $helpfulNo = 0,
     ) {
         $this->id = new Ulid();
     }
@@ -94,6 +98,25 @@ class Article
     public function isPublished(): bool
     {
         return $this->published;
+    }
+
+    public function helpfulYes(): int
+    {
+        return $this->helpfulYes;
+    }
+
+    public function helpfulNo(): int
+    {
+        return $this->helpfulNo;
+    }
+
+    public function recordVote(bool $helpful): void
+    {
+        if ($helpful) {
+            ++$this->helpfulYes;
+        } else {
+            ++$this->helpfulNo;
+        }
     }
 
     /** Résumé texte (sans HTML) pour les listes. */

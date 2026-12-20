@@ -20,6 +20,14 @@
                 'url': app.request.schemeAndHttpHost ~ path('content_team_show', {slug: article.author.slug}),
             }
         }) %}
+    {% else %}
+        {% set articleSchema = articleSchema|merge({
+            'author': {
+                '@type': 'Organization',
+                'name': "L'équipe Quality'Diag",
+                'url': app.request.schemeAndHttpHost ~ path('content_team_index'),
+            }
+        }) %}
     {% endif %}
     <script type="application/ld+json">{{ articleSchema|json_encode(constant('JSON_UNESCAPED_SLASHES') b-or constant('JSON_UNESCAPED_UNICODE'))|raw }}</script>
 {% endblock %}
@@ -36,7 +44,18 @@
 {% set readingTime = readingTime|default('2 min') %}
 {% set related = related|default([]) %}
 
-<div class="article-page qd-bg-paper" data-controller="article-actions">
+{% set voteYes = article.helpfulYes|default(0) %}
+{% set voteNo = article.helpfulNo|default(0) %}
+{% set voteTotal = voteYes + voteNo %}
+{% set voteYesPct = voteTotal > 0 ? ((voteYes / voteTotal) * 100)|round : 0 %}
+{% set voteNoPct = voteTotal > 0 ? ((voteNo / voteTotal) * 100)|round : 0 %}
+
+<div
+    class="article-page qd-bg-paper"
+    data-controller="article-actions"
+    data-article-actions-vote-url-value="{{ path('content_conseils_vote', {slug: article.slug}) }}"
+    data-article-actions-slug-value="{{ article.slug }}"
+>
     {# ── HEADER ÉDITORIAL ── #}
     <header class="article-header">
         <div class="qd-container article-header__container">
@@ -82,6 +101,15 @@
                             <span>
                                 Rédigé par <strong>{{ article.author.fullName }}</strong> · {{ article.author.role }}
                                 {% if article.author.isCertified %} · <em>Certifié COFRAC</em>{% endif %}
+                            </span>
+                        </a>
+                    {% else %}
+                        <a href="{{ path('content_team_index') }}" class="article-author-chip">
+                            <span class="article-author-chip__avatar article-author-chip__avatar--logo">
+                                <img src="/images/logo.webp" alt="Quality'Diag">
+                            </span>
+                            <span>
+                                Rédigé par <strong>L’équipe Quality’Diag</strong> · <em>Diagnostiqueurs certifiés COFRAC</em>
                             </span>
                         </a>
                     {% endif %}
@@ -207,17 +235,37 @@
             <div class="article-body-grid">
                 <div class="article-foot-spacer" aria-hidden="true"></div>
                 <div class="article-foot-content">
-                    <div class="article-vote" data-article-actions-target="votePrompt">
-                        <span class="article-vote__label">Cet article vous a-t-il aidé&nbsp;?</span>
-                        <div class="article-vote__btns">
-                            <button type="button" class="article-vote__btn" data-action="click->article-actions#vote">Oui</button>
-                            <button type="button" class="article-vote__btn" data-action="click->article-actions#vote">Non</button>
+                    <div class="article-vote-wrap">
+                        <div class="article-vote" data-article-actions-target="votePrompt">
+                            <span class="article-vote__label">Cet article vous a-t-il aidé&nbsp;?</span>
+                            <div class="article-vote__btns">
+                                <button type="button" class="article-vote__btn" data-choice="yes" data-action="click->article-actions#vote">Oui</button>
+                                <button type="button" class="article-vote__btn" data-choice="no" data-action="click->article-actions#vote">Non</button>
+                            </div>
                         </div>
-                    </div>
-                    <div class="article-vote-thanks" data-article-actions-target="voteThanks" hidden>
-                        <span class="article-vote-thanks__line" aria-hidden="true"></span>
-                        <span>Merci pour votre retour</span>
-                        <span class="article-vote-thanks__line" aria-hidden="true"></span>
+                        <div class="article-vote-thanks" data-article-actions-target="voteThanks" hidden>
+                            <span class="article-vote-thanks__line" aria-hidden="true"></span>
+                            <span>Merci pour votre retour</span>
+                            <span class="article-vote-thanks__line" aria-hidden="true"></span>
+                        </div>
+
+                        <div class="article-vote-chart" data-article-actions-target="voteChart"{% if voteTotal == 0 %} hidden{% endif %}>
+                            <div class="article-vote-chart__bar" role="img" aria-label="Répartition des votes Oui et Non">
+                                <span class="article-vote-chart__fill article-vote-chart__fill--yes" data-article-actions-target="yesBar" style="width:{{ voteYesPct }}%;"></span>
+                                <span class="article-vote-chart__fill article-vote-chart__fill--no" data-article-actions-target="noBar" style="width:{{ voteNoPct }}%;"></span>
+                            </div>
+                            <div class="article-vote-chart__legend">
+                                <span class="article-vote-chart__item article-vote-chart__item--yes">
+                                    <i aria-hidden="true"></i>
+                                    <span data-article-actions-target="yesStat">Oui : {{ voteYesPct }} % ({{ voteYes }})</span>
+                                </span>
+                                <span class="article-vote-chart__item article-vote-chart__item--no">
+                                    <i aria-hidden="true"></i>
+                                    <span data-article-actions-target="noStat">Non : {{ voteNoPct }} % ({{ voteNo }})</span>
+                                </span>
+                                <span class="article-vote-chart__total" data-article-actions-target="totalStat">{{ voteTotal }} avis lecteur{{ voteTotal > 1 ? 's' : '' }}</span>
+                            </div>
+                        </div>
                     </div>
 
                     <div class="article-author-box">
@@ -227,7 +275,7 @@
                             {% elseif article.author %}
                                 <span class="article-author-box__initials">{{ article.author.initials }}</span>
                             {% else %}
-                                <img src="/brand/logo-qualitydiag-nav.webp" alt="Quality'Diag" class="article-author-box__logo">
+                                <img src="/images/logo.webp" alt="Quality'Diag" class="article-author-box__logo">
                             {% endif %}
                         </div>
                         <div class="article-author-box__body">
@@ -264,30 +312,41 @@
                     <h2 class="article-related__title">Articles liés</h2>
                     <a href="{{ path('content_conseils_index') }}" class="article-related__all">Tous les articles →</a>
                 </div>
-                <div class="article-related__grid">
+                <ul class="article-related__grid" role="list">
                     {% for rel in related %}
                         {% set r = rel.article %}
-                        <a href="{{ path('content_conseils_show', {slug: r.slug}) }}" class="article-related__card">
-                            <div class="article-related__media">
-                                {% if r.coverImage %}
-                                    <img src="{{ r.coverImage }}" alt="{{ r.title }}" loading="lazy">
-                                {% else %}
-                                    <div class="article-related__placeholder"><span>{{ rel.category }}</span></div>
-                                {% endif %}
-                            </div>
-                            <div class="article-related__body">
-                                <div class="article-related__meta">
-                                    <span class="article-related__cat">{{ rel.category }}</span>
-                                    <span aria-hidden="true">•</span>
-                                    <time datetime="{{ r.publishedAt|date('Y-m-d') }}">{{ r.publishedAt|date('d/m/Y') }}</time>
+                        <li class="article-related__cell">
+                            <a href="{{ path('content_conseils_show', {slug: r.slug}) }}" class="conseils-card">
+                                <span class="conseils-card__bg" aria-hidden="true"></span>
+
+                                <div class="conseils-card__media">
+                                    <div class="conseils-card__frame">
+                                        {% if r.coverImage %}
+                                            <img src="{{ r.coverImage }}" alt="{{ r.title }}" loading="lazy">
+                                        {% else %}
+                                            <div class="article-related__placeholder"><span>{{ rel.category }}</span></div>
+                                        {% endif %}
+                                        <span class="conseils-card__plus conseils-card__plus--tl" aria-hidden="true">+</span>
+                                        <span class="conseils-card__plus conseils-card__plus--tr" aria-hidden="true">+</span>
+                                        <span class="conseils-card__plus conseils-card__plus--bl" aria-hidden="true">+</span>
+                                        <span class="conseils-card__plus conseils-card__plus--br" aria-hidden="true">+</span>
+                                    </div>
                                 </div>
-                                <h3 class="article-related__name">{{ r.title }}</h3>
-                                <p class="article-related__excerpt">{{ r.excerpt(120) }}</p>
-                                <span class="article-related__more">Lire l’article ↗</span>
-                            </div>
-                        </a>
+
+                                <div class="conseils-card__body">
+                                    <div class="conseils-card__meta">
+                                        <span class="conseils-card__cat">{{ rel.category }}</span>
+                                        <span class="conseils-card__sep" aria-hidden="true">|</span>
+                                        <time class="conseils-card__date" datetime="{{ r.publishedAt|date('Y-m-d') }}">{{ r.publishedAt|date('d/m/Y') }}</time>
+                                    </div>
+                                    <h3 class="conseils-card__title">{{ r.title }}</h3>
+                                    <p class="conseils-card__excerpt">{{ r.excerpt(120) }}</p>
+                                    <span class="article-related__more">Lire l’article ↗</span>
+                                </div>
+                            </a>
+                        </li>
                     {% endfor %}
-                </div>
+                </ul>
             </div>
         </section>
     {% endif %}

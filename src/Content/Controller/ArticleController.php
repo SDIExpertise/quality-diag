@@ -7,7 +7,10 @@ namespace App\Content\Controller;
 use App\Content\Repository\ArticleRepository;
 use App\Content\Repository\ContentPageRepository;
 use App\Content\Service\ArticleContentProcessor;
+use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 
@@ -18,6 +21,7 @@ final class ArticleController extends AbstractController
         private readonly ArticleRepository $articles,
         private readonly ContentPageRepository $pages,
         private readonly ArticleContentProcessor $processor,
+        private readonly EntityManagerInterface $em,
     ) {
     }
 
@@ -63,7 +67,7 @@ final class ArticleController extends AbstractController
         }
 
         $category = $this->processor->inferCategory($article);
-        $processed = $this->processor->process($article->body());
+        $processed = $this->processor->process($article->body(), $article->coverImage());
 
         $all = $this->articles->findPublished(30);
         $sameCat = [];
@@ -90,6 +94,36 @@ final class ArticleController extends AbstractController
             'secondHalf' => $processed['secondHalf'],
             'readingTime' => $processed['readingLabel'],
             'related' => $related,
+        ]);
+    }
+
+    #[Route('/{slug}/vote', name: 'vote', methods: ['POST'])]
+    public function vote(string $slug, Request $request): JsonResponse
+    {
+        $article = $this->articles->findPublishedBySlug($slug);
+        if (null === $article) {
+            return new JsonResponse(['error' => 'Article introuvable.'], Response::HTTP_NOT_FOUND);
+        }
+
+        $payload = json_decode($request->getContent(), true);
+        $choice = is_array($payload) ? ($payload['choice'] ?? null) : $request->request->get('choice');
+        if (!in_array($choice, ['yes', 'no'], true)) {
+            return new JsonResponse(['error' => 'Vote invalide.'], Response::HTTP_BAD_REQUEST);
+        }
+
+        $article->recordVote('yes' === $choice);
+        $this->em->flush();
+
+        $yes = $article->helpfulYes();
+        $no = $article->helpfulNo();
+        $total = $yes + $no;
+
+        return new JsonResponse([
+            'yes' => $yes,
+            'no' => $no,
+            'total' => $total,
+            'yesPct' => $total > 0 ? (int) round(($yes / $total) * 100) : 0,
+            'noPct' => $total > 0 ? (int) round(($no / $total) * 100) : 0,
         ]);
     }
 }

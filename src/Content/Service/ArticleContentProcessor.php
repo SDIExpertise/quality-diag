@@ -50,8 +50,12 @@ final class ArticleContentProcessor
      *     readingLabel: string
      * }
      */
-    public function process(string $html): array
+    public function process(string $html, ?string $coverImage = null): array
     {
+        if (null !== $coverImage && '' !== trim($coverImage)) {
+            $html = $this->stripCoverImage($html, $coverImage);
+        }
+
         $plain = trim(preg_replace('/\s+/', ' ', html_entity_decode(strip_tags($html), ENT_QUOTES | ENT_HTML5, 'UTF-8')) ?? '');
         $wordCount = '' === $plain ? 0 : count(preg_split('/\s+/u', $plain) ?: []);
         $readingMinutes = max(1, (int) round($wordCount / 200));
@@ -138,6 +142,30 @@ final class ArticleContentProcessor
             rtrim(substr($html, 0, $offset)),
             substr($html, $offset),
         ];
+    }
+
+    private function stripCoverImage(string $html, string $coverImage): string
+    {
+        $normalizedCover = ltrim(trim($coverImage), '/');
+        $coverBasename = basename($normalizedCover);
+
+        $cleaned = preg_replace_callback(
+            '/<img\b[^>]*\bsrc\s*=\s*(["\'])(.*?)\1[^>]*>/i',
+            static function (array $m) use ($normalizedCover, $coverBasename): string {
+                $src = ltrim(trim($m[2]), '/');
+                if ($src === $normalizedCover || ('' !== $coverBasename && basename($src) === $coverBasename)) {
+                    return '';
+                }
+
+                return $m[0];
+            },
+            $html,
+        ) ?? $html;
+
+        // Remove empty <p> or <figure> wrappers left behind after stripping the cover image
+        $cleaned = preg_replace('/<(p|figure)\b[^>]*>\s*(?:&nbsp;|\x{00A0}|<br\s*\/?>)*\s*<\/\1>/iu', '', $cleaned) ?? $cleaned;
+
+        return trim($cleaned);
     }
 
     private function slugify(string $text): string

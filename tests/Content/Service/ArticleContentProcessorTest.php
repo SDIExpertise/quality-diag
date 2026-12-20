@@ -66,4 +66,16 @@ HTML;
         self::assertSame('Vente', $processor->inferCategory(new Article(slug: 'loi-carrez', title: 'Mesurage loi Carrez pour vendre')));
         self::assertSame('Réglementation', $processor->inferCategory(new Article(slug: 'decret-2026', title: 'Nouveau décret paru au JO')));
     }
+
+    public function testStripsDuplicateCoverImageFromBody(): void
+    {
+        $processor = new ArticleContentProcessor();
+        $html = '<p><img src="/userfiles/image/ma-cover.jpg" alt="cover"></p><p>Intro texte.</p><p><img src="/userfiles/image/autre.jpg" alt="autre"></p>';
+
+        $result = $processor->process($html, '/userfiles/image/ma-cover.jpg');
+
+        self::assertStringNotContainsString('ma-cover.jpg', $result['firstHalf']);
+        self::assertStringContainsString('Intro texte.', $result['firstHalf']);
+        self::assertStringContainsString('autre.jpg', $result['firstHalf']);
+    }
 }
