@@ -15,6 +15,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Config\Filters;
 use EasyCorp\Bundle\EasyAdminBundle\Context\AdminContext;
 use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Field\DateTimeField;
+use EasyCorp\Bundle\EasyAdminBundle\Field\Field;
 use EasyCorp\Bundle\EasyAdminBundle\Field\IdField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
 use EasyCorp\Bundle\EasyAdminBundle\Filter\ChoiceFilter;
@@ -57,7 +58,7 @@ final class OrderCrudController extends AbstractCrudController
             ->formatValue(fn ($v) => $v->value);
         yield TextField::new('total', 'Total TTC')
             ->formatValue(fn ($v, Order $o) => number_format((float) $o->total()->amount, 2, ',', ' ') . ' ' . $o->currency()->code);
-        yield TextField::new('ademeConsent', 'ADEME')
+        yield Field::new('ademeConsent', 'ADEME')
             ->formatValue(fn ($v, Order $o) => match ($o->ademeConsent()) {
                 true => 'Accepté',
                 false => 'Refusé',

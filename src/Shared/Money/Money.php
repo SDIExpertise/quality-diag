@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Shared\Money;
 
-final class Money
+final class Money implements \Stringable
 {
     private const SCALE = 2;
 
@@ -52,6 +52,11 @@ final class Money
     public function format(): string
     {
         return sprintf('%s %s', $this->amount, $this->currency->code);
+    }
+
+    public function __toString(): string
+    {
+        return $this->format();
     }
 
     private function assertSameCurrency(self $other): void

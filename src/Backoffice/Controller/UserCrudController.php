@@ -12,6 +12,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Filters;
 use EasyCorp\Bundle\EasyAdminBundle\Context\AdminContext;
 use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractCrudController;
+use EasyCorp\Bundle\EasyAdminBundle\Field\ArrayField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\BooleanField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\DateTimeField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\IdField;
@@ -51,8 +52,7 @@ final class UserCrudController extends AbstractCrudController
         yield TextField::new('email', 'Email');
         yield TextField::new('firstName', 'Prénom');
         yield TextField::new('lastName', 'Nom');
-        yield TextField::new('roles', 'Rôles')
-            ->formatValue(fn (array $v) => implode(', ', array_filter($v, fn (string $r) => $r !== 'ROLE_USER')))
+        yield ArrayField::new('roles', 'Rôles')
             ->setSortable(false);
         yield BooleanField::new('verified', 'Vérifié')->renderAsSwitch(false);
         yield DateTimeField::new('createdAt', 'Inscrit le')
