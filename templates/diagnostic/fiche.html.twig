@@ -8,39 +8,65 @@
         .diag-lp-hero {
             background: var(--color-paper);
             border-bottom: 1px solid #1A1A1A;
-            padding-block: clamp(2.5rem, 6vw, 4.5rem);
+            padding-block: clamp(1.75rem, 3.5vw, 2.75rem);
         }
         .diag-lp-hero__grid {
             display: grid;
-            grid-template-columns: minmax(0, 1.35fr) minmax(300px, 380px);
-            gap: clamp(2rem, 5vw, 4rem);
-            align-items: start;
+            grid-template-columns: minmax(0, 1.05fr) minmax(430px, 500px);
+            gap: clamp(2rem, 4vw, 3.5rem);
+            align-items: center;
         }
         .diag-lp-hero__title {
-            margin-top: 1rem;
-            font-size: clamp(2.1rem, 4.6vw, 4rem);
-            max-width: 18ch;
+            margin-top: 0;
+            font-size: clamp(2rem, 3.4vw, 3rem);
+            line-height: 1.08;
+            max-width: 22ch;
         }
         .diag-lp-hero__lead {
-            margin-top: 1.25rem;
+            margin-top: 1rem;
             font-size: 1.05rem;
-            line-height: 1.7;
+            line-height: 1.65;
             color: var(--color-ink-muted);
-            max-width: 56ch;
+            max-width: 54ch;
+        }
+        .diag-lp-bullets {
+            list-style: none;
+            margin: 1.35rem 0 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 0.55rem;
+            font-size: 0.96rem;
+            color: #1A1A1A;
+            font-weight: 500;
+        }
+        .diag-lp-bullets li { display: flex; align-items: center; gap: 0.6rem; }
+        .diag-lp-bullets__check {
+            width: 20px; height: 20px; border-radius: 50%; flex-shrink: 0;
+            background: #16A34A; color: #FFFFFF; font-size: 11px; font-weight: 700;
+            display: inline-flex; align-items: center; justify-content: center;
         }
         .diag-lp-trust {
             display: flex;
             flex-wrap: wrap;
-            gap: 0.75rem 1.5rem;
-            margin-top: 1.75rem;
-            font-family: var(--font-mono);
-            font-size: 11px;
-            text-transform: uppercase;
-            letter-spacing: 0.12em;
-            color: var(--color-ink);
+            gap: 0.55rem;
+            margin-top: 1.5rem;
         }
-        .diag-lp-trust span { display: inline-flex; align-items: center; gap: 0.4rem; }
-        .diag-lp-trust__stars { color: #FBBC04; letter-spacing: 1px; }
+        .diag-lp-trust span {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            padding: 0.45rem 0.85rem;
+            border-radius: 999px;
+            background: #FFFFFF;
+            border: 1px solid var(--color-border);
+            font-size: 13px;
+            font-weight: 600;
+            color: #1A1A1A;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+        }
+        .diag-lp-trust__stars { color: #F59E0B; letter-spacing: 1px; font-size: 14px; }
+        .diag-lp-trust__ok { color: #16A34A; font-weight: 700; }
 
         .diag-lp-card {
             background: var(--color-white);
@@ -249,14 +275,20 @@
 
         <div class="diag-lp-hero__grid">
             <div>
-                <h1 class="qd-display-l diag-lp-hero__title" style="margin-top:0;">{{ diagnostic.name }}</h1>
+                <h1 class="qd-display-l diag-lp-hero__title">{{ diagnostic.name }}</h1>
                 <p class="diag-lp-hero__lead">{{ diagnostic.description }}</p>
 
+                <ul class="diag-lp-bullets">
+                    <li><span class="diag-lp-bullets__check" aria-hidden="true">✓</span> Diagnostiqueurs 100&nbsp;% salariés, certifiés COFRAC</li>
+                    <li><span class="diag-lp-bullets__check" aria-hidden="true">✓</span> Rapport conforme et opposable livré sous 24–48&nbsp;h</li>
+                    <li><span class="diag-lp-bullets__check" aria-hidden="true">✓</span> Prix ferme annoncé d’avance, sans surprise</li>
+                </ul>
+
                 <div class="diag-lp-trust">
-                    <span><strong class="diag-lp-trust__stars">★★★★★</strong> 4,7/5 (53 avis Google)</span>
-                    <span>✓ Certifié COFRAC</span>
-                    <span>✓ Rapport sous 24h</span>
-                    <span>✓ Sans sous-traitance</span>
+                    <span><strong class="diag-lp-trust__stars">★</strong> 4,7/5 · 53 avis Google</span>
+                    <span><i class="diag-lp-trust__ok" aria-hidden="true">✓</i> Certifié COFRAC</span>
+                    <span><i class="diag-lp-trust__ok" aria-hidden="true">✓</i> Rapport sous 24&nbsp;h</span>
+                    <span><i class="diag-lp-trust__ok" aria-hidden="true">✓</i> Sans sous-traitance</span>
                 </div>
             </div>
 
