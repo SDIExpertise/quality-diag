@@ -43,4 +43,30 @@ final class ApiAdresseGeocoderTest extends TestCase
 
         self::assertSame([], $geocoder->suggest('12 rue de la paix'));
     }
+
+    public function testSuggestExcludesOutOfIleDeFranceAddresses(): void
+    {
+        $body = json_encode(['features' => [
+            [
+                'geometry' => ['coordinates' => [7.262, 43.710]],
+                'properties' => ['id' => '06088_1', 'label' => '10 Promenade des Anglais 06000 Nice', 'name' => '10 Promenade des Anglais', 'postcode' => '06000', 'city' => 'Nice'],
+            ],
+            [
+                'geometry' => ['coordinates' => [-0.579, 44.837]],
+                'properties' => ['id' => '33063_1', 'label' => '5 Cours de l’Intendance 33000 Bordeaux', 'name' => '5 Cours de l’Intendance', 'postcode' => '33000', 'city' => 'Bordeaux'],
+            ],
+            [
+                'geometry' => ['coordinates' => [2.785, 48.845]],
+                'properties' => ['id' => '77449_1', 'label' => '21 bd Robert Thiboust 77700 Serris', 'name' => '21 bd Robert Thiboust', 'postcode' => '77700', 'city' => 'Serris'],
+            ],
+        ]], JSON_THROW_ON_ERROR);
+
+        $result = (new ApiAdresseGeocoder(new MockHttpClient(new MockResponse($body))))->suggest('21 boulevard');
+
+        self::assertCount(1, $result);
+        self::assertSame('77700', $result[0]->address->postalCode);
+        self::assertFalse(ApiAdresseGeocoder::isAllowedPostalCode('06000'));
+        self::assertFalse(ApiAdresseGeocoder::isAllowedPostalCode('33000'));
+        self::assertTrue(ApiAdresseGeocoder::isAllowedPostalCode('77700'));
+    }
 }

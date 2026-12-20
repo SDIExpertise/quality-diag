@@ -17,7 +17,7 @@
                data-model="debounce(300)|addressQuery"
                data-address-autocomplete-target="input"
                data-action="keydown->address-autocomplete#onKeydown">
-        <span class="form-field__hint">* Intervention en Seine-et-Marne (77) et Île-de-France.</span>
+        <span class="form-field__hint">* Uniquement en Île-de-France (75, 77, 78, 91, 92, 93, 94, 95).</span>
     </label>
 
     {% if suggestions|length > 0 %}
@@ -47,6 +47,11 @@
                     data-action="live#action" data-live-action-param="editAddress">Modifier</button>
         </p>
     {% else %}
+        {% if query|trim|length >= 3 %}
+            <p class="form-field__hint" style="color:var(--color-brand-red);margin-top:0.35rem;">
+                Aucune adresse trouvée en Île-de-France (75, 77, 78, 91, 92, 93, 94, 95).
+            </p>
+        {% endif %}
         <p class="addr-auto__manual-wrap">
             <button type="button" class="addr-auto__link"
                     data-action="live#action" data-live-action-param="enableManualAddress">

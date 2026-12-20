@@ -18,9 +18,23 @@ final class ApiAdresseGeocoder implements GeocoderInterface
     private const string BASE_URL = 'https://api-adresse.data.gouv.fr';
     private const int MIN_QUERY_LENGTH = 3;
     private const int LIMIT = 5;
+    private const int FETCH_LIMIT = 15;
+
+    /** Départements d'intervention (Île-de-France). */
+    public const array ALLOWED_DEPARTMENTS = ['75', '77', '78', '91', '92', '93', '94', '95'];
 
     public function __construct(private readonly HttpClientInterface $http)
     {
+    }
+
+    public static function isAllowedPostalCode(string $postalCode): bool
+    {
+        $cp = trim($postalCode);
+        if (strlen($cp) < 2) {
+            return false;
+        }
+
+        return in_array(substr($cp, 0, 2), self::ALLOWED_DEPARTMENTS, true);
     }
 
     public function suggest(string $query): array
@@ -30,7 +44,13 @@ final class ApiAdresseGeocoder implements GeocoderInterface
             return [];
         }
 
-        return $this->fetch('/search/', ['q' => $query, 'limit' => self::LIMIT, 'autocomplete' => 1]);
+        $all = $this->fetch('/search/', ['q' => $query, 'limit' => self::FETCH_LIMIT, 'autocomplete' => 1]);
+        $inZone = array_values(array_filter(
+            $all,
+            static fn (AddressSuggestion $s): bool => self::isAllowedPostalCode($s->address->postalCode),
+        ));
+
+        return array_slice($inZone, 0, self::LIMIT);
     }
 
     public function reverse(float $lat, float $lng): ?Address

@@ -24,6 +24,7 @@ use App\Project\Enum\ProjectType;
 use App\Project\Repository\ProjectRepository;
 use App\Property\Enum\PropertyType;
 use App\Property\Repository\PropertyRepository;
+use App\Property\Service\ApiAdresseGeocoder;
 use App\Shared\Clock\ClockInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -92,9 +93,13 @@ final class CheckoutWizardController extends AbstractController
         if ($request->isMethod('POST')) {
             try {
                 $input = $this->buildProjectInput($request);
-                $this->wizard->submitProjectStep($session, $input);
+                if (!ApiAdresseGeocoder::isAllowedPostalCode($input->postalCode)) {
+                    $errors[] = 'Nous intervenons uniquement en Île-de-France (75, 77, 78, 91, 92, 93, 94, 95).';
+                } else {
+                    $this->wizard->submitProjectStep($session, $input);
 
-                return $this->redirectToRoute('app_checkout_diagnostics', ['token' => $token]);
+                    return $this->redirectToRoute('app_checkout_diagnostics', ['token' => $token]);
+                }
             } catch (\InvalidArgumentException|\DomainException|\ValueError $e) {
                 $errors[] = 'Veuillez sélectionner un type de projet et un type de bien.';
             }
