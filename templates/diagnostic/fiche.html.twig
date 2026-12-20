@@ -83,6 +83,27 @@
             color: var(--color-brand-blue);
             font-weight: 700;
         }
+        .diag-lp-card__pack {
+            padding: 0.85rem 1rem;
+            background: var(--color-brand-blue-soft);
+            border-left: 3px solid var(--color-brand-blue);
+            display: grid;
+            gap: 0.3rem;
+        }
+        .diag-lp-card__pack-badge {
+            font-family: var(--font-mono);
+            font-size: 10px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.14em;
+            color: var(--color-brand-blue);
+        }
+        .diag-lp-card__pack p {
+            font-size: 0.8125rem;
+            line-height: 1.5;
+            color: var(--color-ink);
+            margin: 0;
+        }
         .diag-lp-card__phone {
             text-align: center;
             font-family: var(--font-mono);
@@ -221,12 +242,7 @@
 
         <div class="diag-lp-hero__grid">
             <div>
-                <p class="home-eyebrow">
-                    <span class="home-eyebrow__line"></span>
-                    <span class="home-eyebrow__num">{{ diagnostic.reference }}</span>
-                    {{ diagnostic.category.label }}
-                </p>
-                <h1 class="qd-display-l diag-lp-hero__title">{{ diagnostic.name }}</h1>
+                <h1 class="qd-display-l diag-lp-hero__title" style="margin-top:0;">{{ diagnostic.name }}</h1>
                 <p class="diag-lp-hero__lead">{{ diagnostic.description }}</p>
 
                 <div class="diag-lp-trust">
@@ -248,6 +264,16 @@
                     <small style="display:block;margin-bottom:4px;">À partir de</small>
                     {{ startingPriceTtc|number_format(0, ',', ' ') }}&nbsp;€ <small>TTC</small>
                 </div>
+
+                {% if tariff.kind == 'formula' %}
+                    <div class="diag-lp-card__pack">
+                        <span class="diag-lp-card__pack-badge">★ Plus avantageux en pack</span>
+                        <p>
+                            Regroupez vos diagnostics : <strong>190&nbsp;€ TTC pour 2</strong>, <strong>210&nbsp;€ pour 3</strong>,
+                            déplacement offert dès 4 diagnostics et jusqu’à <strong>-20&nbsp;%</strong> en pack complet.
+                        </p>
+                    </div>
+                {% endif %}
 
                 <ul class="diag-lp-card__perks">
                     <li>Devis exact calculé en 2 minutes selon votre bien</li>
