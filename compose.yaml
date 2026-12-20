@@ -5,15 +5,34 @@ services:
     ports:
       - "8080:80"
     environment:
-      DATABASE_URL: ${DATABASE_URL}
+      DATABASE_URL: postgresql://${POSTGRES_USER:-app}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-app}?serverVersion=16&charset=utf8
       MAILER_DSN: ${MAILER_DSN:-smtp://mailer:1025}
       APP_ENV: ${APP_ENV:-prod}
       APP_SECRET: ${APP_SECRET}
     depends_on:
+      db:
+        condition: service_healthy
       mailer:
         condition: service_started
+
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-app}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB:-app}
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-app} -d ${POSTGRES_DB:-app}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
 
   mailer:
     image: axllent/mailpit:latest
     ports:
       - "8025:8025"
+
+volumes:
+  db_data:
