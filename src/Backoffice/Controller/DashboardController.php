@@ -46,6 +46,7 @@ final class DashboardController extends AbstractDashboardController
     {
         yield MenuItem::linkToDashboard('Dashboard', 'fa fa-home');
         yield MenuItem::section('Commercial');
+        yield MenuItem::linkTo(QuoteCrudController::class, 'Devis', 'fa fa-file-pdf');
         yield MenuItem::linkTo(OrderCrudController::class, 'Commandes', 'fa fa-file-invoice');
         yield MenuItem::linkTo(PaymentCrudController::class, 'Paiements', 'fa fa-credit-card');
         yield MenuItem::section('Administration');

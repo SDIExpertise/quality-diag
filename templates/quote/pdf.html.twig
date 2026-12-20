@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Devis {{ quote.reference }} — Quality'Diag</title>
+    <style>
+        body { font-family: 'DejaVu Sans', sans-serif; color: #292D32; font-size: 11px; line-height: 1.5; margin: 0; padding: 24px 32px; }
+        .head { border-bottom: 2px solid #24496A; padding-bottom: 14px; margin-bottom: 20px; }
+        .head table { width: 100%; border-collapse: collapse; }
+        .brand { font-size: 18px; font-weight: bold; color: #24496A; letter-spacing: 0.5px; }
+        .brand-sub { font-size: 9px; color: #686C72; text-transform: uppercase; letter-spacing: 1px; }
+        .doc-title { text-align: right; }
+        .doc-title h1 { margin: 0; font-size: 16px; color: #24496A; text-transform: uppercase; }
+        .doc-title p { margin: 3px 0 0; font-size: 10px; color: #686C72; }
+        .grid { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+        .grid td { width: 50%; vertical-align: top; padding: 10px 12px; border: 1px solid #D9D7D1; background: #F8F7F4; }
+        .box-label { font-size: 9px; text-transform: uppercase; letter-spacing: 1px; color: #CC0000; font-weight: bold; margin-bottom: 6px; }
+        .items { width: 100%; border-collapse: collapse; margin-bottom: 18px; }
+        .items th { background: #24496A; color: #FFFFFF; text-align: left; padding: 8px 10px; font-size: 10px; text-transform: uppercase; }
+        .items th.num, .items td.num { text-align: right; }
+        .items td { padding: 8px 10px; border-bottom: 1px solid #D9D7D1; }
+        .totals { width: 260px; margin-left: auto; border-collapse: collapse; }
+        .totals td { padding: 5px 8px; }
+        .totals td.num { text-align: right; font-weight: bold; }
+        .totals tr.final td { border-top: 2px solid #24496A; font-size: 13px; color: #24496A; padding-top: 8px; }
+        .footer { margin-top: 32px; padding-top: 10px; border-top: 1px solid #D9D7D1; font-size: 9px; color: #686C72; }
+    </style>
+</head>
+<body>
+    <div class="head">
+        <table>
+            <tr>
+                <td>
+                    <div class="brand">QUALITY'DIAG</div>
+                    <div class="brand-sub">Diagnostic immobilier · Groupe SDI Expertise</div>
+                    <div style="margin-top:6px;font-size:9px;color:#686C72;">
+                        21 bd Robert Thiboust, 77700 Serris<br>
+                        01 60 43 48 29 · contact@qualitydiag.fr
+                    </div>
+                </td>
+                <td class="doc-title">
+                    <h1>Devis {{ quote.reference }}</h1>
+                    <p>Émis le {{ quote.createdAt|date('d/m/Y') }} · Valable 30 jours</p>
+                </td>
+            </tr>
+        </table>
+    </div>
+
+    <table class="grid">
+        <tr>
+            <td>
+                <div class="box-label">Client</div>
+                <strong>{{ quote.fullName }}</strong><br>
+                {{ quote.postalAddress }}<br>
+                {{ quote.email }}{% if quote.phone %}<br>{{ quote.phone }}{% endif %}
+            </td>
+            <td>
+                <div class="box-label">Bien concerné</div>
+                <strong>{{ quote.propertyAddress }}</strong><br>
+                Projet : {{ quote.projectType }} · Type : {{ quote.propertyType }}<br>
+                {% if quote.surface %}Surface : {{ quote.surface }} m²{% endif %}
+                {% if quote.constructionYear %} · Construction : {{ quote.constructionYear }}{% endif %}
+            </td>
+        </tr>
+    </table>
+
+    <table class="items">
+        <thead>
+            <tr>
+                <th>Prestation</th>
+                <th class="num">Montant TTC</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in quote.items %}
+                <tr>
+                    <td>{{ item.label }}</td>
+                    <td class="num">{{ item.amount is not null ? item.amount|number_format(2, ',', ' ') ~ ' €' : 'Sur devis' }}</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <table class="totals">
+        <tr>
+            <td>Sous-total TTC</td>
+            <td class="num">{{ quote.subtotalTtc|number_format(2, ',', ' ') }} €</td>
+        </tr>
+        {% if quote.discountTtc > 0 %}
+            <tr>
+                <td>Remise{% if quote.promoCode %} ({{ quote.promoCode }}){% endif %}</td>
+                <td class="num">- {{ quote.discountTtc|number_format(2, ',', ' ') }} €</td>
+            </tr>
+        {% endif %}
+        <tr class="final">
+            <td>Total TTC</td>
+            <td class="num">{{ quote.totalTtc|number_format(2, ',', ' ') }} €</td>
+        </tr>
+    </table>
+
+    <div class="footer">
+        Devis établi selon les caractéristiques déclarées. Diagnostiqueurs certifiés COFRAC, assurance RC Professionnelle 5 000 000 €.
+        Remise de 5 % supplémentaire en cas de paiement en ligne lors de la commande.
+    </div>
+</body>
+</html>

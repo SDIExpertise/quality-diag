@@ -2,53 +2,117 @@
 
 {% set step_title = 'Votre devis' %}
 {% set verb = {sale: 'vendez', rental: 'louez', renovation: 'rénovez', other: 'diagnostiquez'}[project_type.value]|default('diagnostiquez') %}
+{% set default_address = property ? property.address.street ~ ', ' ~ property.address.postalCode ~ ' ' ~ property.address.city : '' %}
 
 {% block content %}
-<form method="post" action="{{ path('app_checkout_diagnostics', {token: token}) }}" class="checkout-form" data-controller="submit-loading" data-action="submit->submit-loading#start">
+<div data-controller="quote-modal">
 
-    <div class="checkout-recap">
-        <div class="checkout-recap__head">
-            <h1 class="checkout-recap__title">Récapitulatif</h1>
-            <a href="{{ path('app_checkout_project', {token: token}) }}" class="addr-auto__link">Modifier le bien</a>
-        </div>
-        {% if property is not null %}
-            <p class="checkout-recap__sentence">
-                Vous {{ verb }}
-                <strong>{{ property.type.label|lower }}</strong>{% if property.surface %} de <strong>{{ property.surface }}&nbsp;m²</strong>{% endif %},
-                au <strong>{{ property.address.street }}, {{ property.address.postalCode }} {{ property.address.city }}</strong>{% if property.constructionYear %}, construit en <strong>{{ property.constructionYear }}</strong>{% endif %}.
-            </p>
-        {% endif %}
+    {% for message in app.flashes('success') %}
+        <div class="content-alert content-alert--success" role="status">{{ message }}</div>
+    {% endfor %}
+    {% for message in app.flashes('error') %}
+        <div class="content-alert content-alert--error" role="alert">{{ message }}</div>
+    {% endfor %}
 
-        <div class="checkout-recap__micro">
-            <div class="checkout-micro-q">
-                <span>Avez-vous des annexes (cave, garage) ?</span>
-                <label><input type="radio" name="has_annexes" value="1"> Oui</label>
-                <label><input type="radio" name="has_annexes" value="0" checked> Non</label>
+    <form method="post" action="{{ path('app_checkout_diagnostics', {token: token}) }}" class="checkout-form" data-controller="submit-loading" data-action="submit->submit-loading#start">
+
+        <div class="checkout-recap">
+            <div class="checkout-recap__head">
+                <h1 class="checkout-recap__title">Récapitulatif</h1>
+                <a href="{{ path('app_checkout_project', {token: token}) }}" class="addr-auto__link">Modifier le bien</a>
             </div>
-            <div class="checkout-micro-q">
-                <span>Êtes-vous en copropriété ?</span>
-                <label><input type="radio" name="is_copropriete" value="1"> Oui</label>
-                <label><input type="radio" name="is_copropriete" value="0" checked> Non</label>
+            {% if property is not null %}
+                <p class="checkout-recap__sentence">
+                    Vous {{ verb }}
+                    <strong>{{ property.type.label|lower }}</strong>{% if property.surface %} de <strong>{{ property.surface }}&nbsp;m²</strong>{% endif %},
+                    au <strong>{{ default_address }}</strong>{% if property.constructionYear %}, construit en <strong>{{ property.constructionYear }}</strong>{% endif %}.
+                </p>
+            {% endif %}
+
+            <div class="checkout-recap__micro">
+                <div class="checkout-micro-q">
+                    <span>Avez-vous des annexes (cave, garage) ?</span>
+                    <label><input type="radio" name="has_annexes" value="1"> Oui</label>
+                    <label><input type="radio" name="has_annexes" value="0" checked> Non</label>
+                </div>
+                <div class="checkout-micro-q">
+                    <span>Êtes-vous en copropriété ?</span>
+                    <label><input type="radio" name="is_copropriete" value="1"> Oui</label>
+                    <label><input type="radio" name="is_copropriete" value="0" checked> Non</label>
+                </div>
             </div>
         </div>
-    </div>
 
-    <twig:DiagnosticList
-        :projectType="project_type.value"
-        :propertyType="property ? property.type.value : 'other'"
-        :surface="property ? property.surface : null"
-        :postalCode="property ? property.address.postalCode : null"
-        :constructionYear="property ? property.constructionYear : null"
-        :selectedDiagnosticIds="selected_diagnostic_ids"
-        :selectedPackageIds="selected_package_ids" />
+        <twig:DiagnosticList
+            :projectType="project_type.value"
+            :propertyType="property ? property.type.value : 'other'"
+            :surface="property ? property.surface : null"
+            :postalCode="property ? property.address.postalCode : null"
+            :constructionYear="property ? property.constructionYear : null"
+            :selectedDiagnosticIds="selected_diagnostic_ids"
+            :selectedPackageIds="selected_package_ids" />
 
-    <div class="checkout-form__actions">
-        {{ include('components/Button.html.twig', {
-            label: '← Retour',
-            href: path('app_checkout_project', {token: token}),
-            variant: 'ghost',
-        }) }}
-        {{ include('components/Button.html.twig', {label: 'Continuer →', type: 'submit', variant: 'primary', size: 'lg'}) }}
-    </div>
-</form>
+        <div class="checkout-form__actions">
+            {{ include('components/Button.html.twig', {
+                label: '← Retour',
+                href: path('app_checkout_project', {token: token}),
+                variant: 'ghost',
+            }) }}
+            <div class="checkout-form__actions-right">
+                <button type="button" class="btn btn--secondary" data-action="quote-modal#open">
+                    Télécharger le devis
+                </button>
+                {{ include('components/Button.html.twig', {label: 'Commander →', type: 'submit', variant: 'primary', size: 'lg'}) }}
+            </div>
+        </div>
+    </form>
+
+    {# ── Pop-up Télécharger un devis (capture prospect BO) ──────── #}
+    <dialog class="quote-modal" data-quote-modal-target="dialog" data-action="click->quote-modal#backdropClose" aria-labelledby="quote-modal-title">
+        <div class="quote-modal__panel">
+            <div class="quote-modal__head">
+                <h2 id="quote-modal-title" class="quote-modal__title">Télécharger un devis</h2>
+                <button type="button" class="quote-modal__close" aria-label="Fermer" data-action="quote-modal#close">×</button>
+            </div>
+
+            <form method="post" action="{{ path('app_checkout_quote_download', {token: token}) }}" class="quote-modal__form">
+                <input type="hidden" name="_token" value="{{ csrf_token('quote_download_' ~ token) }}">
+                <div data-quote-modal-target="syncContainer"></div>
+
+                <label class="form-field">
+                    <span class="form-field__label">Prénom <abbr title="obligatoire">*</abbr></span>
+                    <input type="text" name="first_name" class="form-field__control" required autocomplete="given-name" placeholder="Jean">
+                </label>
+                <label class="form-field">
+                    <span class="form-field__label">Nom <abbr title="obligatoire">*</abbr></span>
+                    <input type="text" name="last_name" class="form-field__control" required autocomplete="family-name" placeholder="Lebon">
+                </label>
+                <label class="form-field">
+                    <span class="form-field__label">E-mail <abbr title="obligatoire">*</abbr></span>
+                    <input type="email" name="email" class="form-field__control" required autocomplete="email" placeholder="jean.lebon@gmail.com">
+                </label>
+                <label class="form-field">
+                    <span class="form-field__label">Adresse postale <abbr title="obligatoire">*</abbr></span>
+                    <input type="text" name="postal_address" class="form-field__control" required autocomplete="street-address" value="{{ default_address }}">
+                </label>
+                <label class="form-field">
+                    <span class="form-field__label">Téléphone</span>
+                    <input type="tel" name="phone" class="form-field__control" autocomplete="tel" placeholder="06 36 96 25 45">
+                </label>
+
+                <p class="quote-modal__req">Les champs marqués d’un * sont obligatoires.</p>
+
+                <label class="checkout-form__checkbox">
+                    <input type="checkbox" name="consent" value="1" required>
+                    J’accepte d’être recontacté.e et je consens au traitement de mes données personnelles.
+                </label>
+
+                <div class="quote-modal__actions">
+                    <button type="submit" name="delivery" value="email" class="btn btn--secondary">Recevoir par mail</button>
+                    <button type="submit" name="delivery" value="pdf" class="btn btn--primary">Téléchargement PDF</button>
+                </div>
+            </form>
+        </div>
+    </dialog>
+</div>
 {% endblock %}

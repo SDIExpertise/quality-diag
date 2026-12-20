@@ -108,6 +108,12 @@ doctrine:
                 dir: '%kernel.project_dir%/src/Qualification/Entity'
                 prefix: 'App\Qualification\Entity'
                 alias: Qualification
+            Quote:
+                type: attribute
+                is_bundle: false
+                dir: '%kernel.project_dir%/src/Quote/Entity'
+                prefix: 'App\Quote\Entity'
+                alias: Quote
         controller_resolver:
             auto_mapping: false
 
