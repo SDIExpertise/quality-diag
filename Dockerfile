@@ -33,11 +33,6 @@ RUN composer install --no-dev --optimize-autoloader --no-interaction --no-script
 COPY . .
 RUN composer run-script post-install-cmd --no-interaction 2>/dev/null || true
 
-# Compile les assets Symfony AssetMapper pour la prod (ne nécessite pas de DB)
-ARG APP_SECRET=placeholder
-RUN APP_ENV=prod APP_SECRET=${APP_SECRET} DATABASE_URL="postgresql://x:x@localhost/x" \
-    php bin/console asset-map:compile
-
 ENV SERVER_NAME=":80"
 
 ENTRYPOINT ["docker-entrypoint.sh"]
