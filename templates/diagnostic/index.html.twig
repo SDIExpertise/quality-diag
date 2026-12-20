@@ -8,7 +8,7 @@
 <section class="qd-bg-paper qd-page-hero">
     <div class="qd-container">
         <nav class="qd-breadcrumb" aria-label="Fil d'Ariane">
-            <a href="{{ path('diagnostic_index') }}">Accueil</a>
+            <a href="{{ path('app_home') }}">Accueil</a>
             <span class="qd-breadcrumb-sep">/</span>
             <span style="color:var(--color-brand-blue)">Diagnostics</span>
         </nav>
@@ -72,7 +72,7 @@
                     <div class="qd-catalog-item__footer">
                         <span class="qd-catalog-item__price">
                             {% if startingPrices[diagId] is not null %}
-                                À partir de {{ startingPrices[diagId]|number_format(0, ',', ' ') }}&nbsp;€ <span style="font-size:0.65rem;color:var(--color-ink-muted);">HT</span>
+                                À partir de {{ startingPrices[diagId]|number_format(0, ',', ' ') }}&nbsp;€ <span style="font-size:0.65rem;color:var(--color-ink-muted);">TTC</span>
                             {% else %}
                                 Sur devis
                             {% endif %}

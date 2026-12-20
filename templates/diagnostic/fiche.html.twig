@@ -1,104 +1,215 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}{{ diagnostic.name }} — Quality'Diag{% endblock %}
+{% block title %}{{ diagnostic.name }} en Seine-et-Marne — Tarif TTC & RDV | Quality'Diag{% endblock %}
 
 {% block stylesheets %}
     {{ parent() }}
     <style>
-        .fiche-layout {
+        .diag-lp-hero {
+            background: var(--color-paper);
+            border-bottom: 1px solid #1A1A1A;
+            padding-block: clamp(2.5rem, 6vw, 4.5rem);
+        }
+        .diag-lp-hero__grid {
             display: grid;
-            grid-template-columns: 1fr 300px;
-            gap: 3rem;
-            padding-block: clamp(2.5rem, 5vw, 4rem);
+            grid-template-columns: minmax(0, 1.35fr) minmax(300px, 380px);
+            gap: clamp(2rem, 5vw, 4rem);
             align-items: start;
         }
-        @media (max-width: 900px) { .fiche-layout { grid-template-columns: 1fr; } }
-
-        .fiche-meta {
+        .diag-lp-hero__title {
+            margin-top: 1rem;
+            font-size: clamp(2.1rem, 4.6vw, 4rem);
+            max-width: 18ch;
+        }
+        .diag-lp-hero__lead {
+            margin-top: 1.25rem;
+            font-size: 1.05rem;
+            line-height: 1.7;
+            color: var(--color-ink-muted);
+            max-width: 56ch;
+        }
+        .diag-lp-trust {
             display: flex;
-            gap: 2rem;
             flex-wrap: wrap;
-            padding-block: 1.25rem;
-            border-top: 1px solid var(--color-border);
-            border-bottom: 1px solid var(--color-border);
-            margin-bottom: 2.5rem;
-        }
-        .fiche-meta__item { display: flex; flex-direction: column; gap: 0.25rem; }
-        .fiche-meta__label {
+            gap: 0.75rem 1.5rem;
+            margin-top: 1.75rem;
             font-family: var(--font-mono);
-            font-size: 10px;
+            font-size: 11px;
             text-transform: uppercase;
-            letter-spacing: 0.14em;
-            color: var(--color-ink-muted);
-        }
-        .fiche-meta__value {
-            font-family: var(--font-mono);
-            font-size: 0.875rem;
-            font-weight: 500;
+            letter-spacing: 0.12em;
             color: var(--color-ink);
         }
+        .diag-lp-trust span { display: inline-flex; align-items: center; gap: 0.4rem; }
+        .diag-lp-trust__stars { color: #FBBC04; letter-spacing: 1px; }
 
-        .price-table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
-        .price-table th {
-            text-align: left;
+        .diag-lp-card {
+            background: var(--color-white);
+            border: 1px solid #1A1A1A;
+            padding: 1.75rem;
+            display: grid;
+            gap: 1.15rem;
+            position: relative;
+        }
+        .diag-lp-card__eyebrow {
             font-family: var(--font-mono);
             font-size: 10px;
             text-transform: uppercase;
-            letter-spacing: 0.1em;
-            color: var(--color-ink-muted);
-            padding: 0.5rem 0.75rem;
-            border-bottom: 1px solid var(--color-border);
+            letter-spacing: 0.16em;
+            color: var(--color-brand-red);
         }
-        .price-table td {
-            padding: 0.75rem;
-            border-bottom: 1px solid var(--color-border);
-            color: var(--color-ink);
-        }
-        .price-table td:last-child { font-family: var(--font-mono); font-weight: 600; text-align: right; }
-        .price-table tr:last-child td { border-bottom: none; }
-
-        .sticky-card {
-            position: sticky;
-            top: calc(60px + 1.5rem);
-            background: var(--color-paper);
-            border: 1px solid var(--color-border);
-            padding: 1.5rem;
-        }
-        .sticky-card__label {
-            font-family: var(--font-mono);
-            font-size: 10px;
-            text-transform: uppercase;
-            letter-spacing: 0.14em;
-            color: var(--color-ink-muted);
-            margin-bottom: 0.5rem;
-        }
-        .sticky-card__price {
+        .diag-lp-card__price {
             font-family: var(--font-heading);
-            font-size: 2rem;
-            font-weight: 700;
+            font-size: 2.5rem;
+            font-weight: 800;
             color: var(--color-brand-blue);
-            margin-bottom: 1.5rem;
             line-height: 1;
         }
-        .sticky-card__price small {
+        .diag-lp-card__price small {
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: var(--color-ink-muted);
+        }
+        .diag-lp-card__perks {
+            list-style: none;
+            display: grid;
+            gap: 0.5rem;
             font-size: 0.875rem;
             color: var(--color-ink-muted);
-            font-weight: 400;
+            padding-block: 0.75rem;
+            border-block: 1px dashed var(--color-border);
         }
-        .sticky-card__note {
-            font-size: 0.75rem;
-            color: var(--color-ink-muted);
+        .diag-lp-card__perks li::before {
+            content: "✓ ";
+            color: var(--color-brand-blue);
+            font-weight: 700;
+        }
+        .diag-lp-card__phone {
             text-align: center;
-            margin-top: 0.75rem;
-            line-height: 1.6;
+            font-family: var(--font-mono);
+            font-size: 11px;
+            color: var(--color-ink-muted);
+        }
+        .diag-lp-card__phone a { color: var(--color-brand-blue); font-weight: 600; text-decoration: underline; }
+
+        .diag-lp-kpis {
+            border-bottom: 1px solid var(--color-border);
+            background: var(--color-paper);
+        }
+        .diag-lp-kpis__grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+        }
+        .diag-lp-kpi {
+            padding: 1.5rem 1.25rem;
+            display: grid;
+            gap: 0.25rem;
+        }
+        .diag-lp-kpi:not(:last-child) { border-right: 1px dashed var(--color-border); }
+        .diag-lp-kpi span {
+            font-family: var(--font-mono);
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.14em;
+            color: var(--color-ink-muted);
+        }
+        .diag-lp-kpi strong {
+            font-family: var(--font-heading);
+            font-size: 1.1rem;
+            color: var(--color-brand-blue);
+        }
+
+        .diag-lp-section {
+            padding-block: clamp(3rem, 6vw, 5rem);
+            border-bottom: 1px solid var(--color-border);
+        }
+        .diag-lp-table-wrap {
+            margin-top: 2rem;
+            border: 1px solid #1A1A1A;
+            background: var(--color-white);
+            overflow-x: auto;
+        }
+        .diag-lp-table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+        .diag-lp-table th {
+            text-align: left;
+            font-family: var(--font-mono);
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            color: var(--color-paper);
+            background: var(--color-brand-blue);
+            padding: 0.9rem 1.25rem;
+        }
+        .diag-lp-table th:not(:first-child),
+        .diag-lp-table td:not(:first-child) { text-align: right; }
+        .diag-lp-table td {
+            padding: 0.9rem 1.25rem;
+            border-bottom: 1px solid var(--color-border);
+            color: var(--color-ink);
+        }
+        .diag-lp-table td:not(:first-child) {
+            font-family: var(--font-mono);
+            font-weight: 600;
+            color: var(--color-brand-blue);
+        }
+        .diag-lp-table tr:last-child td { border-bottom: 0; }
+        .diag-lp-note {
+            margin-top: 1rem;
+            font-size: 0.875rem;
+            color: var(--color-ink-muted);
+            max-width: 68ch;
+        }
+
+        .diag-lp-steps {
+            margin-top: 2rem;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            border: 1px solid #1A1A1A;
+            background: var(--color-white);
+        }
+        .diag-lp-step {
+            padding: 2rem;
+            display: grid;
+            gap: 0.75rem;
+            align-content: start;
+        }
+        .diag-lp-step + .diag-lp-step { border-left: 1px solid #1A1A1A; }
+        .diag-lp-step__num {
+            font-family: var(--font-heading);
+            font-size: 2.25rem;
+            font-weight: 800;
+            color: var(--color-brand-red);
+            line-height: 1;
+        }
+        .diag-lp-step h3 { font-size: 1.15rem; color: var(--color-ink); }
+        .diag-lp-step p { font-size: 0.9rem; color: var(--color-ink-muted); line-height: 1.6; }
+
+        .diag-lp-cta {
+            background: var(--color-brand-blue);
+            color: var(--color-paper);
+            padding-block: clamp(3.5rem, 7vw, 5.5rem);
+        }
+        .diag-lp-cta__grid {
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            gap: 2.5rem;
+            align-items: center;
+        }
+        .diag-lp-cta h2 { color: var(--color-paper); font-size: clamp(2rem, 4vw, 3.25rem); }
+        .diag-lp-cta p { color: rgba(243, 241, 236, 0.8); margin-bottom: 1.5rem; }
+
+        @media (max-width: 900px) {
+            .diag-lp-hero__grid, .diag-lp-steps, .diag-lp-cta__grid { grid-template-columns: 1fr; }
+            .diag-lp-step + .diag-lp-step { border-left: 0; border-top: 1px solid #1A1A1A; }
+            .diag-lp-kpis__grid { grid-template-columns: repeat(2, 1fr); }
+            .diag-lp-kpi { border-bottom: 1px dashed var(--color-border); }
         }
     </style>
 {% endblock %}
 
 {% block body %}
 
-{# ── Page hero ─────────────────────────────────────────────── #}
-<section class="qd-bg-paper" style="border-bottom:1px solid var(--color-border);padding-block:clamp(2rem,5vw,3.5rem);">
+{# ── 1. Hero Landing Page ──────────────────────────────────── #}
+<section class="diag-lp-hero">
     <div class="qd-container">
         <nav class="qd-breadcrumb" aria-label="Fil d'Ariane">
             <a href="{{ path('app_home') }}">Accueil</a>
@@ -108,113 +219,160 @@
             <span style="color:var(--color-brand-blue)">{{ diagnostic.name }}</span>
         </nav>
 
-        <div style="margin-top:1.5rem;">
-            <h1 class="qd-display-l" style="max-width:18ch;">{{ diagnostic.name }}</h1>
+        <div class="diag-lp-hero__grid">
+            <div>
+                <p class="home-eyebrow">
+                    <span class="home-eyebrow__line"></span>
+                    <span class="home-eyebrow__num">{{ diagnostic.reference }}</span>
+                    {{ diagnostic.category.label }}
+                </p>
+                <h1 class="qd-display-l diag-lp-hero__title">{{ diagnostic.name }}</h1>
+                <p class="diag-lp-hero__lead">{{ diagnostic.description }}</p>
+
+                <div class="diag-lp-trust">
+                    <span><strong class="diag-lp-trust__stars">★★★★★</strong> 4,7/5 (53 avis Google)</span>
+                    <span>✓ Certifié COFRAC</span>
+                    <span>✓ Rapport sous 24h</span>
+                    <span>✓ Sans sous-traitance</span>
+                </div>
+            </div>
+
+            <aside class="diag-lp-card">
+                <span class="qd-tick-plus qd-tick-plus--sm" style="top:-5px;left:-5px" aria-hidden="true"></span>
+                <span class="qd-tick-plus qd-tick-plus--sm" style="top:-5px;right:-5px" aria-hidden="true"></span>
+                <span class="qd-tick-plus qd-tick-plus--sm" style="bottom:-5px;left:-5px" aria-hidden="true"></span>
+                <span class="qd-tick-plus qd-tick-plus--sm" style="bottom:-5px;right:-5px" aria-hidden="true"></span>
+
+                <p class="diag-lp-card__eyebrow">Tarif transparent · tout compris</p>
+                <div class="diag-lp-card__price">
+                    <small style="display:block;margin-bottom:4px;">À partir de</small>
+                    {{ startingPriceTtc|number_format(0, ',', ' ') }}&nbsp;€ <small>TTC</small>
+                </div>
+
+                <ul class="diag-lp-card__perks">
+                    <li>Devis exact calculé en 2 minutes selon votre bien</li>
+                    <li>Intervention rapide sous 24–48 h en Seine-et-Marne</li>
+                    <li>-5 % supplémentaires en payant en ligne</li>
+                </ul>
+
+                <a href="{{ path('app_checkout_start') }}" class="qd-cell-btn" style="width:100%;justify-content:center;">
+                    <div class="qd-nav-pixel-grid" aria-hidden="true">
+                        {% for i in 1..40 %}<div class="qd-nav-pixel" style="--nav-pixel-delay:{{ (i % 10) * 15 + ((i * 17) % 70) }}ms"></div>{% endfor %}
+                    </div>
+                    <span class="qd-nav-text-wrap">
+                        <span class="qd-nav-text-top">Obtenir mon prix exact</span>
+                        <span class="qd-nav-text-bot" aria-hidden="true">Obtenir mon prix exact</span>
+                    </span>
+                    <span class="qd-cell-btn-arrow" aria-hidden="true">→</span>
+                </a>
+
+                <p class="diag-lp-card__phone">
+                    Une question ? <a href="tel:0160434829">01 60 43 48 29</a>
+                </p>
+            </aside>
         </div>
     </div>
 </section>
 
-<main class="qd-container">
-    <div class="fiche-layout">
-
-        {# Colonne principale #}
-        <div>
-            <p style="font-size:1rem;color:var(--color-ink-muted);line-height:1.7;margin-bottom:2rem;max-width:60ch;">
-                {{ diagnostic.description }}
-            </p>
-
-            <div class="fiche-meta">
-                <div class="fiche-meta__item">
-                    <span class="fiche-meta__label">Référence</span>
-                    <span class="fiche-meta__value">{{ diagnostic.reference }}</span>
-                </div>
-                <div class="fiche-meta__item">
-                    <span class="fiche-meta__label">Durée indicative</span>
-                    <span class="fiche-meta__value">≈ {{ diagnostic.durationMinutes }} min</span>
-                </div>
-                <div class="fiche-meta__item">
-                    <span class="fiche-meta__label">Catégorie</span>
-                    <span class="fiche-meta__value">{{ diagnostic.category.label }}</span>
-                </div>
-            </div>
-
-            {% if rule is not null %}
-            <div>
-                <h2 style="font-family:var(--font-mono);font-size:11px;text-transform:uppercase;letter-spacing:0.14em;color:var(--color-ink-muted);margin-bottom:1rem;">
-                    Grille tarifaire HT
-                </h2>
-
-                {% if rule.calculationType.value == 'flat' %}
-                <p style="font-size:1rem;color:var(--color-ink);">
-                    Prix fixe : <strong>{{ rule.parameters.amount|number_format(0, ',', ' ') }}&nbsp;€ HT</strong>
-                </p>
-
-                {% elseif rule.calculationType.value == 'per_surface_bracket' %}
-                <table class="price-table">
-                    <thead>
-                        <tr>
-                            <th>Surface</th>
-                            <th style="text-align:right;">Prix HT</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% set brackets = rule.parameters.brackets %}
-                        {% for i, bracket in brackets %}
-                            {% set prevMax = i > 0 ? brackets[i-1].max : 0 %}
-                            <tr>
-                                <td>
-                                    {% if bracket.max is defined %}
-                                        {% if prevMax > 0 %}{{ prevMax }} —{% else %}Jusqu'à{% endif %}
-                                        {{ bracket.max }}&nbsp;m²
-                                    {% else %}
-                                        Plus de {{ prevMax }}&nbsp;m²
-                                    {% endif %}
-                                </td>
-                                <td>{{ bracket.amount|number_format(0, ',', ' ') }}&nbsp;€</td>
-                            </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-                <p style="font-family:var(--font-mono);font-size:10px;text-transform:uppercase;letter-spacing:0.1em;color:var(--color-ink-muted);margin-top:0.75rem;">
-                    Prix HT hors TVA. Tarif exact calculé selon votre bien lors de la commande.
-                </p>
-
-                {% elseif rule.calculationType.value == 'per_lot' %}
-                <p style="font-size:1rem;color:var(--color-ink);">
-                    Base : <strong>{{ rule.parameters.base|number_format(0, ',', ' ') }}&nbsp;€ HT</strong>
-                    + {{ rule.parameters.perLot|number_format(0, ',', ' ') }}&nbsp;€ par lot
-                </p>
-                {% endif %}
-            </div>
-            {% endif %}
+{# ── 2. Bandeau repères clés ──────────────────────────────── #}
+<section class="diag-lp-kpis">
+    <div class="qd-container diag-lp-kpis__grid">
+        <div class="diag-lp-kpi">
+            <span>Durée indicative</span>
+            <strong>≈ {{ diagnostic.durationMinutes }} minutes</strong>
         </div>
-
-        {# Carte sticky ─────────────────────────────────────── #}
-        <aside>
-            <div class="sticky-card">
-                <div class="sticky-card__label">À partir de</div>
-                <div class="sticky-card__price">
-                    {% if rule is not null and rule.startingPriceHt is not null %}
-                        {{ rule.startingPriceHt|number_format(0, ',', ' ') }}&nbsp;€ <small>HT</small>
-                    {% else %}
-                        Sur devis
-                    {% endif %}
-                </div>
-                <a href="{{ path('app_checkout_start') }}" class="qd-cell-btn" style="width:100%;justify-content:center;">
-                    <div class="qd-nav-pixel-grid">
-                        {% for i in 1..40 %}<div class="qd-nav-pixel" style="--nav-pixel-delay:{{ (i % 10) * 15 + random(0, 70) }}ms"></div>{% endfor %}
-                    </div>
-                    <span class="qd-nav-text-wrap">
-                        <span class="qd-nav-text-top">Obtenir mon prix exact</span>
-                        <span class="qd-nav-text-bot">Obtenir mon prix exact</span>
-                    </span>
-                    <span class="qd-cell-btn-arrow">→</span>
-                </a>
-                <p class="sticky-card__note">Prix personnalisé selon votre bien et votre projet — 2 minutes.</p>
-            </div>
-        </aside>
-
+        <div class="diag-lp-kpi">
+            <span>Remise du rapport</span>
+            <strong>Sous 24h (PDF notaire)</strong>
+        </div>
+        <div class="diag-lp-kpi">
+            <span>Certification</span>
+            <strong>COFRAC · RC Pro 5 M€</strong>
+        </div>
+        <div class="diag-lp-kpi">
+            <span>Zone d’intervention</span>
+            <strong>Seine-et-Marne (77) &amp; IDF</strong>
+        </div>
     </div>
-</main>
+</section>
+
+{# ── 3. Grille tarifaire TTC ──────────────────────────────── #}
+<section class="diag-lp-section qd-bg-paper">
+    <div class="qd-container">
+        <p class="home-eyebrow"><span class="home-eyebrow__line"></span><span class="home-eyebrow__num">001</span> Tarifs TTC</p>
+        <h2 class="home-h2">{{ tariff.title }}</h2>
+        <p class="diag-lp-note">{{ tariff.note }}</p>
+
+        <div class="diag-lp-table-wrap">
+            <table class="diag-lp-table">
+                <thead>
+                    <tr>
+                        {% for col in tariff.cols %}
+                            <th>{{ col }}</th>
+                        {% endfor %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in tariff.rows %}
+                        <tr>
+                            <td>{{ row.label }}</td>
+                            {% for val in row.values %}
+                                <td>{{ val }}</td>
+                            {% endfor %}
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+{# ── 4. Déroulé en 3 étapes ───────────────────────────────── #}
+<section class="diag-lp-section qd-bg-paper">
+    <div class="qd-container">
+        <p class="home-eyebrow"><span class="home-eyebrow__line"></span><span class="home-eyebrow__num">002</span> Notre méthode</p>
+        <h2 class="home-h2">Votre {{ diagnostic.name }}<br><em>en 3 étapes simples.</em></h2>
+
+        <div class="diag-lp-steps">
+            <article class="diag-lp-step">
+                <span class="diag-lp-step__num">01</span>
+                <h3>Estimez &amp; réservez en ligne</h3>
+                <p>Indiquez votre adresse : nous détectons les caractéristiques de votre bien et calculons votre tarif TTC ferme en 2 minutes.</p>
+            </article>
+            <article class="diag-lp-step">
+                <span class="diag-lp-step__num">02</span>
+                <h3>Passage d’un technicien certifié</h3>
+                <p>Un diagnostiqueur salarié Quality’Diag (certifié COFRAC, aucune sous-traitance) réalise les contrôles sur site sous 24–48 h.</p>
+            </article>
+            <article class="diag-lp-step">
+                <span class="diag-lp-step__num">03</span>
+                <h3>Rapport prêt pour le notaire</h3>
+                <p>Vous recevez votre rapport conforme et opposable par e-mail sécurisé sous 24h après la visite, prêt à annexer à votre dossier.</p>
+            </article>
+        </div>
+    </div>
+</section>
+
+{# ── 5. CTA final bleu ardoise ────────────────────────────── #}
+<section class="diag-lp-cta">
+    <div class="qd-container diag-lp-cta__grid">
+        <div>
+            <h2 class="qd-display-l">Besoin de ce diagnostic<br><em>rapidement ?</em></h2>
+        </div>
+        <div>
+            <p>Vente, location ou travaux : obtenez votre devis TTC personnalisé en 2 minutes et réservez votre créneau en ligne.</p>
+            <a href="{{ path('app_checkout_start') }}" class="qd-cell-btn">
+                <div class="qd-nav-pixel-grid" aria-hidden="true">
+                    {% for i in 1..40 %}<div class="qd-nav-pixel" style="--nav-pixel-delay:{{ (i % 10) * 15 + ((i * 23) % 70) }}ms"></div>{% endfor %}
+                </div>
+                <span class="qd-nav-text-wrap">
+                    <span class="qd-nav-text-top">Démarrer mon devis</span>
+                    <span class="qd-nav-text-bot" aria-hidden="true">Démarrer mon devis</span>
+                </span>
+                <span class="qd-cell-btn-arrow" aria-hidden="true">→</span>
+            </a>
+        </div>
+    </div>
+</section>
 
 {% endblock %}

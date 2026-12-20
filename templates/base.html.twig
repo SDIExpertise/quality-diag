@@ -63,13 +63,43 @@
                         </span>
                     </button>
 
-                    <a href="{{ path('package_index') }}"
-                       class="qd-nav-cell{% if app.request.attributes.get('_route') starts with 'package_' %}" data-active="true"{% else %}"{% endif %}
+                    <a href="{{ path('app_checkout_start', {project: 'vente'}) }}"
+                       class="qd-nav-cell"
                        data-action="mouseenter->nav#closeDiag focus->nav#closeDiag">
                         {{ _self.pixel_grid() }}
                         <span class="qd-nav-text-wrap">
-                            <span class="qd-nav-text-top">Packs</span>
-                            <span class="qd-nav-text-bot" aria-hidden="true">Packs</span>
+                            <span class="qd-nav-text-top">Vente</span>
+                            <span class="qd-nav-text-bot" aria-hidden="true">Vente</span>
+                        </span>
+                    </a>
+
+                    <a href="{{ path('app_checkout_start', {project: 'location'}) }}"
+                       class="qd-nav-cell"
+                       data-action="mouseenter->nav#closeDiag focus->nav#closeDiag">
+                        {{ _self.pixel_grid() }}
+                        <span class="qd-nav-text-wrap">
+                            <span class="qd-nav-text-top">Location</span>
+                            <span class="qd-nav-text-bot" aria-hidden="true">Location</span>
+                        </span>
+                    </a>
+
+                    <a href="{{ path('content_cabinet') }}"
+                       class="qd-nav-cell{% if app.request.attributes.get('_route') == 'content_cabinet' %}" data-active="true"{% else %}"{% endif %}
+                       data-action="mouseenter->nav#closeDiag focus->nav#closeDiag">
+                        {{ _self.pixel_grid() }}
+                        <span class="qd-nav-text-wrap">
+                            <span class="qd-nav-text-top">Le cabinet</span>
+                            <span class="qd-nav-text-bot" aria-hidden="true">Le cabinet</span>
+                        </span>
+                    </a>
+
+                    <a href="{{ path('content_communes_index') }}"
+                       class="qd-nav-cell{% if app.request.attributes.get('_route') starts with 'content_commune' %}" data-active="true"{% else %}"{% endif %}
+                       data-action="mouseenter->nav#closeDiag focus->nav#closeDiag">
+                        {{ _self.pixel_grid() }}
+                        <span class="qd-nav-text-wrap">
+                            <span class="qd-nav-text-top">Zone 77</span>
+                            <span class="qd-nav-text-bot" aria-hidden="true">Zone 77</span>
                         </span>
                     </a>
 
@@ -190,9 +220,11 @@
                         <a href="{{ path('diagnostic_index') }}" class="site-header__drawer-link" data-action="click->nav#closeMobile">Tous les diagnostics</a>
                     </div>
                     <div style="border-top:1px solid var(--color-border);padding-top:1rem;display:flex;flex-direction:column;gap:0.25rem;">
-                        <a href="{{ path('package_index') }}" class="site-header__drawer-link" data-action="click->nav#closeMobile">Packs diagnostics</a>
-                        <a href="{{ path('content_conseils_index') }}" class="site-header__drawer-link" data-action="click->nav#closeMobile">Conseils</a>
+                        <a href="{{ path('app_checkout_start', {project: 'vente'}) }}" class="site-header__drawer-link" data-action="click->nav#closeMobile">Vente</a>
+                        <a href="{{ path('app_checkout_start', {project: 'location'}) }}" class="site-header__drawer-link" data-action="click->nav#closeMobile">Location</a>
                         <a href="{{ path('content_cabinet') }}" class="site-header__drawer-link" data-action="click->nav#closeMobile">Le cabinet</a>
+                        <a href="{{ path('content_communes_index') }}" class="site-header__drawer-link" data-action="click->nav#closeMobile">Zone d’intervention (77)</a>
+                        <a href="{{ path('content_conseils_index') }}" class="site-header__drawer-link" data-action="click->nav#closeMobile">Conseils</a>
                         <a href="{{ path('content_contact') }}" class="site-header__drawer-link" data-action="click->nav#closeMobile">Contact</a>
                     </div>
                 </div>
