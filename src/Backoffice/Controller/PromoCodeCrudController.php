@@ -12,8 +12,10 @@ use EasyCorp\Bundle\EasyAdminBundle\Field\ChoiceField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\DateTimeField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\IntegerField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 /** @extends AbstractCrudController<PromoCode> */
+#[IsGranted('ROLE_ADMIN')]
 final class PromoCodeCrudController extends AbstractCrudController
 {
     public static function getEntityFqcn(): string

@@ -16,6 +16,7 @@ final class BookingStepInput
         public readonly ?string $additionalInformation = null,
         public readonly bool $consentGiven = false,
         public readonly bool $expressReport = false,
+        public readonly ?bool $ademeConsent = null,
     ) {
     }
 }

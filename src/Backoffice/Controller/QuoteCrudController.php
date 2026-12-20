@@ -22,8 +22,10 @@ use EasyCorp\Bundle\EasyAdminBundle\Field\TextareaField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
 use EasyCorp\Bundle\EasyAdminBundle\Filter\ChoiceFilter;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 /** @extends AbstractCrudController<Quote> */
+#[IsGranted('ROLE_ADMIN')]
 final class QuoteCrudController extends AbstractCrudController
 {
     public function __construct(private readonly QuotePdfGenerator $pdfGenerator)

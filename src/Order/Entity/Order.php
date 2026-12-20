@@ -28,6 +28,7 @@ use Symfony\Component\Uid\Ulid;
 #[ORM\Index(name: 'order_appointment_idx', columns: ['appointment_id'])]
 #[ORM\Index(name: 'order_status_idx', columns: ['status'])]
 #[ORM\Index(name: 'order_payment_status_idx', columns: ['payment_status'])]
+#[ORM\UniqueConstraint(name: 'order_ademe_token_uniq', columns: ['ademe_token'])]
 class Order
 {
     #[ORM\Id]
@@ -84,6 +85,21 @@ class Order
     /** @var Collection<int, OrderItem> */
     #[ORM\OneToMany(mappedBy: 'order', targetEntity: OrderItem::class, cascade: ['persist', 'remove'], orphanRemoval: true)]
     private Collection $items;
+
+    #[ORM\Column(type: Types::BOOLEAN, nullable: true)]
+    private ?bool $ademeConsent = null;
+
+    #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
+    private ?\DateTimeImmutable $ademeConsentAt = null;
+
+    #[ORM\Column(type: Types::STRING, length: 64, nullable: true)]
+    private ?string $ademeConsentIp = null;
+
+    #[ORM\Column(type: Types::STRING, length: 24, nullable: true)]
+    private ?string $ademeConsentChannel = null;
+
+    #[ORM\Column(type: Types::STRING, length: 64, nullable: true)]
+    private ?string $ademeToken = null;
 
     /**
      * @param array<string, mixed> $pricingSnapshot
@@ -253,5 +269,46 @@ class Order
             return;
         }
         $this->items->add($item);
+    }
+
+    public function requiresAdemeConsent(): bool
+    {
+        foreach ($this->items as $item) {
+            $label = strtoupper($item->label());
+            if (str_contains($label, 'DPE') || str_contains($label, 'PERFORMANCE ÉNERGÉTIQUE') || str_contains($label, 'AUDIT')) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    public function hasAdemeConsentAnswer(): bool
+    {
+        return null !== $this->ademeConsent;
+    }
+
+    public function ademeConsent(): ?bool { return $this->ademeConsent; }
+    public function ademeConsentAt(): ?\DateTimeImmutable { return $this->ademeConsentAt; }
+    public function ademeConsentIp(): ?string { return $this->ademeConsentIp; }
+    public function ademeConsentChannel(): ?string { return $this->ademeConsentChannel; }
+    public function ademeToken(): ?string { return $this->ademeToken; }
+
+    public function ensureAdemeToken(): string
+    {
+        if (null === $this->ademeToken || '' === $this->ademeToken) {
+            $this->ademeToken = bin2hex(random_bytes(25));
+        }
+
+        return $this->ademeToken;
+    }
+
+    public function recordAdemeConsent(bool $answer, \DateTimeImmutable $at, ?string $ip, string $channel): void
+    {
+        $this->ademeConsent = $answer;
+        $this->ademeConsentAt = $at;
+        $this->ademeConsentIp = $ip;
+        $this->ademeConsentChannel = $channel;
+        $this->ensureAdemeToken();
     }
 }

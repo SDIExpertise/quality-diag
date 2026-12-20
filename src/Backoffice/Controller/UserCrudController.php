@@ -20,7 +20,9 @@ use EasyCorp\Bundle\EasyAdminBundle\Filter\BooleanFilter;
 use EasyCorp\Bundle\EasyAdminBundle\Attribute\AdminRoute;
 use EasyCorp\Bundle\EasyAdminBundle\Router\AdminUrlGenerator;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
+#[IsGranted('ROLE_ADMIN')]
 final class UserCrudController extends AbstractCrudController
 {
     public function __construct(
@@ -74,11 +76,25 @@ final class UserCrudController extends AbstractCrudController
             ->displayIf(static fn (Customer $c) => in_array('ROLE_ADMIN', $c->getRoles(), true))
             ->addCssClass('btn btn-sm btn-danger');
 
+        $grantEditor = Action::new('grantEditor', 'Rendre éditeur', 'fa fa-pen')
+            ->linkToCrudAction('grantEditor')
+            ->displayIf(static fn (Customer $c) => !in_array('ROLE_EDITOR', $c->getRoles(), true) && !in_array('ROLE_ADMIN', $c->getRoles(), true))
+            ->addCssClass('btn btn-sm btn-secondary');
+
+        $revokeEditor = Action::new('revokeEditor', 'Révoquer éditeur', 'fa fa-times')
+            ->linkToCrudAction('revokeEditor')
+            ->displayIf(static fn (Customer $c) => in_array('ROLE_EDITOR', $c->getRoles(), true))
+            ->addCssClass('btn btn-sm btn-warning');
+
         return $actions
             ->add(Crud::PAGE_INDEX, $grantAdmin)
             ->add(Crud::PAGE_INDEX, $revokeAdmin)
+            ->add(Crud::PAGE_INDEX, $grantEditor)
+            ->add(Crud::PAGE_INDEX, $revokeEditor)
             ->add(Crud::PAGE_DETAIL, $grantAdmin)
             ->add(Crud::PAGE_DETAIL, $revokeAdmin)
+            ->add(Crud::PAGE_DETAIL, $grantEditor)
+            ->add(Crud::PAGE_DETAIL, $revokeEditor)
             ->disable(Action::NEW, Action::EDIT, Action::DELETE);
     }
 
@@ -104,6 +120,34 @@ final class UserCrudController extends AbstractCrudController
         $customer->revokeRole('ROLE_ADMIN', new \DateTimeImmutable());
         $this->em->flush();
         $this->addFlash('success', sprintf('Droits admin révoqués pour %s.', $customer->email()));
+
+        return $this->redirect(
+            $this->adminUrlGenerator->setController(self::class)->setAction(Crud::PAGE_INDEX)->generateUrl()
+        );
+    }
+
+    #[AdminRoute('/user/{entityId}/grant-editor', name: 'user_grant_editor')]
+    public function grantEditor(AdminContext $context): Response
+    {
+        /** @var Customer $customer */
+        $customer = $context->getEntity()->getInstance();
+        $customer->grantRole('ROLE_EDITOR', new \DateTimeImmutable());
+        $this->em->flush();
+        $this->addFlash('success', sprintf('%s dispose maintenant du rôle éditeur (CMS / SEO).', $customer->email()));
+
+        return $this->redirect(
+            $this->adminUrlGenerator->setController(self::class)->setAction(Crud::PAGE_INDEX)->generateUrl()
+        );
+    }
+
+    #[AdminRoute('/user/{entityId}/revoke-editor', name: 'user_revoke_editor')]
+    public function revokeEditor(AdminContext $context): Response
+    {
+        /** @var Customer $customer */
+        $customer = $context->getEntity()->getInstance();
+        $customer->revokeRole('ROLE_EDITOR', new \DateTimeImmutable());
+        $this->em->flush();
+        $this->addFlash('success', sprintf('Rôle éditeur révoqué pour %s.', $customer->email()));
 
         return $this->redirect(
             $this->adminUrlGenerator->setController(self::class)->setAction(Crud::PAGE_INDEX)->generateUrl()

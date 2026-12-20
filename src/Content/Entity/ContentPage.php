@@ -21,20 +21,26 @@ class ContentPage
 
     public function __construct(
         #[ORM\Column(type: Types::INTEGER, nullable: true)]
-        private ?int $legacyId,
+        private ?int $legacyId = null,
         #[ORM\Column(type: Types::STRING, length: 160)]
-        private string $slug,
+        private string $slug = '',
         #[ORM\Column(type: Types::STRING, length: 255)]
-        private string $title,
+        private string $title = '',
         #[ORM\Column(type: Types::TEXT)]
-        private string $body,
+        private string $body = '',
         #[ORM\Column(type: Types::TEXT, nullable: true)]
-        private ?string $metaDescription,
+        private ?string $metaDescription = null,
         #[ORM\Column(type: Types::STRING, length: 255, nullable: true)]
-        private ?string $menuLabel,
+        private ?string $menuLabel = null,
     ) {
         $this->id = new Ulid();
     }
+
+    public function setSlug(string $slug): void { $this->slug = $slug; }
+    public function setTitle(string $title): void { $this->title = $title; }
+    public function setBody(string $body): void { $this->body = $body; }
+    public function setMetaDescription(?string $metaDescription): void { $this->metaDescription = $metaDescription; }
+    public function setMenuLabel(?string $menuLabel): void { $this->menuLabel = $menuLabel; }
 
     public function update(string $slug, string $title, string $body, ?string $metaDescription, ?string $menuLabel): void
     {

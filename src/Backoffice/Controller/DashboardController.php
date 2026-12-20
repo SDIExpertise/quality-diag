@@ -5,17 +5,11 @@ declare(strict_types=1);
 namespace App\Backoffice\Controller;
 
 use App\Backoffice\Dashboard\KpiProvider;
-use App\Backoffice\Controller\DiagnosticCrudController;
-use App\Backoffice\Controller\OrderCrudController;
-use App\Backoffice\Controller\PackageCrudController;
-use App\Backoffice\Controller\PaymentCrudController;
-use App\Backoffice\Controller\PricingRuleCrudController;
-use App\Backoffice\Controller\QualificationCrudController;
-use App\Backoffice\Controller\UserCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Attribute\AdminDashboard;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Dashboard;
 use EasyCorp\Bundle\EasyAdminBundle\Config\MenuItem;
 use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractDashboardController;
+use EasyCorp\Bundle\EasyAdminBundle\Router\AdminUrlGenerator;
 use Symfony\Component\HttpFoundation\Response;
 
 #[AdminDashboard(routePath: '/admin', routeName: 'admin_dashboard')]
@@ -23,10 +17,18 @@ final class DashboardController extends AbstractDashboardController
 {
     public function __construct(
         private readonly KpiProvider $kpiProvider,
-    ) {}
+        private readonly AdminUrlGenerator $adminUrlGenerator,
+    ) {
+    }
 
     public function index(): Response
     {
+        if (!$this->isGranted('ROLE_ADMIN')) {
+            return $this->redirect(
+                $this->adminUrlGenerator->setController(ArticleCrudController::class)->generateUrl(),
+            );
+        }
+
         $kpis = $this->kpiProvider->compute();
 
         return $this->render('backoffice/dashboard.html.twig', [
@@ -44,18 +46,31 @@ final class DashboardController extends AbstractDashboardController
 
     public function configureMenuItems(): iterable
     {
-        yield MenuItem::linkToDashboard('Dashboard', 'fa fa-home');
-        yield MenuItem::section('Commercial');
-        yield MenuItem::linkTo(QuoteCrudController::class, 'Devis', 'fa fa-file-pdf');
-        yield MenuItem::linkTo(OrderCrudController::class, 'Commandes', 'fa fa-file-invoice');
-        yield MenuItem::linkTo(PaymentCrudController::class, 'Paiements', 'fa fa-credit-card');
-        yield MenuItem::section('Administration');
-        yield MenuItem::linkTo(UserCrudController::class, 'Utilisateurs', 'fa fa-users');
-        yield MenuItem::section('Catalogue & Tarification');
-        yield MenuItem::linkTo(DiagnosticCrudController::class, 'Diagnostics', 'fa fa-clipboard-list');
-        yield MenuItem::linkTo(PackageCrudController::class, 'Packs', 'fa fa-layer-group');
-        yield MenuItem::linkTo(PricingRuleCrudController::class, 'Règles tarifaires', 'fa fa-tags');
-        yield MenuItem::linkTo(PromoCodeCrudController::class, 'Codes promo', 'fa fa-percent');
-        yield MenuItem::linkTo(QualificationCrudController::class, 'Règles de qualification', 'fa fa-filter');
+        yield MenuItem::linkToDashboard('Dashboard', 'fa fa-home')->setPermission('ROLE_ADMIN');
+
+        yield MenuItem::section('Commercial')->setPermission('ROLE_ADMIN');
+        yield MenuItem::linkTo(QuoteCrudController::class, 'Devis', 'fa fa-file-pdf')->setPermission('ROLE_ADMIN');
+        yield MenuItem::linkTo(OrderCrudController::class, 'Commandes', 'fa fa-file-invoice')->setPermission('ROLE_ADMIN');
+        yield MenuItem::linkTo(AppointmentCrudController::class, 'Rendez-vous', 'fa fa-calendar-check')->setPermission('ROLE_ADMIN');
+        yield MenuItem::linkTo(PaymentCrudController::class, 'Paiements', 'fa fa-credit-card')->setPermission('ROLE_ADMIN');
+
+        yield MenuItem::section('Catalogue & Tarification')->setPermission('ROLE_ADMIN');
+        yield MenuItem::linkTo(DiagnosticCrudController::class, 'Diagnostics', 'fa fa-clipboard-list')->setPermission('ROLE_ADMIN');
+        yield MenuItem::linkTo(PackageCrudController::class, 'Packs', 'fa fa-layer-group')->setPermission('ROLE_ADMIN');
+        yield MenuItem::linkTo(PricingRuleCrudController::class, 'Règles tarifaires', 'fa fa-tags')->setPermission('ROLE_ADMIN');
+        yield MenuItem::linkTo(PromoCodeCrudController::class, 'Codes promo', 'fa fa-percent')->setPermission('ROLE_ADMIN');
+        yield MenuItem::linkTo(QualificationCrudController::class, 'Règles de qualification', 'fa fa-filter')->setPermission('ROLE_ADMIN');
+
+        yield MenuItem::section('CMS & Contenu');
+        yield MenuItem::linkTo(ArticleCrudController::class, 'Articles / Conseils', 'fa fa-newspaper');
+        yield MenuItem::linkTo(ContentPageCrudController::class, 'Guides & Pages', 'fa fa-book-open');
+        yield MenuItem::linkTo(ReviewCrudController::class, 'Avis clients', 'fa fa-star');
+
+        yield MenuItem::section('SEO Local');
+        yield MenuItem::linkTo(CommuneCrudController::class, 'Pages Villes (77)', 'fa fa-city');
+        yield MenuItem::linkToUrl('Sitemap XML', 'fa fa-sitemap', '/sitemap.xml')->setLinkTarget('_blank');
+
+        yield MenuItem::section('Administration')->setPermission('ROLE_ADMIN');
+        yield MenuItem::linkTo(UserCrudController::class, 'Utilisateurs', 'fa fa-users')->setPermission('ROLE_ADMIN');
     }
 }

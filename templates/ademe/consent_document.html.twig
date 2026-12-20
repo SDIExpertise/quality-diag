@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Consentement ADEME — {{ order.reference }}</title>
+    <style>
+        @page { margin: 22mm 18mm; }
+        body { font-family: 'DejaVu Sans', sans-serif; font-size: 10px; line-height: 1.55; color: #1A1A1A; }
+        .doc-head { width: 100%; border-bottom: 2px solid #24496A; padding-bottom: 10px; margin-bottom: 18px; }
+        .doc-head td { vertical-align: middle; }
+        .brand { font-size: 15px; font-weight: bold; color: #24496A; }
+        .brand-sub { font-size: 8.5px; color: #686C72; text-transform: uppercase; }
+        .ref { text-align: right; font-size: 9px; color: #555; }
+        h1 { font-size: 13px; color: #24496A; text-align: center; margin: 0 0 16px; }
+        p { margin: 0 0 10px; text-align: justify; }
+        .box { display: inline-block; width: 11px; height: 11px; border: 1px solid #1A1A1A; text-align: center; line-height: 11px; font-weight: bold; margin-right: 6px; }
+        .choice { margin: 12px 0; padding: 8px 10px; border: 1px solid #D9D7D1; background: #FAF9F6; }
+        .info-table { width: 100%; border-collapse: collapse; margin: 12px 0; }
+        .info-table td { padding: 4px 6px; border-bottom: 1px solid #E5E3DE; font-size: 10px; }
+        .info-table td.lbl { width: 34%; color: #686C72; }
+        .sig-block { margin-top: 20px; border: 1px solid #24496A; background: #F4F8FC; padding: 12px 14px; }
+        .sig-title { font-size: 10px; font-weight: bold; color: #24496A; text-transform: uppercase; margin-bottom: 6px; }
+        .sig-meta { font-size: 9px; color: #333; line-height: 1.6; }
+        .foot { margin-top: 22px; font-size: 8.5px; color: #686C72; border-top: 1px solid #D9D7D1; padding-top: 8px; }
+    </style>
+</head>
+<body>
+    <table class="doc-head">
+        <tr>
+            <td>
+                <div class="brand">QUALITY'DIAG</div>
+                <div class="brand-sub">Cabinet de diagnostic immobilier · Groupe SDI Expertise</div>
+            </td>
+            <td class="ref">
+                Commande : <strong>{{ order.reference }}</strong><br>
+                21 bd Robert Thiboust, 77700 Serris
+            </td>
+        </tr>
+    </table>
+
+    <h1>Formulaire de recueil du consentement — Transmission des données personnelles à l’ADEME (DPE / Audit énergétique)</h1>
+
+    <p>
+        Dans le cadre de la réalisation de votre Diagnostic de Performance Énergétique (DPE) et/ou de votre Audit énergétique,
+        les données techniques du logement sont transmises à l’Observatoire DPE-Audit de l’ADEME conformément à la réglementation en vigueur.
+        Vos coordonnées personnelles (nom, prénom, e-mail, téléphone) ne sont transmises à l’ADEME qu’avec votre consentement explicite,
+        conformément au Règlement Général sur la Protection des Données (RGPD).
+    </p>
+
+    <table class="info-table">
+        <tr>
+            <td class="lbl">Commanditaire</td>
+            <td><strong>{{ order.customer ? (order.customer.firstName ~ ' ' ~ order.customer.lastName)|trim : 'Client' }}</strong></td>
+        </tr>
+        {% if order.customer %}
+        <tr>
+            <td class="lbl">E-mail / Téléphone</td>
+            <td>{{ order.customer.email }}{% if order.customer.phone %} · {{ order.customer.phone }}{% endif %}</td>
+        </tr>
+        {% endif %}
+        {% if property %}
+        <tr>
+            <td class="lbl">Adresse du bien</td>
+            <td>{{ property.address.street }}, {{ property.address.postalCode }} {{ property.address.city }}</td>
+        </tr>
+        {% endif %}
+    </table>
+
+    <div class="choice">
+        <span class="box">{{ order.ademeConsent is same as(true) ? 'X' : '&nbsp;' }}</span>
+        <strong>OUI</strong> — J’autorise la transmission de mes données personnelles à l’ADEME dans le cadre de la réalisation de mon DPE / Audit énergétique.
+    </div>
+
+    <div class="choice">
+        <span class="box">{{ order.ademeConsent is same as(false) ? 'X' : '&nbsp;' }}</span>
+        <strong>NON</strong> — Je n’autorise pas la transmission de mes données personnelles à l’ADEME (seules les données techniques réglementaires du bien seront transmises).
+    </div>
+
+    <div class="sig-block">
+        <div class="sig-title">Preuve de recueil électronique (tenant lieu de signature)</div>
+        <div class="sig-meta">
+            Réponse enregistrée : <strong>{{ order.ademeConsent is same as(true) ? 'OUI (Consentement accordé)' : 'NON (Consentement refusé)' }}</strong><br>
+            Date et heure (Europe/Paris) : <strong>{{ order.ademeConsentAt ? order.ademeConsentAt|date('d/m/Y à H:i:s') : '—' }}</strong><br>
+            Adresse IP : <strong>{{ order.ademeConsentIp ?? 'Non renseignée' }}</strong> · Canal : <strong>{{ order.ademeConsentChannel ?? 'checkout' }}</strong><br>
+            Référence commande : <strong>{{ order.reference }}</strong>
+        </div>
+    </div>
+
+    <div class="foot">
+        Vous pouvez modifier ou retirer votre consentement à tout moment sur simple demande à contact@qualitydiag.fr ou via votre lien personnel de gestion du consentement ADEME.
+    </div>
+</body>
+</html>

@@ -21,24 +21,32 @@ class Commune
 
     public function __construct(
         #[ORM\Column(type: Types::INTEGER, nullable: true)]
-        private ?int $legacyId,
+        private ?int $legacyId = null,
         #[ORM\Column(type: Types::STRING, length: 160)]
-        private string $slug,
+        private string $slug = '',
         #[ORM\Column(type: Types::STRING, length: 120)]
-        private string $name,
+        private string $name = '',
         #[ORM\Column(type: Types::STRING, length: 10)]
-        private string $postalCode,
+        private string $postalCode = '',
         #[ORM\Column(type: Types::TEXT)]
-        private string $description,
+        private string $description = '',
         #[ORM\Column(type: Types::FLOAT, nullable: true)]
-        private ?float $latitude,
+        private ?float $latitude = null,
         #[ORM\Column(type: Types::FLOAT, nullable: true)]
-        private ?float $longitude,
+        private ?float $longitude = null,
         #[ORM\Column(type: Types::TEXT, nullable: true)]
-        private ?string $metaDescription,
+        private ?string $metaDescription = null,
     ) {
         $this->id = new Ulid();
     }
+
+    public function setSlug(string $slug): void { $this->slug = $slug; }
+    public function setName(string $name): void { $this->name = $name; }
+    public function setPostalCode(string $postalCode): void { $this->postalCode = $postalCode; }
+    public function setDescription(string $description): void { $this->description = $description; }
+    public function setLatitude(?float $latitude): void { $this->latitude = $latitude; }
+    public function setLongitude(?float $longitude): void { $this->longitude = $longitude; }
+    public function setMetaDescription(?string $metaDescription): void { $this->metaDescription = $metaDescription; }
 
     public function update(string $slug, string $name, string $postalCode, string $description, ?float $latitude, ?float $longitude, ?string $metaDescription): void
     {

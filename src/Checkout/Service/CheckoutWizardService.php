@@ -15,6 +15,7 @@ use App\Checkout\Entity\CheckoutSession;
 use App\Checkout\Enum\CheckoutStep;
 use App\Checkout\Enum\CheckoutTransition;
 use App\Diagnostic\Repository\DiagnosticRepository;
+use App\Order\Ademe\AdemeConsentService;
 use App\Order\Entity\Order;
 use App\Order\Notification\OrderNotifier;
 use App\Order\Service\OrderFactory;
@@ -65,6 +66,7 @@ final class CheckoutWizardService
         private readonly ?DiscountCalculator $discounts = null,
         private readonly BundlePriceCalculator $bundlePrices = new BundlePriceCalculator(),
         private readonly ?DiagnosticPackageItemRepository $packageItems = null,
+        private readonly ?AdemeConsentService $ademeConsent = null,
     ) {
     }
 
@@ -341,6 +343,12 @@ final class CheckoutWizardService
         }
 
         $order = $this->orderFactory->createFromCheckoutSession($session, $input->paidOnline);
+
+        if (null !== $input->ademeConsent && null !== $this->ademeConsent) {
+            $this->ademeConsent->apply($order, $input->ademeConsent, AdemeConsentService::CHANNEL_CHECKOUT);
+        } elseif ($order->requiresAdemeConsent()) {
+            $order->ensureAdemeToken();
+        }
 
         if (!$input->paidOnline && $this->stateMachine->can($session, CheckoutTransition::COMPLETE)) {
             $this->stateMachine->apply($session, CheckoutTransition::COMPLETE);

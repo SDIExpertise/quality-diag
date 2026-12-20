@@ -210,8 +210,18 @@ final class CheckoutWizardController extends AbstractController
 
         $errors = [];
         $sessionKey = 'checkout_customer_'.$token;
+        $cart = $this->carts->findByCheckoutSession($session->id());
+        $requiresAdeme = false;
+        foreach ($cart?->items() ?? [] as $item) {
+            $lbl = strtoupper($item->label());
+            if (str_contains($lbl, 'DPE') || str_contains($lbl, 'PERFORMANCE ÉNERGÉTIQUE') || str_contains($lbl, 'AUDIT')) {
+                $requiresAdeme = true;
+                break;
+            }
+        }
 
         if ($request->isMethod('POST')) {
+            $rawAdeme = $request->request->get('ademe_consent');
             $data = [
                 'first_name' => trim((string) $request->request->get('first_name', '')),
                 'last_name' => trim((string) $request->request->get('last_name', '')),
@@ -220,6 +230,7 @@ final class CheckoutWizardController extends AbstractController
                 'additional_information' => $this->nullable($request->request->get('additional_information')),
                 'payment_mode' => trim((string) $request->request->get('payment_mode', 'deferred')),
                 'consent' => (bool) $request->request->get('consent'),
+                'ademe_consent' => ('1' === $rawAdeme) ? '1' : (('0' === $rawAdeme) ? '0' : null),
             ];
 
             if ('' === $data['first_name'] || '' === $data['last_name']) {
@@ -233,6 +244,9 @@ final class CheckoutWizardController extends AbstractController
             }
             if (!$data['consent']) {
                 $errors[] = 'Veuillez accepter la politique de traitement des données.';
+            }
+            if ($requiresAdeme && null === $data['ademe_consent']) {
+                $errors[] = 'Veuillez indiquer votre choix concernant la transmission de vos données à l’ADEME (Oui ou Non).';
             }
 
             if ([] === $errors) {
@@ -252,6 +266,7 @@ final class CheckoutWizardController extends AbstractController
             'session' => $session,
             'errors' => $errors,
             'form' => $form,
+            'requires_ademe' => $requiresAdeme,
             'current_step' => 3,
         ]);
     }
@@ -290,6 +305,7 @@ final class CheckoutWizardController extends AbstractController
                     additionalInformation: $this->nullable($customerData['additional_information'] ?? null),
                     consentGiven: (bool) ($customerData['consent'] ?? false),
                     expressReport: (bool) $request->request->get('express_report'),
+                    ademeConsent: isset($customerData['ademe_consent']) ? ('1' === (string) $customerData['ademe_consent']) : null,
                 );
 
                 $this->wizard->submitBookingStep($session, $input);

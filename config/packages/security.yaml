@@ -1,10 +1,11 @@
 security:
     role_hierarchy:
         ROLE_SUPER_ADMIN: [ROLE_ADMIN]
-        ROLE_ADMIN:       [ROLE_COMMERCIAL, ROLE_PLANNER, ROLE_MANAGER, ROLE_READONLY]
+        ROLE_ADMIN:       [ROLE_COMMERCIAL, ROLE_PLANNER, ROLE_MANAGER, ROLE_EDITOR, ROLE_READONLY]
         ROLE_COMMERCIAL:  [ROLE_READONLY]
         ROLE_PLANNER:     [ROLE_READONLY]
         ROLE_MANAGER:     [ROLE_READONLY]
+        ROLE_EDITOR:      [ROLE_READONLY]
 
     password_hashers:
         Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface: 'auto'
@@ -35,7 +36,7 @@ security:
     access_control:
         - { path: ^/login$, roles: PUBLIC_ACCESS }
         - { path: ^/customer, roles: ROLE_USER }
-        - { path: ^/admin, roles: ROLE_ADMIN }
+        - { path: ^/admin, roles: [ROLE_ADMIN, ROLE_EDITOR] }
 
 when@test:
     security:

@@ -46,6 +46,25 @@
         <twig:PaymentMethodSelector :selected="form.payment_mode|default('deferred')" />
     </fieldset>
 
+    {% if requires_ademe|default(false) %}
+        <fieldset class="checkout-form__fieldset">
+            <legend>Consentement ADEME (DPE / Audit énergétique) <abbr title="obligatoire">*</abbr></legend>
+            <p class="checkout-form__hint" style="margin-bottom:0.75rem;">
+                Autorisez-vous la transmission de vos données personnelles à l’ADEME dans le cadre de votre DPE ou Audit énergétique ? Un justificatif PDF horodaté est généré dans les deux cas.
+            </p>
+            <div class="form-choices">
+                <label class="form-choice{% if form.ademe_consent|default('') == '1' %} is-selected{% endif %}">
+                    <input type="radio" name="ademe_consent" value="1" required {% if form.ademe_consent|default('') == '1' %}checked{% endif %}>
+                    <span>Oui, j’autorise</span>
+                </label>
+                <label class="form-choice{% if form.ademe_consent|default('') == '0' %} is-selected{% endif %}">
+                    <input type="radio" name="ademe_consent" value="0" required {% if form.ademe_consent|default('') == '0' %}checked{% endif %}>
+                    <span>Non, je refuse</span>
+                </label>
+            </div>
+        </fieldset>
+    {% endif %}
+
     <label class="checkout-form__checkbox">
         <input type="checkbox" name="consent" value="1" required
                {% if form.consent|default(false) %}checked{% endif %}>

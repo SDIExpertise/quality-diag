@@ -1,0 +1,57 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Consentement ADEME — Commande {{ order.reference }} | Quality'Diag{% endblock %}
+
+{% block body %}
+<section class="qd-bg-paper qd-page-hero">
+    <div class="qd-container">
+        <p class="home-eyebrow"><span class="home-eyebrow__line"></span><span class="home-eyebrow__num">ADEME</span> DPE / Audit énergétique</p>
+        <h1 class="qd-display-l">Consentement<br><em>ADEME.</em></h1>
+        <p class="qd-editorial-lead" style="margin-top:1rem;color:var(--color-ink-muted);">
+            Commande <strong>{{ order.reference }}</strong> — Indiquez si vous autorisez la transmission de vos coordonnées personnelles à l’ADEME.
+        </p>
+    </div>
+</section>
+
+<section class="qd-bg-paper content-section">
+    <div class="qd-container" style="max-width:680px;">
+        {% for msg in app.flashes('success') %}
+            <div class="content-alert content-alert--success" role="status">{{ msg }}</div>
+        {% endfor %}
+        {% if errors is not empty %}
+            <div class="content-alert content-alert--error" role="alert">
+                <ul>{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul>
+            </div>
+        {% endif %}
+
+        <form method="post" action="{{ path('app_ademe_consent', {token: token}) }}" class="detected-card">
+            <input type="hidden" name="_token" value="{{ csrf_token('ademe_consent_' ~ token) }}">
+
+            <p style="font-size:0.95rem;line-height:1.65;color:var(--color-ink);">
+                Dans le cadre de la réalisation de votre DPE ou Audit énergétique, vos données techniques sont transmises à l’Observatoire ADEME.
+                Autorisez-vous également la transmission de vos coordonnées personnelles (nom, prénom, e-mail, téléphone) ?
+            </p>
+
+            <div class="form-choices" style="margin-top:0.5rem;">
+                <label class="form-choice{% if order.ademeConsent is same as(true) %} is-selected{% endif %}">
+                    <input type="radio" name="ademe_consent" value="1" required {% if order.ademeConsent is same as(true) %}checked{% endif %}>
+                    <span>Oui, j’autorise</span>
+                </label>
+                <label class="form-choice{% if order.ademeConsent is same as(false) %} is-selected{% endif %}">
+                    <input type="radio" name="ademe_consent" value="0" required {% if order.ademeConsent is same as(false) %}checked{% endif %}>
+                    <span>Non, je refuse</span>
+                </label>
+            </div>
+
+            <div style="display:flex;flex-wrap:wrap;gap:0.75rem;margin-top:1rem;align-items:center;">
+                <button type="submit" class="btn btn--primary">Enregistrer mon choix</button>
+                {% if order.hasAdemeConsentAnswer %}
+                    <a href="{{ path('app_ademe_consent_pdf', {token: token}) }}" class="btn btn--secondary">
+                        Télécharger mon justificatif PDF
+                    </a>
+                {% endif %}
+            </div>
+        </form>
+    </div>
+</section>
+{% endblock %}

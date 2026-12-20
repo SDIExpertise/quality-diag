@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Backoffice\Controller;
 
+use App\Order\Ademe\AdemeConsentService;
 use App\Order\Entity\Order;
 use App\Order\Enum\OrderStatus;
 use App\Order\Workflow\OrderWorkflow;
@@ -20,12 +21,15 @@ use EasyCorp\Bundle\EasyAdminBundle\Filter\ChoiceFilter;
 use EasyCorp\Bundle\EasyAdminBundle\Attribute\AdminRoute;
 use EasyCorp\Bundle\EasyAdminBundle\Router\AdminUrlGenerator;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
+#[IsGranted('ROLE_ADMIN')]
 final class OrderCrudController extends AbstractCrudController
 {
     public function __construct(
         private readonly OrderWorkflow $orderWorkflow,
         private readonly AdminUrlGenerator $adminUrlGenerator,
+        private readonly AdemeConsentService $ademeConsent,
     ) {}
 
     public static function getEntityFqcn(): string
@@ -53,6 +57,12 @@ final class OrderCrudController extends AbstractCrudController
             ->formatValue(fn ($v) => $v->value);
         yield TextField::new('total', 'Total TTC')
             ->formatValue(fn ($v, Order $o) => number_format((float) $o->total()->amount, 2, ',', ' ') . ' ' . $o->currency()->code);
+        yield TextField::new('ademeConsent', 'ADEME')
+            ->formatValue(fn ($v, Order $o) => match ($o->ademeConsent()) {
+                true => 'Accepté',
+                false => 'Refusé',
+                null => $o->requiresAdemeConsent() ? 'En attente' : '—',
+            });
         yield DateTimeField::new('createdAt', 'Créée le')
             ->setFormat('dd/MM/yyyy HH:mm');
     }
@@ -85,11 +95,17 @@ final class OrderCrudController extends AbstractCrudController
             ->displayIf(static fn (Order $o) => !$o->status()->isTerminal())
             ->addCssClass('btn btn-sm btn-danger');
 
+        $ademePdfAction = Action::new('downloadAdemePdf', 'PDF ADEME', 'fa fa-file-signature')
+            ->linkToCrudAction('downloadAdemePdf')
+            ->displayIf(static fn (Order $o) => $o->hasAdemeConsentAnswer());
+
         return $actions
             ->add(Crud::PAGE_INDEX, $confirmAction)
             ->add(Crud::PAGE_INDEX, $cancelAction)
+            ->add(Crud::PAGE_INDEX, $ademePdfAction)
             ->add(Crud::PAGE_DETAIL, $confirmAction)
             ->add(Crud::PAGE_DETAIL, $cancelAction)
+            ->add(Crud::PAGE_DETAIL, $ademePdfAction)
             ->disable(Action::NEW, Action::EDIT, Action::DELETE);
     }
 
@@ -127,5 +143,21 @@ final class OrderCrudController extends AbstractCrudController
         return $this->redirect(
             $this->adminUrlGenerator->setController(self::class)->setAction(Crud::PAGE_INDEX)->generateUrl()
         );
+    }
+
+    #[AdminRoute('/order/{entityId}/ademe-pdf', name: 'order_ademe_pdf')]
+    public function downloadAdemePdf(AdminContext $context): Response
+    {
+        /** @var Order $order */
+        $order = $context->getEntity()->getInstance();
+        $pdfData = $this->ademeConsent->pdfFor($order);
+        if (null === $pdfData) {
+            throw $this->createNotFoundException('Aucun consentement ADEME enregistré pour cette commande.');
+        }
+
+        return new Response($pdfData[0], Response::HTTP_OK, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => sprintf('attachment; filename="%s"', $pdfData[1]),
+        ]);
     }
 }

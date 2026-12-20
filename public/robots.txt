@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /checkout/
+Disallow: /login
+Disallow: /customer
+Disallow: /consentement-ademe/
+
+Sitemap: https://www.qualitydiag.fr/sitemap.xml

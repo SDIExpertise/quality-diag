@@ -4,6 +4,12 @@
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>{% block title %}Quality'Diag{% endblock %}</title>
+        {% block meta %}
+            <meta name="description" content="Cabinet de diagnostic immobilier en Seine-et-Marne (77) et Île-de-France — DPE, amiante, plomb, gaz, électricité, ERP, audit énergétique.">
+        {% endblock %}
+        {% if app.request %}
+            <link rel="canonical" href="{{ app.request.schemeAndHttpHost ~ app.request.pathInfo }}">
+        {% endif %}
 
         <link rel="icon" type="image/png" href="{{ asset('images/favicon.png') }}">
 
