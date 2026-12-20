@@ -75,6 +75,11 @@ final class CheckoutWizardController extends AbstractController
             }
         }
 
+        $unitDiag = trim((string) $request->query->get('diagnostic', ''));
+        if ('' !== $unitDiag) {
+            $request->getSession()->set('checkout_unit_diagnostic_'.$token, $unitDiag);
+        }
+
         $response = $this->redirectToRoute('app_checkout_project', $params);
         $response->headers->setCookie($this->cookie($token));
 
@@ -153,15 +158,27 @@ final class CheckoutWizardController extends AbstractController
         $cart = $this->carts->findByCheckoutSession($session->id());
         $property = $this->properties->findById($session->propertyId());
 
+        $selectedDiagIds = $request->isMethod('POST')
+            ? array_map('strval', $this->collectUlids($request->request->all('diagnostic_ids')))
+            : $this->cartDiagnosticIds($cart);
+
+        if ([] === $selectedDiagIds && !$request->isMethod('POST')) {
+            $unitRef = (string) $request->getSession()->get('checkout_unit_diagnostic_'.$token, '');
+            if ('' !== $unitRef) {
+                $unitDiag = $this->catalog->findByReference($unitRef);
+                if (null !== $unitDiag) {
+                    $selectedDiagIds = [(string) $unitDiag->id()];
+                }
+            }
+        }
+
         return $this->render('checkout/step_diagnostics.html.twig', [
             'token' => $token,
             'session' => $session,
             'cart' => $cart,
             'property' => $property,
             'project_type' => $this->projectTypeOfSession($session),
-            'selected_diagnostic_ids' => $request->isMethod('POST')
-                ? array_map('strval', $this->collectUlids($request->request->all('diagnostic_ids')))
-                : $this->cartDiagnosticIds($cart),
+            'selected_diagnostic_ids' => $selectedDiagIds,
             'selected_package_ids' => $request->isMethod('POST')
                 ? array_map('strval', $this->collectUlids($request->request->all('package_ids')))
                 : $this->cartPackageIds($cart),

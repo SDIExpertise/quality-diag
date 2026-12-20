@@ -281,7 +281,7 @@
                     <li>-5 % supplémentaires en payant en ligne</li>
                 </ul>
 
-                <a href="{{ path('app_checkout_start') }}" class="qd-cell-btn" style="width:100%;justify-content:center;">
+                <a href="{{ path('app_checkout_start', {diagnostic: diagnostic.reference}) }}" class="qd-cell-btn" style="width:100%;justify-content:center;">
                     <div class="qd-nav-pixel-grid" aria-hidden="true">
                         {% for i in 1..40 %}<div class="qd-nav-pixel" style="--nav-pixel-delay:{{ (i % 10) * 15 + ((i * 17) % 70) }}ms"></div>{% endfor %}
                     </div>
@@ -387,7 +387,7 @@
         </div>
         <div>
             <p>Vente, location ou travaux : obtenez votre devis TTC personnalisé en 2 minutes et réservez votre créneau en ligne.</p>
-            <a href="{{ path('app_checkout_start') }}" class="qd-cell-btn">
+            <a href="{{ path('app_checkout_start', {diagnostic: diagnostic.reference}) }}" class="qd-cell-btn">
                 <div class="qd-nav-pixel-grid" aria-hidden="true">
                     {% for i in 1..40 %}<div class="qd-nav-pixel" style="--nav-pixel-delay:{{ (i % 10) * 15 + ((i * 23) % 70) }}ms"></div>{% endfor %}
                 </div>
