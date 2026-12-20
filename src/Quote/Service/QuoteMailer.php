@@ -18,6 +18,8 @@ final class QuoteMailer
         private readonly Environment $twig,
         #[Autowire(env: 'MAILER_FROM')]
         private readonly string $from,
+        #[Autowire(env: 'ADMIN_NOTIFICATION_EMAIL')]
+        private readonly string $adminNotificationEmail = '',
     ) {
     }
 
@@ -34,6 +36,11 @@ final class QuoteMailer
             ->subject(sprintf("Votre devis %s — Quality'Diag", $quote->reference()))
             ->html($html)
             ->attach($pdfBytes, sprintf('devis-%s.pdf', $quote->reference()), 'application/pdf');
+
+        $admin = trim($this->adminNotificationEmail);
+        if ('' !== $admin && strtolower($admin) !== strtolower($quote->email())) {
+            $email->bcc($admin);
+        }
 
         try {
             $this->mailer->send($email);

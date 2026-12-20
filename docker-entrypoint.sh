@@ -7,6 +7,9 @@ php bin/console doctrine:migrations:migrate --no-interaction --allow-no-migratio
 echo "Importing legacy content (idempotent)..."
 php bin/console app:legacy:import --no-interaction || true
 
+echo "Ensuring admin user (if ADMIN_EMAIL/ADMIN_PASSWORD set)..."
+php bin/console app:admin:create --no-interaction || true
+
 echo "Compiling assets..."
 php bin/console asset-map:compile
 

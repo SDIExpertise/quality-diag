@@ -19,6 +19,8 @@ final class OrderEmailFactory
     public function __construct(
         #[Autowire(env: 'MAILER_FROM')]
         private readonly string $from,
+        #[Autowire(env: 'ADMIN_NOTIFICATION_EMAIL')]
+        private readonly string $adminNotificationEmail = '',
     ) {
     }
 
@@ -52,12 +54,19 @@ final class OrderEmailFactory
             throw new \DomainException(sprintf('Order "%s" has no customer to notify.', $order->reference()));
         }
 
-        return (new TemplatedEmail())
+        $email = (new TemplatedEmail())
             ->from(Address::create($this->from))
             ->to($customer->email())
             ->subject(sprintf($subject, $order->reference()))
             ->htmlTemplate($template.'.html.twig')
             ->textTemplate($template.'.txt.twig')
             ->context($context + ['customer' => $customer]);
+
+        $admin = trim($this->adminNotificationEmail);
+        if ('' !== $admin && strtolower($admin) !== strtolower($customer->email())) {
+            $email->bcc($admin);
+        }
+
+        return $email;
     }
 }

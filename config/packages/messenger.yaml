@@ -12,7 +12,7 @@ framework:
             sync: 'sync://'
 
         routing:
-            App\Order\Notification\SendOrderEmail: async
+            App\Order\Notification\SendOrderEmail: sync
             # Métier : routes seront ajoutées par chaque module (Checkout.CheckoutExpire, etc.)
 
 when@test:
