@@ -18,9 +18,15 @@
     <span class="qd-tick-plus qd-tick-plus--lg home-chateau__plus home-chateau__plus--bot" aria-hidden="true"></span>
 
     <div class="home-chateau__map">
-        <div class="home-chateau__map-inner">
-            <img src="/architectural/carte-77-sketch.jpg" alt="Carte de la Seine-et-Marne — dessin au trait" class="home-chateau__map-base" loading="lazy">
-            <img src="/architectural/carte-77-blue.png" alt="" class="home-chateau__map-blue qd-reveal" loading="lazy">
+        <div
+            class="home-chateau__map-inner"
+            data-controller="ink-reveal"
+            data-ink-reveal-before-src-value="/architectural/carte-77-sketch-transparent.webp"
+            data-ink-reveal-after-src-value="/architectural/carte-77-blue-transparent.webp"
+        >
+            <img src="/architectural/carte-77-sketch-transparent.webp" alt="Carte de la Seine-et-Marne — dessin au trait" class="home-chateau__map-base" data-ink-reveal-target="before" loading="lazy">
+            <img src="/architectural/carte-77-blue-transparent.webp" alt="" class="home-chateau__map-blue qd-reveal" data-ink-reveal-target="after" loading="lazy">
+            <canvas class="home-chateau__map-canvas" data-ink-reveal-target="canvas" aria-hidden="true"></canvas>
         </div>
     </div>
 
