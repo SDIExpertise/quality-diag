@@ -91,11 +91,32 @@ export default class extends Controller {
         this.onScroll = this.handleScroll.bind(this);
         this.onResize = this.handleResize.bind(this);
         this.tick = this.renderFrame.bind(this);
+        this.started = false;
 
+        // Ne charge pas les 2 textures WebGL tant que la section n'approche pas du viewport (protège le LCP)
+        if ('IntersectionObserver' in window) {
+            this.io = new IntersectionObserver((entries) => {
+                if (entries.some((e) => e.isIntersecting)) {
+                    this.io.disconnect();
+                    this.io = null;
+                    this.startWebGL();
+                }
+            }, { rootMargin: '400px 0px' });
+            this.io.observe(this.element);
+        } else {
+            this.startWebGL();
+        }
+    }
+
+    startWebGL() {
+        if (this.started) return;
+        this.started = true;
         this.initWebGL();
     }
 
     disconnect() {
+        this.io?.disconnect();
+        this.io = null;
         if (this.rafId !== null) {
             cancelAnimationFrame(this.rafId);
             this.rafId = null;

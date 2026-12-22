@@ -1,10 +1,13 @@
 {# Bannière cookies Tarteaucitron — auto-hébergée dans public/tarteaucitron
    Synchronisée avec Google Consent Mode v2 + support GTM Server-Side (GTM_SERVER_URL). #}
-<link rel="stylesheet" href="/tarteaucitron/css/tarteaucitron.css">
-<script src="/tarteaucitron/tarteaucitron.js"></script>
-<script src="/tarteaucitron/lang/tarteaucitron.fr.js"></script>
+<link rel="stylesheet" href="/tarteaucitron/css/tarteaucitron.css" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="/tarteaucitron/css/tarteaucitron.css"></noscript>
+<script defer src="/tarteaucitron/tarteaucitron.js"></script>
 <script>
-    (function () {
+    document.addEventListener('DOMContentLoaded', function () {
+        if (typeof window.tarteaucitron === 'undefined') {
+            return;
+        }
         function syncGoogleConsent(granted) {
             if (typeof window.gtag !== 'function') {
                 return;
@@ -128,5 +131,5 @@
         };
         tarteaucitron.job.push('umami_replays');
         {% endif %}
-    })();
+    });
 </script>

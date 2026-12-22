@@ -43,7 +43,17 @@
         {# ── Colonne droite : visuel architectural + vignette DPE + preuves ── #}
         <div class="home-hero__right">
             <div class="home-hero__visual-card">
-                <img class="home-hero__visual-img" src="/architectural/hero-maison-architecturale.png" alt="Maison moderne — diagnostic immobilier Quality'Diag" fetchpriority="high">
+                <img
+                    class="home-hero__visual-img"
+                    src="/architectural/hero-maison-architecturale.webp"
+                    srcset="/architectural/hero-maison-architecturale.mobile.webp 720w, /architectural/hero-maison-architecturale.webp 1200w"
+                    sizes="(max-width: 1024px) 100vw, 50vw"
+                    width="1200"
+                    height="540"
+                    alt="Maison moderne — diagnostic immobilier Quality'Diag"
+                    fetchpriority="high"
+                    decoding="async"
+                >
 
                 <div class="home-hero__dpe" aria-hidden="true">
                     <div class="home-hero__dpe-head">
@@ -65,8 +75,8 @@
     </div>
 
     <ul class="home-certs" aria-label="Certifications et assurance">
-        <li><a href="{{ path('content_certifications') }}" title="Certifications DEKRA"><img src="/partners/dekra.png" alt="DEKRA Certification"></a></li>
-        <li><a href="{{ path('content_certifications') }}" title="Certifications Bureau Veritas"><img src="/partners/bureau-veritas.png" alt="Bureau Veritas"></a></li>
-        <li><img src="/partners/axa.webp" alt="AXA Assurance RCP"></li>
+        <li><a href="{{ path('content_certifications') }}" title="Certifications DEKRA"><img src="/partners/dekra.webp" alt="DEKRA Certification" width="360" height="99" decoding="async"></a></li>
+        <li><a href="{{ path('content_certifications') }}" title="Certifications Bureau Veritas"><img src="/partners/bureau-veritas.webp" alt="Bureau Veritas" width="300" height="125" decoding="async"></a></li>
+        <li><img src="/partners/axa.webp" alt="AXA Assurance RCP" width="1024" height="576" decoding="async"></li>
     </ul>
 </section>

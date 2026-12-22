@@ -1,17 +1,17 @@
 {% set agency_logos = [
-    {name: 'SDI Expertise', src: '/partners/sdi-expertise.png', url: 'https://www.sdiexpertise.fr/'},
-    {name: 'ORPI', src: '/images/partners/orpi.jpg'},
-    {name: 'Foncia', src: '/images/partners/foncia.jpg'},
-    {name: 'Laforêt', src: '/images/partners/la-foret.jpg'},
-    {name: 'IAD', src: '/images/partners/iad.jpg'},
-    {name: 'Keller Williams', src: '/images/partners/keller-williams.jpg'},
-    {name: 'Efficity', src: '/images/partners/efficity.jpg'},
-    {name: 'eXp France', src: '/images/partners/exp-france.jpg'},
-    {name: 'Esset', src: '/images/partners/esset.jpg'},
-    {name: '3F', src: '/images/partners/3f.jpg'},
-    {name: 'Sergic', src: '/images/partners/sergic.jpg'},
-    {name: 'Inli', src: '/images/partners/inli.jpg'},
-    {name: 'AFR Immo', src: '/images/partners/afr-immo.jpg'},
+    {name: 'SDI Expertise', src: '/partners/sdi-expertise.webp', w: 400, h: 75, url: 'https://www.sdiexpertise.fr/'},
+    {name: 'ORPI', src: '/images/partners/orpi.webp', w: 240, h: 80},
+    {name: 'Foncia', src: '/images/partners/foncia.webp', w: 240, h: 80},
+    {name: 'Laforêt', src: '/images/partners/la-foret.webp', w: 240, h: 80},
+    {name: 'IAD', src: '/images/partners/iad.webp', w: 240, h: 80},
+    {name: 'Keller Williams', src: '/images/partners/keller-williams.webp', w: 240, h: 80},
+    {name: 'Efficity', src: '/images/partners/efficity.webp', w: 240, h: 80},
+    {name: 'eXp France', src: '/images/partners/exp-france.webp', w: 240, h: 80},
+    {name: 'Esset', src: '/images/partners/esset.webp', w: 240, h: 80},
+    {name: '3F', src: '/images/partners/3f.webp', w: 240, h: 80},
+    {name: 'Sergic', src: '/images/partners/sergic.webp', w: 240, h: 80},
+    {name: 'Inli', src: '/images/partners/inli.webp', w: 240, h: 80},
+    {name: 'AFR Immo', src: '/images/partners/afr-immo.webp', w: 240, h: 80},
 ] %}
 <section class="home-chateau">
     <span class="qd-tick-plus qd-tick-plus--lg home-chateau__plus home-chateau__plus--top" aria-hidden="true"></span>
@@ -24,8 +24,8 @@
             data-ink-reveal-before-src-value="/architectural/carte-77-sketch-transparent.webp"
             data-ink-reveal-after-src-value="/architectural/carte-77-blue-transparent.webp"
         >
-            <img src="/architectural/carte-77-sketch-transparent.webp" alt="Carte de la Seine-et-Marne — dessin au trait" class="home-chateau__map-base" data-ink-reveal-target="before" loading="lazy">
-            <img src="/architectural/carte-77-blue-transparent.webp" alt="" class="home-chateau__map-blue qd-reveal" data-ink-reveal-target="after" loading="lazy">
+            <img src="/architectural/carte-77-sketch-transparent.webp" alt="Carte de la Seine-et-Marne — dessin au trait" class="home-chateau__map-base" data-ink-reveal-target="before" width="1400" height="1060" loading="lazy" decoding="async">
+            <img src="/architectural/carte-77-blue-transparent.webp" alt="" class="home-chateau__map-blue qd-reveal" data-ink-reveal-target="after" width="1400" height="1060" loading="lazy" decoding="async">
             <canvas class="home-chateau__map-canvas" data-ink-reveal-target="canvas" aria-hidden="true"></canvas>
         </div>
     </div>
@@ -55,9 +55,9 @@
                         {% for c in agency_logos %}
                             <li{% if pass == 2 %} aria-hidden="true"{% endif %}>
                                 {% if c.url is defined %}
-                                    <a href="{{ c.url }}" target="_blank" rel="noopener noreferrer" tabindex="{{ pass == 2 ? '-1' : '0' }}"><img src="{{ c.src }}" alt="{{ c.name }}" loading="lazy"></a>
+                                    <a href="{{ c.url }}" target="_blank" rel="noopener noreferrer" tabindex="{{ pass == 2 ? '-1' : '0' }}"><img src="{{ c.src }}" alt="{{ c.name }}" width="{{ c.w }}" height="{{ c.h }}" loading="lazy" decoding="async"></a>
                                 {% else %}
-                                    <img src="{{ c.src }}" alt="{{ c.name }}" loading="lazy">
+                                    <img src="{{ c.src }}" alt="{{ c.name }}" width="{{ c.w }}" height="{{ c.h }}" loading="lazy" decoding="async">
                                 {% endif %}
                             </li>
                         {% endfor %}
