@@ -1,0 +1,108 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ profile.name }} — Diagnostics immobiliers — Quality'Diag{% endblock %}
+{% block meta %}
+    <meta name="description" content="{{ profile.tagline }} Quality'Diag accompagne les {{ profile.name|lower }} dans leurs obligations de diagnostic immobilier en Seine-et-Marne (77).">
+{% endblock %}
+
+{% block body %}
+
+<section class="qd-bg-paper qd-page-hero">
+    <div class="qd-container">
+        <nav class="qd-breadcrumb" aria-label="Fil d'Ariane">
+            <a href="{{ path('app_home') }}">Accueil</a>
+            <span class="qd-breadcrumb-sep">/</span>
+            <a href="{{ path('content_pro_index') }}">Professionnels</a>
+            <span class="qd-breadcrumb-sep">/</span>
+            <span style="color:var(--color-brand-blue)">{{ profile.name }}</span>
+        </nav>
+        <p style="font-family:var(--font-mono);font-size:11px;text-transform:uppercase;letter-spacing:0.14em;color:var(--color-ink-muted);margin-bottom:0.75rem;">{{ profile.need }}</p>
+        <h1 class="qd-display-l">{{ profile.name|split(' ')|first }}<br><em>{{ profile.name|split(' ')|slice(1)|join(' ') }}.</em></h1>
+        <p class="qd-editorial-lead" style="margin-top:1.25rem;color:var(--color-ink-muted);">{{ profile.tagline }}</p>
+    </div>
+</section>
+
+<style>
+.pro-show-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 3rem; }
+.pro-diag-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; margin-top: 1.5rem; }
+.pro-diag-cell { border: 1px solid var(--color-border); padding: 1rem; display: flex; flex-direction: column; gap: 0.25rem; }
+.pro-diag-cell__name { font-family: var(--font-display); font-size: 0.9375rem; font-weight: 700; }
+.pro-diag-cell__hint { font-family: var(--font-mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--color-ink-muted); }
+.pro-diag-cell__link { font-family: var(--font-mono); font-size: 9px; color: var(--color-ink-muted); margin-top: 0.5rem; text-decoration: underline; }
+@media (max-width: 1024px) { .pro-show-grid { grid-template-columns: 1fr; } }
+@media (max-width: 600px) { .pro-diag-grid { grid-template-columns: repeat(2, 1fr); } }
+</style>
+
+<section class="qd-bg-paper content-section">
+    <div class="qd-container">
+        <div class="pro-show-grid">
+
+            <div>
+                <h2 style="font-family:var(--font-display);font-size:1.25rem;font-weight:700;margin-bottom:1rem;">Notre accompagnement</h2>
+                <p style="color:var(--color-ink-muted);font-size:0.9375rem;line-height:1.7;">{{ profile.intro }}</p>
+
+                {% if profile.advantages is defined and profile.advantages|length > 0 %}
+                <ul style="list-style:none;padding:0;margin-top:1.5rem;display:flex;flex-direction:column;gap:0.75rem;">
+                    {% for item in profile.advantages %}
+                    <li style="display:flex;gap:0.75rem;align-items:flex-start;font-size:0.9375rem;color:var(--color-ink);">
+                        <span style="color:var(--color-brand-blue);font-weight:700;flex-shrink:0;">✓</span>
+                        {{ item }}
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% endif %}
+
+                <h2 style="font-family:var(--font-display);font-size:1.25rem;font-weight:700;margin-top:2.5rem;margin-bottom:0.5rem;">
+                    Les diagnostics concernés
+                </h2>
+                <div class="pro-diag-grid">
+                    {% for d in profile.diagnostics %}
+                    <a href="{{ path('diagnostic_fiche', {reference: d.slug}) }}" class="pro-diag-cell">
+                        <span class="pro-diag-cell__name">{{ d.name }}</span>
+                        <span class="pro-diag-cell__hint">{{ d.hint }}</span>
+                        <span class="pro-diag-cell__link">Voir la fiche →</span>
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <aside>
+                <div class="content-sidebar__box" style="position:sticky;top:calc(var(--header-height, 64px) + 1.5rem);">
+                    <p class="content-sidebar__label">{{ profile.name }}</p>
+                    <p class="content-sidebar__text" style="margin-top:0.75rem;">
+                        Obtenez un devis adapté à votre volume et à vos contraintes professionnelles.
+                    </p>
+
+                    {% if profile.cta_project is not null %}
+                    <a href="{{ path('app_checkout_start', {project: profile.cta_project}) }}"
+                       style="display:block;margin-top:1.25rem;padding:0.875rem 1.25rem;background:var(--color-brand-red);color:var(--color-paper);font-family:var(--font-mono);font-size:11px;text-transform:uppercase;letter-spacing:0.12em;text-align:center;">
+                        {{ profile.cta_label }}
+                    </a>
+                    {% endif %}
+
+                    <a href="{{ path('content_contact') }}"
+                       style="display:block;margin-top:0.75rem;padding:0.875rem 1.25rem;border:1px solid var(--color-border);color:var(--color-ink);font-family:var(--font-mono);font-size:11px;text-transform:uppercase;letter-spacing:0.12em;text-align:center;">
+                        {{ profile.cta_project is null ? profile.cta_label : 'Contacter l\'équipe pro' }}
+                    </a>
+
+                    <ul class="content-meta-list" style="margin-top:1.5rem;">
+                        <li><strong>Tél. :</strong> <a href="tel:0160434829">01 60 43 48 29</a></li>
+                        <li><strong>Lun – Ven :</strong> 9h – 18h</li>
+                        <li><strong>Zone :</strong> <a href="{{ path('content_communes_index') }}">Seine-et-Marne (77) →</a></li>
+                    </ul>
+                </div>
+            </aside>
+        </div>
+    </div>
+</section>
+
+<section style="padding-block:clamp(2.5rem, 5vw, 4rem);border-top:1px solid var(--color-border);">
+    <div class="qd-container">
+        <p style="font-family:var(--font-mono);font-size:11px;text-transform:uppercase;letter-spacing:0.14em;color:var(--color-ink-muted);margin-bottom:1rem;">Autres profils professionnels</p>
+        <a href="{{ path('content_pro_index') }}" style="font-family:var(--font-mono);font-size:11px;text-transform:uppercase;letter-spacing:0.12em;color:var(--color-ink);text-decoration:underline;">
+            Voir tous les profils →
+        </a>
+    </div>
+</section>
+
+{% endblock %}

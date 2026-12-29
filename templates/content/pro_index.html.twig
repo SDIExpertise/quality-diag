@@ -1,0 +1,116 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Diagnostics immobiliers pour les professionnels — Quality'Diag{% endblock %}
+{% block meta %}
+    <meta name="description" content="Quality'Diag accompagne les agences, syndics, bailleurs sociaux, gestionnaires de patrimoine, collectivités et entreprises du BTP dans leurs obligations de diagnostic immobilier en Seine-et-Marne.">
+{% endblock %}
+
+{% block body %}
+
+<section class="qd-bg-paper qd-page-hero">
+    <div class="qd-container">
+        <nav class="qd-breadcrumb" aria-label="Fil d'Ariane">
+            <a href="{{ path('app_home') }}">Accueil</a>
+            <span class="qd-breadcrumb-sep">/</span>
+            <span style="color:var(--color-brand-blue)">Professionnels</span>
+        </nav>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:3rem;align-items:end;" class="qd-hero-grid">
+            <div>
+                <h1 class="qd-display-l">Diagnostics<br><em>professionnels.</em></h1>
+            </div>
+            <div>
+                <p class="qd-editorial-lead" style="color:var(--color-ink-muted);">
+                    Agences, syndics, bailleurs, gestionnaires, collectivités, entreprises du BTP —
+                    un service dédié, des rapports conformes, des délais maîtrisés.
+                </p>
+                <div style="margin-top:1.5rem;">
+                    <a href="{{ path('content_contact') }}" class="qd-cell-btn">
+                        <div class="qd-nav-pixel-grid">
+                            {% for i in 1..40 %}<div class="qd-nav-pixel" style="--nav-pixel-delay:{{ (i % 10) * 15 + random(0, 70) }}ms"></div>{% endfor %}
+                        </div>
+                        <span class="qd-nav-text-wrap">
+                            <span class="qd-nav-text-top">Contacter l'équipe pro</span>
+                            <span class="qd-nav-text-bot">Contacter l'équipe pro</span>
+                        </span>
+                        <span class="qd-cell-btn-arrow">→</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+@media (max-width: 768px) { .qd-hero-grid { grid-template-columns: 1fr !important; } }
+.pro-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
+.pro-card { border: 1px solid var(--color-border); padding: 1.75rem; display: flex; flex-direction: column; gap: 1rem; transition: border-color 200ms ease; }
+.pro-card:hover { border-color: var(--color-ink-muted); }
+.pro-card__need { font-family: var(--font-mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.14em; color: var(--color-ink-muted); }
+.pro-card__name { font-family: var(--font-display); font-size: 1.125rem; font-weight: 700; color: var(--color-ink); }
+.pro-card__tagline { font-size: 0.875rem; color: var(--color-ink-muted); line-height: 1.5; }
+.pro-card__diags { display: flex; flex-wrap: wrap; gap: 0.375rem; }
+.pro-card__diag { font-family: var(--font-mono); font-size: 9px; text-transform: uppercase; letter-spacing: 0.1em; padding: 0.2rem 0.5rem; border: 1px solid var(--color-border); color: var(--color-ink-muted); }
+.pro-card__link { font-family: var(--font-mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.12em; color: var(--color-ink); margin-top: auto; }
+.pro-card__link:hover { text-decoration: underline; }
+@media (max-width: 1024px) { .pro-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 600px) { .pro-grid { grid-template-columns: 1fr; } }
+</style>
+
+<section class="qd-bg-paper content-section">
+    <div class="qd-container">
+        <div class="pro-grid">
+            {% for slug, profile in profiles %}
+            <a href="{{ path('content_pro_show', {slug: slug}) }}" class="pro-card">
+                <p class="pro-card__need">{{ profile.need }}</p>
+                <p class="pro-card__name">{{ profile.name }}</p>
+                <p class="pro-card__tagline">{{ profile.tagline }}</p>
+                <div class="pro-card__diags">
+                    {% for d in profile.diagnostics|slice(0, 4) %}
+                    <span class="pro-card__diag">{{ d.name }}</span>
+                    {% endfor %}
+                    {% if profile.diagnostics|length > 4 %}
+                    <span class="pro-card__diag">+{{ profile.diagnostics|length - 4 }}</span>
+                    {% endif %}
+                </div>
+                <span class="pro-card__link">Découvrir →</span>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<section style="padding-block:clamp(2.5rem, 5vw, 4rem);border-top:1px solid var(--color-border);">
+    <div class="qd-container" style="display:grid;grid-template-columns:1fr 1fr;gap:3rem;align-items:center;" class="qd-hero-grid">
+        <div>
+            <p style="font-family:var(--font-mono);font-size:11px;text-transform:uppercase;letter-spacing:0.14em;color:var(--color-ink-muted);margin-bottom:1rem;">Compte professionnel</p>
+            <h2 class="qd-display-m" style="font-size:clamp(1.5rem,3vw,2.25rem);">Un partenaire qui connaît<br><em>vos contraintes.</em></h2>
+            <p style="margin-top:1rem;color:var(--color-ink-muted);font-size:0.9375rem;line-height:1.65;max-width:48ch;">
+                Facturation directe, interlocuteur dédié, remise des rapports sous 24 à 48 h, espace client centralisé —
+                Quality'Diag s'adapte aux exigences des professionnels de l'immobilier.
+            </p>
+        </div>
+        <div style="border-left:1px solid var(--color-border);padding-left:3rem;">
+            <ul style="list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:1rem;">
+                {% for item in [
+                    'Diagnostiqueurs certifiés COFRAC',
+                    'RC Pro jusqu\'à 5 000 000 € par dossier',
+                    'Rapports dématérialisés — remis par e-mail',
+                    'Intervention sous 24 à 48 h en Seine-et-Marne',
+                    'Facturation directe à votre structure'
+                ] %}
+                <li style="display:flex;gap:0.75rem;align-items:flex-start;font-size:0.9375rem;color:var(--color-ink);">
+                    <span style="color:var(--color-brand-blue);font-weight:700;flex-shrink:0;">✓</span>
+                    {{ item }}
+                </li>
+                {% endfor %}
+            </ul>
+            <div style="margin-top:2rem;">
+                <a href="{{ path('content_contact') }}" style="font-family:var(--font-mono);font-size:11px;text-transform:uppercase;letter-spacing:0.12em;color:var(--color-ink);text-decoration:underline;">
+                    Prendre contact →
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}
