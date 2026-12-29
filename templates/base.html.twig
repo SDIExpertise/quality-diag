@@ -101,6 +101,17 @@
                         </span>
                     </a>
 
+                    {# TODO: lien provisoire → créer page /professionnels #}
+                    <a href="{{ path('content_contact') }}"
+                       class="qd-nav-cell"
+                       data-action="mouseenter->nav#closeDiag focus->nav#closeDiag">
+                        {{ _self.pixel_grid() }}
+                        <span class="qd-nav-text-wrap">
+                            <span class="qd-nav-text-top">Professionnels</span>
+                            <span class="qd-nav-text-bot" aria-hidden="true">Professionnels</span>
+                        </span>
+                    </a>
+
                 </nav>
 
                 {# ── Right cluster ────────────────────────────────── #}
@@ -175,6 +186,8 @@
                             {name: 'Loi Boutin', slug: 'loi-boutin', hint: 'Surface habitable'},
                             {name: 'Amiante avant travaux', slug: 'amiante-avant-travaux', hint: 'Chantier rénovation'},
                             {name: 'Assainissement', slug: 'assainissement', hint: 'Installation autonome'},
+                            {name: 'DTG', slug: 'dtg', hint: 'Copropriété — état global'},
+                            {name: 'PPT', slug: 'ppt', hint: 'Plan pluriannuel de travaux'},
                         ] %}
                         {% for d in megaDiags %}
                         <a href="{{ path('diagnostic_fiche', {reference: d.slug}) }}"
@@ -209,12 +222,26 @@
                             <a href="{{ path('diagnostic_index') }}" class="site-header__drawer-link site-header__drawer-link--sub" data-action="click->nav#closeMobile">Tous les diagnostics</a>
                         </div>
                     </div>
+                    {# Accordéon : Professionnels — TODO lier aux vraies pages pro #}
+                    <div class="drawer-accordion">
+                        <button class="drawer-accordion__trigger" data-action="click->nav#toggleAccordion" aria-expanded="false">
+                            [02] Professionnels
+                        </button>
+                        <div class="drawer-accordion__panel">
+                            <a href="{{ path(‘content_contact’) }}" class="site-header__drawer-link site-header__drawer-link--sub" data-action="click->nav#closeMobile">Agences immobilières</a>
+                            <a href="{{ path(‘content_contact’) }}" class="site-header__drawer-link site-header__drawer-link--sub" data-action="click->nav#closeMobile">Syndics de copropriété</a>
+                            <a href="{{ path(‘content_contact’) }}" class="site-header__drawer-link site-header__drawer-link--sub" data-action="click->nav#closeMobile">Bailleurs sociaux</a>
+                            <a href="{{ path(‘content_contact’) }}" class="site-header__drawer-link site-header__drawer-link--sub" data-action="click->nav#closeMobile">Gestionnaires de patrimoine</a>
+                            <a href="{{ path(‘content_contact’) }}" class="site-header__drawer-link site-header__drawer-link--sub" data-action="click->nav#closeMobile">Collectivités</a>
+                            <a href="{{ path(‘content_contact’) }}" class="site-header__drawer-link site-header__drawer-link--sub" data-action="click->nav#closeMobile">Entreprises du BTP</a>
+                        </div>
+                    </div>
                     {# Liens directs #}
                     <div style="border-top:1px solid var(--color-border);padding-top:1rem;display:flex;flex-direction:column;gap:0.25rem;">
-                        <a href="{{ path('content_cabinet') }}" class="site-header__drawer-link" data-action="click->nav#closeMobile">Le cabinet</a>
-                        <a href="{{ path('content_communes_index') }}" class="site-header__drawer-link" data-action="click->nav#closeMobile">Zone d’intervention</a>
-                        <a href="{{ path('content_conseils_index') }}" class="site-header__drawer-link" data-action="click->nav#closeMobile">Conseils</a>
-                        <a href="{{ path('content_contact') }}" class="site-header__drawer-link" data-action="click->nav#closeMobile">Contact</a>
+                        <a href="{{ path(‘content_cabinet’) }}" class="site-header__drawer-link" data-action="click->nav#closeMobile">Le cabinet</a>
+                        <a href="{{ path(‘content_communes_index’) }}" class="site-header__drawer-link" data-action="click->nav#closeMobile">Zone d’intervention</a>
+                        <a href="{{ path(‘content_conseils_index’) }}" class="site-header__drawer-link" data-action="click->nav#closeMobile">Conseils</a>
+                        <a href="{{ path(‘content_contact’) }}" class="site-header__drawer-link" data-action="click->nav#closeMobile">Contact</a>
                     </div>
                 </div>
                 {# Utilitaire : connexion — discret, séparé #}
