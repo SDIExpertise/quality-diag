@@ -5,7 +5,10 @@ declare(strict_types=1);
 namespace App\Order\Notification;
 
 use App\Appointment\Repository\AppointmentRepository;
+use App\Order\Ademe\AdemeConsentPdfGenerator;
 use App\Order\Repository\OrderRepository;
+use App\Order\Service\OrderReceiptPdfGenerator;
+use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
 use Symfony\Component\Uid\Ulid;
@@ -18,6 +21,8 @@ final class SendOrderEmailHandler
         private readonly AppointmentRepository $appointments,
         private readonly OrderEmailFactory $factory,
         private readonly MailerInterface $mailer,
+        private readonly OrderReceiptPdfGenerator $receiptPdf,
+        private readonly AdemeConsentPdfGenerator $ademePdf,
     ) {
     }
 
@@ -36,6 +41,22 @@ final class SendOrderEmailHandler
         };
 
         if (null !== $email) {
+            if (in_array($message->kind, [OrderEmailKind::ORDER_CONFIRMATION, OrderEmailKind::PAYMENT_RECEIVED], true)) {
+                $email->attach(
+                    $this->receiptPdf->render($order),
+                    $this->receiptPdf->filename($order),
+                    'application/pdf',
+                );
+
+                if ($order->requiresAdemeConsent() && true === $order->ademeConsent()) {
+                    $email->attach(
+                        $this->ademePdf->render($order),
+                        $this->ademePdf->filename($order),
+                        'application/pdf',
+                    );
+                }
+            }
+
             $this->mailer->send($email);
         }
 
