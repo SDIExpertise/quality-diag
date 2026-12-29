@@ -88,7 +88,7 @@ final class DiagnosticCrudController extends AbstractCrudController
             ->add(Crud::PAGE_INDEX, $deactivateAction)
             ->add(Crud::PAGE_DETAIL, $activateAction)
             ->add(Crud::PAGE_DETAIL, $deactivateAction)
-            ->disable(Action::NEW, Action::EDIT, Action::DELETE);
+            ->disable(Action::NEW, Action::EDIT);
     }
 
     #[AdminRoute('/diagnostic/{entityId}/activate', name: 'diagnostic_activate')]

@@ -236,10 +236,9 @@
                             {name: 'DPE tertiaire', slug: 'dpe-tertiaire', hint: 'Bâtiments à usage tertiaire'},
                             {name: 'DTG', slug: 'dtg', hint: 'Diagnostic Technique Global'},
                             {name: 'PPT', slug: 'ppt', hint: 'Plan Pluriannuel de Travaux'},
-                            {name: 'Éco Énergie Tertiaire', slug: 'eco-energie-tertiaire', hint: 'Décret tertiaire'},
                         ] %}
                         {% for e in megaEtudes %}
-                        <a href="{{ path('diagnostic_fiche', {reference: e.slug}) }}"
+                        <a href="{{ path('etude_fiche', {reference: e.slug}) }}"
                            class="qd-mega-cell"
                            style="position:relative;overflow:hidden;">
                             <div class="qd-nav-pixel-grid" aria-hidden="true">
