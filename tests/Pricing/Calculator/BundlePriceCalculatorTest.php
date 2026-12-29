@@ -11,24 +11,53 @@ use PHPUnit\Framework\TestCase;
 
 final class BundlePriceCalculatorTest extends TestCase
 {
-    public function testFormulaGridMatchesSdiTariffForAllSurfaceTiers(): void
+    public function testLiciwebGridAppartement(): void
     {
         $calc = new BundlePriceCalculator();
 
-        // 0–110 m² (T1–T3) : 170 / 190 / 210
-        self::assertSame('170.00', $calc->standardBundleTotalTtc(1, 70)->amount);
-        self::assertSame('190.00', $calc->standardBundleTotalTtc(2, 70)->amount);
-        self::assertSame('210.00', $calc->standardBundleTotalTtc(3, 70)->amount);
+        // Appartement < 60 m² : [170, 210, 250, 310, 350, 400, 450]
+        self::assertSame('170.00', $calc->standardBundleTotalTtc(1, 50, PropertyType::APARTMENT)?->amount);
+        self::assertSame('210.00', $calc->standardBundleTotalTtc(2, 50, PropertyType::APARTMENT)?->amount);
+        self::assertSame('250.00', $calc->standardBundleTotalTtc(3, 50, PropertyType::APARTMENT)?->amount);
+        self::assertSame('310.00', $calc->standardBundleTotalTtc(4, 50, PropertyType::APARTMENT)?->amount);
+        self::assertSame('450.00', $calc->standardBundleTotalTtc(7, 50, PropertyType::APARTMENT)?->amount);
+        self::assertSame('450.00', $calc->standardBundleTotalTtc(9, 50, PropertyType::APARTMENT)?->amount); // cap à 7
 
-        // 111–220 m² (T4–T6) : 200 / 230 / 260
-        self::assertSame('200.00', $calc->standardBundleTotalTtc(1, 150)->amount);
-        self::assertSame('230.00', $calc->standardBundleTotalTtc(2, 150)->amount);
-        self::assertSame('260.00', $calc->standardBundleTotalTtc(3, 150)->amount);
+        // Appartement ≥ 60 m² : [170, 230, 270, 320, 370, 420, 470]
+        self::assertSame('170.00', $calc->standardBundleTotalTtc(1, 70, PropertyType::APARTMENT)?->amount);
+        self::assertSame('230.00', $calc->standardBundleTotalTtc(2, 70, PropertyType::APARTMENT)?->amount);
+        self::assertSame('470.00', $calc->standardBundleTotalTtc(7, 70, PropertyType::APARTMENT)?->amount);
+    }
 
-        // 221+ m² (T7) : 230 / 260 / 290
-        self::assertSame('230.00', $calc->standardBundleTotalTtc(1, 240)->amount);
-        self::assertSame('260.00', $calc->standardBundleTotalTtc(2, 240)->amount);
-        self::assertSame('290.00', $calc->standardBundleTotalTtc(3, 240)->amount);
+    public function testLiciwebGridMaison(): void
+    {
+        $calc = new BundlePriceCalculator();
+
+        // Maison < 70 m² : [170, 230, 270, 320, 370, 420, 450]
+        self::assertSame('170.00', $calc->standardBundleTotalTtc(1, 65, PropertyType::HOUSE)?->amount);
+        self::assertSame('450.00', $calc->standardBundleTotalTtc(7, 65, PropertyType::HOUSE)?->amount);
+
+        // Maison 71–120 m² : [190, 260, 300, 350, 400, 450, 480]
+        self::assertSame('190.00', $calc->standardBundleTotalTtc(1, 100, PropertyType::HOUSE)?->amount);
+        self::assertSame('480.00', $calc->standardBundleTotalTtc(7, 100, PropertyType::HOUSE)?->amount);
+
+        // Maison 121–150 m² : [220, 290, 330, 380, 430, 480, 510]
+        self::assertSame('220.00', $calc->standardBundleTotalTtc(1, 140, PropertyType::HOUSE)?->amount);
+        self::assertSame('510.00', $calc->standardBundleTotalTtc(7, 140, PropertyType::HOUSE)?->amount);
+
+        // Maison > 150 m² → sur devis
+        self::assertNull($calc->standardBundleTotalTtc(1, 200, PropertyType::HOUSE));
+        self::assertNull($calc->standardBundleTotalTtc(3, 180, PropertyType::HOUSE));
+    }
+
+    public function testFallbackWithoutPropertyType(): void
+    {
+        $calc = new BundlePriceCalculator();
+
+        // Sans type → fallback appartement (surface < 60 → small, sinon large)
+        self::assertSame('170.00', $calc->standardBundleTotalTtc(1, 50)?->amount);  // apartment_small
+        self::assertSame('170.00', $calc->standardBundleTotalTtc(1, 70)?->amount);  // apartment_large
+        self::assertSame('230.00', $calc->standardBundleTotalTtc(2, 70)?->amount);  // apartment_large
     }
 
     public function testExcludedDiagnosticsStayOutOfBundle(): void
@@ -42,7 +71,7 @@ final class BundlePriceCalculatorTest extends TestCase
         self::assertFalse($calc->isExcludedReference('ELECTRICITE'));
     }
 
-    public function testSdiProdAssainissementAndPackDiscountRules(): void
+    public function testSdiProdAssainissementAndTravelRules(): void
     {
         $calc = new BundlePriceCalculator();
 
@@ -51,13 +80,9 @@ final class BundlePriceCalculatorTest extends TestCase
         self::assertSame('250.00', $calc->assainissementPriceTtc(PropertyType::HOUSE, 120)?->amount);
         self::assertNull($calc->assainissementPriceTtc(PropertyType::HOUSE, 180));
 
-        // Paliers remise pack & déplacement offert (prod `Quote.php`)
+        // Déplacement offert
         self::assertFalse($calc->isTravelOffered(3));
         self::assertTrue($calc->isTravelOffered(4));
-        self::assertSame(0, $calc->packDiscountRate(4));
-        self::assertSame(10, $calc->packDiscountRate(5));
-        self::assertSame(15, $calc->packDiscountRate(6));
-        self::assertSame(20, $calc->packDiscountRate(7));
     }
 
     public function testAuditEnergetiqueAndEtatDesLieuxTariffsAndCityZones(): void

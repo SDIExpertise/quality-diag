@@ -318,6 +318,7 @@ final class DiagnosticListComponent
             $this->clock->now(),
             null,
             $this->surface,
+            $this->resolvedPropertyType(),
         );
     }
 
@@ -342,7 +343,7 @@ final class DiagnosticListComponent
 
     private function computeBreakdownWithoutPromo(): LiveQuoteBreakdown
     {
-        return $this->liveQuote->calculate($this->selectedItemsForCalculation(), null, null, null, $this->surface);
+        return $this->liveQuote->calculate($this->selectedItemsForCalculation(), null, null, null, $this->surface, $this->resolvedPropertyType());
     }
 
     /** @return list<array{price: ?Money, inPack: bool}> */
@@ -368,7 +369,7 @@ final class DiagnosticListComponent
         $price = $this->resolveDiagnosticPrice($diag);
 
         if ($checked && $inPack && 1 === count($this->selectedDiagnosticIds)) {
-            $price = $this->bundlePrices->standardBundleTotalTtc(1, $this->surface);
+            $price = $this->bundlePrices->standardBundleTotalTtc(1, $this->surface, $this->resolvedPropertyType());
         }
 
         return [
