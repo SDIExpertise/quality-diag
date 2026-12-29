@@ -269,7 +269,7 @@
         <nav class="qd-breadcrumb" aria-label="Fil d'Ariane">
             <a href="{{ path('app_home') }}">Accueil</a>
             <span class="qd-breadcrumb-sep">/</span>
-            <a href="{{ path('diagnostic_index') }}">Diagnostics</a>
+            <a href="{{ path('diagnostic_index') }}">{{ isEtude ? 'Études' : 'Diagnostics' }}</a>
             <span class="qd-breadcrumb-sep">/</span>
             <span style="color:var(--color-brand-blue)">{{ diagnostic.name }}</span>
         </nav>
@@ -298,17 +298,26 @@
             </div>
 
             {% if isEtude %}
+            {% set isEtudeCollectif = diagnostic.reference in ['DPE-COLLECTIF', 'DTG', 'PPT'] %}
             <aside class="qd-est-card">
                 <span class="qd-est__eyebrow">
                     <span class="qd-est__dot" aria-hidden="true"></span>
-                    {{ diagnostic.name }} · Copropriété
+                    {{ diagnostic.name }} · {% if isEtudeCollectif %}Copropriété{% else %}Bâtiment tertiaire{% endif %}
                 </span>
                 <h2 class="qd-est__title">Devis sur mesure</h2>
+                {% if isEtudeCollectif %}
                 <p class="qd-est__sub">Tarif établi selon le nombre de lots et la configuration de la copropriété. Réponse sous 24&nbsp;h.</p>
+                {% else %}
+                <p class="qd-est__sub">Tarif établi selon la surface et la configuration du bâtiment. Réponse sous 24&nbsp;h.</p>
+                {% endif %}
                 <div class="qd-est__result">
                     <span class="qd-est__reyebrow">Votre étude, tout compris</span>
                     <div style="font-size:1.1rem;color:#93C5FD;font-weight:700;margin:0.5rem 0 0.2rem;font-family:var(--font-heading);">Sur devis gratuit</div>
+                    {% if isEtudeCollectif %}
                     <p class="qd-est__note">Tarif adapté à la taille et aux spécificités de votre copropriété</p>
+                    {% else %}
+                    <p class="qd-est__note">Tarif adapté à la surface et aux spécificités de votre bâtiment</p>
+                    {% endif %}
                     <div class="qd-est__cta-row">
                         <a href="#rappel-devis" class="qd-est__btn">Demander un devis →</a>
                         <a href="tel:0160434829" class="qd-est__tel">01 60 43 48 29</a>
@@ -400,7 +409,11 @@
         </div>
         <div class="diag-lp-kpi">
             <span>Remise du rapport</span>
+            {% if isEtude %}
+            <strong>Sous 5 jours ouvrés</strong>
+            {% else %}
             <strong>Sous 24h (PDF notaire)</strong>
+            {% endif %}
         </div>
         <div class="diag-lp-kpi">
             <span>Certification</span>
@@ -418,6 +431,7 @@
     <div class="qd-container">
         <p class="home-eyebrow"><span class="home-eyebrow__line"></span><span class="home-eyebrow__num">001</span> Tarifs TTC</p>
         {% if isEtude %}
+        {% if isEtudeCollectif %}
         <h2 class="home-h2">Devis selon votre copropriété</h2>
         <p class="diag-lp-note">Le tarif d'un {{ diagnostic.name }} dépend du nombre de lots, de l'ancienneté de l'immeuble et de l'état des documents existants. Nous établissons un devis gratuit sur la base de ces éléments.</p>
         <div style="margin-top:2rem;border:1px solid #1A1A1A;background:#FFFFFF;padding:2rem;display:grid;gap:1.25rem;max-width:580px;">
@@ -430,6 +444,20 @@
             </ul>
             <a href="#rappel-devis" class="qd-est__btn" style="width:fit-content;">Demander un devis gratuit →</a>
         </div>
+        {% else %}
+        <h2 class="home-h2">Devis selon votre bâtiment</h2>
+        <p class="diag-lp-note">Le tarif d'un {{ diagnostic.name }} dépend de la surface du bâtiment, de sa configuration et de l'état des documents disponibles. Nous établissons un devis gratuit sur la base de ces éléments.</p>
+        <div style="margin-top:2rem;border:1px solid #1A1A1A;background:#FFFFFF;padding:2rem;display:grid;gap:1.25rem;max-width:580px;">
+            <p style="font-family:var(--font-mono);font-size:11px;text-transform:uppercase;letter-spacing:0.14em;color:var(--color-brand-red);margin:0;">Ce qui entre dans le calcul</p>
+            <ul style="list-style:none;margin:0;padding:0;display:grid;gap:0.6rem;font-size:0.95rem;color:#1A1A1A;">
+                <li>→ Surface totale du bâtiment (m²)</li>
+                <li>→ Année de construction</li>
+                <li>→ Documents déjà disponibles (factures énergie, anciens diagnostics…)</li>
+                <li>→ Urgence et délai souhaité</li>
+            </ul>
+            <a href="#rappel-devis" class="qd-est__btn" style="width:fit-content;">Demander un devis gratuit →</a>
+        </div>
+        {% endif %}
         {% else %}
         <h2 class="home-h2">{{ tariff.title }}</h2>
         <p class="diag-lp-note">{{ tariff.note }}</p>
@@ -465,6 +493,23 @@
         <h2 class="home-h2">Votre {{ diagnostic.name }}<br><em>en 3 étapes simples.</em></h2>
 
         <div class="diag-lp-steps">
+            {% if isEtude %}
+            <article class="diag-lp-step">
+                <span class="diag-lp-step__num">01</span>
+                <h3>Demande de devis gratuit</h3>
+                <p>Renseignez votre bien et vos coordonnées : nous vous revenons sous 24 h avec un devis détaillé, sans engagement.</p>
+            </article>
+            <article class="diag-lp-step">
+                <span class="diag-lp-step__num">02</span>
+                <h3>Visite et collecte des données</h3>
+                <p>Un expert Quality'Diag (certifié COFRAC, aucune sous-traitance) se déplace sur site pour réaliser les mesures et collecter les pièces nécessaires.</p>
+            </article>
+            <article class="diag-lp-step">
+                <span class="diag-lp-step__num">03</span>
+                <h3>Rapport complet livré</h3>
+                <p>Vous recevez votre étude complète par e-mail sécurisé, conforme aux exigences réglementaires, prête à être transmise aux parties concernées.</p>
+            </article>
+            {% else %}
             <article class="diag-lp-step">
                 <span class="diag-lp-step__num">01</span>
                 <h3>Estimez &amp; réservez en ligne</h3>
@@ -480,6 +525,7 @@
                 <h3>Rapport prêt pour le notaire</h3>
                 <p>Vous recevez votre rapport conforme et opposable par e-mail sécurisé sous 24h après la visite, prêt à annexer à votre dossier.</p>
             </article>
+            {% endif %}
         </div>
     </div>
 </section>
@@ -489,11 +535,19 @@
     <div class="qd-container qd-cb-grid">
         <div>
             {% if isEtude %}
+            {% if isEtudeCollectif %}
             <p class="qd-cb-eyebrow">Devis gratuit · Copropriété</p>
             <h2 class="qd-display-m" style="margin:0.5rem 0 1rem;">Obtenez votre devis {{ diagnostic.name }}</h2>
             <p style="color:var(--color-ink-muted);line-height:1.65;max-width:44ch;">
                 Laissez vos coordonnées et quelques informations sur votre copropriété&nbsp;: nous vous contactons sous 24&nbsp;h avec un devis détaillé, sans engagement.
             </p>
+            {% else %}
+            <p class="qd-cb-eyebrow">Devis gratuit · Bâtiment tertiaire</p>
+            <h2 class="qd-display-m" style="margin:0.5rem 0 1rem;">Obtenez votre devis {{ diagnostic.name }}</h2>
+            <p style="color:var(--color-ink-muted);line-height:1.65;max-width:44ch;">
+                Laissez vos coordonnées et quelques informations sur votre bâtiment&nbsp;: nous vous contactons sous 24&nbsp;h avec un devis détaillé, sans engagement.
+            </p>
+            {% endif %}
             {% else %}
             <p class="qd-cb-eyebrow">Devis personnalisé · Grande surface</p>
             <h2 class="qd-display-m" style="margin:0.5rem 0 1rem;">Être rappelé.e pour votre {{ diagnostic.name }}</h2>
@@ -567,14 +621,22 @@
     <div class="qd-container diag-lp-cta__grid">
         <div>
             {% if isEtude %}
+            {% if isEtudeCollectif %}
             <h2 class="qd-display-l">Une question sur votre<br><em>copropriété ?</em></h2>
+            {% else %}
+            <h2 class="qd-display-l">Une question sur votre<br><em>bâtiment tertiaire ?</em></h2>
+            {% endif %}
             {% else %}
             <h2 class="qd-display-l">Besoin de ce diagnostic<br><em>rapidement ?</em></h2>
             {% endif %}
         </div>
         <div>
             {% if isEtude %}
+            {% if isEtudeCollectif %}
             <p>Nombre de lots, ancienneté, documents disponibles&nbsp;: obtenez un devis gratuit et sans engagement en laissant vos coordonnées.</p>
+            {% else %}
+            <p>Surface, usage, documents disponibles&nbsp;: obtenez un devis gratuit et sans engagement en laissant vos coordonnées.</p>
+            {% endif %}
             <a href="#rappel-devis" class="qd-cell-btn">
                 <div class="qd-nav-pixel-grid" aria-hidden="true">
                     {% for i in 1..40 %}<div class="qd-nav-pixel" style="--nav-pixel-delay:{{ (i % 10) * 15 + ((i * 23) % 70) }}ms"></div>{% endfor %}
