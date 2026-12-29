@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Pricing\Calculator;
 
 use App\Diagnostic\Entity\Diagnostic;
+use App\Pricing\Repository\BundlePriceGridRepository;
 use App\Property\Enum\PropertyType;
 use App\Shared\Money\Currency;
 use App\Shared\Money\Money;
@@ -17,6 +18,10 @@ use App\Shared\Money\Money;
  */
 final class BundlePriceCalculator
 {
+    public function __construct(
+        private readonly ?BundlePriceGridRepository $grids = null,
+    ) {}
+
     private const array EXCLUDED_REFS = [
         'ASSAINISSEMENT',
         'ASSAINISSEMENT-COLLECTIF',
@@ -207,6 +212,16 @@ final class BundlePriceCalculator
         }
 
         $idx = min($standardCount, 7) - 1;
+
+        // DB row takes precedence over hard-coded GRID constant when available
+        if (null !== $this->grids) {
+            $row = $this->grids->findByKey($key);
+            if (null !== $row) {
+                $price = $row->prices()[$idx] ?? null;
+
+                return null !== $price ? Money::of((string) $price, $currency) : null;
+            }
+        }
 
         return Money::of((string) self::GRID[$key][$idx], $currency);
     }

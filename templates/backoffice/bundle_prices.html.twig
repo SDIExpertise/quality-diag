@@ -1,0 +1,73 @@
+{% extends '@EasyAdmin/page/content.html.twig' %}
+
+{% block page_title %}Grille tarifaire packs{% endblock %}
+
+{% block main %}
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-white d-flex align-items-center gap-2">
+        <i class="fa fa-table text-primary"></i>
+        <span class="fw-semibold">Grille Liciweb +20 € — Prix TTC forfaitaires par configuration</span>
+    </div>
+
+    <div class="card-body p-0">
+        {% for flash_message in app.flashes('success') %}
+            <div class="alert alert-success m-3 mb-0">{{ flash_message }}</div>
+        {% endfor %}
+
+        <form method="post" action="{{ path('admin_bundle_prices') }}">
+            <div class="table-responsive">
+                <table class="table table-bordered table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="ps-3" style="min-width:200px">Configuration</th>
+                            {% for n in 1..7 %}
+                                <th class="text-center" style="min-width:80px">{{ n }} diag{{ n > 1 ? 's' }}</th>
+                            {% endfor %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% set order = ['apartment_small', 'apartment_large', 'house_xs', 'house_sm', 'house_md'] %}
+                        {% for key in order %}
+                            {% set row = rows[key] ?? null %}
+                            {% if row %}
+                            <tr>
+                                <td class="ps-3 fw-semibold text-muted small">
+                                    {{ row.label() }}
+                                </td>
+                                {% for n in 1..7 %}
+                                    {% set price = row.prices()[n - 1] ?? 0 %}
+                                    <td class="p-1 text-center">
+                                        <div class="input-group input-group-sm">
+                                            <input
+                                                type="number"
+                                                name="grid[{{ key }}][{{ n }}]"
+                                                value="{{ price }}"
+                                                min="0"
+                                                step="1"
+                                                class="form-control text-center"
+                                                style="max-width:70px;margin:0 auto;"
+                                            >
+                                            <span class="input-group-text">€</span>
+                                        </div>
+                                    </td>
+                                {% endfor %}
+                            </tr>
+                            {% endif %}
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="p-3 border-top d-flex align-items-center gap-3">
+                <button type="submit" class="btn btn-primary">
+                    <i class="fa fa-save me-1"></i> Enregistrer
+                </button>
+                <small class="text-muted">
+                    Maison &gt; 150 m² = sur devis (non configurable ici).
+                    Les modifications sont prises en compte immédiatement dans le simulateur et le checkout.
+                </small>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -128,6 +128,64 @@ class PricingRule
         $this->active = false;
     }
 
+    // Virtual getters/setters for EasyAdmin form binding
+
+    public function getDiagnosticIdString(): string
+    {
+        return (string) $this->diagnosticId;
+    }
+
+    public function setDiagnosticIdString(string $id): void
+    {
+        $this->diagnosticId = Ulid::fromString($id);
+    }
+
+    public function getParametersJson(): string
+    {
+        return json_encode($this->parameters, \JSON_PRETTY_PRINT | \JSON_UNESCAPED_UNICODE) ?: '{}';
+    }
+
+    public function setParametersJson(string $json): void
+    {
+        $this->parameters = json_decode($json, true) ?? [];
+    }
+
+    public function getConditionsJson(): string
+    {
+        return json_encode($this->conditions, \JSON_PRETTY_PRINT | \JSON_UNESCAPED_UNICODE) ?: '[]';
+    }
+
+    public function setConditionsJson(string $json): void
+    {
+        $decoded = json_decode($json, true);
+        $this->conditions = is_array($decoded) ? $decoded : [];
+    }
+
+    public function setVersion(string $version): void
+    {
+        $this->version = $version;
+    }
+
+    public function setCalculationType(CalculationType $type): void
+    {
+        $this->calculationType = $type;
+    }
+
+    public function setEffectiveFrom(\DateTimeImmutable $date): void
+    {
+        $this->effectiveFrom = $date;
+    }
+
+    public function setEffectiveTo(?\DateTimeImmutable $date): void
+    {
+        $this->effectiveTo = $date;
+    }
+
+    public function setActive(bool $active): void
+    {
+        $this->active = $active;
+    }
+
     public function startingPriceHt(): ?string
     {
         return match ($this->calculationType) {
