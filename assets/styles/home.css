@@ -446,7 +446,6 @@
 /* ── Comment ça marche ────────────────────────────────────────── */
 .hm-section {
     --hm-blue:   #173B68;
-    --hm-red:    #E63900;
     --hm-ink:    #1A1A1A;
     --hm-paper:  #F4F3EF;
     --hm-border: #1A1A1A;
@@ -454,9 +453,6 @@
     border-bottom: 1px solid var(--hm-border);
 }
 .hm-head { margin-bottom: 3rem; }
-.hm-eyebrow { font-family: var(--font-mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.22em; color: var(--hm-red); margin-bottom: 0.75rem; }
-.hm-title { font-size: clamp(2rem, 4vw, 3.25rem); font-weight: 700; line-height: 1.1; color: var(--hm-ink); }
-.hm-title em { font-style: italic; font-weight: 400; text-transform: none; }
 
 /* Grille — 3 colonnes jointives */
 .hm-grid { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--hm-border); }
@@ -464,9 +460,8 @@
 .hm-card:last-child { border-right: none; }
 
 /* En-tête de carte */
-.hm-card__header { display: flex; align-items: center; gap: 0.75rem; }
+.hm-card__header { display: flex; align-items: center; }
 .hm-badge { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; background: var(--hm-ink); color: var(--hm-paper); font-family: var(--font-mono); font-size: 11px; font-weight: 700; flex-shrink: 0; }
-.hm-step-label { font-family: var(--font-mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.18em; color: var(--hm-red); }
 .hm-card__title { font-family: var(--font-heading); font-size: 1.25rem; font-weight: 600; color: var(--hm-ink); margin-top: 0.25rem; }
 .hm-card__desc { font-size: var(--text-sm); line-height: 1.65; color: var(--color-ink-muted); }
 
@@ -480,7 +475,7 @@
 .hm-day.is-on { background: var(--hm-blue); color: var(--hm-paper); transform: scale(0.97); }
 .hm-times { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
 .hm-time { border: 1px solid var(--hm-border); padding: 0.5rem; text-align: center; font-family: var(--font-mono); font-size: 12px; color: var(--hm-ink); transition: border-color 0.25s ease, color 0.25s ease; }
-.hm-time.is-on { border-color: var(--hm-red); color: var(--hm-red); }
+.hm-time.is-on { border-color: var(--hm-blue); color: var(--hm-blue); }
 .hm-confirm { font-family: var(--font-mono); font-size: 11px; color: var(--hm-ink); background: var(--hm-paper); border: 1px solid var(--hm-border); padding: 0.6rem 0.75rem; opacity: 0; transform: translateY(6px); transition: opacity 0.3s ease, transform 0.3s ease; }
 .hm-confirm.is-on { opacity: 1; transform: translateY(0); }
 
@@ -494,7 +489,7 @@
 .hm-check__icon { width: 12px; height: 12px; border: 1px solid var(--color-border); border-radius: 50%; flex-shrink: 0; transition: background 0.2s, border-color 0.2s; }
 .hm-check__name { flex: 1; }
 .hm-check__status { font-family: var(--font-mono); font-size: 10px; }
-.hm-check.is-active .hm-check__icon { border-color: var(--hm-red); background: var(--hm-red); }
+.hm-check.is-active .hm-check__icon { border-color: var(--color-brand-red); background: var(--color-brand-red); }
 .hm-check.is-active .hm-check__status { color: var(--hm-ink); }
 .hm-check.is-done .hm-check__icon { border-color: var(--hm-blue); background: var(--hm-blue); }
 .hm-check.is-done .hm-check__status::before { content: "✓ "; }
@@ -512,8 +507,8 @@
 .hm-pdf.is-on { opacity: 1; transform: translateY(0); }
 .hm-pdf__name { display: block; font-size: 13px; font-weight: 600; color: var(--hm-ink); }
 .hm-pdf__meta { font-family: var(--font-mono); font-size: 10px; color: var(--color-ink-muted); }
-.hm-cta { display: block; text-align: center; background: var(--hm-red); color: var(--hm-paper); font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.18em; padding: 0.9rem; text-decoration: none; transition: opacity 0.2s; margin-top: 0.25rem; }
-.hm-cta:hover { opacity: 0.85; }
+.hm-cta { display: block; text-align: center; background: var(--color-brand-red); color: var(--color-white); font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.18em; padding: 0.9rem; text-decoration: none; transition: background-color var(--transition-fast); margin-top: 0.25rem; }
+.hm-cta:hover { background: var(--color-brand-red-hover); color: var(--color-white); text-decoration: none; }
 
 /* ── Diagnostics ──────────────────────────────────────────────── */
 .home-diag { padding-block: clamp(4rem, 8vw, 8rem); border-bottom: 1px solid var(--color-border); }
