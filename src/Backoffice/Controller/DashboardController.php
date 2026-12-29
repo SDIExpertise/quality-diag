@@ -61,6 +61,7 @@ final class DashboardController extends AbstractDashboardController
         yield MenuItem::linkTo(PricingRuleCrudController::class, 'Règles tarifaires', 'fa fa-tags')->setPermission('ROLE_ADMIN');
         yield MenuItem::linkTo(PromoCodeCrudController::class, 'Codes promo', 'fa fa-percent')->setPermission('ROLE_ADMIN');
         yield MenuItem::linkTo(QualificationCrudController::class, 'Règles de qualification', 'fa fa-filter')->setPermission('ROLE_ADMIN');
+        yield MenuItem::linkToRoute('Simuler un devis', 'fa fa-calculator', 'admin_simulator')->setPermission('ROLE_ADMIN');
 
         yield MenuItem::section('CMS & Contenu');
         yield MenuItem::linkTo(TeamMemberCrudController::class, 'Équipe & Certifications', 'fa fa-id-badge');

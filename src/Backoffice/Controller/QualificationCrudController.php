@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace App\Backoffice\Controller;
 
+use App\Backoffice\Form\QualificationConditionsType;
+use App\Project\Enum\ProjectType;
+use App\Property\Enum\PropertyType;
 use App\Qualification\Entity\QualificationRule;
 use App\Qualification\Repository\QualificationRuleRepository;
 use App\Shared\Clock\ClockInterface;
@@ -19,7 +22,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Field\BooleanField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\CodeEditorField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\DateField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\DateTimeField;
-use EasyCorp\Bundle\EasyAdminBundle\Field\IntegerField;
+use EasyCorp\Bundle\EasyAdminBundle\Field\FormField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextareaField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
 use EasyCorp\Bundle\EasyAdminBundle\Filter\BooleanFilter;
@@ -53,38 +56,45 @@ final class QualificationCrudController extends AbstractCrudController
             ->setEntityLabelInPlural('Règles de qualification')
             ->setDefaultSort(['priority' => 'ASC', 'diagnosticReference' => 'ASC'])
             ->setSearchFields(['name', 'diagnosticReference', 'sourceReference'])
-            ->showEntityActionsInlined()
-            ->setHelp(
-                Crud::PAGE_INDEX,
-                'Les conditions sont en JSON. Clés disponibles : project_types, property_types, construction_year_before, construction_year_from, surface_min, surface_max, department_codes.',
-            );
+            ->showEntityActionsInlined();
     }
 
     public function configureFields(string $pageName): iterable
     {
-        yield TextField::new('diagnosticReference', 'Référence diagnostic');
+        // Index columns — fewer columns to avoid truncated action buttons
+        yield TextField::new('diagnosticReference', 'Référence');
         yield TextField::new('name', 'Nom');
-        yield TextField::new('version', 'Version');
-        yield IntegerField::new('priority', 'Priorité');
-        yield BooleanField::new('active', 'Actif')->renderAsSwitch(false);
-        yield DateField::new('effectiveFrom', 'Effectif depuis')->setFormat('dd/MM/yyyy');
-        yield DateField::new('effectiveTo', 'Effectif jusqu\'au')->setFormat('dd/MM/yyyy');
+        yield TextField::new('conditions', 'Conditions')
+            ->formatValue(fn ($v, $entity) => $this->buildConditionSummary($entity))
+            ->onlyOnIndex();
+        yield TextField::new('recommendationLevel', 'Résultat')
+            ->formatValue(fn ($v) => $v?->label())
+            ->onlyOnIndex();
+        yield BooleanField::new('active', 'Actif');
+        yield DateField::new('effectiveFrom', 'Effectif depuis')
+            ->setFormat('dd/MM/yyyy');
+        yield TextField::new('effectiveTo', 'Effectif au')
+            ->formatValue(fn ($v) => $v instanceof \DateTimeImmutable ? $v->format('d/m/Y') : '—');
+
+        // Detail-only fields
+        yield TextField::new('version', 'Version')->onlyOnDetail();
+        yield TextField::new('priority', 'Priorité')->onlyOnDetail();
         yield TextField::new('sourceReference', 'Référence réglementaire')->onlyOnDetail();
         yield TextareaField::new('description', 'Description')->onlyOnDetail();
-        yield CodeEditorField::new('conditions', 'Conditions (JSON)')
-            ->setLanguage('javascript')
-            ->onlyOnForms()
-            ->setHelp('Ex : {"project_types":["sale"],"construction_year_before":1949}');
+        yield DateTimeField::new('updatedAt', 'Modifié le')
+            ->setFormat('dd/MM/yyyy HH:mm')
+            ->onlyOnDetail();
+
+        // Form fields — visual builder for conditions, JSON for result
+        yield FormField::addFieldset('Conditions d\'application')->onlyOnForms();
+        yield TextField::new('conditions', 'Conditions')
+            ->setFormType(QualificationConditionsType::class)
+            ->onlyOnForms();
+        yield FormField::addFieldset('Résultat')->onlyOnForms();
         yield CodeEditorField::new('result', 'Résultat (JSON)')
             ->setLanguage('javascript')
             ->onlyOnForms()
             ->setHelp('Ex : {"recommendation":"applicable","note":"Obligatoire"}');
-        yield TextField::new('recommendationLevel', 'Recommandation')
-            ->formatValue(fn ($v) => $v?->label())
-            ->onlyOnIndex();
-        yield DateTimeField::new('updatedAt', 'Modifié le')
-            ->setFormat('dd/MM/yyyy HH:mm')
-            ->onlyOnIndex();
     }
 
     public function configureFilters(Filters $filters): Filters
@@ -122,10 +132,64 @@ final class QualificationCrudController extends AbstractCrudController
             fn (mixed $v) => is_string($v) ? (json_decode($v, true) ?? []) : (array) $v,
         );
 
-        $formBuilder->get('conditions')->addModelTransformer($jsonTransformer);
+        // "result" stays as JSON editor — apply transformer
         $formBuilder->get('result')->addModelTransformer($jsonTransformer);
 
+        // "conditions" uses the visual form type — QualificationConditionsType handles its own transformation
+
         return $formBuilder;
+    }
+
+    private function buildConditionSummary(mixed $entity): string
+    {
+        if (!$entity instanceof QualificationRule) {
+            return '—';
+        }
+
+        $conditions = $entity->conditions();
+        $parts = [];
+
+        // Project types
+        $projectTypes = $conditions['project_types'] ?? [];
+        if ([] !== $projectTypes) {
+            $labels = array_map(
+                fn (string $v) => ProjectType::tryFrom($v)?->label() ?? $v,
+                $projectTypes
+            );
+            $parts[] = implode(' / ', $labels);
+        } else {
+            $parts[] = 'Tout projet';
+        }
+
+        // Property types
+        $propertyTypes = $conditions['property_types'] ?? [];
+        if ([] !== $propertyTypes) {
+            $labels = array_map(
+                fn (string $v) => PropertyType::tryFrom($v)?->label() ?? $v,
+                $propertyTypes
+            );
+            $parts[] = implode(' / ', $labels);
+        } else {
+            $parts[] = 'Tout bien';
+        }
+
+        // Construction year
+        if (isset($conditions['construction_year_before'])) {
+            $parts[] = sprintf('Avant %d', $conditions['construction_year_before']);
+        } elseif (isset($conditions['construction_year_from'])) {
+            $parts[] = sprintf('Depuis %d', $conditions['construction_year_from']);
+        }
+
+        // Surface
+        if (isset($conditions['surface_min']) && isset($conditions['surface_max'])) {
+            $parts[] = sprintf('%d–%d m²', $conditions['surface_min'], $conditions['surface_max']);
+        } elseif (isset($conditions['surface_min'])) {
+            $parts[] = sprintf('>%d m²', $conditions['surface_min']);
+        } elseif (isset($conditions['surface_max'])) {
+            $parts[] = sprintf('<%d m²', $conditions['surface_max']);
+        }
+
+        return implode(' • ', $parts);
     }
 
     #[AdminRoute('/qualification/{entityId}/activate', name: 'qualification_activate')]

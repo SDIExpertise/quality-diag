@@ -1,0 +1,150 @@
+{% extends '@EasyAdmin/page/content.html.twig' %}
+
+{% block page_title %}Simulateur de devis{% endblock %}
+
+{% block main %}
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white fw-semibold">
+                <i class="fa fa-calculator me-2 text-primary"></i>Paramètres de simulation
+            </div>
+            <div class="card-body">
+                {{ form_start(form, {attr: {class: 'row g-3'}}) }}
+                    <div class="col-12">{{ form_row(form.projectType) }}</div>
+                    <div class="col-12">{{ form_row(form.propertyType) }}</div>
+                    <div class="col-6">{{ form_row(form.surface) }}</div>
+                    <div class="col-6">{{ form_row(form.constructionYear) }}</div>
+                    <div class="col-12">
+                        {{ form_widget(form.simulate, {attr: {class: 'btn btn-primary w-100'}}) }}
+                    </div>
+                {{ form_end(form) }}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        {% if results is not null %}
+            {% set applicableDiags = results.diagnostics | filter(d => d.recommendation.value != 'not_applicable') %}
+            {% set totalHt = 0 %}
+
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-white fw-semibold">
+                    <i class="fa fa-clipboard-check me-2 text-success"></i>
+                    Diagnostics déclenchés
+                    <span class="badge bg-primary ms-2">{{ applicableDiags | length }}</span>
+                </div>
+                <div class="card-body p-0">
+                    {% if applicableDiags is empty %}
+                        <p class="text-muted p-3 mb-0">Aucun diagnostic requis pour ces paramètres.</p>
+                    {% else %}
+                        <table class="table table-sm table-hover mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Diagnostic</th>
+                                    <th>Statut</th>
+                                    <th class="text-end">Prix HT</th>
+                                    <th class="text-end">Prix TTC</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for row in applicableDiags %}
+                                    {% if row.recommendation.value == 'applicable' %}
+                                        {% set rowClass = '' %}
+                                        {% set badgeClass = 'bg-success' %}
+                                        {% set badgeLabel = 'Obligatoire' %}
+                                    {% elseif row.recommendation.value == 'potentially_applicable' %}
+                                        {% set rowClass = 'table-warning' %}
+                                        {% set badgeClass = 'bg-warning text-dark' %}
+                                        {% set badgeLabel = 'Possible' %}
+                                    {% else %}
+                                        {% set rowClass = 'table-secondary' %}
+                                        {% set badgeClass = 'bg-secondary' %}
+                                        {% set badgeLabel = row.recommendation.label() %}
+                                    {% endif %}
+                                    <tr class="{{ rowClass }}">
+                                        <td>
+                                            <strong>{{ row.reference }}</strong>
+                                            <div class="text-muted small">{{ row.name }}</div>
+                                            {% if row.note %}
+                                                <div class="text-muted small fst-italic">{{ row.note }}</div>
+                                            {% endif %}
+                                        </td>
+                                        <td><span class="badge {{ badgeClass }}">{{ badgeLabel }}</span></td>
+                                        <td class="text-end">
+                                            {% if row.priceQuote %}
+                                                {{ (row.priceQuote.subtotalHt.amount / 100) | number_format(0, ',', ' ') }} €
+                                                {% set totalHt = totalHt + row.priceQuote.subtotalHt.amount %}
+                                            {% else %}
+                                                <span class="text-muted">—</span>
+                                            {% endif %}
+                                        </td>
+                                        <td class="text-end">
+                                            {% if row.priceQuote %}
+                                                <strong>{{ (row.priceQuote.totalTtc.amount / 100) | number_format(0, ',', ' ') }} €</strong>
+                                            {% else %}
+                                                <span class="text-muted">—</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-white fw-semibold">
+                    <i class="fa fa-layer-group me-2 text-info"></i>
+                    Packs éligibles
+                    <span class="badge bg-info ms-2">{{ results.packs | length }}</span>
+                </div>
+                <div class="card-body p-0">
+                    {% if results.packs is empty %}
+                        <p class="text-muted p-3 mb-0">Aucun pack disponible pour ce type de projet.</p>
+                    {% else %}
+                        <table class="table table-sm table-hover mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Pack</th>
+                                    <th>Mode tarifaire</th>
+                                    <th class="text-end">Priorité</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for pack in results.packs %}
+                                    <tr>
+                                        <td><strong>{{ pack.name() }}</strong></td>
+                                        <td>
+                                            {% if pack.pricingMode().value == 'fixed' %}
+                                                Prix fixe {{ pack.fixedPriceAmount() }} {{ pack.fixedPriceCurrency() }}
+                                            {% else %}
+                                                Somme avec remise
+                                            {% endif %}
+                                        </td>
+                                        <td class="text-end text-muted">{{ pack.priority() }}</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    {% endif %}
+                </div>
+            </div>
+
+        {% elseif app.request.query.count > 0 %}
+            <div class="alert alert-warning">
+                <i class="fa fa-exclamation-triangle me-2"></i>
+                Formulaire invalide. Vérifiez les paramètres.
+            </div>
+        {% else %}
+            <div class="card border-0 shadow-sm">
+                <div class="card-body text-center text-muted py-5">
+                    <i class="fa fa-calculator fa-3x mb-3 d-block"></i>
+                    <p class="mb-0">Renseignez les paramètres à gauche et cliquez sur <strong>Simuler</strong> pour voir quels diagnostics s'appliquent et les prix estimés.</p>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

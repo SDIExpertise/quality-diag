@@ -13,6 +13,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Filters;
 use EasyCorp\Bundle\EasyAdminBundle\Context\AdminContext;
 use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractCrudController;
+use App\Pricing\Enum\CalculationType;
 use EasyCorp\Bundle\EasyAdminBundle\Field\BooleanField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\CodeEditorField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\DateTimeField;
@@ -55,13 +56,20 @@ final class PricingRuleCrudController extends AbstractCrudController
         yield TextField::new('diagnosticId', 'Diagnostic')
             ->formatValue(fn ($v) => $this->resolveDiagnosticName($v));
         yield TextField::new('calculationType', 'Type de calcul')
-            ->formatValue(fn ($v) => $v?->value);
-        yield BooleanField::new('active', 'Actif')
-            ->renderAsSwitch(false);
+            ->formatValue(fn ($v) => match ($v) {
+                CalculationType::FLAT => 'Prix fixe',
+                CalculationType::PER_SURFACE_BRACKET => 'Par tranche de surface',
+                CalculationType::PER_LOT => 'Prix au lot',
+                default => (string) $v?->value,
+            });
+        yield TextField::new('parameters', 'Tarif')
+            ->formatValue(fn ($v, $entity) => $this->buildTariffSummary($entity))
+            ->onlyOnIndex();
+        yield BooleanField::new('active', 'Actif');
         yield DateTimeField::new('effectiveFrom', 'Effectif du')
             ->setFormat('dd/MM/yyyy');
-        yield DateTimeField::new('effectiveTo', 'Effectif au')
-            ->setFormat('dd/MM/yyyy');
+        yield TextField::new('effectiveTo', 'Effectif au')
+            ->formatValue(fn ($v) => $v instanceof \DateTimeImmutable ? $v->format('d/m/Y') : '—');
         yield CodeEditorField::new('parameters', 'Paramètres JSON')
             ->setLanguage('javascript')
             ->formatValue(fn ($v) => json_encode($v, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE))
@@ -112,5 +120,48 @@ final class PricingRuleCrudController extends AbstractCrudController
         $diagnostic = $this->diagnosticRepository->find($diagnosticId);
 
         return $diagnostic ? $diagnostic->name() : $diagnosticId->toBase32();
+    }
+
+    private function buildTariffSummary(mixed $entity): string
+    {
+        if (!$entity instanceof PricingRule) {
+            return '—';
+        }
+
+        $params = $entity->parameters();
+
+        return match ($entity->calculationType()) {
+            CalculationType::FLAT => isset($params['amount'])
+                ? sprintf('Forfait : %s €', number_format((float) $params['amount'], 0, ',', ' '))
+                : '—',
+            CalculationType::PER_SURFACE_BRACKET => $this->buildBracketSummary($params['brackets'] ?? []),
+            CalculationType::PER_LOT => isset($params['base'], $params['perLot'])
+                ? sprintf('Base %s € + %s €/lot', number_format((float) $params['base'], 0, ',', ' '), number_format((float) $params['perLot'], 0, ',', ' '))
+                : '—',
+        };
+    }
+
+    /** @param array<int, array<string, mixed>> $brackets */
+    private function buildBracketSummary(array $brackets): string
+    {
+        if ([] === $brackets) {
+            return '—';
+        }
+
+        $amounts = array_map(fn ($b) => (float) ($b['amount'] ?? 0), $brackets);
+        $min = min($amounts);
+        $max = max($amounts);
+        $count = count($brackets);
+
+        if ($min === $max) {
+            return sprintf('%s € (%d tranche%s)', number_format($min, 0, ',', ' '), $count, $count > 1 ? 's' : '');
+        }
+
+        return sprintf(
+            'De %s € à %s € (%d tranches)',
+            number_format($min, 0, ',', ' '),
+            number_format($max, 0, ',', ' '),
+            $count
+        );
     }
 }

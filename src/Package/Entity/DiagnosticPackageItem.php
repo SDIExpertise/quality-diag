@@ -18,7 +18,7 @@ class DiagnosticPackageItem
     #[ORM\Column(type: 'ulid', unique: true)]
     private Ulid $id;
 
-    #[ORM\ManyToOne(targetEntity: DiagnosticPackage::class)]
+    #[ORM\ManyToOne(targetEntity: DiagnosticPackage::class, inversedBy: 'items')]
     #[ORM\JoinColumn(name: 'package_id', referencedColumnName: 'id', nullable: false, onDelete: 'CASCADE')]
     private DiagnosticPackage $package;
 

@@ -7,6 +7,8 @@ namespace App\Package\Entity;
 use App\Package\Enum\PackagePricingMode;
 use App\Package\Repository\DiagnosticPackageRepository;
 use App\Project\Enum\ProjectType;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Uid\Ulid;
@@ -64,6 +66,10 @@ class DiagnosticPackage
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE)]
     private \DateTimeImmutable $updatedAt;
 
+    /** @var Collection<int, DiagnosticPackageItem> */
+    #[ORM\OneToMany(targetEntity: DiagnosticPackageItem::class, mappedBy: 'package', fetch: 'LAZY')]
+    private Collection $items;
+
     /**
      * @param array<string, mixed> $discountRules
      * @param array<string, mixed> $conditions
@@ -116,6 +122,7 @@ class DiagnosticPackage
         $this->active = true;
         $this->createdAt = $createdAt;
         $this->updatedAt = $createdAt;
+        $this->items = new ArrayCollection();
     }
 
     public function id(): Ulid
@@ -205,6 +212,12 @@ class DiagnosticPackage
     {
         $this->active = false;
         $this->updatedAt = $at;
+    }
+
+    /** @return Collection<int, DiagnosticPackageItem> */
+    public function items(): Collection
+    {
+        return $this->items;
     }
 
     public function isEffectiveAt(\DateTimeImmutable $at): bool

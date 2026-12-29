@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Backoffice\Controller;
 
+use App\Diagnostic\Repository\DiagnosticRepository;
 use App\Package\Entity\DiagnosticPackage;
+use App\Package\Enum\PackagePricingMode;
 use App\Package\Repository\DiagnosticPackageRepository;
 use App\Shared\Clock\ClockInterface;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Action;
@@ -31,6 +33,7 @@ final class PackageCrudController extends AbstractCrudController
 {
     public function __construct(
         private readonly DiagnosticPackageRepository $packageRepository,
+        private readonly DiagnosticRepository $diagnosticRepository,
         private readonly ClockInterface $clock,
         private readonly AdminUrlGenerator $adminUrlGenerator,
     ) {}
@@ -56,15 +59,24 @@ final class PackageCrudController extends AbstractCrudController
         yield TextField::new('projectType', 'Projet')
             ->formatValue(fn ($v) => $v?->label());
         yield TextField::new('pricingMode', 'Tarification')
-            ->formatValue(fn ($v) => $v?->value);
-        yield IntegerField::new('priority', 'Priorité');
-        yield BooleanField::new('active', 'Actif')
-            ->renderAsSwitch(false);
-        yield DateTimeField::new('validFrom', 'Valide du')
-            ->setFormat('dd/MM/yyyy')
+            ->formatValue(fn ($v) => match ($v) {
+                PackagePricingMode::FIXED => 'Prix fixe',
+                PackagePricingMode::SUM_WITH_DISCOUNT => 'Somme avec remise',
+                default => (string) $v?->value,
+            });
+        yield TextField::new('discountRules', 'Remise')
+            ->formatValue(fn ($v) => $this->buildDiscountLabel($v ?? []))
             ->onlyOnIndex();
-        yield DateTimeField::new('validTo', 'Valide au')
-            ->setFormat('dd/MM/yyyy')
+        yield TextField::new('id', 'Diagnostics inclus')
+            ->formatValue(fn ($v, $package) => $this->buildDiagnosticsLabel($package))
+            ->onlyOnIndex();
+        yield IntegerField::new('priority', 'Priorité');
+        yield BooleanField::new('active', 'Actif');
+        yield TextField::new('validFrom', 'Valide du')
+            ->formatValue(fn ($v) => $v instanceof \DateTimeImmutable ? $v->format('d/m/Y') : '—')
+            ->onlyOnIndex();
+        yield TextField::new('validTo', 'Valide au')
+            ->formatValue(fn ($v) => $v instanceof \DateTimeImmutable ? $v->format('d/m/Y') : '—')
             ->onlyOnIndex();
         yield TextareaField::new('description', 'Description')->onlyOnDetail();
         yield DateTimeField::new('updatedAt', 'Modifié le')
@@ -124,5 +136,44 @@ final class PackageCrudController extends AbstractCrudController
         return $this->redirect(
             $this->adminUrlGenerator->setController(self::class)->setAction(Crud::PAGE_INDEX)->generateUrl()
         );
+    }
+
+    private function buildDiagnosticsLabel(mixed $package): string
+    {
+        if (!$package instanceof DiagnosticPackage) {
+            return '—';
+        }
+
+        $names = [];
+        foreach ($package->items() as $item) {
+            $diagnostic = $this->diagnosticRepository->find($item->diagnosticId());
+            if ($diagnostic !== null) {
+                $names[] = $diagnostic->reference() ?? $diagnostic->name();
+            }
+        }
+
+        return [] === $names ? '—' : implode(', ', $names);
+    }
+
+    /** @param array<string, mixed> $rules */
+    private function buildDiscountLabel(array $rules): string
+    {
+        if ([] === $rules) {
+            return '—';
+        }
+
+        if (isset($rules['type'], $rules['value'])) {
+            return match ($rules['type']) {
+                'percent' => sprintf('-%s %%', $rules['value']),
+                'amount' => sprintf('-%s €', number_format((float) $rules['value'], 0, ',', ' ')),
+                default => (string) $rules['value'],
+            };
+        }
+
+        if (isset($rules['starting_price_ttc'])) {
+            return sprintf('À partir de %s € TTC', number_format((float) $rules['starting_price_ttc'], 0, ',', ' '));
+        }
+
+        return '—';
     }
 }
