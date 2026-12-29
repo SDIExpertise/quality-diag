@@ -1,7 +1,7 @@
 import { Controller } from '@hotwired/stimulus'
 
 export default class extends Controller {
-  static targets = ['mega', 'drawer', 'diagTrigger']
+  static targets = ['mega', 'megaEtudes', 'drawer', 'diagTrigger', 'etudesTrigger']
 
   connect() {
     this._applyPixelDelays()
@@ -35,11 +35,30 @@ export default class extends Controller {
   openDiag() {
     if (this.hasMegaTarget) this.megaTarget.classList.add('is-open')
     if (this.hasDiagTriggerTarget) this.diagTriggerTarget.dataset.active = 'true'
+    if (this.hasMegaEtudesTarget) this.megaEtudesTarget.classList.remove('is-open')
+    if (this.hasEtudesTriggerTarget) delete this.etudesTriggerTarget.dataset.active
   }
 
   closeDiag() {
     if (this.hasMegaTarget) this.megaTarget.classList.remove('is-open')
     if (this.hasDiagTriggerTarget) delete this.diagTriggerTarget.dataset.active
+  }
+
+  openEtudes() {
+    if (this.hasMegaEtudesTarget) this.megaEtudesTarget.classList.add('is-open')
+    if (this.hasEtudesTriggerTarget) this.etudesTriggerTarget.dataset.active = 'true'
+    if (this.hasMegaTarget) this.megaTarget.classList.remove('is-open')
+    if (this.hasDiagTriggerTarget) delete this.diagTriggerTarget.dataset.active
+  }
+
+  closeEtudes() {
+    if (this.hasMegaEtudesTarget) this.megaEtudesTarget.classList.remove('is-open')
+    if (this.hasEtudesTriggerTarget) delete this.etudesTriggerTarget.dataset.active
+  }
+
+  closeAll() {
+    this.closeDiag()
+    this.closeEtudes()
   }
 
   toggleMobile() {

@@ -45,7 +45,7 @@
 
         <header class="site-header" id="site-header"
                 data-controller="nav"
-                onmouseleave="this.dispatchEvent(new CustomEvent('nav:closediag'))">
+                data-action="mouseleave->nav#closeAll">
 
             <div class="site-header__inner">
 
@@ -66,14 +66,28 @@
                             data-action="mouseenter->nav#openDiag focus->nav#openDiag">
                         {{ _self.pixel_grid() }}
                         <span class="qd-nav-text-wrap">
-                            <span class="qd-nav-text-top">Nos diagnostics</span>
-                            <span class="qd-nav-text-bot" aria-hidden="true">Nos diagnostics</span>
+                            <span class="qd-nav-text-top">Diagnostics</span>
+                            <span class="qd-nav-text-bot" aria-hidden="true">Diagnostics</span>
+                        </span>
+                    </button>
+
+                    {# Études — ouvre le mega-menu études #}
+                    <button class="qd-nav-cell"
+                            data-nav-target="etudesTrigger"
+                            data-has-menu
+                            aria-expanded="false"
+                            aria-haspopup="true"
+                            data-action="mouseenter->nav#openEtudes focus->nav#openEtudes">
+                        {{ _self.pixel_grid() }}
+                        <span class="qd-nav-text-wrap">
+                            <span class="qd-nav-text-top">Études</span>
+                            <span class="qd-nav-text-bot" aria-hidden="true">Études</span>
                         </span>
                     </button>
 
                     <a href="{{ path('content_cabinet') }}"
                        class="qd-nav-cell{% if app.request.attributes.get('_route') == 'content_cabinet' %}" data-active="true"{% else %}"{% endif %}
-                       data-action="mouseenter->nav#closeDiag focus->nav#closeDiag">
+                       data-action="mouseenter->nav#closeAll focus->nav#closeAll">
                         {{ _self.pixel_grid() }}
                         <span class="qd-nav-text-wrap">
                             <span class="qd-nav-text-top">Le cabinet</span>
@@ -83,7 +97,7 @@
 
                     <a href="{{ path('content_communes_index') }}"
                        class="qd-nav-cell{% if app.request.attributes.get('_route') starts with 'content_commune' %}" data-active="true"{% else %}"{% endif %}
-                       data-action="mouseenter->nav#closeDiag focus->nav#closeDiag">
+                       data-action="mouseenter->nav#closeAll focus->nav#closeAll">
                         {{ _self.pixel_grid() }}
                         <span class="qd-nav-text-wrap">
                             <span class="qd-nav-text-top">Zone d'intervention</span>
@@ -93,7 +107,7 @@
 
                     <a href="{{ path('content_conseils_index') }}"
                        class="qd-nav-cell{% if app.request.attributes.get('_route') starts with 'content_conseils_' %}" data-active="true"{% else %}"{% endif %}
-                       data-action="mouseenter->nav#closeDiag focus->nav#closeDiag">
+                       data-action="mouseenter->nav#closeAll focus->nav#closeAll">
                         {{ _self.pixel_grid() }}
                         <span class="qd-nav-text-wrap">
                             <span class="qd-nav-text-top">Conseils</span>
@@ -103,7 +117,7 @@
 
                     <a href="{{ path('content_pro_index') }}"
                        class="qd-nav-cell{% if app.request.attributes.get('_route') starts with 'content_pro_' %}" data-active="true"{% else %}"{% endif %}
-                       data-action="mouseenter->nav#closeDiag focus->nav#closeDiag">
+                       data-action="mouseenter->nav#closeAll focus->nav#closeAll">
                         {{ _self.pixel_grid() }}
                         <span class="qd-nav-text-wrap">
                             <span class="qd-nav-text-top">Professionnels</span>
@@ -116,24 +130,24 @@
                 {# ── Right cluster ────────────────────────────────── #}
                 <div class="site-header__right">
                     <a href="tel:0160434829" class="qd-nav-utility qd-nav-utility--prominent"
-                       data-action="mouseenter->nav#closeDiag">
+                       data-action="mouseenter->nav#closeAll">
                         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.65 3.65 2 2 0 0 1 3.62 1.5h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 9.07a16 16 0 0 0 6 6l.92-.92a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 21.5 16.5a2 2 0 0 1 .5.42z"/></svg>
                         01 60 43 48 29
                     </a>
 
                     {% if is_granted('ROLE_ADMIN') or is_granted('ROLE_EDITOR') %}
                     <a href="{{ path('admin_dashboard') }}" class="qd-nav-utility"
-                       data-action="mouseenter->nav#closeDiag">Back-office</a>
+                       data-action="mouseenter->nav#closeAll">Back-office</a>
                     {% elseif app.user %}
                     <a href="{{ path('customer_space') }}" class="qd-nav-utility"
-                       data-action="mouseenter->nav#closeDiag">Mon espace</a>
+                       data-action="mouseenter->nav#closeAll">Mon espace</a>
                     {% else %}
                     <a href="{{ path('app_login') }}" class="qd-nav-utility"
-                       data-action="mouseenter->nav#closeDiag">Connexion</a>
+                       data-action="mouseenter->nav#closeAll">Connexion</a>
                     {% endif %}
 
                     <a href="{{ path('app_checkout_start') }}" class="qd-nav-cell qd-nav-cta"
-                       data-action="mouseenter->nav#closeDiag">
+                       data-action="mouseenter->nav#closeAll">
                         {{ _self.pixel_grid('red') }}
                         <span class="qd-nav-text-wrap" style="z-index:1;">
                             <span class="qd-nav-text-top">Prendre RDV</span>
@@ -185,8 +199,6 @@
                             {name: 'Loi Boutin', slug: 'loi-boutin', hint: 'Surface habitable'},
                             {name: 'Amiante avant travaux', slug: 'amiante-avant-travaux', hint: 'Chantier rénovation'},
                             {name: 'Assainissement', slug: 'assainissement', hint: 'Installation autonome'},
-                            {name: 'DTG', slug: 'dtg', hint: 'Copropriété — état global'},
-                            {name: 'PPT', slug: 'ppt', hint: 'Plan pluriannuel de travaux'},
                         ] %}
                         {% for d in megaDiags %}
                         <a href="{{ path('diagnostic_fiche', {reference: d.slug}) }}"
@@ -206,13 +218,48 @@
                 </div>
             </div>
 
+            {# ── Mega-menu études ───────────────────────────────────── #}
+            <div class="site-header__mega" data-nav-target="megaEtudes" aria-hidden="true"
+                 data-action="mouseenter->nav#openEtudes mouseleave->nav#closeEtudes">
+                <div class="qd-mega-grid">
+                    <div>
+                        <p style="font-family:var(--font-mono);font-size:11px;text-transform:uppercase;letter-spacing:0.14em;color:var(--color-ink-muted);opacity:0.7;">[02] / ÉTUDES</p>
+                        <h3 class="qd-mega-intro-title">Expertises<br>copropriété.</h3>
+                        <p style="margin-top:0.75rem;font-size:0.875rem;line-height:1.6;color:var(--color-ink-muted);max-width:30ch;">
+                            DTG et plan pluriannuel de travaux pour anticiper et planifier les rénovations en copropriété.
+                        </p>
+                        <a href="{{ path('diagnostic_index') }}" class="qd-mega-link">Voir toutes les expertises →</a>
+                    </div>
+                    <div class="qd-mega-items">
+                        {% set megaEtudes = [
+                            {name: 'DTG', slug: 'dtg', hint: 'Diagnostic Technique Global'},
+                            {name: 'PPT', slug: 'ppt', hint: 'Plan Pluriannuel de Travaux'},
+                        ] %}
+                        {% for e in megaEtudes %}
+                        <a href="{{ path('diagnostic_fiche', {reference: e.slug}) }}"
+                           class="qd-mega-cell"
+                           style="position:relative;overflow:hidden;">
+                            <div class="qd-nav-pixel-grid" aria-hidden="true">
+                                {% for i in 1..40 %}<div class="qd-nav-pixel"></div>{% endfor %}
+                            </div>
+                            <span class="qd-mega-cell-num" style="z-index:1;">{{ loop.index < 10 ? '0' ~ loop.index : loop.index }}</span>
+                            <span style="z-index:1;">
+                                <span class="qd-mega-cell-name">{{ e.name }}</span>
+                                <span class="qd-mega-cell-hint">{{ e.hint }}</span>
+                            </span>
+                        </a>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
             {# ── Mobile drawer ──────────────────────────────────────── #}
             <div class="site-header__drawer" data-nav-target="drawer">
                 <div class="site-header__drawer-nav">
-                    {# Accordéon : Nos diagnostics #}
+                    {# Accordéon : Diagnostics #}
                     <div class="drawer-accordion">
                         <button class="drawer-accordion__trigger" data-action="click->nav#toggleAccordion" aria-expanded="false">
-                            [01] Nos diagnostics
+                            [01] Diagnostics
                         </button>
                         <div class="drawer-accordion__panel">
                             <a href="{{ path('app_checkout_start', {project: 'vente'}) }}" class="site-header__drawer-link site-header__drawer-link--sub" data-action="click->nav#closeMobile">Je vends mon bien</a>
@@ -221,9 +268,19 @@
                             <a href="{{ path('diagnostic_index') }}" class="site-header__drawer-link site-header__drawer-link--sub" data-action="click->nav#closeMobile">Tous les diagnostics</a>
                         </div>
                     </div>
+                    {# Accordéon : Études #}
                     <div class="drawer-accordion">
                         <button class="drawer-accordion__trigger" data-action="click->nav#toggleAccordion" aria-expanded="false">
-                            [02] Professionnels
+                            [02] Études
+                        </button>
+                        <div class="drawer-accordion__panel">
+                            <a href="{{ path('diagnostic_fiche', {reference: 'dtg'}) }}" class="site-header__drawer-link site-header__drawer-link--sub" data-action="click->nav#closeMobile">DTG</a>
+                            <a href="{{ path('diagnostic_fiche', {reference: 'ppt'}) }}" class="site-header__drawer-link site-header__drawer-link--sub" data-action="click->nav#closeMobile">PPT</a>
+                        </div>
+                    </div>
+                    <div class="drawer-accordion">
+                        <button class="drawer-accordion__trigger" data-action="click->nav#toggleAccordion" aria-expanded="false">
+                            [03] Professionnels
                         </button>
                         <div class="drawer-accordion__panel">
                             <a href="{{ path('content_pro_show', {slug: 'agences-immobilieres'}) }}" class="site-header__drawer-link site-header__drawer-link--sub" data-action="click->nav#closeMobile">Agences immobilières</a>
