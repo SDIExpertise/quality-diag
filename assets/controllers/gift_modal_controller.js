@@ -3,7 +3,7 @@ import { Controller } from '@hotwired/stimulus';
 const SESSION_KEY = 'qd_gift_modal_seen';
 
 export default class extends Controller {
-    static targets = ['dialog', 'stepForm', 'stepScratch', 'form', 'submitBtn', 'error', 'scratchRoot', 'emailInput', 'previewCard', 'countdown', 'countdownLabel'];
+    static targets = ['dialog', 'stepForm', 'stepScratch', 'form', 'submitBtn', 'error', 'scratchRoot', 'emailInput', 'previewCard', 'countdown', 'countdownLabel', 'useBtn'];
 
     connect() {
         this.onExternalOpen = () => this.open();
@@ -103,6 +103,12 @@ export default class extends Controller {
             if (this.hasScratchRootTarget) {
                 const ctrl = this.application.getControllerForElementAndIdentifier(this.scratchRootTarget, 'scratch-card');
                 ctrl?.initCanvas();
+            }
+
+            if (this.hasUseBtnTarget && data.code) {
+                const url = new URL(this.useBtnTarget.href, window.location.href);
+                url.searchParams.set('promo', data.code);
+                this.useBtnTarget.href = url.toString();
             }
 
             this._startCountdown(48 * 3600);

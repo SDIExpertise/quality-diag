@@ -137,6 +137,7 @@ final class DiagnosticListComponent
         string $editPropertyUrl = '',
         array $selectedDiagnosticIds = [],
         array $selectedPackageIds = [],
+        string $promoCode = '',
     ): void {
         $this->projectType = $projectType;
         $this->propertyType = $propertyType;
@@ -152,6 +153,16 @@ final class DiagnosticListComponent
 
         if ([] === $this->selectedDiagnosticIds && [] === $this->selectedPackageIds) {
             $this->selectedDiagnosticIds = $this->defaultMandatoryIds();
+        }
+
+        if ('' !== $promoCode && '' === $this->appliedPromoCode && null !== $this->promoCodes) {
+            $promo = $this->promoCodes->findOneByCode(strtoupper($promoCode));
+            if (null !== $promo && $promo->isUsableAt($this->clock->now(), 0)) {
+                $this->appliedPromoCode = $promo->code();
+                $this->promoCodeInput = $promo->code();
+                $this->promoMessage = sprintf('Code « %s » appliqué — %s', $promo->code(), $promo->label());
+                $this->promoError = false;
+            }
         }
     }
 

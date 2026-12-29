@@ -256,26 +256,10 @@ export default class extends Controller {
             detail: { event: 'promo_code_revealed', params: { promo_code: this.codeValue } },
         }));
 
-        this._injectExpiry();
-
         this.fadeTimer = setTimeout(() => {
             this.cleared = true;
             if (this.hasStripTarget) this.stripTarget.hidden = true;
         }, FADE_MS);
-    }
-
-    _injectExpiry() {
-        const expiry = new Date(Date.now() + 48 * 3600 * 1000);
-        const formatted = expiry.toLocaleString('fr-FR', {
-            weekday: 'long', day: 'numeric', month: 'long',
-            hour: '2-digit', minute: '2-digit',
-        });
-        const el = document.createElement('p');
-        el.className = 'qd-scratch__expiry';
-        el.textContent = `Valable 48 h — expire le ${formatted}`;
-        if (this.hasCodeWrapTarget) {
-            this.codeWrapTarget.insertAdjacentElement('afterend', el);
-        }
     }
 
     async copyCode() {
@@ -283,7 +267,19 @@ export default class extends Controller {
         try {
             await navigator.clipboard.writeText(val);
         } catch {
-            return;
+            // Fallback execCommand for non-HTTPS / older browsers
+            try {
+                const ta = document.createElement('textarea');
+                ta.value = val;
+                ta.style.cssText = 'position:fixed;opacity:0;pointer-events:none';
+                document.body.appendChild(ta);
+                ta.focus();
+                ta.select();
+                document.execCommand('copy');
+                document.body.removeChild(ta);
+            } catch {
+                // ignore — still show the animation
+            }
         }
         if (this.hasCopyBtnTarget) {
             this.copyBtnTarget.classList.add('is-copied');

@@ -75,6 +75,11 @@ final class CheckoutWizardController extends AbstractController
             }
         }
 
+        $pendingPromo = strtoupper(trim((string) $request->query->get('promo', '')));
+        if ('' !== $pendingPromo) {
+            $request->getSession()->set('pending_promo_code', $pendingPromo);
+        }
+
         $unitDiag = trim((string) $request->query->get('diagnostic', ''));
         if ('' !== $unitDiag) {
             $request->getSession()->set('checkout_unit_diagnostic_'.$token, $unitDiag);
@@ -172,6 +177,11 @@ final class CheckoutWizardController extends AbstractController
             }
         }
 
+        $pendingPromo = (string) $request->getSession()->get('pending_promo_code', '');
+        if ('' !== $pendingPromo) {
+            $request->getSession()->remove('pending_promo_code');
+        }
+
         return $this->render('checkout/step_diagnostics.html.twig', [
             'token' => $token,
             'session' => $session,
@@ -182,6 +192,7 @@ final class CheckoutWizardController extends AbstractController
             'selected_package_ids' => $request->isMethod('POST')
                 ? array_map('strval', $this->collectUlids($request->request->all('package_ids')))
                 : $this->cartPackageIds($cart),
+            'pending_promo_code' => $pendingPromo,
             'errors' => $errors,
             'current_step' => 2,
         ]);

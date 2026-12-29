@@ -30,7 +30,8 @@
             :constructionYear="property ? property.constructionYear : null"
             :editPropertyUrl="path('app_checkout_project', {token: token})"
             :selectedDiagnosticIds="selected_diagnostic_ids"
-            :selectedPackageIds="selected_package_ids" />
+            :selectedPackageIds="selected_package_ids"
+            :promoCode="pending_promo_code ?? ''" />
 
         <div class="checkout-form__actions">
             {{ include('components/Button.html.twig', {
