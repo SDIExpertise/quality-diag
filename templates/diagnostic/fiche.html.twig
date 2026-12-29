@@ -255,6 +255,7 @@
 
 {% block body %}
 
+{% set isEtude = diagnostic.reference in ['DTG', 'PPT'] %}
 {% set est = estimator|default({kind: 'formula', min: 20, max: 250, step: 5, default: 60, tiers: [{min: 0, max: 110, price: 170}, {min: 111, max: 220, price: 200}, {min: 221, max: null, price: 230}]}) %}
 <div
     data-controller="diag-estimator"
@@ -279,9 +280,13 @@
                 <p class="diag-lp-hero__lead">{{ diagnostic.description }}</p>
 
                 <ul class="diag-lp-bullets">
-                    <li><span class="diag-lp-bullets__check" aria-hidden="true">✓</span> Diagnostiqueurs 100&nbsp;% salariés, certifiés COFRAC</li>
+                    <li><span class="diag-lp-bullets__check" aria-hidden="true">✓</span> Techniciens 100&nbsp;% salariés, certifiés COFRAC</li>
                     <li><span class="diag-lp-bullets__check" aria-hidden="true">✓</span> Rapport conforme et opposable livré sous 24–48&nbsp;h</li>
-                    <li><span class="diag-lp-bullets__check" aria-hidden="true">✓</span> Prix ferme annoncé d’avance, sans surprise</li>
+                    {% if isEtude %}
+                    <li><span class="diag-lp-bullets__check" aria-hidden="true">✓</span> Devis personnalisé gratuit sous 24&nbsp;h</li>
+                    {% else %}
+                    <li><span class="diag-lp-bullets__check" aria-hidden="true">✓</span> Prix ferme annoncé d'avance, sans surprise</li>
+                    {% endif %}
                 </ul>
 
                 <div class="diag-lp-trust">
@@ -292,13 +297,37 @@
                 </div>
             </div>
 
+            {% if isEtude %}
+            <aside class="qd-est-card">
+                <span class="qd-est__eyebrow">
+                    <span class="qd-est__dot" aria-hidden="true"></span>
+                    {{ diagnostic.name }} · Copropriété
+                </span>
+                <h2 class="qd-est__title">Devis sur mesure</h2>
+                <p class="qd-est__sub">Tarif établi selon le nombre de lots et la configuration de la copropriété. Réponse sous 24&nbsp;h.</p>
+                <div class="qd-est__result">
+                    <span class="qd-est__reyebrow">Votre étude, tout compris</span>
+                    <div style="font-size:1.1rem;color:#93C5FD;font-weight:700;margin:0.5rem 0 0.2rem;font-family:var(--font-heading);">Sur devis gratuit</div>
+                    <p class="qd-est__note">Tarif adapté à la taille et aux spécificités de votre copropriété</p>
+                    <div class="qd-est__cta-row">
+                        <a href="#rappel-devis" class="qd-est__btn">Demander un devis →</a>
+                        <a href="tel:0160434829" class="qd-est__tel">01 60 43 48 29</a>
+                    </div>
+                </div>
+                <div class="qd-est__reassure">
+                    <span>✓ Rapport certifié</span>
+                    <span>✓ Réponse sous 24&nbsp;h</span>
+                    <span>✓ Sans engagement</span>
+                </div>
+            </aside>
+            {% else %}
             <aside class="qd-est-card">
                 <span class="qd-est__eyebrow">
                     <span class="qd-est__dot" aria-hidden="true"></span>
                     {{ diagnostic.name }} · Île-de-France
                 </span>
                 <h2 class="qd-est__title">Estimez votre prix</h2>
-                <p class="qd-est__sub">Indiquez la surface de votre bien&nbsp;: le tarif s’ajuste en direct.</p>
+                <p class="qd-est__sub">Indiquez la surface de votre bien&nbsp;: le tarif s'ajuste en direct.</p>
 
                 {% if est.kind == 'assainissement' %}
                     <div class="qd-est__variants" role="group" aria-label="Type de bien">
@@ -357,6 +386,7 @@
                     <span>✓ Réponse sous 2&nbsp;h</span>
                 </div>
             </aside>
+            {% endif %}
         </div>
     </div>
 </section>
@@ -377,19 +407,32 @@
             <strong>COFRAC · RC Pro 5 M€</strong>
         </div>
         <div class="diag-lp-kpi">
-            <span>Zone d’intervention</span>
+            <span>Zone d'intervention</span>
             <strong>Seine-et-Marne (77) &amp; IDF</strong>
         </div>
     </div>
 </section>
 
-{# ── 3. Grille tarifaire TTC ──────────────────────────────── #}
+{# ── 3. Tarifs ────────────────────────────────────────────── #}
 <section class="diag-lp-section qd-bg-paper">
     <div class="qd-container">
         <p class="home-eyebrow"><span class="home-eyebrow__line"></span><span class="home-eyebrow__num">001</span> Tarifs TTC</p>
+        {% if isEtude %}
+        <h2 class="home-h2">Devis selon votre copropriété</h2>
+        <p class="diag-lp-note">Le tarif d'un {{ diagnostic.name }} dépend du nombre de lots, de l'ancienneté de l'immeuble et de l'état des documents existants. Nous établissons un devis gratuit sur la base de ces éléments.</p>
+        <div style="margin-top:2rem;border:1px solid #1A1A1A;background:#FFFFFF;padding:2rem;display:grid;gap:1.25rem;max-width:580px;">
+            <p style="font-family:var(--font-mono);font-size:11px;text-transform:uppercase;letter-spacing:0.14em;color:var(--color-brand-red);margin:0;">Ce qui entre dans le calcul</p>
+            <ul style="list-style:none;margin:0;padding:0;display:grid;gap:0.6rem;font-size:0.95rem;color:#1A1A1A;">
+                <li>→ Nombre de lots de la copropriété</li>
+                <li>→ Année de construction de l'immeuble</li>
+                <li>→ Documents déjà disponibles (carnet d'entretien, anciens diagnostics…)</li>
+                <li>→ Urgence et délai souhaité</li>
+            </ul>
+            <a href="#rappel-devis" class="qd-est__btn" style="width:fit-content;">Demander un devis gratuit →</a>
+        </div>
+        {% else %}
         <h2 class="home-h2">{{ tariff.title }}</h2>
         <p class="diag-lp-note">{{ tariff.note }}</p>
-
         <div class="diag-lp-table-wrap">
             <table class="diag-lp-table">
                 <thead>
@@ -411,6 +454,7 @@
                 </tbody>
             </table>
         </div>
+        {% endif %}
     </div>
 </section>
 
@@ -428,8 +472,8 @@
             </article>
             <article class="diag-lp-step">
                 <span class="diag-lp-step__num">02</span>
-                <h3>Passage d’un technicien certifié</h3>
-                <p>Un diagnostiqueur salarié Quality’Diag (certifié COFRAC, aucune sous-traitance) réalise les contrôles sur site sous 24–48 h.</p>
+                <h3>Passage d'un technicien certifié</h3>
+                <p>Un diagnostiqueur salarié Quality'Diag (certifié COFRAC, aucune sous-traitance) réalise les contrôles sur site sous 24–48 h.</p>
             </article>
             <article class="diag-lp-step">
                 <span class="diag-lp-step__num">03</span>
@@ -440,15 +484,23 @@
     </div>
 </section>
 
-{# ── 5. Formulaire de rappel (grandes surfaces / sur devis) ── #}
+{# ── 5. Formulaire de rappel ──────────────────────────────── #}
 <section class="qd-cb-section" id="rappel-devis" data-diag-estimator-target="callbackSection">
     <div class="qd-container qd-cb-grid">
         <div>
+            {% if isEtude %}
+            <p class="qd-cb-eyebrow">Devis gratuit · Copropriété</p>
+            <h2 class="qd-display-m" style="margin:0.5rem 0 1rem;">Obtenez votre devis {{ diagnostic.name }}</h2>
+            <p style="color:var(--color-ink-muted);line-height:1.65;max-width:44ch;">
+                Laissez vos coordonnées et quelques informations sur votre copropriété&nbsp;: nous vous contactons sous 24&nbsp;h avec un devis détaillé, sans engagement.
+            </p>
+            {% else %}
             <p class="qd-cb-eyebrow">Devis personnalisé · Grande surface</p>
             <h2 class="qd-display-m" style="margin:0.5rem 0 1rem;">Être rappelé.e pour votre {{ diagnostic.name }}</h2>
             <p style="color:var(--color-ink-muted);line-height:1.65;max-width:44ch;">
-                Bien de plus de 200&nbsp;m², configuration spécifique ou besoin d’un chiffrage sur-mesure&nbsp;? Laissez vos coordonnées&nbsp;: un diagnostiqueur certifié Quality’Diag vous rappelle sous 2&nbsp;h ouvrées.
+                Bien de plus de 200&nbsp;m², configuration spécifique ou besoin d'un chiffrage sur-mesure&nbsp;? Laissez vos coordonnées&nbsp;: un diagnostiqueur certifié Quality'Diag vous rappelle sous 2&nbsp;h ouvrées.
             </p>
+            {% endif %}
         </div>
 
         <form
@@ -496,7 +548,7 @@
             <label class="qd-cb-consent">
                 <input type="checkbox" name="consent" value="1" required>
                 <span>
-                    J’accepte d’être recontacté.e par Quality’Diag et je consens au traitement de mes données personnelles
+                    J'accepte d'être recontacté.e par Quality'Diag et je consens au traitement de mes données personnelles
                     (<a href="{{ path('content_confidentialite') }}" target="_blank">politique de confidentialité</a>). <abbr title="obligatoire">*</abbr>
                 </span>
             </label>
@@ -514,9 +566,26 @@
 <section class="diag-lp-cta">
     <div class="qd-container diag-lp-cta__grid">
         <div>
+            {% if isEtude %}
+            <h2 class="qd-display-l">Une question sur votre<br><em>copropriété ?</em></h2>
+            {% else %}
             <h2 class="qd-display-l">Besoin de ce diagnostic<br><em>rapidement ?</em></h2>
+            {% endif %}
         </div>
         <div>
+            {% if isEtude %}
+            <p>Nombre de lots, ancienneté, documents disponibles&nbsp;: obtenez un devis gratuit et sans engagement en laissant vos coordonnées.</p>
+            <a href="#rappel-devis" class="qd-cell-btn">
+                <div class="qd-nav-pixel-grid" aria-hidden="true">
+                    {% for i in 1..40 %}<div class="qd-nav-pixel" style="--nav-pixel-delay:{{ (i % 10) * 15 + ((i * 23) % 70) }}ms"></div>{% endfor %}
+                </div>
+                <span class="qd-nav-text-wrap">
+                    <span class="qd-nav-text-top">Demander mon devis gratuit</span>
+                    <span class="qd-nav-text-bot" aria-hidden="true">Demander mon devis gratuit</span>
+                </span>
+                <span class="qd-cell-btn-arrow" aria-hidden="true">→</span>
+            </a>
+            {% else %}
             <p>Vente, location ou travaux : obtenez votre devis TTC personnalisé en 2 minutes et réservez votre créneau en ligne.</p>
             <a href="{{ path('app_checkout_start', {diagnostic: diagnostic.reference}) }}" class="qd-cell-btn" data-action="click->diag-estimator#openModal">
                 <div class="qd-nav-pixel-grid" aria-hidden="true">
@@ -528,11 +597,13 @@
                 </span>
                 <span class="qd-cell-btn-arrow" aria-hidden="true">→</span>
             </a>
+            {% endif %}
         </div>
     </div>
 </section>
 
 {# ── Pop-up de montée en gamme : 1 prestation vs Pack ──────── #}
+{% if not isEtude %}
 <div class="qd-pack-modal" id="qdPackModal" hidden role="dialog" aria-modal="true" aria-labelledby="qdPackModalTitle" data-diag-estimator-target="modal">
     <div class="qd-pack-modal__backdrop" data-action="click->diag-estimator#closeModal"></div>
     <div class="qd-pack-modal__card" role="document">
@@ -541,7 +612,7 @@
         <span class="qd-pack-modal__eyebrow"><span class="qd-pack-modal__dot" aria-hidden="true"></span> Avant de réserver</span>
         <h3 id="qdPackModalTitle" class="qd-pack-modal__title">Et si vous faisiez le <u>pack</u>&nbsp;?</h3>
         <p class="qd-pack-modal__lead">
-            La plupart de nos clients regroupent leurs diagnostics obligatoires (DPE, amiante, plomb, gaz, électricité, ERP…) en <strong>une seule visite</strong>&nbsp;: c’est plus avantageux (jusqu’à −20&nbsp;%) et tout est prêt d’un coup pour votre vente ou votre location.
+            La plupart de nos clients regroupent leurs diagnostics obligatoires (DPE, amiante, plomb, gaz, électricité, ERP…) en <strong>une seule visite</strong>&nbsp;: c'est plus avantageux (jusqu'à −20&nbsp;%) et tout est prêt d'un coup pour votre vente ou votre location.
         </p>
 
         <div class="qd-pack-modal__choices">
@@ -566,6 +637,7 @@
         </a>
     </div>
 </div>
+{% endif %}
 </div>
 
 {{ include('diagnostic/_social_proof.html.twig') }}
