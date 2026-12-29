@@ -11,6 +11,7 @@ use App\Payment\Gateway\PaymentGatewayException;
 use App\Payment\Gateway\PaymentGatewayInterface;
 use App\Payment\Gateway\PaymentIntentDescriptor;
 use App\Payment\Gateway\WebhookEvent;
+use Payplug\Exception\HttpException as PayplugHttpException;
 use Payplug\Exception\PayplugException;
 use Payplug\Notification;
 use Payplug\Payplug;
@@ -59,6 +60,9 @@ final class PayPlugGateway implements PaymentGatewayInterface
                     'payment_id' => (string) $payment->id(),
                 ],
             ], $this->client);
+        } catch (PayplugHttpException $e) {
+            $detail = $e->getHttpResponse() ?? '';
+            throw new PaymentGatewayException('PayPlug intent creation failed: '.$e->getMessage().' — '.$detail, 0, $e);
         } catch (PayplugException $e) {
             throw new PaymentGatewayException('PayPlug intent creation failed: '.$e->getMessage(), 0, $e);
         }
