@@ -52,7 +52,7 @@ final class PricingRuleCrudController extends AbstractCrudController
 
     public function configureFields(string $pageName): iterable
     {
-        yield TextField::new('version', 'Version');
+        yield TextField::new('version', 'Version')->onlyOnDetail();
         yield TextField::new('diagnosticId', 'Diagnostic')
             ->formatValue(fn ($v) => $this->resolveDiagnosticName($v));
         yield TextField::new('calculationType', 'Type de calcul')
@@ -62,7 +62,9 @@ final class PricingRuleCrudController extends AbstractCrudController
                 CalculationType::PER_LOT => 'Prix au lot',
                 default => (string) $v?->value,
             });
-        yield TextField::new('parameters', 'Tarif')
+        // "version" is a string — used as scalar vehicle for the computed Tarif column.
+        // formatValue ignores the version string and reads parameters + calculationType from the entity.
+        yield TextField::new('version', 'Tarif')
             ->formatValue(fn ($v, $entity) => $this->buildTariffSummary($entity))
             ->onlyOnIndex();
         yield BooleanField::new('active', 'Actif');

@@ -64,8 +64,10 @@ final class PackageCrudController extends AbstractCrudController
                 PackagePricingMode::SUM_WITH_DISCOUNT => 'Somme avec remise',
                 default => (string) $v?->value,
             });
-        yield TextField::new('discountRules', 'Remise')
-            ->formatValue(fn ($v) => $this->buildDiscountLabel($v ?? []))
+        // "description" is a string — used as scalar vehicle for the computed Remise column.
+        // formatValue ignores the description and reads discountRules from the entity.
+        yield TextField::new('description', 'Remise')
+            ->formatValue(fn ($v, $entity) => $this->buildDiscountLabel($entity instanceof DiagnosticPackage ? $entity->discountRules() : []))
             ->onlyOnIndex();
         yield TextField::new('id', 'Diagnostics inclus')
             ->formatValue(fn ($v, $package) => $this->buildDiagnosticsLabel($package))

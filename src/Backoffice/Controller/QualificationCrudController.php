@@ -63,10 +63,12 @@ final class QualificationCrudController extends AbstractCrudController
     {
         // Index columns — fewer columns to avoid truncated action buttons
         yield TextField::new('diagnosticReference', 'Référence');
-        yield TextField::new('name', 'Nom');
-        yield TextField::new('conditions', 'Conditions')
+        // "name" is a string — used as scalar vehicle for the computed Conditions summary column.
+        // formatValue ignores the name string and reads conditions from the entity.
+        yield TextField::new('name', 'Conditions')
             ->formatValue(fn ($v, $entity) => $this->buildConditionSummary($entity))
             ->onlyOnIndex();
+        yield TextField::new('name', 'Nom')->onlyOnDetail();
         yield TextField::new('recommendationLevel', 'Résultat')
             ->formatValue(fn ($v) => $v?->label())
             ->onlyOnIndex();
