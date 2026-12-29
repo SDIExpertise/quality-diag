@@ -53,10 +53,12 @@
                             <div class="diag-check-card__price">
                                 {% if item.onRequest %}
                                     <span>Sur devis</span>
-                                {% elseif item.price.amount == '0.00' %}
-                                    <span>offert</span>
-                                {% else %}
-                                    <strong>{{ item.price|money }}</strong>
+                                {% elseif not item.inPack %}
+                                    {% if item.price.amount == '0.00' %}
+                                        <span>offert</span>
+                                    {% else %}
+                                        <strong>{{ item.price|money }}</strong>
+                                    {% endif %}
                                 {% endif %}
                             </div>
                         </div>

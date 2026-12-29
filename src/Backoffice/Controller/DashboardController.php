@@ -57,7 +57,6 @@ final class DashboardController extends AbstractDashboardController
 
         yield MenuItem::section('Catalogue & Tarification')->setPermission('ROLE_ADMIN');
         yield MenuItem::linkTo(DiagnosticCrudController::class, 'Diagnostics', 'fa fa-clipboard-list')->setPermission('ROLE_ADMIN');
-        yield MenuItem::linkTo(PackageCrudController::class, 'Packs', 'fa fa-layer-group')->setPermission('ROLE_ADMIN');
         yield MenuItem::linkTo(PricingRuleCrudController::class, 'Règles tarifaires', 'fa fa-tags')->setPermission('ROLE_ADMIN');
         yield MenuItem::linkTo(PromoCodeCrudController::class, 'Codes promo', 'fa fa-percent')->setPermission('ROLE_ADMIN');
         yield MenuItem::linkTo(QualificationCrudController::class, 'Règles de qualification', 'fa fa-filter')->setPermission('ROLE_ADMIN');
