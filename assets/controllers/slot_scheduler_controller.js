@@ -33,6 +33,9 @@ export default class extends Controller {
         'countClassic',
         'countAssain',
         'modeHint',
+        'progressDot',
+        'progressLabel',
+        'progressNudge',
     ];
 
     static values = {
@@ -204,6 +207,32 @@ export default class extends Controller {
         }
         if (this.hasCountAssainTarget) {
             this.countAssainTarget.textContent = `${this.assainSlot ? 1 : 0}/1`;
+        }
+
+        this.updateProgress();
+    }
+
+    updateProgress() {
+        const count = this.classicSlots.length;
+
+        if (this.hasProgressDotTarget) {
+            this.progressDotTargets.forEach((dot, i) => {
+                dot.classList.toggle('is-filled', i < count);
+            });
+        }
+
+        if (this.hasProgressLabelTarget) {
+            if (count === 0) {
+                this.progressLabelTarget.textContent = 'Sélectionnez jusqu\'à 2 dates';
+            } else if (count === 1) {
+                this.progressLabelTarget.textContent = '1 / 2 créneaux sélectionnés';
+            } else {
+                this.progressLabelTarget.textContent = '2 / 2 créneaux — parfait !';
+            }
+        }
+
+        if (this.hasProgressNudgeTarget) {
+            this.progressNudgeTarget.hidden = count !== 1;
         }
     }
 
