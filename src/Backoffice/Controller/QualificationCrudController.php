@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Backoffice\Controller;
 
-use App\Backoffice\Form\QualificationConditionsType;
+use App\Backoffice\Field\ConditionsField;
 use App\Project\Enum\ProjectType;
 use App\Property\Enum\PropertyType;
 use App\Qualification\Entity\QualificationRule;
@@ -89,9 +89,7 @@ final class QualificationCrudController extends AbstractCrudController
 
         // Form fields — visual builder for conditions, JSON for result
         yield FormField::addFieldset('Conditions d\'application')->onlyOnForms();
-        yield TextField::new('conditions', 'Conditions')
-            ->setFormType(QualificationConditionsType::class)
-            ->onlyOnForms();
+        yield ConditionsField::new('conditions', 'Conditions')->onlyOnForms();
         yield FormField::addFieldset('Résultat')->onlyOnForms();
         yield CodeEditorField::new('result', 'Résultat (JSON)')
             ->setLanguage('javascript')
