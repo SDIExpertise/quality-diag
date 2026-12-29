@@ -13,6 +13,7 @@ framework:
 
         routing:
             App\Order\Notification\SendOrderEmail: sync
+            App\Quote\Message\PromoLeadReminder: async
             # Métier : routes seront ajoutées par chaque module (Checkout.CheckoutExpire, etc.)
 
 when@test:

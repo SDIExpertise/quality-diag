@@ -465,3 +465,125 @@
     color: var(--color-graphite-muted, #6b7280);
     text-align: center;
 }
+
+/* ── Preview card (panneau gauche — état grisé / déverrouillé) ── */
+.gift-modal__preview-wrap {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.gift-modal__preview-card {
+    position: relative;
+    width: 100%;
+    max-width: 240px;
+    aspect-ratio: 320 / 202;
+    border-radius: 13px;
+    filter: grayscale(1) brightness(0.72);
+    transform: scale(0.97);
+    transition: filter 500ms ease, transform 500ms ease;
+}
+.gift-modal__preview-card[data-unlocked="true"] {
+    filter: grayscale(0) brightness(1);
+    transform: scale(1);
+}
+
+.gift-modal__preview-card-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: 13px;
+    overflow: hidden;
+    box-shadow: 0 1px 0 #0b1e36, 0 2px 0 #071426, 0 3px 4px rgba(0,0,0,0.22), 0 18px 30px -10px rgba(0,0,0,0.38);
+}
+.gift-modal__preview-card-inner .qd-scratch__metal {
+    position: absolute;
+    inset: 0;
+}
+.gift-modal__preview-card-inner .qd-scratch__content {
+    position: absolute;
+    inset: 0;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    color: #FFFFFF;
+    text-align: left;
+    text-shadow: 0 0.5px 1px rgba(0,0,0,0.45);
+}
+
+.gift-modal__preview-label {
+    font-size: 11px;
+    font-weight: 500;
+    color: rgba(255,255,255,0.8);
+    margin: 0 0 6px;
+}
+
+.gift-modal__preview-well {
+    height: 38px;
+    border-radius: 6px;
+    background: #F3F2EE;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: inset 0 1px 2px rgba(0,0,0,0.28);
+}
+
+.gift-modal__preview-code {
+    font-family: var(--font-mono);
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: #173B68;
+    opacity: 0.5;
+    filter: blur(1.5px);
+    transition: opacity 400ms ease, filter 400ms ease;
+}
+.gift-modal__preview-card[data-unlocked="true"] .gift-modal__preview-code {
+    opacity: 0.75;
+    filter: blur(0.6px);
+}
+
+.gift-modal__preview-lock {
+    position: absolute;
+    inset: 0;
+    border-radius: 13px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    background: rgba(14, 38, 69, 0.42);
+    color: rgba(255, 255, 255, 0.92);
+    font-size: 11px;
+    font-weight: 500;
+    text-align: center;
+    padding: 0 16px;
+    transition: opacity 400ms ease;
+    pointer-events: none;
+}
+.gift-modal__preview-card[data-unlocked="true"] .gift-modal__preview-lock {
+    opacity: 0;
+}
+
+/* ── Countdown 48h (étape 2) ─────────────────────────────────── */
+.gift-modal__countdown {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 14px;
+    border-radius: 999px;
+    background: rgba(23, 59, 104, 0.08);
+    border: 1px solid rgba(23, 59, 104, 0.18);
+    color: #173B68;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+}
+.gift-modal__countdown[data-expired="true"] {
+    background: rgba(200, 22, 36, 0.08);
+    border-color: rgba(200, 22, 36, 0.25);
+    color: var(--color-brand-red);
+}

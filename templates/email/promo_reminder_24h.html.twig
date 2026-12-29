@@ -1,0 +1,39 @@
+{% extends 'email/_layout.html.twig' %}
+
+{% block email_title %}⏰ Votre bon −20 € expire dans 24 h — Quality'Diag{% endblock %}
+
+{% block hero_title %}Votre bon expire <span style="border-bottom:3px solid #C81624;padding-bottom:2px;">dans 24&nbsp;h</span>{% endblock %}
+{% block hero_subtitle %}Rappel Quality'Diag{% endblock %}
+
+{% block hero_body %}
+    <p style="margin:0 0 18px;color:rgba(255,255,255,0.92);">
+        Vous avez débloqué un bon de bienvenue de <strong>−20&nbsp;€</strong> sur vos diagnostics immobiliers. Il vous reste <strong>24 heures</strong> pour l'utiliser&nbsp;!
+    </p>
+
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#0E2645;border:2px dashed rgba(255,255,255,0.35);border-radius:10px;margin-bottom:22px;">
+        <tr>
+            <td align="center" style="padding:20px 24px;">
+                <p style="margin:0;font-size:11px;text-transform:uppercase;letter-spacing:0.16em;color:#93C5FD;">Votre code promo</p>
+                <p style="margin:6px 0 0;font-family:'Courier New',Courier,monospace;font-size:28px;font-weight:800;letter-spacing:0.12em;color:#FFFFFF;">{{ code }}</p>
+            </td>
+        </tr>
+    </table>
+
+    <table role="presentation" align="center" cellpadding="0" cellspacing="0" border="0" style="margin:0 auto;">
+        <tr>
+            <td align="center" style="border-radius:8px;background-color:#C81624;">
+                <a href="{{ checkoutUrl }}" style="display:inline-block;padding:14px 28px;font-size:15px;font-weight:700;color:#FFFFFF;text-decoration:none;">
+                    Utiliser mon code avant expiration →
+                </a>
+            </td>
+        </tr>
+    </table>
+{% endblock %}
+
+{% block content %}
+    <p style="margin:0 0 12px;font-size:15px;font-weight:700;color:#173B68;">Diagnostic immobilier obligatoire&nbsp;?</p>
+    <p style="margin:0 0 16px;font-size:14px;line-height:24px;color:#374151;">
+        Vente, location, rénovation… nos diagnostiqueurs certifiés COFRAC interviennent sous 24–48 h en Seine-et-Marne et Île-de-France.
+    </p>
+    <p style="margin:0;font-size:13px;color:#6B7280;">Votre code <strong>{{ code }}</strong> vous offre <strong>−20&nbsp;€</strong>, cumulable avec nos remises pack jusqu'à −20&nbsp;%.</p>
+{% endblock %}

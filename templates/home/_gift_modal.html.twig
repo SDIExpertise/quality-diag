@@ -1,5 +1,5 @@
 <div data-controller="gift-modal">
-    {# Bouton flottant Cadeau (bord droit, style Dimo) #}
+    {# Bouton flottant Cadeau #}
     <button type="button"
             class="gift-fab"
             data-action="click->gift-modal#open"
@@ -15,20 +15,37 @@
         <div class="gift-modal__box">
             <button type="button" class="gift-modal__close" aria-label="Fermer" data-action="click->gift-modal#close">×</button>
 
-            {# ── Panneau gauche brandé Quality'Diag ──────────────────── #}
+            {# ── Panneau gauche : carte cadeau en aperçu grisé ── #}
             <div class="gift-modal__left">
                 <div class="gift-modal__brand">
                     <img src="{{ asset('images/logo.webp') }}" alt="Quality'Diag" width="640" height="199" loading="lazy" decoding="async">
                 </div>
 
-                <div>
-                    <p class="gift-modal__eyebrow">Offre de bienvenue</p>
-                    <h2 id="gift-modal-title" class="gift-modal__title">-10&nbsp;% sur vos diagnostics immobiliers</h2>
-                    <ul class="gift-modal__perks" role="list">
-                        <li><span aria-hidden="true">✓</span>Valable sur votre première commande en ligne</li>
-                        <li><span aria-hidden="true">✓</span>Cumulable avec nos remises pack jusqu’à -20&nbsp;%</li>
-                        <li><span aria-hidden="true">✓</span>Code envoyé par e-mail + carte à gratter immédiate</li>
-                    </ul>
+                <div class="gift-modal__preview-wrap">
+                    <div class="gift-modal__preview-card" data-gift-modal-target="previewCard" aria-hidden="true">
+                        <div class="gift-modal__preview-card-inner">
+                            <div class="qd-scratch__metal"></div>
+                            <div class="qd-scratch__content">
+                                <div class="qd-scratch__brand">
+                                    <span class="qd-scratch__brand-left">
+                                        <img src="{{ asset('images/favicon.png') }}" alt="" class="qd-scratch__favicon" width="32" height="32" loading="lazy" decoding="async">
+                                        <span class="qd-scratch__brand-name">Quality'Diag</span>
+                                    </span>
+                                    <span class="qd-scratch__offer-pill">-20 €</span>
+                                </div>
+                                <div>
+                                    <p class="gift-modal__preview-label">Bon de bienvenue</p>
+                                    <div class="gift-modal__preview-well">
+                                        <span class="gift-modal__preview-code">BIEN-••••••</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="gift-modal__preview-lock">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                            <span>Renseignez votre e-mail pour débloquer</span>
+                        </div>
+                    </div>
                 </div>
 
                 <p class="gift-modal__trust">
@@ -39,8 +56,8 @@
             {# ── Panneau droit : Étape 1 (Formulaire) → Étape 2 (ScratchCard) ── #}
             <div class="gift-modal__right">
                 <div class="gift-modal__form-step" data-gift-modal-target="stepForm">
-                    <h3 class="gift-modal__form-title">Débloquez votre code cadeau</h3>
-                    <p class="gift-modal__form-sub">Renseignez votre projet pour gratter votre carte Quality’Diag.</p>
+                    <h3 class="gift-modal__form-title" id="gift-modal-title">Débloquez votre bon −20 €</h3>
+                    <p class="gift-modal__form-sub">Valable 48 h sur votre première commande en ligne.</p>
 
                     <form method="post"
                           action="{{ path('app_promo_lead_capture') }}"
@@ -49,33 +66,12 @@
                           data-action="submit->gift-modal#submit">
                         <input type="hidden" name="_token" value="{{ csrf_token('promo_lead_capture') }}">
 
-                        <div class="gift-modal__row2">
-                            <label class="gift-modal__field">
-                                <span>Type de bien</span>
-                                <select name="property_type" required>
-                                    <option value="">Choisir</option>
-                                    <option value="Appartement">Appartement</option>
-                                    <option value="Maison">Maison</option>
-                                    <option value="Immeuble">Immeuble</option>
-                                    <option value="Local pro">Local pro</option>
-                                    <option value="Autre">Autre</option>
-                                </select>
-                            </label>
-                            <label class="gift-modal__field">
-                                <span>Votre projet</span>
-                                <select name="project_type" required>
-                                    <option value="">Choisir</option>
-                                    <option value="Vente">Vendre</option>
-                                    <option value="Location">Louer</option>
-                                    <option value="Rénovation">Rénover</option>
-                                    <option value="Autre">Autre</option>
-                                </select>
-                            </label>
-                        </div>
-
                         <label class="gift-modal__field">
                             <span>Adresse e-mail *</span>
-                            <input type="email" name="email" required autocomplete="email" placeholder="prenom.nom@exemple.fr">
+                            <input type="email" name="email" required autocomplete="email"
+                                   placeholder="prenom.nom@exemple.fr"
+                                   data-gift-modal-target="emailInput"
+                                   data-action="input->gift-modal#onEmailInput">
                         </label>
 
                         <label class="gift-modal__field">
@@ -85,7 +81,7 @@
 
                         <label class="gift-modal__consent">
                             <input type="checkbox" name="consent" value="1" required checked>
-                            <span>J’accepte de recevoir mon code promo et d’être recontacté par Quality’Diag conformément à la politique de confidentialité.</span>
+                            <span>J'accepte de recevoir mon code promo et d'être recontacté par Quality'Diag conformément à la politique de confidentialité.</span>
                         </label>
 
                         <div class="gift-modal__error" data-gift-modal-target="error" role="alert" hidden></div>
@@ -96,11 +92,16 @@
                     </form>
                 </div>
 
-                {# ── Étape 2 : Carte à Gratter Métallique Quality'Diag ── #}
+                {# ── Étape 2 : Countdown + Carte à Gratter ── #}
                 <div class="gift-modal__scratch-step" data-gift-modal-target="stepScratch" hidden>
+                    <div class="gift-modal__countdown" data-gift-modal-target="countdown" role="timer" aria-live="polite">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                        <span data-gift-modal-target="countdownLabel">Offre valable 48 h</span>
+                    </div>
+
                     <div>
                         <h3 class="gift-modal__form-title">Votre carte cadeau est prête&nbsp;!</h3>
-                        <p class="gift-modal__form-sub" style="margin-bottom:0;">Grattez la zone métallique avec la souris ou le doigt.</p>
+                        <p class="gift-modal__form-sub" style="margin-bottom:0;">Grattez la zone pour révéler votre bon.</p>
                     </div>
 
                     <div class="qd-scratch"
@@ -115,7 +116,7 @@
                                 <div class="qd-scratch__brand">
                                     <span class="qd-scratch__brand-left">
                                         <img src="{{ asset('images/favicon.png') }}" alt="" class="qd-scratch__favicon" width="32" height="32" loading="lazy" decoding="async">
-                                        <span class="qd-scratch__brand-name">Quality’Diag</span>
+                                        <span class="qd-scratch__brand-name">Quality'Diag</span>
                                     </span>
                                     <span class="qd-scratch__offer-pill">-20 €</span>
                                 </div>

@@ -2,15 +2,8 @@ import { Controller } from '@hotwired/stimulus';
 
 const SESSION_KEY = 'qd_gift_modal_seen';
 
-/**
- * Pop-up Offre de Bienvenue (-20 €) :
- * - Ouverture au clic (bouton flottant 🎁 ou badge Hero)
- * - Ouverture douce unique par session (après 18 s ou exit-intent desktop)
- * - Soumission AJAX → backend génère un code unique BIEN-XXXXXX (valable 48 h)
- * - Le code retourné est injecté dans la carte à gratter avant révélation
- */
 export default class extends Controller {
-    static targets = ['dialog', 'stepForm', 'stepScratch', 'form', 'submitBtn', 'error', 'scratchRoot'];
+    static targets = ['dialog', 'stepForm', 'stepScratch', 'form', 'submitBtn', 'error', 'scratchRoot', 'emailInput', 'previewCard', 'countdown', 'countdownLabel'];
 
     connect() {
         this.onExternalOpen = () => this.open();
@@ -30,6 +23,7 @@ export default class extends Controller {
         window.removeEventListener('qd:open-gift', this.onExternalOpen);
         document.removeEventListener('mouseleave', this.onMouseLeave);
         clearTimeout(this.autoTimer);
+        clearInterval(this._countdownInterval);
     }
 
     maybeAutoOpen() {
@@ -59,6 +53,13 @@ export default class extends Controller {
     backdropClose(event) {
         if (event.target === this.dialogTarget) {
             this.close();
+        }
+    }
+
+    onEmailInput(event) {
+        const valid = event.target.validity.valid && event.target.value.trim() !== '';
+        if (this.hasPreviewCardTarget) {
+            this.previewCardTarget.dataset.unlocked = valid ? 'true' : 'false';
         }
     }
 
@@ -93,18 +94,18 @@ export default class extends Controller {
                 detail: { event: 'generate_lead', params: { lead_type: 'promo_scratch' } },
             }));
 
-            // Injecte le code unique retourné par le backend dans la carte à gratter
             if (this.hasScratchRootTarget && data.code) {
                 this.scratchRootTarget.dataset.scratchCardCodeValue = data.code;
                 const codeEl = this.scratchRootTarget.querySelector('[data-scratch-card-target="codeValue"]');
                 if (codeEl) codeEl.textContent = data.code;
             }
 
-            // Initialise le canvas de la carte à gratter dès qu'elle est visible
             if (this.hasScratchRootTarget) {
                 const ctrl = this.application.getControllerForElementAndIdentifier(this.scratchRootTarget, 'scratch-card');
                 ctrl?.initCanvas();
             }
+
+            this._startCountdown(48 * 3600);
         } catch (err) {
             if (this.hasErrorTarget) {
                 this.errorTarget.textContent = err.message;
@@ -114,5 +115,28 @@ export default class extends Controller {
             btn.disabled = false;
             btn.textContent = originalText;
         }
+    }
+
+    _startCountdown(totalSeconds) {
+        if (!this.hasCountdownTarget || !this.hasCountdownLabelTarget) return;
+        clearInterval(this._countdownInterval);
+
+        const expiry = Date.now() + totalSeconds * 1000;
+
+        const tick = () => {
+            const remaining = Math.max(0, Math.floor((expiry - Date.now()) / 1000));
+            const h = String(Math.floor(remaining / 3600)).padStart(2, '0');
+            const m = String(Math.floor((remaining % 3600) / 60)).padStart(2, '0');
+            const s = String(remaining % 60).padStart(2, '0');
+            this.countdownLabelTarget.textContent = `Expire dans ${h}:${m}:${s}`;
+            if (remaining <= 0) {
+                clearInterval(this._countdownInterval);
+                this.countdownLabelTarget.textContent = 'Offre expirée';
+                this.countdownTarget.dataset.expired = 'true';
+            }
+        };
+
+        tick();
+        this._countdownInterval = setInterval(tick, 1000);
     }
 }

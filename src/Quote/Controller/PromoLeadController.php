@@ -6,6 +6,7 @@ namespace App\Quote\Controller;
 
 use App\Pricing\Entity\PromoCode;
 use App\Quote\Entity\PromoLead;
+use App\Quote\Message\PromoLeadReminder;
 use App\Quote\Repository\PromoLeadRepository;
 use App\Shared\Clock\ClockInterface;
 use Doctrine\ORM\EntityManagerInterface;
@@ -17,6 +18,8 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 use Symfony\Component\Mailer\MailerInterface;
+use Symfony\Component\Messenger\MessageBusInterface;
+use Symfony\Component\Messenger\Stamp\DelayStamp;
 use Symfony\Component\Mime\Address;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
@@ -34,6 +37,7 @@ final class PromoLeadController extends AbstractController
         private readonly PromoLeadRepository $leads,
         private readonly EntityManagerInterface $em,
         private readonly MailerInterface $mailer,
+        private readonly MessageBusInterface $bus,
         private readonly ClockInterface $clock,
         #[Autowire(env: 'MAILER_FROM')]
         private readonly string $mailerFrom,
@@ -64,8 +68,6 @@ final class PromoLeadController extends AbstractController
 
         $email = strtolower(trim((string) $request->request->get('email', '')));
         $phone = trim((string) $request->request->get('phone', ''));
-        $propertyType = trim((string) $request->request->get('property_type', ''));
-        $projectType = trim((string) $request->request->get('project_type', ''));
         $consent = (bool) $request->request->get('consent', false);
 
         if ('' === $email || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
@@ -77,6 +79,7 @@ final class PromoLeadController extends AbstractController
 
         $now = $this->clock->now();
         $code = $this->generateUniqueCode();
+        $expiresAt = $now->modify(sprintf('+%d hours', self::EXPIRY_HOURS));
 
         $promoCode = new PromoCode(
             code: $code,
@@ -87,13 +90,13 @@ final class PromoLeadController extends AbstractController
         );
         $promoCode->setMaxUses(1);
         $promoCode->setValidFrom($now);
-        $promoCode->setValidUntil($now->modify(sprintf('+%d hours', self::EXPIRY_HOURS)));
+        $promoCode->setValidUntil($expiresAt);
 
         $lead = new PromoLead(
             email: $email,
             phone: '' !== $phone ? $phone : null,
-            propertyType: '' !== $propertyType ? $propertyType : 'Non précisé',
-            projectType: '' !== $projectType ? $projectType : 'Non précisé',
+            propertyType: 'Non précisé',
+            projectType: 'Non précisé',
             promoCode: $code,
             consentGiven: true,
             createdAt: $now,
@@ -104,6 +107,10 @@ final class PromoLeadController extends AbstractController
         $this->em->flush();
 
         $checkoutUrl = $this->generateUrl('app_checkout_start', [], UrlGeneratorInterface::ABSOLUTE_URL);
+
+        $expiresAtFormatted = $expiresAt->setTimezone(new \DateTimeZone('Europe/Paris'))
+            ->format('d/m/Y \à H\hi');
+
         $mail = (new TemplatedEmail())
             ->from(Address::create($this->mailerFrom))
             ->to($lead->email())
@@ -112,10 +119,12 @@ final class PromoLeadController extends AbstractController
             ->context([
                 'code' => $code,
                 'checkoutUrl' => $checkoutUrl,
+                'expiresAtFormatted' => $expiresAtFormatted,
             ])
             ->text(sprintf(
-                "Bonjour,\n\nMerci pour votre intérêt pour Quality'Diag !\nVoici votre bon de bienvenue offrant -20 € sur vos diagnostics immobiliers :\n\n%s\n\nValable 48 h. Utilisez-le directement dans notre simulateur en ligne :\n%s\n\nÀ très vite,\nL'équipe Quality'Diag — 01 60 43 48 29",
+                "Bonjour,\n\nMerci pour votre intérêt pour Quality'Diag !\nVoici votre bon de bienvenue offrant -20 € sur vos diagnostics immobiliers :\n\n%s\n\nValable jusqu'au %s. Utilisez-le directement dans notre simulateur en ligne :\n%s\n\nÀ très vite,\nL'équipe Quality'Diag — 01 60 43 48 29",
                 $code,
+                $expiresAtFormatted,
                 $checkoutUrl,
             ));
 
@@ -129,6 +138,17 @@ final class PromoLeadController extends AbstractController
         } catch (TransportExceptionInterface) {
             // Le prospect est enregistré ; on révèle quand même la carte à gratter.
         }
+
+        // Emails de relance si aucune commande passée
+        $leadId = (string) $lead->id();
+        $this->bus->dispatch(
+            new PromoLeadReminder($leadId, $email, $code, $checkoutUrl, '24h'),
+            [new DelayStamp(24 * 3600 * 1000)]
+        );
+        $this->bus->dispatch(
+            new PromoLeadReminder($leadId, $email, $code, $checkoutUrl, '1h'),
+            [new DelayStamp(47 * 3600 * 1000)]
+        );
 
         return new JsonResponse([
             'ok' => true,
