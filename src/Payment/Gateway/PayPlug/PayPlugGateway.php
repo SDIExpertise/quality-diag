@@ -142,11 +142,6 @@ final class PayPlugGateway implements PaymentGatewayInterface
             'country'    => 'FR',
         ];
 
-        $phone = $customer?->phone();
-        if (null !== $phone && '' !== $phone) {
-            $billing['phone'] = $phone;
-        }
-
         return $billing;
     }
 
