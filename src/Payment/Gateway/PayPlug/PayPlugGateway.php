@@ -11,6 +11,7 @@ use App\Payment\Gateway\PaymentGatewayException;
 use App\Payment\Gateway\PaymentGatewayInterface;
 use App\Payment\Gateway\PaymentIntentDescriptor;
 use App\Payment\Gateway\WebhookEvent;
+use App\Property\Repository\PropertyRepository;
 use Payplug\Exception\HttpException as PayplugHttpException;
 use Payplug\Exception\PayplugException;
 use Payplug\Notification;
@@ -31,6 +32,7 @@ final class PayPlugGateway implements PaymentGatewayInterface
     public function __construct(
         string $secretKey,
         private readonly string $notificationUrl,
+        private readonly PropertyRepository $properties,
     ) {
         if ('' === trim($secretKey)) {
             throw new \InvalidArgumentException('PayPlug secret key is required.');
@@ -45,10 +47,14 @@ final class PayPlugGateway implements PaymentGatewayInterface
 
     public function createIntent(Order $order, PaymentEntity $payment, string $returnUrl, string $cancelUrl): PaymentIntentDescriptor
     {
+        $billing = $this->buildBilling($order);
+
         try {
             $resource = PayPlugPayment::create([
                 'amount' => $this->toMinorUnits($payment->amount()->amount),
                 'currency' => strtoupper($payment->amount()->currency->code),
+                'billing' => $billing,
+                'shipping' => ['delivery_type' => 'BILLING'],
                 'hosted_payment' => [
                     'return_url' => $returnUrl,
                     'cancel_url' => $cancelUrl,
@@ -117,6 +123,31 @@ final class PayPlugGateway implements PaymentGatewayInterface
         }
 
         return PaymentStatus::PROCESSING;
+    }
+
+    /** @return array<string, string> */
+    private function buildBilling(Order $order): array
+    {
+        $customer = $order->customer();
+        $property = $this->properties->findById($order->propertyId());
+        $address  = $property?->address();
+
+        $billing = [
+            'first_name' => $customer?->firstName() ?? 'Client',
+            'last_name'  => $customer?->lastName()  ?? 'QualityDiag',
+            'email'      => $customer?->email()      ?? '',
+            'address1'   => $address?->street        ?? '',
+            'postcode'   => $address?->postalCode    ?? '',
+            'city'       => $address?->city          ?? '',
+            'country'    => 'FR',
+        ];
+
+        $phone = $customer?->phone();
+        if (null !== $phone && '' !== $phone) {
+            $billing['phone'] = $phone;
+        }
+
+        return $billing;
     }
 
     private function toMinorUnits(string $decimalAmount): int
