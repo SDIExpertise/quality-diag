@@ -21,6 +21,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Field\IntegerField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextareaField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
 use EasyCorp\Bundle\EasyAdminBundle\Filter\ChoiceFilter;
+use EasyCorp\Bundle\EasyAdminBundle\Attribute\AdminRoute;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
@@ -110,6 +111,7 @@ final class QuoteCrudController extends AbstractCrudController
         yield TextareaField::new('notes', 'Notes commerciales')->hideOnIndex();
     }
 
+    #[AdminRoute('/quote/{entityId}/download-pdf', name: 'quote_download_pdf')]
     public function downloadPdf(AdminContext $context): Response
     {
         $quote = $context->getEntity()->getInstance();
