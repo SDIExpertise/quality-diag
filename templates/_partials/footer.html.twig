@@ -1,13 +1,3 @@
-{% set footer_diags = [
-    {name: 'DPE', slug: 'dpe'},
-    {name: 'Audit énergétique', slug: 'audit-energetique'},
-    {name: 'Amiante', slug: 'amiante-vente'},
-    {name: 'Plomb (CREP)', slug: 'plomb-crep'},
-    {name: 'Électricité', slug: 'electricite'},
-    {name: 'Gaz', slug: 'gaz'},
-    {name: 'Termites', slug: 'termites'},
-    {name: 'ERP', slug: 'erp'},
-] %}
 {% set marquee_items = ['DPE', 'AMIANTE', 'PLOMB', 'ÉLECTRICITÉ', 'GAZ', 'CARREZ', 'TERMITES', 'ERP', 'AUDIT ÉNERGÉTIQUE', 'LOI BOUTIN', 'ASSAINISSEMENT'] %}
 
 <div class="qd-marquee" aria-hidden="true">
@@ -35,31 +25,25 @@
             </div>
 
             <div class="site-footer__col">
-                <p class="site-footer__col-title"><span>[01]</span> Expertises</p>
+                <p class="site-footer__col-title"><span>[01]</span> Nos diagnostics</p>
                 <ul>
-                    {% for d in footer_diags %}
-                    <li><a href="{{ path('diagnostic_fiche', {reference: d.slug}) }}">{{ d.name }}</a></li>
-                    {% endfor %}
-                </ul>
-            </div>
-
-            <div class="site-footer__col">
-                <p class="site-footer__col-title"><span>[02]</span> Interventions</p>
-                <ul>
+                    <li><a href="{{ path('app_checkout_start', {project: 'vente'}) }}">Je vends mon bien</a></li>
+                    <li><a href="{{ path('app_checkout_start', {project: 'location'}) }}">Je mets en location</a></li>
+                    <li><a href="{{ path('app_checkout_start', {project: 'renovation'}) }}">Avant travaux / rénov.</a></li>
                     <li><a href="{{ path('diagnostic_index') }}">Tous les diagnostics</a></li>
                     <li><a href="{{ path('package_index') }}">Packs diagnostics</a></li>
-                    <li><a href="{{ path('content_communes_index') }}">Zone d’intervention (77)</a></li>
-                    <li><a href="{{ path('app_checkout_start') }}">Simulateur de devis</a></li>
+                    <li><a href="{{ path('content_communes_index') }}">Zone d'intervention (77)</a></li>
                 </ul>
             </div>
 
             <div class="site-footer__col">
-                <p class="site-footer__col-title"><span>[03]</span> Cabinet</p>
+                <p class="site-footer__col-title"><span>[02]</span> À propos</p>
                 <ul>
-                    <li><a href="{{ path('content_cabinet') }}">Quality’Diag</a></li>
+                    <li><a href="{{ path('content_cabinet') }}">Quality'Diag</a></li>
                     <li><a href="{{ path('content_cabinet') }}#engagements">Nos engagements</a></li>
                     <li><a href="{{ path('content_conseils_index') }}">Conseils &amp; actualités</a></li>
                     <li><a href="{{ path('content_contact') }}">Contact</a></li>
+                    <li><a href="{{ path('app_login') }}">Espace client</a></li>
                 </ul>
             </div>
         </div>

@@ -71,26 +71,6 @@
                         </span>
                     </button>
 
-                    <a href="{{ path('app_checkout_start', {project: 'vente'}) }}"
-                       class="qd-nav-cell"
-                       data-action="mouseenter->nav#closeDiag focus->nav#closeDiag">
-                        {{ _self.pixel_grid() }}
-                        <span class="qd-nav-text-wrap">
-                            <span class="qd-nav-text-top">Vente</span>
-                            <span class="qd-nav-text-bot" aria-hidden="true">Vente</span>
-                        </span>
-                    </a>
-
-                    <a href="{{ path('app_checkout_start', {project: 'location'}) }}"
-                       class="qd-nav-cell"
-                       data-action="mouseenter->nav#closeDiag focus->nav#closeDiag">
-                        {{ _self.pixel_grid() }}
-                        <span class="qd-nav-text-wrap">
-                            <span class="qd-nav-text-top">Location</span>
-                            <span class="qd-nav-text-bot" aria-hidden="true">Location</span>
-                        </span>
-                    </a>
-
                     <a href="{{ path('content_cabinet') }}"
                        class="qd-nav-cell{% if app.request.attributes.get('_route') == 'content_cabinet' %}" data-active="true"{% else %}"{% endif %}
                        data-action="mouseenter->nav#closeDiag focus->nav#closeDiag">
@@ -106,8 +86,8 @@
                        data-action="mouseenter->nav#closeDiag focus->nav#closeDiag">
                         {{ _self.pixel_grid() }}
                         <span class="qd-nav-text-wrap">
-                            <span class="qd-nav-text-top">Zone 77</span>
-                            <span class="qd-nav-text-bot" aria-hidden="true">Zone 77</span>
+                            <span class="qd-nav-text-top">Zone d'intervention</span>
+                            <span class="qd-nav-text-bot" aria-hidden="true">Zone d'intervention</span>
                         </span>
                     </a>
 
@@ -125,42 +105,21 @@
 
                 {# ── Right cluster ────────────────────────────────── #}
                 <div class="site-header__right">
-                    <a href="tel:0160434829" class="qd-nav-cell" style="gap:0.5rem;"
+                    <a href="tel:0160434829" class="qd-nav-utility qd-nav-utility--prominent"
                        data-action="mouseenter->nav#closeDiag">
-                        {{ _self.pixel_grid() }}
-                        <span class="relative" style="z-index:1;display:flex;align-items:center;gap:0.5rem;">
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.65 3.65 2 2 0 0 1 3.62 1.5h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 9.07a16 16 0 0 0 6 6l.92-.92a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 21.5 16.5a2 2 0 0 1 .5.42z"/></svg>
-                            01 60 43 48 29
-                        </span>
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.65 3.65 2 2 0 0 1 3.62 1.5h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 9.07a16 16 0 0 0 6 6l.92-.92a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 21.5 16.5a2 2 0 0 1 .5.42z"/></svg>
+                        01 60 43 48 29
                     </a>
 
                     {% if is_granted('ROLE_ADMIN') or is_granted('ROLE_EDITOR') %}
-                    <a href="{{ path('admin_dashboard') }}" class="qd-nav-cell"
-                       data-action="mouseenter->nav#closeDiag">
-                        {{ _self.pixel_grid() }}
-                        <span class="qd-nav-text-wrap">
-                            <span class="qd-nav-text-top">Back-office</span>
-                            <span class="qd-nav-text-bot" aria-hidden="true">Back-office</span>
-                        </span>
-                    </a>
+                    <a href="{{ path('admin_dashboard') }}" class="qd-nav-utility"
+                       data-action="mouseenter->nav#closeDiag">Back-office</a>
                     {% elseif app.user %}
-                    <a href="{{ path('customer_space') }}" class="qd-nav-cell"
-                       data-action="mouseenter->nav#closeDiag">
-                        {{ _self.pixel_grid() }}
-                        <span class="qd-nav-text-wrap">
-                            <span class="qd-nav-text-top">Mon espace</span>
-                            <span class="qd-nav-text-bot" aria-hidden="true">Mon espace</span>
-                        </span>
-                    </a>
+                    <a href="{{ path('customer_space') }}" class="qd-nav-utility"
+                       data-action="mouseenter->nav#closeDiag">Mon espace</a>
                     {% else %}
-                    <a href="{{ path('app_login') }}" class="qd-nav-cell"
-                       data-action="mouseenter->nav#closeDiag">
-                        {{ _self.pixel_grid() }}
-                        <span class="qd-nav-text-wrap">
-                            <span class="qd-nav-text-top">Connexion</span>
-                            <span class="qd-nav-text-bot" aria-hidden="true">Connexion</span>
-                        </span>
-                    </a>
+                    <a href="{{ path('app_login') }}" class="qd-nav-utility"
+                       data-action="mouseenter->nav#closeDiag">Connexion</a>
                     {% endif %}
 
                     <a href="{{ path('app_checkout_start') }}" class="qd-nav-cell qd-nav-cta"
@@ -194,6 +153,12 @@
                         <p style="margin-top:0.75rem;font-size:0.875rem;line-height:1.6;color:var(--color-ink-muted);max-width:30ch;">
                             L'ensemble des diagnostics réglementaires pour vendre, louer et rénover.
                         </p>
+                        <p class="qd-mega-project-label">Votre situation</p>
+                        <nav class="qd-mega-project-links" aria-label="Par projet">
+                            <a href="{{ path('app_checkout_start', {project: 'vente'}) }}" class="qd-mega-project-link">Je vends mon bien →</a>
+                            <a href="{{ path('app_checkout_start', {project: 'location'}) }}" class="qd-mega-project-link">Je mets en location →</a>
+                            <a href="{{ path('app_checkout_start', {project: 'renovation'}) }}" class="qd-mega-project-link">Avant travaux / rénov. →</a>
+                        </nav>
                         <a href="{{ path('diagnostic_index') }}" class="qd-mega-link">Voir toutes les expertises →</a>
                     </div>
                     <div class="qd-mega-items">
@@ -232,22 +197,41 @@
             {# ── Mobile drawer ──────────────────────────────────────── #}
             <div class="site-header__drawer" data-nav-target="drawer">
                 <div class="site-header__drawer-nav">
-                    <div>
-                        <p class="site-header__drawer-section-title">[01] Nos diagnostics</p>
-                        <a href="{{ path('diagnostic_index') }}" class="site-header__drawer-link" data-action="click->nav#closeMobile">Tous les diagnostics</a>
+                    {# Accordéon : Nos diagnostics #}
+                    <div class="drawer-accordion">
+                        <button class="drawer-accordion__trigger" data-action="click->nav#toggleAccordion" aria-expanded="false">
+                            [01] Nos diagnostics
+                            <svg class="drawer-accordion__trigger-icon" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 4l4 4 4-4"/></svg>
+                        </button>
+                        <div class="drawer-accordion__panel">
+                            <a href="{{ path(‘app_checkout_start’, {project: ‘vente’}) }}" class="site-header__drawer-link site-header__drawer-link--sub" data-action="click->nav#closeMobile">Je vends mon bien</a>
+                            <a href="{{ path(‘app_checkout_start’, {project: ‘location’}) }}" class="site-header__drawer-link site-header__drawer-link--sub" data-action="click->nav#closeMobile">Je mets en location</a>
+                            <a href="{{ path(‘app_checkout_start’, {project: ‘renovation’}) }}" class="site-header__drawer-link site-header__drawer-link--sub" data-action="click->nav#closeMobile">Avant travaux / rénov.</a>
+                            <a href="{{ path(‘diagnostic_index’) }}" class="site-header__drawer-link site-header__drawer-link--sub" data-action="click->nav#closeMobile">Tous les diagnostics</a>
+                        </div>
                     </div>
+                    {# Liens directs #}
                     <div style="border-top:1px solid var(--color-border);padding-top:1rem;display:flex;flex-direction:column;gap:0.25rem;">
-                        <a href="{{ path('app_checkout_start', {project: 'vente'}) }}" class="site-header__drawer-link" data-action="click->nav#closeMobile">Vente</a>
-                        <a href="{{ path('app_checkout_start', {project: 'location'}) }}" class="site-header__drawer-link" data-action="click->nav#closeMobile">Location</a>
-                        <a href="{{ path('content_cabinet') }}" class="site-header__drawer-link" data-action="click->nav#closeMobile">Le cabinet</a>
-                        <a href="{{ path('content_communes_index') }}" class="site-header__drawer-link" data-action="click->nav#closeMobile">Zone d’intervention (77)</a>
-                        <a href="{{ path('content_conseils_index') }}" class="site-header__drawer-link" data-action="click->nav#closeMobile">Conseils</a>
-                        <a href="{{ path('content_contact') }}" class="site-header__drawer-link" data-action="click->nav#closeMobile">Contact</a>
+                        <a href="{{ path(‘content_cabinet’) }}" class="site-header__drawer-link" data-action="click->nav#closeMobile">Le cabinet</a>
+                        <a href="{{ path(‘content_communes_index’) }}" class="site-header__drawer-link" data-action="click->nav#closeMobile">Zone d’intervention</a>
+                        <a href="{{ path(‘content_conseils_index’) }}" class="site-header__drawer-link" data-action="click->nav#closeMobile">Conseils</a>
+                        <a href="{{ path(‘content_contact’) }}" class="site-header__drawer-link" data-action="click->nav#closeMobile">Contact</a>
                     </div>
                 </div>
+                {# Utilitaire : connexion — discret, séparé #}
+                <div class="site-header__drawer-utility">
+                    {% if is_granted(‘ROLE_ADMIN’) or is_granted(‘ROLE_EDITOR’) %}
+                    <a href="{{ path(‘admin_dashboard’) }}" class="site-header__drawer-utility-link" data-action="click->nav#closeMobile">Back-office</a>
+                    {% elseif app.user %}
+                    <a href="{{ path(‘customer_space’) }}" class="site-header__drawer-utility-link" data-action="click->nav#closeMobile">Mon espace</a>
+                    {% else %}
+                    <a href="{{ path(‘app_login’) }}" class="site-header__drawer-utility-link" data-action="click->nav#closeMobile">Connexion</a>
+                    {% endif %}
+                </div>
+                {# Footer CTA — toujours visible #}
                 <div class="site-header__drawer-footer">
                     <a href="tel:0160434829" class="site-header__drawer-btn site-header__drawer-btn--outline">01 60 43 48 29</a>
-                    <a href="{{ path('app_checkout_start') }}" class="site-header__drawer-btn site-header__drawer-btn--cta" data-action="click->nav#closeMobile">Prendre rendez-vous</a>
+                    <a href="{{ path(‘app_checkout_start’) }}" class="site-header__drawer-btn site-header__drawer-btn--cta" data-action="click->nav#closeMobile">Prendre rendez-vous</a>
                 </div>
             </div>
 

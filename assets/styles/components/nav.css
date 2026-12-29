@@ -360,6 +360,132 @@
     color: var(--color-paper);
 }
 
+/* ── Utility links (phone, connexion) — discrets, sans pixel-grid ── */
+.qd-nav-utility {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0 0.875rem;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--color-ink-muted);
+    text-decoration: none;
+    border-left: 1px solid var(--color-border);
+    white-space: nowrap;
+    transition: color 150ms;
+    align-self: stretch;
+}
+.qd-nav-utility:hover { color: var(--color-ink); }
+
+/* Variante : canal important (ex. téléphone) — plus visible que l'utilitaire par défaut */
+.qd-nav-utility--prominent {
+    color: var(--color-ink);
+    font-size: 11px;
+}
+.qd-nav-utility--prominent:hover { color: var(--color-brand-blue); }
+
+/* ── Mega-menu project links (colonne gauche) ──────────────────── */
+.qd-mega-project-label {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--color-ink-muted);
+    opacity: 0.6;
+    margin-top: 1.25rem;
+    margin-bottom: 0.5rem;
+}
+.qd-mega-project-links {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    margin-bottom: 1rem;
+}
+.qd-mega-project-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.6rem 0.75rem;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--color-ink);
+    text-decoration: none;
+    border: 1px solid var(--color-border);
+    transition: background 150ms, color 150ms, border-color 150ms;
+}
+.qd-mega-project-link:hover {
+    background-color: var(--color-brand-blue);
+    color: var(--color-paper);
+    border-color: var(--color-brand-blue);
+}
+
+/* ── Accordéon mobile ─────────────────────────────────────────── */
+.drawer-accordion__trigger {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding: 0;
+    background: none;
+    border: none;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--color-ink-muted);
+    opacity: 0.7;
+    cursor: pointer;
+    text-align: left;
+    margin-bottom: 0.25rem;
+}
+.drawer-accordion__trigger-icon {
+    transition: transform 200ms ease;
+    flex-shrink: 0;
+    opacity: 0.5;
+}
+.drawer-accordion.is-open .drawer-accordion__trigger-icon {
+    transform: rotate(180deg);
+}
+.drawer-accordion__panel {
+    display: none;
+    flex-direction: column;
+    gap: 0;
+    padding-bottom: 0.25rem;
+}
+.drawer-accordion.is-open .drawer-accordion__panel { display: flex; }
+
+.site-header__drawer-link--sub {
+    padding-left: 0.75rem;
+    color: var(--color-ink-muted);
+    font-size: 10px;
+}
+.site-header__drawer-link--sub:hover { color: var(--color-brand-blue); }
+
+/* Utilitaire discret en bas du tiroir (connexion) */
+.site-header__drawer-utility {
+    padding: 0.75rem 1.5rem;
+    border-top: 1px solid var(--color-border);
+}
+.site-header__drawer-utility-link {
+    display: inline-block;
+    padding: 0.4rem 0;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--color-ink-muted);
+    text-decoration: none;
+    transition: color 150ms;
+}
+.site-header__drawer-utility-link:hover { color: var(--color-ink); }
+
 /* ── Custom cursor ────────────────────────────────────────────── */
 .qd-cursor-wrap {
     position: fixed;

@@ -49,4 +49,12 @@ export default class extends Controller {
   closeMobile() {
     if (this.hasDrawerTarget) this.drawerTarget.classList.remove('is-open')
   }
+
+  toggleAccordion(event) {
+    const btn = event.currentTarget
+    const item = btn.closest('.drawer-accordion')
+    if (!item) return
+    const open = item.classList.toggle('is-open')
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false')
+  }
 }
