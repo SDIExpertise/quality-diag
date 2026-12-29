@@ -353,11 +353,6 @@ final class CheckoutWizardService
             if ($input->expressReport) {
                 $subtotal = $subtotal->add(Money::of('50.00', $currency));
             }
-            if ($input->paidOnline && null !== $this->discounts) {
-                $onlineDiscount = $this->discounts->onlinePayment($subtotal->sub($discount), true);
-                $discount = $discount->add($onlineDiscount);
-            }
-
             $finalTotal = bccomp($subtotal->amount, $discount->amount, 2) > 0
                 ? $subtotal->sub($discount)
                 : Money::of('0', $currency);

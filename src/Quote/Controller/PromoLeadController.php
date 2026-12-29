@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Quote\Controller;
 
+use App\Pricing\Entity\PromoCode;
 use App\Quote\Entity\PromoLead;
 use App\Quote\Repository\PromoLeadRepository;
 use App\Shared\Clock\ClockInterface;
@@ -22,7 +23,12 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
 final class PromoLeadController extends AbstractController
 {
-    public const WELCOME_CODE = 'BIENVENUE10';
+    private const CODE_PREFIX = 'BIEN-';
+    private const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    private const CODE_LENGTH = 6;
+    private const DISCOUNT_AMOUNT = '20.00';
+    private const DISCOUNT_CURRENCY = 'EUR';
+    private const EXPIRY_HOURS = 48;
 
     public function __construct(
         private readonly PromoLeadRepository $leads,
@@ -34,6 +40,18 @@ final class PromoLeadController extends AbstractController
         #[Autowire(env: 'ADMIN_NOTIFICATION_EMAIL')]
         private readonly string $adminNotificationEmail = '',
     ) {
+    }
+
+    private function generateUniqueCode(): string
+    {
+        $alphabet = self::CODE_ALPHABET;
+        $len = strlen($alphabet);
+        $suffix = '';
+        for ($i = 0; $i < self::CODE_LENGTH; $i++) {
+            $suffix .= $alphabet[random_int(0, $len - 1)];
+        }
+
+        return self::CODE_PREFIX . $suffix;
     }
 
     #[Route('/offre-bienvenue', name: 'app_promo_lead_capture', methods: ['POST'])]
@@ -57,16 +75,31 @@ final class PromoLeadController extends AbstractController
             return new JsonResponse(['ok' => false, 'error' => 'Veuillez accepter la politique de confidentialité.'], Response::HTTP_UNPROCESSABLE_ENTITY);
         }
 
+        $now = $this->clock->now();
+        $code = $this->generateUniqueCode();
+
+        $promoCode = new PromoCode(
+            code: $code,
+            label: sprintf('Bon bienvenue scratch %s', $email),
+            discountType: PromoCode::TYPE_FIXED,
+            discountValue: self::DISCOUNT_AMOUNT,
+            createdAt: $now,
+        );
+        $promoCode->setMaxUses(1);
+        $promoCode->setValidFrom($now);
+        $promoCode->setValidUntil($now->modify(sprintf('+%d hours', self::EXPIRY_HOURS)));
+
         $lead = new PromoLead(
             email: $email,
             phone: '' !== $phone ? $phone : null,
             propertyType: '' !== $propertyType ? $propertyType : 'Non précisé',
             projectType: '' !== $projectType ? $projectType : 'Non précisé',
-            promoCode: self::WELCOME_CODE,
+            promoCode: $code,
             consentGiven: true,
-            createdAt: $this->clock->now(),
+            createdAt: $now,
         );
 
+        $this->em->persist($promoCode);
         $this->leads->save($lead);
         $this->em->flush();
 
@@ -74,15 +107,15 @@ final class PromoLeadController extends AbstractController
         $mail = (new TemplatedEmail())
             ->from(Address::create($this->mailerFrom))
             ->to($lead->email())
-            ->subject("Votre code cadeau -10 % — Quality'Diag")
+            ->subject("Votre bon de bienvenue -20 € — Quality'Diag")
             ->htmlTemplate('email/promo_welcome.html.twig')
             ->context([
-                'code' => self::WELCOME_CODE,
+                'code' => $code,
                 'checkoutUrl' => $checkoutUrl,
             ])
             ->text(sprintf(
-                "Bonjour,\n\nMerci pour votre intérêt pour Quality'Diag !\nVoici votre code de bienvenue offrant -10 %% sur vos diagnostics immobiliers :\n\n%s\n\nUtilisez-le directement dans notre simulateur en ligne :\n%s\n\nÀ très vite,\nL'équipe Quality'Diag — 01 60 43 48 29",
-                self::WELCOME_CODE,
+                "Bonjour,\n\nMerci pour votre intérêt pour Quality'Diag !\nVoici votre bon de bienvenue offrant -20 € sur vos diagnostics immobiliers :\n\n%s\n\nValable 48 h. Utilisez-le directement dans notre simulateur en ligne :\n%s\n\nÀ très vite,\nL'équipe Quality'Diag — 01 60 43 48 29",
+                $code,
                 $checkoutUrl,
             ));
 
@@ -99,8 +132,8 @@ final class PromoLeadController extends AbstractController
 
         return new JsonResponse([
             'ok' => true,
-            'code' => self::WELCOME_CODE,
-            'label' => 'Offre de bienvenue (-10 %)',
+            'code' => $code,
+            'label' => sprintf('Bon de bienvenue -%s € (valable 48 h)', self::DISCOUNT_AMOUNT),
         ]);
     }
 }

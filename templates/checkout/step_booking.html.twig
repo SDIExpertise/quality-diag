@@ -129,11 +129,6 @@
                 </p>
             {% endif %}
 
-            <p class="cart-summary__discount" data-booking-summary-target="onlineDiscountLine" {% if not is_online_payment %}hidden{% endif %}>
-                <span>Remise paiement en ligne (-5&nbsp;%)</span>
-                <span data-booking-summary-target="onlineDiscountAmount">− 0,00&nbsp;€</span>
-            </p>
-
             <p class="cart-summary__total">
                 <span>Total TTC</span>
                 <strong data-booking-summary-target="total">{{ cart.total|money }}</strong>

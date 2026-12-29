@@ -3,10 +3,11 @@ import { Controller } from '@hotwired/stimulus';
 const SESSION_KEY = 'qd_gift_modal_seen';
 
 /**
- * Pop-up Offre de Bienvenue (-10 %) :
+ * Pop-up Offre de Bienvenue (-20 €) :
  * - Ouverture au clic (bouton flottant 🎁 ou badge Hero)
  * - Ouverture douce unique par session (après 18 s ou exit-intent desktop)
- * - Soumission AJAX -> révélation de la carte à gratter métallique BIENVENUE10
+ * - Soumission AJAX → backend génère un code unique BIEN-XXXXXX (valable 48 h)
+ * - Le code retourné est injecté dans la carte à gratter avant révélation
  */
 export default class extends Controller {
     static targets = ['dialog', 'stepForm', 'stepScratch', 'form', 'submitBtn', 'error', 'scratchRoot'];
@@ -91,6 +92,13 @@ export default class extends Controller {
             window.dispatchEvent(new CustomEvent('qd:track', {
                 detail: { event: 'generate_lead', params: { lead_type: 'promo_scratch' } },
             }));
+
+            // Injecte le code unique retourné par le backend dans la carte à gratter
+            if (this.hasScratchRootTarget && data.code) {
+                this.scratchRootTarget.dataset.scratchCardCodeValue = data.code;
+                const codeEl = this.scratchRootTarget.querySelector('[data-scratch-card-target="codeValue"]');
+                if (codeEl) codeEl.textContent = data.code;
+            }
 
             // Initialise le canvas de la carte à gratter dès qu'elle est visible
             if (this.hasScratchRootTarget) {

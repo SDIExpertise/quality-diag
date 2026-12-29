@@ -457,3 +457,11 @@
     height: 100%;
     pointer-events: none;
 }
+
+/* Ligne d'expiration 48h affichée après révélation */
+.qd-scratch__expiry {
+    margin: 0.5rem 0 0;
+    font-size: 0.75rem;
+    color: var(--color-graphite-muted, #6b7280);
+    text-align: center;
+}

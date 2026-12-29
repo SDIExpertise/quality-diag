@@ -17,9 +17,6 @@ final class DiscountCalculator
 
     public function onlinePayment(Money $subtotalHt, bool $eligible): Money
     {
-        if (!$eligible) {
-            return Money::of('0', $subtotalHt->currency);
-        }
-        return $subtotalHt->multiply($this->onlinePaymentRate);
+        return Money::of('0', $subtotalHt->currency);
     }
 }

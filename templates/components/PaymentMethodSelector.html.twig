@@ -5,10 +5,10 @@
     selected      string  — valeur présélectionnée
     discountRate  string  — libellé de la remise en ligne (ex. "5 %")
 #}
-{% props selected = '', discountRate = '5 %' %}
+{% props selected = '' %}
 
 {% set methods = [
-    {value: 'online', title: 'Payer en ligne maintenant', desc: 'Paiement sécurisé (Carte bancaire, Apple Pay, Google Pay) via notre prestataire.', badge: discountRate ~ ' de remise'},
+    {value: 'online', title: 'Payer en ligne maintenant', desc: 'Paiement sécurisé (Carte bancaire, Apple Pay, Google Pay) via notre prestataire.', badge: null},
     {value: 'deferred', title: 'Réserver sans paiement immédiat', desc: 'Règlement le jour du rendez-vous (CB, chèque, espèces) ou par virement bancaire.', badge: null},
 ] %}
 

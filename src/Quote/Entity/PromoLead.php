@@ -10,7 +10,7 @@ use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Uid\Ulid;
 
 /**
- * Prospect ayant débloqué la carte à gratter « Offre de bienvenue (-10 %) ».
+ * Prospect ayant débloqué la carte à gratter « Offre de bienvenue (-20 €) ».
  * L'e-mail permet le rapprochement automatique en BO avec les Devis et Commandes.
  */
 #[ORM\Entity(repositoryClass: PromoLeadRepository::class)]
@@ -49,7 +49,7 @@ class PromoLead
         ?string $phone,
         string $propertyType,
         string $projectType,
-        string $promoCode = 'BIENVENUE10',
+        string $promoCode = 'BIEN-XXXXXX',
         bool $consentGiven = true,
         ?\DateTimeImmutable $createdAt = null,
     ) {

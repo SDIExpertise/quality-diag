@@ -21,7 +21,7 @@ const prefersReduced = () => window.matchMedia('(prefers-reduced-motion: reduce)
 export default class extends Controller {
     static targets = ['card', 'strip', 'canvas', 'codeWrap', 'codeValue', 'labelBefore', 'labelAfter', 'copyBtn'];
     static values = {
-        code: { type: String, default: 'BIENVENUE10' },
+        code: { type: String, default: 'BIENVENUE20' },
         brushSize: { type: Number, default: 24 },
         threshold: { type: Number, default: 0.58 },
     };
@@ -256,10 +256,26 @@ export default class extends Controller {
             detail: { event: 'promo_code_revealed', params: { promo_code: this.codeValue } },
         }));
 
+        this._injectExpiry();
+
         this.fadeTimer = setTimeout(() => {
             this.cleared = true;
             if (this.hasStripTarget) this.stripTarget.hidden = true;
         }, FADE_MS);
+    }
+
+    _injectExpiry() {
+        const expiry = new Date(Date.now() + 48 * 3600 * 1000);
+        const formatted = expiry.toLocaleString('fr-FR', {
+            weekday: 'long', day: 'numeric', month: 'long',
+            hour: '2-digit', minute: '2-digit',
+        });
+        const el = document.createElement('p');
+        el.className = 'qd-scratch__expiry';
+        el.textContent = `Valable 48 h — expire le ${formatted}`;
+        if (this.hasCodeWrapTarget) {
+            this.codeWrapTarget.insertAdjacentElement('afterend', el);
+        }
     }
 
     async copyCode() {
