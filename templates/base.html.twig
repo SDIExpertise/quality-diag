@@ -201,37 +201,36 @@
                     <div class="drawer-accordion">
                         <button class="drawer-accordion__trigger" data-action="click->nav#toggleAccordion" aria-expanded="false">
                             [01] Nos diagnostics
-                            <svg class="drawer-accordion__trigger-icon" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 4l4 4 4-4"/></svg>
                         </button>
                         <div class="drawer-accordion__panel">
-                            <a href="{{ path(‘app_checkout_start’, {project: ‘vente’}) }}" class="site-header__drawer-link site-header__drawer-link--sub" data-action="click->nav#closeMobile">Je vends mon bien</a>
-                            <a href="{{ path(‘app_checkout_start’, {project: ‘location’}) }}" class="site-header__drawer-link site-header__drawer-link--sub" data-action="click->nav#closeMobile">Je mets en location</a>
-                            <a href="{{ path(‘app_checkout_start’, {project: ‘renovation’}) }}" class="site-header__drawer-link site-header__drawer-link--sub" data-action="click->nav#closeMobile">Avant travaux / rénov.</a>
-                            <a href="{{ path(‘diagnostic_index’) }}" class="site-header__drawer-link site-header__drawer-link--sub" data-action="click->nav#closeMobile">Tous les diagnostics</a>
+                            <a href="{{ path('app_checkout_start', {project: 'vente'}) }}" class="site-header__drawer-link site-header__drawer-link--sub" data-action="click->nav#closeMobile">Je vends mon bien</a>
+                            <a href="{{ path('app_checkout_start', {project: 'location'}) }}" class="site-header__drawer-link site-header__drawer-link--sub" data-action="click->nav#closeMobile">Je mets en location</a>
+                            <a href="{{ path('app_checkout_start', {project: 'renovation'}) }}" class="site-header__drawer-link site-header__drawer-link--sub" data-action="click->nav#closeMobile">Avant travaux / rénov.</a>
+                            <a href="{{ path('diagnostic_index') }}" class="site-header__drawer-link site-header__drawer-link--sub" data-action="click->nav#closeMobile">Tous les diagnostics</a>
                         </div>
                     </div>
                     {# Liens directs #}
                     <div style="border-top:1px solid var(--color-border);padding-top:1rem;display:flex;flex-direction:column;gap:0.25rem;">
-                        <a href="{{ path(‘content_cabinet’) }}" class="site-header__drawer-link" data-action="click->nav#closeMobile">Le cabinet</a>
-                        <a href="{{ path(‘content_communes_index’) }}" class="site-header__drawer-link" data-action="click->nav#closeMobile">Zone d’intervention</a>
-                        <a href="{{ path(‘content_conseils_index’) }}" class="site-header__drawer-link" data-action="click->nav#closeMobile">Conseils</a>
-                        <a href="{{ path(‘content_contact’) }}" class="site-header__drawer-link" data-action="click->nav#closeMobile">Contact</a>
+                        <a href="{{ path('content_cabinet') }}" class="site-header__drawer-link" data-action="click->nav#closeMobile">Le cabinet</a>
+                        <a href="{{ path('content_communes_index') }}" class="site-header__drawer-link" data-action="click->nav#closeMobile">Zone d’intervention</a>
+                        <a href="{{ path('content_conseils_index') }}" class="site-header__drawer-link" data-action="click->nav#closeMobile">Conseils</a>
+                        <a href="{{ path('content_contact') }}" class="site-header__drawer-link" data-action="click->nav#closeMobile">Contact</a>
                     </div>
                 </div>
                 {# Utilitaire : connexion — discret, séparé #}
                 <div class="site-header__drawer-utility">
-                    {% if is_granted(‘ROLE_ADMIN’) or is_granted(‘ROLE_EDITOR’) %}
-                    <a href="{{ path(‘admin_dashboard’) }}" class="site-header__drawer-utility-link" data-action="click->nav#closeMobile">Back-office</a>
+                    {% if is_granted('ROLE_ADMIN') or is_granted('ROLE_EDITOR') %}
+                    <a href="{{ path('admin_dashboard') }}" class="site-header__drawer-utility-link" data-action="click->nav#closeMobile">Back-office</a>
                     {% elseif app.user %}
-                    <a href="{{ path(‘customer_space’) }}" class="site-header__drawer-utility-link" data-action="click->nav#closeMobile">Mon espace</a>
+                    <a href="{{ path('customer_space') }}" class="site-header__drawer-utility-link" data-action="click->nav#closeMobile">Mon espace</a>
                     {% else %}
-                    <a href="{{ path(‘app_login’) }}" class="site-header__drawer-utility-link" data-action="click->nav#closeMobile">Connexion</a>
+                    <a href="{{ path('app_login') }}" class="site-header__drawer-utility-link" data-action="click->nav#closeMobile">Connexion</a>
                     {% endif %}
                 </div>
                 {# Footer CTA — toujours visible #}
                 <div class="site-header__drawer-footer">
                     <a href="tel:0160434829" class="site-header__drawer-btn site-header__drawer-btn--outline">01 60 43 48 29</a>
-                    <a href="{{ path(‘app_checkout_start’) }}" class="site-header__drawer-btn site-header__drawer-btn--cta" data-action="click->nav#closeMobile">Prendre rendez-vous</a>
+                    <a href="{{ path('app_checkout_start') }}" class="site-header__drawer-btn site-header__drawer-btn--cta" data-action="click->nav#closeMobile">Prendre rendez-vous</a>
                 </div>
             </div>
 
