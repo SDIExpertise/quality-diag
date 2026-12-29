@@ -73,9 +73,7 @@ final class QuoteDownloadController extends AbstractController
         $phone = trim((string) $request->request->get('phone', ''));
         $postalAddress = trim((string) $request->request->get('postal_address', ''));
         $consent = (bool) $request->request->get('consent');
-        $delivery = 'email' === $request->request->get('delivery')
-            ? QuoteDeliveryChannel::EMAIL
-            : QuoteDeliveryChannel::PDF;
+        $delivery = QuoteDeliveryChannel::BOTH;
 
         if ('' === $firstName || '' === $lastName || '' === $postalAddress || !$consent || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
             $this->addFlash('error', 'Veuillez remplir tous les champs obligatoires pour obtenir votre devis.');
@@ -185,13 +183,8 @@ final class QuoteDownloadController extends AbstractController
 
         $pdfBytes = $this->pdfGenerator->generate($quote);
 
-        if (QuoteDeliveryChannel::EMAIL === $delivery) {
-            $resumeUrl = $this->generateUrl('app_checkout_diagnostics', ['token' => $token], UrlGeneratorInterface::ABSOLUTE_URL);
-            $this->quoteMailer->send($quote, $pdfBytes, $resumeUrl);
-            $this->addFlash('success', sprintf('Votre devis %s a été envoyé par e-mail à %s.', $quote->reference(), $quote->email()));
-
-            return $this->redirectToRoute('app_checkout_diagnostics', ['token' => $token]);
-        }
+        $resumeUrl = $this->generateUrl('app_checkout_diagnostics', ['token' => $token], UrlGeneratorInterface::ABSOLUTE_URL);
+        $this->quoteMailer->send($quote, $pdfBytes, $resumeUrl);
 
         return new Response($pdfBytes, Response::HTTP_OK, [
             'Content-Type' => 'application/pdf',
