@@ -448,13 +448,8 @@ final class CheckoutWizardController extends AbstractController
      */
     private function buildEnhancedConversionUserData(?\App\Order\Entity\Order $order, CheckoutSession $session): array
     {
-        $customerId = $order?->customerId() ?? $session->customerId();
-        if (null === $customerId) {
-            return [];
-        }
-
-        $customer = $this->em->find(\App\Customer\Entity\Customer::class, $customerId);
-        if (!$customer instanceof \App\Customer\Entity\Customer) {
+        $customer = $order?->customer() ?? $session->customer();
+        if (null === $customer) {
             return [];
         }
 
