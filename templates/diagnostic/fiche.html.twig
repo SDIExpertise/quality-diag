@@ -255,7 +255,7 @@
 
 {% block body %}
 
-{% set isEtude = diagnostic.reference in ['DTG', 'PPT', 'DPE-COLLECTIF', 'ECO-ENERGIE-TERTIAIRE'] %}
+{% set isEtude = diagnostic.reference in ['DTG', 'PPT', 'DPE-COLLECTIF', 'DPE-TERTIAIRE', 'ECO-ENERGIE-TERTIAIRE'] %}
 {% set est = estimator|default({kind: 'formula', min: 20, max: 250, step: 5, default: 60, tiers: [{min: 0, max: 110, price: 170}, {min: 111, max: 220, price: 200}, {min: 221, max: null, price: 230}]}) %}
 <div
     data-controller="diag-estimator"
