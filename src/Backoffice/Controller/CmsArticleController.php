@@ -12,6 +12,7 @@ use App\Content\Repository\ArticleRepository;
 use App\Content\Repository\ArticleRevisionRepository;
 use App\Content\Repository\CategoryRepository;
 use App\Content\Repository\TagRepository;
+use App\Content\Repository\TeamMemberRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
@@ -32,34 +33,35 @@ final class CmsArticleController extends AbstractController
         private readonly ArticleRevisionRepository $revisions,
         private readonly CategoryRepository $categories,
         private readonly TagRepository $tags,
+        private readonly TeamMemberRepository $teamMembers,
         private readonly EntityManagerInterface $em,
         private readonly CsrfTokenManagerInterface $csrfTokenManager,
     ) {
     }
+
+    private const PER_PAGE = 25;
 
     #[Route('/articles', name: 'article_list', methods: ['GET'])]
     public function list(Request $request): Response
     {
         $status = $request->query->getString('status', '');
         $search = $request->query->getString('q', '');
+        $categoryId = $request->query->getString('category', '');
+        $authorId = $request->query->getString('author', '');
+        $sort = $request->query->getString('sort', 'publishedAt');
+        $direction = $request->query->getString('dir', 'DESC');
+        $page = max(1, $request->query->getInt('page', 1));
 
-        $qb = $this->articles->createQueryBuilder('a')
-            ->leftJoin('a.author', 'au')
-            ->leftJoin('a.category', 'c')
-            ->addSelect('au', 'c')
-            ->orderBy('a.publishedAt', 'DESC');
-
-        if ($status !== '') {
-            $qb->andWhere('a.status = :status')->setParameter('status', $status);
-        }
-
-        if ($search !== '') {
-            $qb->andWhere('a.title LIKE :q OR a.slug LIKE :q')
-                ->setParameter('q', '%'.$search.'%');
-        }
-
-        /** @var list<Article> $items */
-        $items = $qb->getQuery()->getResult();
+        $result = $this->articles->searchAdmin(
+            status: $status !== '' ? $status : null,
+            search: $search !== '' ? $search : null,
+            categoryId: $categoryId !== '' ? $categoryId : null,
+            authorId: $authorId !== '' ? $authorId : null,
+            sort: $sort,
+            direction: $direction,
+            page: $page,
+            perPage: self::PER_PAGE,
+        );
 
         $counts = [
             'all' => count($this->articles->findAll()),
@@ -70,11 +72,59 @@ final class CmsArticleController extends AbstractController
         ];
 
         return $this->render('backoffice/cms/list.html.twig', [
-            'articles' => $items,
+            'articles' => $result['items'],
+            'total' => $result['total'],
+            'page' => $page,
+            'perPage' => self::PER_PAGE,
+            'pages' => max(1, (int) ceil($result['total'] / self::PER_PAGE)),
             'counts' => $counts,
             'currentStatus' => $status,
             'search' => $search,
+            'currentCategory' => $categoryId,
+            'currentAuthor' => $authorId,
+            'currentSort' => $sort,
+            'currentDirection' => $direction,
+            'categories' => $this->categories->findRoots(),
+            'authors' => $this->teamMembers->findAll(),
+            'csrf_bulk' => $this->csrfTokenManager->getToken('cms_bulk')->getValue(),
         ]);
+    }
+
+    /**
+     * Actions groupées : publier, archiver, supprimer.
+     */
+    #[Route('/articles/bulk', name: 'article_bulk', methods: ['POST'])]
+    #[IsGranted('ROLE_CHIEF_EDITOR')]
+    public function bulk(Request $request): Response
+    {
+        if (!$this->isCsrfTokenValid('cms_bulk', $request->request->getString('_token'))) {
+            throw $this->createAccessDeniedException('Token invalide.');
+        }
+
+        /** @var array<int, string> $ids */
+        $ids = $request->request->all('ids');
+        $action = $request->request->getString('action');
+
+        if ($ids === [] || !in_array($action, ['publish', 'archive', 'delete'], true)) {
+            return $this->redirectToRoute('cms_article_list');
+        }
+
+        $articles = $this->articles->createQueryBuilder('a')
+            ->where('a.id IN (:ids)')
+            ->setParameter('ids', $ids)
+            ->getQuery()->getResult();
+
+        foreach ($articles as $article) {
+            match ($action) {
+                'publish' => $article->publish(),
+                'archive' => $article->archive(),
+                'delete' => $this->em->remove($article),
+            };
+        }
+
+        $this->em->flush();
+
+        return $this->redirectToRoute('cms_article_list');
     }
 
     #[Route('/article/new', name: 'article_new', methods: ['GET'])]

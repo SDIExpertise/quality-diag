@@ -5,118 +5,223 @@
 {% block main %}
 <div class="cms-list">
 
-    {# Barre de filtres #}
-    <div class="cms-list__toolbar d-flex align-items-center gap-3 mb-4">
-        <div class="cms-list__tabs d-flex gap-2">
-            {% set statuses = [
-                {key: '', label: 'Tous', count: counts.all},
-                {key: 'published', label: 'Publiés', count: counts.published},
-                {key: 'draft', label: 'Brouillons', count: counts.draft},
-                {key: 'scheduled', label: 'Programmés', count: counts.scheduled},
-                {key: 'archived', label: 'Archivés', count: counts.archived},
-            ] %}
-            {% for s in statuses %}
-                <a href="{{ path('cms_article_list', {status: s.key, q: search}) }}"
-                   class="btn btn-sm {% if currentStatus == s.key %}btn-primary{% else %}btn-outline-secondary{% endif %}">
-                    {{ s.label }} <span class="badge bg-white text-dark ms-1">{{ s.count }}</span>
-                </a>
-            {% endfor %}
+    {# Onglets de statut #}
+    <div class="cms-list__tabs d-flex gap-2 mb-3">
+        {% set statuses = [
+            {key: '', label: 'Tous', count: counts.all},
+            {key: 'published', label: 'Publiés', count: counts.published},
+            {key: 'draft', label: 'Brouillons', count: counts.draft},
+            {key: 'scheduled', label: 'Programmés', count: counts.scheduled},
+            {key: 'archived', label: 'Archivés', count: counts.archived},
+        ] %}
+        {% for s in statuses %}
+            <a href="{{ path('cms_article_list', {status: s.key, q: search, category: currentCategory, author: currentAuthor}) }}"
+               class="btn btn-sm {% if currentStatus == s.key %}btn-primary{% else %}btn-outline-secondary{% endif %}">
+                {{ s.label }} <span class="badge bg-white text-dark ms-1">{{ s.count }}</span>
+            </a>
+        {% endfor %}
+    </div>
+
+    {# Barre de filtres / recherche #}
+    <form method="get" action="{{ path('cms_article_list') }}" class="row g-2 mb-3 align-items-end">
+        <input type="hidden" name="status" value="{{ currentStatus }}">
+
+        <div class="col-md-4">
+            <label class="form-label small text-muted mb-1">Recherche (titre, slug, contenu)</label>
+            <input type="search" name="q" value="{{ search }}" placeholder="Rechercher…" class="form-control form-control-sm">
         </div>
 
-        <form method="get" action="{{ path('cms_article_list') }}" class="d-flex gap-2 ms-auto">
-            <input type="hidden" name="status" value="{{ currentStatus }}">
-            <input type="search" name="q" value="{{ search }}" placeholder="Rechercher…"
-                   class="form-control form-control-sm" style="width: 240px;">
-            <button type="submit" class="btn btn-sm btn-outline-primary">Chercher</button>
-        </form>
+        <div class="col-md-2">
+            <label class="form-label small text-muted mb-1">Catégorie</label>
+            <select name="category" class="form-select form-select-sm">
+                <option value="">Toutes</option>
+                {% for cat in categories %}
+                    <option value="{{ cat.id() }}" {% if currentCategory == cat.id() %}selected{% endif %}>{{ cat.name() }}</option>
+                {% endfor %}
+            </select>
+        </div>
 
+        <div class="col-md-2">
+            <label class="form-label small text-muted mb-1">Auteur</label>
+            <select name="author" class="form-select form-select-sm">
+                <option value="">Tous</option>
+                {% for author in authors %}
+                    <option value="{{ author.id() }}" {% if currentAuthor == author.id() %}selected{% endif %}>{{ author.fullName() }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="col-md-2">
+            <label class="form-label small text-muted mb-1">Tri</label>
+            <select name="sort" class="form-select form-select-sm">
+                <option value="publishedAt" {% if currentSort == 'publishedAt' %}selected{% endif %}>Date de publication</option>
+                <option value="title" {% if currentSort == 'title' %}selected{% endif %}>Titre</option>
+                <option value="status" {% if currentSort == 'status' %}selected{% endif %}>Statut</option>
+            </select>
+        </div>
+
+        <div class="col-md-1">
+            <label class="form-label small text-muted mb-1">Ordre</label>
+            <select name="dir" class="form-select form-select-sm">
+                <option value="DESC" {% if currentDirection == 'DESC' %}selected{% endif %}>↓</option>
+                <option value="ASC" {% if currentDirection == 'ASC' %}selected{% endif %}>↑</option>
+            </select>
+        </div>
+
+        <div class="col-md-1 d-flex gap-2">
+            <button type="submit" class="btn btn-sm btn-primary w-100">Filtrer</button>
+        </div>
+    </form>
+
+    {# Nouvel article #}
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <small class="text-muted">{{ total }} article{{ total > 1 ? 's' : '' }}</small>
         <a href="{{ path('cms_article_new') }}" class="btn btn-sm btn-primary">
             + Nouvel article
         </a>
     </div>
 
-    {# Liste éditoriale #}
+    {# Liste éditoriale + bulk form #}
     {% if articles is empty %}
         <div class="text-center text-muted py-5">
             <p class="mb-3">Aucun article{% if search %} pour « {{ search }} »{% endif %}.</p>
             <a href="{{ path('cms_article_new') }}" class="btn btn-primary">Créer le premier article</a>
         </div>
     {% else %}
-        <table class="table table-hover cms-list__table">
-            <thead class="table-light">
-                <tr>
-                    <th style="width: 56px;"></th>
-                    <th>Article</th>
-                    <th>Auteur</th>
-                    <th>Catégorie</th>
-                    <th>Statut</th>
-                    <th>Date</th>
-                    <th></th>
-                </tr>
-            </thead>
-            <tbody>
-            {% for article in articles %}
-                <tr class="cms-list__row" data-status="{{ article.status() }}">
-                    {# Miniature #}
-                    <td class="cms-list__thumb">
-                        {% if article.coverImage() %}
-                            <img src="{{ article.coverImage() }}" alt="" class="rounded" style="width:48px;height:36px;object-fit:cover;">
-                        {% else %}
-                            <div class="rounded bg-light d-flex align-items-center justify-content-center" style="width:48px;height:36px;">
-                                <span class="text-muted" style="font-size:1.2rem;">📄</span>
-                            </div>
+        <form method="post" action="{{ path('cms_article_bulk') }}" data-cms-bulk>
+            <input type="hidden" name="_token" value="{{ csrf_bulk }}">
+
+            {# Barre d'actions groupées (affichée quand au moins une ligne cochée, via JS natif) #}
+            <div class="cms-list__bulkbar d-none align-items-center gap-2 mb-2 p-2 bg-light rounded" data-cms-bulkbar>
+                <span class="small text-muted" data-cms-bulkcount>0 sélectionné(s)</span>
+                <button type="submit" name="action" value="publish" class="btn btn-sm btn-success">Publier</button>
+                <button type="submit" name="action" value="archive" class="btn btn-sm btn-warning">Archiver</button>
+                <button type="submit" name="action" value="delete" class="btn btn-sm btn-danger"
+                        onclick="return confirm('Supprimer les articles sélectionnés ?');">Supprimer</button>
+            </div>
+
+            <table class="table table-hover cms-list__table align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th style="width: 36px;"><input type="checkbox" data-cms-bulkall></th>
+                        <th style="width: 56px;"></th>
+                        <th>Article</th>
+                        <th>Auteur</th>
+                        <th>Catégorie</th>
+                        <th>Statut</th>
+                        <th>Date</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for article in articles %}
+                    <tr class="cms-list__row" data-status="{{ article.status() }}">
+                        <td><input type="checkbox" name="ids[]" value="{{ article.id() }}" data-cms-bulkrow></td>
+
+                        <td class="cms-list__thumb">
+                            {% if article.coverImage() %}
+                                <img src="{{ article.coverImage() }}" alt="" class="rounded" style="width:48px;height:36px;object-fit:cover;">
+                            {% else %}
+                                <div class="rounded bg-light d-flex align-items-center justify-content-center" style="width:48px;height:36px;">
+                                    <span class="text-muted" style="font-size:1.2rem;">📄</span>
+                                </div>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            <a href="{{ path('cms_article_edit', {id: article.id()}) }}" class="fw-semibold text-dark text-decoration-none">
+                                {{ article.title() ?: '(Sans titre)' }}
+                            </a>
+                            <div class="text-muted small">{{ article.slug() }}</div>
+                        </td>
+
+                        <td class="text-muted small">
+                            {{ article.author() ? article.author().fullName() : '—' }}
+                        </td>
+
+                        <td class="text-muted small">
+                            {{ article.category() ? article.category().name() : '—' }}
+                        </td>
+
+                        <td>
+                            {% if article.status() == 'published' %}
+                                <span class="badge bg-success">Publié</span>
+                            {% elseif article.status() == 'scheduled' %}
+                                <span class="badge bg-warning text-dark">Programmé</span>
+                            {% elseif article.status() == 'archived' %}
+                                <span class="badge bg-dark">Archivé</span>
+                            {% else %}
+                                <span class="badge bg-secondary">Brouillon</span>
+                            {% endif %}
+                        </td>
+
+                        <td class="text-muted small" style="white-space:nowrap;">
+                            {% if article.status() == 'scheduled' %}
+                                Prévu {{ article.scheduledAt()|date('d/m/Y') }}
+                            {% else %}
+                                {{ article.publishedAt()|date('d/m/Y') }}
+                            {% endif %}
+                        </td>
+
+                        <td class="text-end">
+                            <a href="{{ path('cms_article_edit', {id: article.id()}) }}" class="btn btn-sm btn-outline-primary">Éditer</a>
+                            {% if article.isPublished() %}
+                                <a href="{{ path('content_conseils_show', {slug: article.slug()}) }}" target="_blank" class="btn btn-sm btn-outline-secondary">Voir</a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </form>
+
+        {# Pagination #}
+        {% if pages > 1 %}
+            <nav class="d-flex justify-content-center mt-4">
+                <ul class="pagination pagination-sm">
+                    {% set qs = {status: currentStatus, q: search, category: currentCategory, author: currentAuthor, sort: currentSort, dir: currentDirection} %}
+                    <li class="page-item {{ page <= 1 ? 'disabled' }}">
+                        <a class="page-link" href="{{ path('cms_article_list', qs|merge({page: page - 1})) }}">‹</a>
+                    </li>
+                    {% for p in 1..pages %}
+                        {% if p == 1 or p == pages or (p >= page - 2 and p <= page + 2) %}
+                            <li class="page-item {{ p == page ? 'active' }}">
+                                <a class="page-link" href="{{ path('cms_article_list', qs|merge({page: p})) }}">{{ p }}</a>
+                            </li>
+                        {% elseif p == page - 3 or p == page + 3 %}
+                            <li class="page-item disabled"><span class="page-link">…</span></li>
                         {% endif %}
-                    </td>
-
-                    {# Titre & slug #}
-                    <td>
-                        <a href="{{ path('cms_article_edit', {id: article.id()}) }}" class="fw-semibold text-dark text-decoration-none">
-                            {{ article.title() ?: '(Sans titre)' }}
-                        </a>
-                        <div class="text-muted small">{{ article.slug() }}</div>
-                    </td>
-
-                    {# Auteur #}
-                    <td class="text-muted small">
-                        {{ article.author() ? article.author().fullName() : '—' }}
-                    </td>
-
-                    {# Catégorie #}
-                    <td class="text-muted small">
-                        {{ article.category() ? article.category().name() : '—' }}
-                    </td>
-
-                    {# Statut #}
-                    <td>
-                        {% if article.status() == 'published' %}
-                            <span class="badge bg-success">Publié</span>
-                        {% elseif article.status() == 'scheduled' %}
-                            <span class="badge bg-warning text-dark">Programmé</span>
-                        {% else %}
-                            <span class="badge bg-secondary">Brouillon</span>
-                        {% endif %}
-                    </td>
-
-                    {# Date #}
-                    <td class="text-muted small" style="white-space:nowrap;">
-                        {% if article.status() == 'scheduled' %}
-                            Prévu {{ article.scheduledAt()|date('d/m/Y') }}
-                        {% else %}
-                            {{ article.publishedAt()|date('d/m/Y') }}
-                        {% endif %}
-                    </td>
-
-                    {# Actions #}
-                    <td>
-                        <a href="{{ path('cms_article_edit', {id: article.id()}) }}" class="btn btn-sm btn-outline-primary">Éditer</a>
-                        {% if article.isPublished() %}
-                            <a href="{{ path('content_conseils_show', {slug: article.slug()}) }}" target="_blank" class="btn btn-sm btn-outline-secondary">Voir</a>
-                        {% endif %}
-                    </td>
-                </tr>
-            {% endfor %}
-            </tbody>
-        </table>
+                    {% endfor %}
+                    <li class="page-item {{ page >= pages ? 'disabled' }}">
+                        <a class="page-link" href="{{ path('cms_article_list', qs|merge({page: page + 1})) }}">›</a>
+                    </li>
+                </ul>
+            </nav>
+        {% endif %}
     {% endif %}
 </div>
+
+<script>
+(function () {
+    const form = document.querySelector('[data-cms-bulk]');
+    if (!form) return;
+    const bulkbar = form.querySelector('[data-cms-bulkbar]');
+    const count = form.querySelector('[data-cms-bulkcount]');
+    const all = form.querySelector('[data-cms-bulkall]');
+    const rows = () => form.querySelectorAll('[data-cms-bulkrow]');
+
+    const refresh = () => {
+        const checked = Array.from(rows()).filter(r => r.checked);
+        count.textContent = `${checked.length} sélectionné(s)`;
+        bulkbar.classList.toggle('d-none', checked.length === 0);
+        bulkbar.classList.toggle('d-flex', checked.length > 0);
+    };
+
+    all?.addEventListener('change', () => {
+        rows().forEach(r => { r.checked = all.checked; });
+        refresh();
+    });
+    rows().forEach(r => r.addEventListener('change', refresh));
+})();
+</script>
 {% endblock %}
