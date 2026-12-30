@@ -43,22 +43,23 @@
 
     <fieldset class="checkout-form__fieldset">
         <legend>Préférence de paiement</legend>
-        <twig:PaymentMethodSelector :selected="form.payment_mode|default('deferred')" />
+        <twig:PaymentMethodSelector :selected="form.payment_mode|default('online')" />
     </fieldset>
 
     {% if requires_ademe|default(false) %}
+        {% set ademeVal = form.ademe_consent|default(‘1’) %}
         <fieldset class="checkout-form__fieldset">
-            <legend>Consentement ADEME (DPE / Audit énergétique) <span class="checkout-form__optional">(facultatif)</span></legend>
+            <legend>Consentement ADEME <span class="checkout-form__optional">(facultatif)</span></legend>
             <p class="checkout-form__hint" style="margin-bottom:0.75rem;">
-                Autorisez-vous la transmission de vos données personnelles à l’ADEME dans le cadre de votre DPE ou Audit énergétique ? Un justificatif PDF horodaté est généré dans les deux cas.
+                Souhaitez-vous que vos coordonnées personnelles soient incluses dans la transmission obligatoire à l’ADEME (requis pour la validité réglementaire de votre DPE&nbsp;/ Audit énergétique) ?
             </p>
             <div class="form-choices">
-                <label class="form-choice{% if form.ademe_consent|default('') == '1' %} is-selected{% endif %}">
-                    <input type="radio" name="ademe_consent" value="1" {% if form.ademe_consent|default('') == '1' %}checked{% endif %}>
+                <label class="form-choice{% if ademeVal == ‘1’ %} is-selected{% endif %}">
+                    <input type="radio" name="ademe_consent" value="1" {% if ademeVal == ‘1’ %}checked{% endif %}>
                     <span>Oui, j’autorise</span>
                 </label>
-                <label class="form-choice{% if form.ademe_consent|default('') == '0' %} is-selected{% endif %}">
-                    <input type="radio" name="ademe_consent" value="0" {% if form.ademe_consent|default('') == '0' %}checked{% endif %}>
+                <label class="form-choice{% if ademeVal == ‘0’ %} is-selected{% endif %}">
+                    <input type="radio" name="ademe_consent" value="0" {% if ademeVal == ‘0’ %}checked{% endif %}>
                     <span>Non, je refuse</span>
                 </label>
             </div>
@@ -68,13 +69,13 @@
     <label class="checkout-form__checkbox">
         <input type="checkbox" name="cgv_accepted" value="1" required
                {% if form.cgv_accepted|default(false) %}checked{% endif %}>
-        <span>J’ai lu et j’accepte les <a href="{{ path('content_cgv') }}" target="_blank" class="addr-auto__link">Conditions Générales de Vente</a>. <abbr title="obligatoire">*</abbr></span>
+        <span>J’ai lu et j’accepte les <a href="{{ path(‘content_cgv’) }}" target="_blank" class="addr-auto__link">Conditions Générales de Vente</a>. <abbr title="obligatoire">*</abbr></span>
     </label>
 
     <label class="checkout-form__checkbox">
         <input type="checkbox" name="consent" value="1" required
                {% if form.consent|default(false) %}checked{% endif %}>
-        <span>J’accepte d’être recontacté et je consens au traitement de mes données personnelles (<a href="{{ path('content_confidentialite') }}" target="_blank" class="addr-auto__link">politique de confidentialité</a>). <abbr title="obligatoire">*</abbr></span>
+        <span>J’autorise le traitement de mes données personnelles pour gérer ma demande — <a href="{{ path(‘content_confidentialite’) }}" target="_blank" class="addr-auto__link">politique de confidentialité</a>. <abbr title="obligatoire">*</abbr></span>
     </label>
 
     <div class="checkout-form__actions">
