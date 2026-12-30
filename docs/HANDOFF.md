@@ -4,17 +4,16 @@
 > Pour reprendre : tape simplement `Reprends` dans une nouvelle session.
 
 ## Objectif actuel
-Acceptation des CGV implémentée et poussée. Prochaines cibles : appliquer migration 0036 en prod, puis TVA 0 € à investiguer, remise 5% paiement en ligne, Mailpit, PayPlug sandbox.
+Module CMS éditorial opérationnel (parcours A/B/C PRD §2 : création, édition, dépublication). Médiathèque centralisée (§2.6) avec picker réutilisable dans l'éditeur. RBAC étendu avec `ROLE_CHIEF_EDITOR`. Prochaines cibles : voter author-scoped Rédacteur, workflow working-copy pour articles publiés (B.5–B.8), timestamps createdAt/updatedAt sur Article.
 
 ## Dernier état
 - Date : 2026-12-30
-- Dernier mini-handoff : `docs/handoffs/2026-12-30-cgv-consent.md` (opt-in CGV actif, archivage horodaté DB, PDF joint à l'email, migration 0036)
+- Dernier mini-handoff : `docs/handoffs/2026-12-30-cms-editorial-complete.md` (menu unifié, RBAC, liste avancée, médiathèque, picker)
 - Stack active : Symfony 7.4 LTS, PHP 8.3, FrankenPHP, PostgreSQL 16, Mailpit — via `docker compose`.
-- Tests : 279 tests, 729 assertions, tous verts.
-- Migrations : `Version0001` → `Version0035_bundle_price_grid` (+ import idempotent `app:legacy:import` dans `docker-entrypoint.sh`).
-- **Migration 0036 non encore appliquée** — à lancer : `docker compose exec app bin/console doctrine:migrations:migrate --no-interaction`.
-- Dépendances ajoutées : `payplug/payplug-php` 4.2. À faire : `composer require symfony/http-client` (utilisé par `ApiAdresseGeocoder`, présent seulement en transitif).
-- Modules Security + Diagnostic + Pricing + Customer + Package + Cart + Checkout (socle) + Property + Project + Appointment + CheckoutWizard + Order (15.1 + 15.2 + 15.4) + Payment (16.x MVP) + Qualification opérationnels.
+- Tests : 279 tests, 729 assertions (non recouvert : médiathèque).
+- Migrations : `Version0001` → `Version0040_cms_media` (toutes appliquées en prod).
+- Dépendances : `payplug/payplug-php` 4.2. À faire : `composer require symfony/http-client` (transitif seulement).
+- Modules Security + Diagnostic + Pricing + Customer + Package + Cart + Checkout (socle) + Property + Project + Appointment + CheckoutWizard + Order (15.1 + 15.2 + 15.4) + Payment (16.x MVP) + Qualification + **CMS éditorial complet (articles + médiathèque)** opérationnels.
 
 ## Reporté (dépend d'autres modules)
 - **Security** : `GuestCheckoutGuard` (après Checkout.CheckoutSession), `CheckoutSessionVoter`/`OrderVoter`, `EmailVerifier` + reset password (après Customer.AccountActivation).
@@ -29,16 +28,24 @@ Acceptation des CGV implémentée et poussée. Prochaines cibles : appliquer mig
 - **Payment (16)** : worker Messenger `async` ; `RefundService` (16.5) ; `DeferredBookingService` (16.6) ; `PaymentReconciliation` (16.4).
 
 ## Prochaines étapes
-1. `docker compose exec app bin/console doctrine:migrations:migrate --no-interaction` — appliquer migration 0036 (CGV).
-2. Passer une commande de test : vérifier checkbox CGV présente, non pré-cochée, bloquante. Contrôler en DB : `SELECT cgv_accepted, cgv_accepted_at, cgv_accepted_ip, cgv_version FROM "order" ORDER BY created_at DESC LIMIT 1;`
-3. Vérifier l'e-mail dans Mailpit : pièce jointe `CGV_2026-12-01_v2.0.pdf` présente et lisible.
-4. Vérifier `/admin/bundle-prices` (grille 5×7 éditable) et tester la création d'une règle tarifaire.
-5. **TVA = 0,00 €** — investiguer `VatCalculator` : taux non configuré ou logique manquante pour les diagnostics.
-4. **Remise 5% paiement en ligne** — vérifier si `DiscountCalculator` est câblé lors de `payment_mode=online` dans `CheckoutWizardService`.
-5. Vérifier l'envoi réel dans Mailpit (démarrer `messenger:consume async` + passer une commande).
-6. Câbler `RuleEvaluator` dans `CheckoutWizardService::submitProjectStep()` si enrichissement de session nécessaire.
-7. Enrichir `PackageRecommender` avec `RuleEvaluator` pour éligibilité fine.
-8. Tester PayPlug en sandbox (`sk_test_...` + tunnel public pour `PAYPLUG_NOTIFICATION_URL`).
+
+### CMS (suite directe de la session en cours)
+1. **Voter author-scoped Rédacteur** — migration : `created_by_id` UUID sur `article` (null pour legacy) + `ArticleVoter` sur VIEW/EDIT/PUBLISH/DELETE. Rédacteur (ROLE_EDITOR) ne modifie que **ses** brouillons.
+2. **Workflow working-copy (B.5–B.8)** — étendre `article_revision` avec flag `is_working_copy` + bouton "Appliquer sur la version publique". Tant qu'édition non validée, version publique inchangée.
+3. **Tri createdAt/updatedAt sur Article** — migration ajout colonnes timestamps + `#[HasLifecycleCallbacks]`.
+4. **Recherche dans `body_blocks` JSON** — colonne `search_text` matérialisée au save (plus simple que fonction DQL JSONB).
+5. **Variantes images responsive** (LiipImagineBundle) et **SVG sanitisé** (`enshrined/svg-sanitize`) pour la médiathèque.
+
+### Backlog existant (hors CMS)
+6. Passer une commande de test : vérifier checkbox CGV présente, non pré-cochée, bloquante. Contrôler en DB : `SELECT cgv_accepted, cgv_accepted_at, cgv_accepted_ip, cgv_version FROM "order" ORDER BY created_at DESC LIMIT 1;`
+7. Vérifier l'e-mail dans Mailpit : pièce jointe `CGV_2026-12-01_v2.0.pdf` présente et lisible.
+8. Vérifier `/admin/bundle-prices` (grille 5×7 éditable) et tester la création d'une règle tarifaire.
+9. **TVA = 0,00 €** — investiguer `VatCalculator` : taux non configuré ou logique manquante pour les diagnostics.
+10. **Remise 5% paiement en ligne** — vérifier si `DiscountCalculator` est câblé lors de `payment_mode=online` dans `CheckoutWizardService`.
+11. Vérifier l'envoi réel dans Mailpit (démarrer `messenger:consume async` + passer une commande).
+12. Câbler `RuleEvaluator` dans `CheckoutWizardService::submitProjectStep()` si enrichissement de session nécessaire.
+13. Enrichir `PackageRecommender` avec `RuleEvaluator` pour éligibilité fine.
+14. Tester PayPlug en sandbox (`sk_test_...` + tunnel public pour `PAYPLUG_NOTIFICATION_URL`).
 
 ## Commande webhook FakeGateway (dev)
 Pour simuler un paiement confirmé après `Payer maintenant` :
