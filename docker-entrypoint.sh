@@ -10,6 +10,9 @@ php bin/console app:legacy:import --no-interaction || true
 echo "Ensuring admin user (if ADMIN_EMAIL/ADMIN_PASSWORD set)..."
 php bin/console app:admin:create --no-interaction || true
 
+echo "Warming up Symfony cache..."
+php bin/console cache:warmup --env=prod --no-interaction
+
 echo "Installing bundle assets & compiling AssetMapper..."
 php bin/console assets:install public --no-interaction
 php bin/console asset-map:compile
