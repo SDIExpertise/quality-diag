@@ -81,20 +81,20 @@
 .pay-method__logos {
     display: flex;
     align-items: center;
-    gap: 5px;
+    gap: 4px;
     flex-wrap: wrap;
-    margin-top: 0.1rem;
+    margin-top: 0.15rem;
 }
 
 .pay-method__logo {
-    height: 22px;
+    height: 20px;
     width: auto;
     display: block;
     flex-shrink: 0;
 }
 
 .pay-method__logo--wide {
-    height: 22px;
+    height: 20px;
 }
 
 /* ── Secure label ────────────────────────────────────────────── */
