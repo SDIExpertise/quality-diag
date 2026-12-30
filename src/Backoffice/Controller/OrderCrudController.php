@@ -125,6 +125,8 @@ final class OrderCrudController extends AbstractCrudController
                 ->formatValue(fn ($v, Order $o) => $this->formatEur($o->total()->amount));
             yield TextField::new('ademeBadge', 'Consentement ADEME')->setVirtual(true)->setValue('')->renderAsHtml()
                 ->formatValue(fn ($v, Order $o) => $this->renderAdemeDetail($o));
+            yield TextField::new('cgvBadge', 'Acceptation CGV')->setVirtual(true)->setValue('')->renderAsHtml()
+                ->formatValue(fn ($v, Order $o) => $this->renderCgvDetail($o));
             yield DateTimeField::new('createdAt', 'Créée le')->setFormat('dd/MM/yyyy HH:mm');
 
             yield FormField::addTab('Bien & Projet');
@@ -593,6 +595,20 @@ final class OrderCrudController extends AbstractCrudController
                 ? '<span class="badge badge-warning">En attente</span>'
                 : '<span class="text-muted">—</span>',
         };
+    }
+
+    private function renderCgvDetail(Order $order): string
+    {
+        if (!$order->cgvAccepted()) {
+            return '<span class="badge badge-danger">Non acceptées</span>';
+        }
+
+        return sprintf(
+            '<span class="badge badge-success">Acceptées</span> <small class="text-muted">(%s · v.%s · IP %s)</small>',
+            null !== $order->cgvAcceptedAt() ? $order->cgvAcceptedAt()->format('d/m/Y H:i:s') : '—',
+            htmlspecialchars((string) $order->cgvVersion(), ENT_QUOTES),
+            htmlspecialchars((string) $order->cgvAcceptedIp(), ENT_QUOTES),
+        );
     }
 
     private function renderAdemeDetail(Order $order): string
