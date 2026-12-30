@@ -48,7 +48,7 @@ final class SendOrderEmailHandler
                     'application/pdf',
                 );
 
-                if ($order->requiresAdemeConsent() && true === $order->ademeConsent()) {
+                if ($order->requiresAdemeConsent() && $order->hasAdemeConsentAnswer()) {
                     $email->attach(
                         $this->ademePdf->render($order),
                         $this->ademePdf->filename($order),
