@@ -66,6 +66,7 @@ final class CmsArticleController extends AbstractController
             'published' => count($this->articles->findByStatus(Article::STATUS_PUBLISHED)),
             'draft' => count($this->articles->findByStatus(Article::STATUS_DRAFT)),
             'scheduled' => count($this->articles->findByStatus(Article::STATUS_SCHEDULED)),
+            'archived' => count($this->articles->findByStatus(Article::STATUS_ARCHIVED)),
         ];
 
         return $this->render('backoffice/cms/list.html.twig', [
@@ -131,6 +132,7 @@ final class CmsArticleController extends AbstractController
     }
 
     #[Route('/article/{id}/publish', name: 'article_publish', methods: ['POST'])]
+    #[IsGranted('ROLE_CHIEF_EDITOR')]
     public function publish(string $id, Request $request): JsonResponse
     {
         if (!$this->isCsrfTokenValid('cms_save', $request->headers->get('X-CSRF-Token') ?? '')) {
@@ -164,6 +166,7 @@ final class CmsArticleController extends AbstractController
     }
 
     #[Route('/article/{id}/unpublish', name: 'article_unpublish', methods: ['POST'])]
+    #[IsGranted('ROLE_CHIEF_EDITOR')]
     public function unpublish(string $id, Request $request): JsonResponse
     {
         if (!$this->isCsrfTokenValid('cms_save', $request->headers->get('X-CSRF-Token') ?? '')) {
@@ -171,10 +174,47 @@ final class CmsArticleController extends AbstractController
         }
 
         $article = $this->findArticleOrThrow($id);
-        $article->unpublish();
+        $target = $request->query->getString('target', Article::STATUS_DRAFT);
+
+        if ($target === Article::STATUS_ARCHIVED) {
+            $article->archive();
+        } else {
+            $article->unpublish();
+        }
+
         $this->em->flush();
 
         return $this->json(['status' => $article->status()]);
+    }
+
+    #[Route('/article/{id}/archive', name: 'article_archive', methods: ['POST'])]
+    #[IsGranted('ROLE_CHIEF_EDITOR')]
+    public function archive(string $id, Request $request): JsonResponse
+    {
+        if (!$this->isCsrfTokenValid('cms_save', $request->headers->get('X-CSRF-Token') ?? '')) {
+            return $this->json(['error' => 'Token invalide.'], Response::HTTP_FORBIDDEN);
+        }
+
+        $article = $this->findArticleOrThrow($id);
+        $article->archive();
+        $this->em->flush();
+
+        return $this->json(['status' => $article->status()]);
+    }
+
+    #[Route('/article/{id}/delete', name: 'article_delete', methods: ['POST'])]
+    #[IsGranted('ROLE_CHIEF_EDITOR')]
+    public function delete(string $id, Request $request): Response
+    {
+        if (!$this->isCsrfTokenValid('cms_delete_'.$id, $request->request->getString('_token'))) {
+            return $this->json(['error' => 'Token invalide.'], Response::HTTP_FORBIDDEN);
+        }
+
+        $article = $this->findArticleOrThrow($id);
+        $this->em->remove($article);
+        $this->em->flush();
+
+        return $this->redirectToRoute('cms_article_list');
     }
 
     #[Route('/article/{id}/preview', name: 'article_preview', methods: ['GET'])]

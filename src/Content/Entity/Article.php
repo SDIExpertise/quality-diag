@@ -20,6 +20,7 @@ class Article
     public const STATUS_DRAFT = 'draft';
     public const STATUS_PUBLISHED = 'published';
     public const STATUS_SCHEDULED = 'scheduled';
+    public const STATUS_ARCHIVED = 'archived';
 
     #[ORM\Id]
     #[ORM\Column(type: 'ulid', unique: true)]
@@ -164,6 +165,9 @@ class Article
 
     public function publish(): void { $this->setStatus(self::STATUS_PUBLISHED); }
     public function unpublish(): void { $this->setStatus(self::STATUS_DRAFT); }
+    public function archive(): void { $this->setStatus(self::STATUS_ARCHIVED); }
+
+    public function isArchived(): bool { return $this->status === self::STATUS_ARCHIVED; }
 
     public function schedule(\DateTimeImmutable $at): void
     {

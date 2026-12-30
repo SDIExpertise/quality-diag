@@ -13,6 +13,7 @@
                 {key: 'published', label: 'Publiés', count: counts.published},
                 {key: 'draft', label: 'Brouillons', count: counts.draft},
                 {key: 'scheduled', label: 'Programmés', count: counts.scheduled},
+                {key: 'archived', label: 'Archivés', count: counts.archived},
             ] %}
             {% for s in statuses %}
                 <a href="{{ path('cms_article_list', {status: s.key, q: search}) }}"
