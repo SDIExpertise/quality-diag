@@ -490,7 +490,7 @@ final class DiagnosticListComponent
         if ('TERMITES' === $ref && null !== $this->postalCode && '' !== trim($this->postalCode)) {
             return $this->cityZones->isTermitesZone($this->postalCode);
         }
-        if ('LOI-CARREZ' === $ref && !$this->isCopropriete && PropertyType::HOUSE === $this->resolvedPropertyType()) {
+        if ('LOI-CARREZ' === $ref && !$this->isCopropriete) {
             return false;
         }
 
