@@ -7,6 +7,7 @@ namespace App\Content\Controller;
 use App\Content\Repository\CommuneRepository;
 use App\Content\Repository\ContentPageRepository;
 use App\Content\Repository\TeamMemberRepository;
+use App\Zone\Repository\ZoneCommuneRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -18,6 +19,7 @@ final class PageController extends AbstractController
         private readonly ContentPageRepository $pages,
         private readonly CommuneRepository $communes,
         private readonly TeamMemberRepository $teamMembers,
+        private readonly ZoneCommuneRepository $zoneCommunes,
     ) {
     }
 
@@ -112,8 +114,19 @@ final class PageController extends AbstractController
     #[Route('/zone-intervention', name: 'content_communes_index', methods: ['GET'])]
     public function communes(): Response
     {
+        $allZones = $this->zoneCommunes->findAllForMap();
+
+        // Grouper par département pour l'affichage
+        $byDept = [];
+        foreach ($allZones as $z) {
+            $byDept[$z->departement][] = $z;
+        }
+        ksort($byDept);
+
         return $this->render('content/communes_index.html.twig', [
             'communes' => $this->communes->findAllOrdered(),
+            'zone_communes' => $byDept,
+            'zone_total' => count($allZones),
         ]);
     }
 

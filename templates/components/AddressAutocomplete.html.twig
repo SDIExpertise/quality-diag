@@ -17,7 +17,7 @@
                data-model="debounce(300)|addressQuery"
                data-address-autocomplete-target="input"
                data-action="keydown->address-autocomplete#onKeydown">
-        <span class="form-field__hint">* Uniquement en Île-de-France (75, 77, 78, 91, 92, 93, 94, 95).</span>
+        <span class="form-field__hint">* Uniquement dans nos communes d'intervention en Île-de-France.</span>
     </label>
 
     {% if suggestions|length > 0 %}
@@ -49,7 +49,7 @@
     {% else %}
         {% if query|trim|length >= 3 %}
             <p class="form-field__hint" style="color:var(--color-brand-red);margin-top:0.35rem;">
-                Aucune adresse trouvée en Île-de-France (75, 77, 78, 91, 92, 93, 94, 95).
+                Aucune adresse trouvée dans nos zones d'intervention. <a href="{{ path('content_communes_index') }}" target="_blank" style="color:inherit;text-decoration:underline;">Voir les communes couvertes →</a>
             </p>
         {% endif %}
         <p class="addr-auto__manual-wrap">

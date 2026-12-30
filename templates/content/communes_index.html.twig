@@ -1,37 +1,54 @@
-{% extends 'base.html.twig' %}
+{% extends ‘base.html.twig’ %}
 
-{% block title %}Zone d'intervention Seine-et-Marne (77) — Quality'Diag{% endblock %}
+{% block title %}Zone d’intervention Île-de-France — Quality’Diag{% endblock %}
 
 {% block body %}
 <section class="qd-bg-paper qd-page-hero">
     <div class="qd-container">
-        <nav class="qd-breadcrumb" aria-label="Fil d'Ariane">
-            <a href="{{ path('app_home') }}">Accueil</a>
+        <nav class="qd-breadcrumb" aria-label="Fil d’Ariane">
+            <a href="{{ path(‘app_home’) }}">Accueil</a>
             <span class="qd-breadcrumb-sep">/</span>
             <span style="color:var(--color-brand-blue)">Zone d’intervention</span>
         </nav>
         <h1 class="qd-display-l">Zone<br><em>d’intervention.</em></h1>
         <p class="qd-editorial-lead" style="margin-top:1.5rem;color:var(--color-ink-muted);">
-            Nos diagnostiqueurs interviennent sous 24 à 48 h dans toute la Seine-et-Marne ({{ communes|length }} communes couvertes).
+            Nos diagnostiqueurs interviennent sous 24 à 48 h en Seine-et-Marne &amp; Île-de-France
+            ({{ zone_total }} communes couvertes).
         </p>
     </div>
 </section>
 
 <section class="qd-bg-paper content-section">
     <div class="qd-container">
-        {% if communes is empty %}
-            <p class="content-empty">La liste des communes sera affichée dès l’import de la base de données (<code>bin/console app:legacy:import</code>).</p>
+        {% if zone_communes is empty %}
+            <p class="content-empty">La liste des communes sera affichée dès l’import (<code>bin/console app:zone:import</code>).</p>
         {% else %}
-            <ul class="content-communes-grid">
-                {% for c in communes %}
-                <li>
-                    <a href="{{ path('content_commune_show', {slug: c.slug}) }}">
-                        <span>{{ c.name }}</span>
-                        <small>{{ c.postalCode }}</small>
-                    </a>
-                </li>
-                {% endfor %}
-            </ul>
+            {% for dept, zones in zone_communes %}
+            <div style="margin-bottom:2rem;">
+                <h2 style="font-size:1rem;font-weight:700;color:var(--color-brand-blue);text-transform:uppercase;letter-spacing:.05em;margin-bottom:.75rem;border-bottom:2px solid var(--color-brand-blue);padding-bottom:.25rem;">
+                    Département {{ dept }}
+                </h2>
+                <ul class="content-communes-grid">
+                    {% for z in zones %}
+                    <li>
+                        {# Lien vers la page SEO si elle existe, sinon texte simple #}
+                        {% set seoCommune = communes|filter(c => c.postalCode == z.codePostal)|first %}
+                        {% if seoCommune is not empty %}
+                            <a href="{{ path(‘content_commune_show’, {slug: seoCommune.slug}) }}">
+                                <span>{{ z.commune }}</span>
+                                <small>{{ z.codePostal }}</small>
+                            </a>
+                        {% else %}
+                            <span style="display:flex;justify-content:space-between;padding:.5rem .75rem;">
+                                <span>{{ z.commune }}</span>
+                                <small style="color:var(--color-ink-muted)">{{ z.codePostal }}</small>
+                            </span>
+                        {% endif %}
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endfor %}
         {% endif %}
     </div>
 </section>
