@@ -1,16 +1,16 @@
-{% extends ‘base.html.twig’ %}
+{% extends 'base.html.twig' %}
 
-{% block title %}Zone d’intervention Île-de-France — Quality’Diag{% endblock %}
+{% block title %}Zone d'intervention Île-de-France — Quality'Diag{% endblock %}
 
 {% block body %}
 <section class="qd-bg-paper qd-page-hero">
     <div class="qd-container">
-        <nav class="qd-breadcrumb" aria-label="Fil d’Ariane">
-            <a href="{{ path(‘app_home’) }}">Accueil</a>
+        <nav class="qd-breadcrumb" aria-label="Fil d'Ariane">
+            <a href="{{ path('app_home') }}">Accueil</a>
             <span class="qd-breadcrumb-sep">/</span>
-            <span style="color:var(--color-brand-blue)">Zone d’intervention</span>
+            <span style="color:var(--color-brand-blue)">Zone d'intervention</span>
         </nav>
-        <h1 class="qd-display-l">Zone<br><em>d’intervention.</em></h1>
+        <h1 class="qd-display-l">Zone<br><em>d'intervention.</em></h1>
         <p class="qd-editorial-lead" style="margin-top:1.5rem;color:var(--color-ink-muted);">
             Nos diagnostiqueurs interviennent sous 24 à 48 h en Seine-et-Marne &amp; Île-de-France
             ({{ zone_total }} communes couvertes).
@@ -21,7 +21,7 @@
 <section class="qd-bg-paper content-section">
     <div class="qd-container">
         {% if zone_communes is empty %}
-            <p class="content-empty">La liste des communes sera affichée dès l’import (<code>bin/console app:zone:import</code>).</p>
+            <p class="content-empty">La liste des communes sera affichée dès l'import (<code>bin/console app:zone:import</code>).</p>
         {% else %}
             {% for dept, zones in zone_communes %}
             <div style="margin-bottom:2rem;">
@@ -34,7 +34,7 @@
                         {# Lien vers la page SEO si elle existe, sinon texte simple #}
                         {% set seoCommune = communes|filter(c => c.postalCode == z.codePostal)|first %}
                         {% if seoCommune is not empty %}
-                            <a href="{{ path(‘content_commune_show’, {slug: seoCommune.slug}) }}">
+                            <a href="{{ path('content_commune_show', {slug: seoCommune.slug}) }}">
                                 <span>{{ z.commune }}</span>
                                 <small>{{ z.codePostal }}</small>
                             </a>

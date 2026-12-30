@@ -55,7 +55,7 @@
 
             {% if property is not null %}
                 <section class="checkout-confirmation__card" data-umami-mask>
-                    <p class="checkout-confirmation__card-label">Adresse d’intervention</p>
+                    <p class="checkout-confirmation__card-label">Adresse d'intervention</p>
                     <address class="checkout-confirmation__address">
                         <strong>{{ property.address().street }}</strong>
                         {% if property.address().complement %}<br>{{ property.address().complement }}{% endif %}
@@ -75,7 +75,7 @@
                     <p class="checkout-confirmation__card-sub">Traité dès la confirmation du créneau.</p>
                 {% else %}
                     <p class="checkout-confirmation__card-strong">Règlement sur place ou virement</p>
-                    <p class="checkout-confirmation__card-sub">Le jour de l’intervention (CB, chèque, espèces).</p>
+                    <p class="checkout-confirmation__card-sub">Le jour de l'intervention (CB, chèque, espèces).</p>
                 {% endif %}
             </section>
         </div>
@@ -134,7 +134,7 @@
             {% if order_status == 'pending_payment' %}
                 <p>Validation de votre paiement en ligne, puis confirmation définitive de votre rendez-vous par e-mail.</p>
             {% elseif order_status == 'confirmed' %}
-                <p>Un e-mail récapitulatif vient de vous être envoyé. Notre équipe reste disponible au <strong>01 60 43 48 29</strong> pour toute précision d’accès.</p>
+                <p>Un e-mail récapitulatif vient de vous être envoyé. Notre équipe reste disponible au <strong>01 60 43 48 29</strong> pour toute précision d'accès.</p>
             {% elseif order_status == 'scheduled' %}
                 <p>Votre rendez-vous est planifié. Vous recevrez un rappel par e-mail avant le passage de notre diagnostiqueur.</p>
             {% else %}
@@ -143,7 +143,7 @@
         </section>
 
         <div class="checkout-confirmation__actions">
-            <a href="{{ path(‘app_home’) }}" class="btn btn--ghost">← Retour à l’accueil</a>
+            <a href="{{ path('app_home') }}" class="btn btn--ghost">← Retour à l'accueil</a>
         </div>
     {% else %}
         <div class="checkout-confirmation__next">
