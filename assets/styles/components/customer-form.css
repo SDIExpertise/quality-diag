@@ -382,6 +382,49 @@
     border-top: 1px solid var(--border-color);
 }
 
+/* ── Harmonisation charte (border-radius: 0) dans le tunnel ─── */
+.checkout-form .btn,
+.checkout-form__actions .btn {
+    border-radius: 0;
+}
+
+.checkout-form .btn--primary,
+.checkout-form__actions .btn--primary {
+    background-color: #E63900;
+    border-color: #E63900;
+}
+
+.checkout-form .btn--primary:hover,
+.checkout-form__actions .btn--primary:hover {
+    background-color: #c43300;
+    border-color: #c43300;
+}
+
+/* ── ADEME form-choice : bords francs + palette charte ──────── */
+.checkout-form .form-choice {
+    border-radius: 0;
+    border: 1px solid #1A1A1A;
+}
+
+.checkout-form .form-choice.is-selected,
+.checkout-form .form-choice:has(input:checked) {
+    border-color: #173B68;
+    background-color: rgba(23, 59, 104, 0.04);
+    color: #173B68;
+}
+
+.checkout-form .form-choice:hover {
+    border-color: #173B68;
+}
+
+/* ── Mention légale consentement (remplace la 2e case) ──────── */
+.checkout-form__legal-notice {
+    margin: calc(var(--space-2) * -1) 0 var(--space-6);
+    font-size: var(--text-xs);
+    color: var(--color-graphite-muted);
+    line-height: 1.6;
+}
+
 /* Page paiement */
 .checkout-payment__alert {
     margin-bottom: var(--space-4);

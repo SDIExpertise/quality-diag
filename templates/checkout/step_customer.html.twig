@@ -3,7 +3,11 @@
 {% set step_title = 'Vos coordonnées' %}
 
 {% block content %}
-<form method="post" action="{{ path('app_checkout_customer', {token: token}) }}" class="checkout-form checkout-form--focused" data-controller="submit-loading" data-action="submit->submit-loading#start">
+<form method="post" action="{{ path('app_checkout_customer', {token: token}) }}" class="checkout-form checkout-form--focused"
+      data-controller="submit-loading payment-cta"
+      data-payment-cta-online-value="Payer et réserver →"
+      data-payment-cta-deferred-value="Prendre rendez-vous →"
+      data-action="submit->submit-loading#start">
     <div class="checkout-form__intro">
         <h1 class="checkout-form__title">Vos coordonnées</h1>
         {% if not app.user %}
@@ -72,11 +76,10 @@
         <span>J'ai lu et j'accepte les <a href="{{ path('content_cgv') }}" target="_blank" class="addr-auto__link">Conditions Générales de Vente</a>. <abbr title="obligatoire">*</abbr></span>
     </label>
 
-    <label class="checkout-form__checkbox">
-        <input type="checkbox" name="consent" value="1" required
-               {% if form.consent|default(false) %}checked{% endif %}>
-        <span>J'autorise le traitement de mes données personnelles pour gérer ma demande — <a href="{{ path('content_confidentialite') }}" target="_blank" class="addr-auto__link">politique de confidentialité</a>. <abbr title="obligatoire">*</abbr></span>
-    </label>
+    <input type="hidden" name="consent" value="1">
+    <p class="checkout-form__legal-notice">
+        Vos données sont traitées par Quality'Diag uniquement pour gérer votre devis et votre rendez-vous (base légale : exécution du contrat). <a href="{{ path('content_confidentialite') }}" target="_blank" class="addr-auto__link">Politique de confidentialité</a>.
+    </p>
 
     <div class="checkout-form__actions">
         {{ include('components/Button.html.twig', {
@@ -84,7 +87,7 @@
             href: path('app_checkout_diagnostics', {token: token}),
             variant: 'ghost',
         }) }}
-        {{ include('components/Button.html.twig', {label: 'Prendre rendez-vous →', type: 'submit', variant: 'primary', size: 'lg'}) }}
+        {{ include('components/Button.html.twig', {label: 'Prendre rendez-vous →', type: 'submit', variant: 'primary', size: 'lg', attrs: {'data-payment-cta-target': 'button'}}) }}
     </div>
 </form>
 {% set _cust_items = [] %}
