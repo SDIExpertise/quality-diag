@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Backoffice\Field;
 
+use App\Backoffice\Form\MarkdownTextareaType;
 use EasyCorp\Bundle\EasyAdminBundle\Contracts\Field\FieldInterface;
 use EasyCorp\Bundle\EasyAdminBundle\Field\FieldTrait;
-use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Contracts\Translation\TranslatableInterface;
 
 final class MarkdownEditorField implements FieldInterface
@@ -18,11 +18,7 @@ final class MarkdownEditorField implements FieldInterface
         return (new self())
             ->setProperty($propertyName)
             ->setLabel($label ?? false)
-            ->setFormType(TextareaType::class)
-            ->setFormTypeOption('attr', [
-                'data-controller' => 'markdown-editor',
-                'rows'            => 8,
-            ])
+            ->setFormType(MarkdownTextareaType::class)
             ->setTemplatePath('fields/markdown_editor.html.twig');
     }
 
