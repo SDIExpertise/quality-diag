@@ -158,10 +158,13 @@
         </div>
     </div>
 </div>
+{% endblock %}
 
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV/XN2GqnE=" crossorigin=""></script>
-<script>
-(function () {
+{% block javascripts %}
+    {{ parent() }}
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV/XN2GqnE=" crossorigin=""></script>
+    <script>
+    (function () {
     'use strict';
 
     const DATA_URL     = "{{ path('admin_secteurs_api_data') }}";
@@ -180,11 +183,13 @@
         hors_zone:  '#dc2626',
     };
 
+    if (!document.getElementById('map')) return;
+
     const map = L.map('map').setView([48.72, 2.95], 9);
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
         attribution: '© OpenStreetMap', maxZoom: 18,
     }).addTo(map);
-    setTimeout(() => map.invalidateSize(), 0);
+    setTimeout(() => map.invalidateSize(), 150);
 
     let allCommunes = [], markers = [];
 
@@ -291,5 +296,5 @@
         }
     });
 })();
-</script>
+    </script>
 {% endblock %}
