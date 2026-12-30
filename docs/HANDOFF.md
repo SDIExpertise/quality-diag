@@ -4,15 +4,15 @@
 > Pour reprendre : tape simplement `Reprends` dans une nouvelle session.
 
 ## Objectif actuel
-Back-office tarification opérationnel. Prochaines cibles : TVA 0 € à investiguer, remise 5% paiement en ligne, Mailpit, PayPlug sandbox.
+Acceptation des CGV implémentée et poussée. Prochaines cibles : appliquer migration 0036 en prod, puis TVA 0 € à investiguer, remise 5% paiement en ligne, Mailpit, PayPlug sandbox.
 
 ## Dernier état
-- Date : 2026-12-29
-- Dernier mini-handoff : `docs/handoffs/2026-12-29-backoffice-pricing-grid.md` (CRUD règles tarifaires + grille 2D éditable, migrations 0034–0035)
+- Date : 2026-12-30
+- Dernier mini-handoff : `docs/handoffs/2026-12-30-cgv-consent.md` (opt-in CGV actif, archivage horodaté DB, PDF joint à l'email, migration 0036)
 - Stack active : Symfony 7.4 LTS, PHP 8.3, FrankenPHP, PostgreSQL 16, Mailpit — via `docker compose`.
 - Tests : 279 tests, 729 assertions, tous verts.
 - Migrations : `Version0001` → `Version0035_bundle_price_grid` (+ import idempotent `app:legacy:import` dans `docker-entrypoint.sh`).
-- **Migration 0035 non encore appliquée** — à lancer : `docker compose exec app bin/console doctrine:migrations:migrate --no-interaction`.
+- **Migration 0036 non encore appliquée** — à lancer : `docker compose exec app bin/console doctrine:migrations:migrate --no-interaction`.
 - Dépendances ajoutées : `payplug/payplug-php` 4.2. À faire : `composer require symfony/http-client` (utilisé par `ApiAdresseGeocoder`, présent seulement en transitif).
 - Modules Security + Diagnostic + Pricing + Customer + Package + Cart + Checkout (socle) + Property + Project + Appointment + CheckoutWizard + Order (15.1 + 15.2 + 15.4) + Payment (16.x MVP) + Qualification opérationnels.
 
@@ -29,9 +29,11 @@ Back-office tarification opérationnel. Prochaines cibles : TVA 0 € à investi
 - **Payment (16)** : worker Messenger `async` ; `RefundService` (16.5) ; `DeferredBookingService` (16.6) ; `PaymentReconciliation` (16.4).
 
 ## Prochaines étapes
-1. `docker compose exec app bin/console doctrine:migrations:migrate --no-interaction` — appliquer migration 0035.
-2. Vérifier `/admin/bundle-prices` (grille 5×7 éditable) et tester la création d'une règle tarifaire.
-3. **TVA = 0,00 €** — investiguer `VatCalculator` : taux non configuré ou logique manquante pour les diagnostics.
+1. `docker compose exec app bin/console doctrine:migrations:migrate --no-interaction` — appliquer migration 0036 (CGV).
+2. Passer une commande de test : vérifier checkbox CGV présente, non pré-cochée, bloquante. Contrôler en DB : `SELECT cgv_accepted, cgv_accepted_at, cgv_accepted_ip, cgv_version FROM "order" ORDER BY created_at DESC LIMIT 1;`
+3. Vérifier l'e-mail dans Mailpit : pièce jointe `CGV_2026-12-01_v2.0.pdf` présente et lisible.
+4. Vérifier `/admin/bundle-prices` (grille 5×7 éditable) et tester la création d'une règle tarifaire.
+5. **TVA = 0,00 €** — investiguer `VatCalculator` : taux non configuré ou logique manquante pour les diagnostics.
 4. **Remise 5% paiement en ligne** — vérifier si `DiscountCalculator` est câblé lors de `payment_mode=online` dans `CheckoutWizardService`.
 5. Vérifier l'envoi réel dans Mailpit (démarrer `messenger:consume async` + passer une commande).
 6. Câbler `RuleEvaluator` dans `CheckoutWizardService::submitProjectStep()` si enrichissement de session nécessaire.
