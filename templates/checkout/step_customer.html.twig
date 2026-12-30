@@ -3,11 +3,7 @@
 {% set step_title = 'Vos coordonnées' %}
 
 {% block content %}
-<form method="post" action="{{ path('app_checkout_customer', {token: token}) }}" class="checkout-form checkout-form--focused"
-      data-controller="submit-loading payment-cta"
-      data-payment-cta-online-value="Payer et réserver →"
-      data-payment-cta-deferred-value="Prendre rendez-vous →"
-      data-action="submit->submit-loading#start">
+<form method="post" action="{{ path('app_checkout_customer', {token: token}) }}" class="checkout-form checkout-form--focused" data-controller="submit-loading" data-action="submit->submit-loading#start">
     <div class="checkout-form__intro">
         <h1 class="checkout-form__title">Vos coordonnées</h1>
         {% if not app.user %}
@@ -87,7 +83,7 @@
             href: path('app_checkout_diagnostics', {token: token}),
             variant: 'ghost',
         }) }}
-        {{ include('components/Button.html.twig', {label: 'Prendre rendez-vous →', type: 'submit', variant: 'primary', size: 'lg', attrs: {'data-payment-cta-target': 'button'}}) }}
+        {{ include('components/Button.html.twig', {label: 'Prendre rendez-vous →', type: 'submit', variant: 'primary', size: 'lg'}) }}
     </div>
 </form>
 {% set _cust_items = [] %}

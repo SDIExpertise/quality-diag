@@ -15,7 +15,7 @@
     {# ── Option : Payer en ligne ──────────────────────────────── #}
     <label class="pay-method__option pay-method__option--online{% if onlineChecked %} is-selected{% endif %}">
         <input type="radio" name="payment_mode" value="online" required
-               data-action="selectable#pick payment-cta#update"
+               data-action="selectable#pick"
                {% if onlineChecked %}checked{% endif %}>
         <span class="pay-method__top">
             <span class="pay-method__radio" aria-hidden="true"></span>
@@ -54,7 +54,7 @@
     {# ── Option : Réserver sans paiement immédiat ─────────────── #}
     <label class="pay-method__option{% if deferredChecked %} is-selected{% endif %}">
         <input type="radio" name="payment_mode" value="deferred" required
-               data-action="selectable#pick payment-cta#update"
+               data-action="selectable#pick"
                {% if deferredChecked %}checked{% endif %}>
         <span class="pay-method__top">
             <span class="pay-method__radio" aria-hidden="true"></span>
