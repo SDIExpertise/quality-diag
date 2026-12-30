@@ -210,7 +210,7 @@ final class CheckoutWizardService
             $this->cartManager->addDiagnostic($cart, $diagnostic, $context);
         }
 
-        // Tarification dynamique alignée SDI prod (somme unitaires + remise pack 10/15/20 % hors Assainissement + déplacement 60 € offerts dès 4 diags + promo)
+        // Tarification unitaire : 170 € par diagnostic packable, ERP 15 €, déplacement inclus, code promo en dernier
         $promo = null;
         if (null !== $input->promoCode && '' !== trim($input->promoCode) && null !== $this->promoCodes) {
             $promo = $this->promoCodes->findOneByCode(strtoupper(trim($input->promoCode)));
@@ -240,7 +240,7 @@ final class CheckoutWizardService
 
             if ([] !== $selectedItems) {
                 $breakdown = $this->liveQuote->calculate($selectedItems, $promo, $now, $currency, $property?->surface(), $property?->type());
-                $gross = $breakdown->subtotal->add($breakdown->travelAmount);
+                $gross = $breakdown->subtotal;
                 $totalDiscount = $breakdown->packDiscountAmount->add($breakdown->promoDiscount);
                 $cart->updateTotals(
                     $gross,

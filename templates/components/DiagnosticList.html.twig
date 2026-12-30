@@ -4,7 +4,7 @@
     prix unitaire TTC, mention (Hors pack) pour l'Assainissement, état grisé au décochage,
     et accordéon « Voir la description ».
   - Colonne droite : sidebar Récapitulatif sticky avec infos du bien et calcul temps réel
-    (Sous-total, Offre Pack 10/15/20 %, Frais déplacement 60 € offerts dès 4 diags, Code promo, Total).
+    (Sous-total, Code promo, Total). Tarif unitaire 170 € / diag, ERP 15 €, déplacement inclus.
 #}
 {% set mandatory = this.mandatoryItems %}
 {% set extras = this.optionalExtras %}
@@ -170,18 +170,7 @@
                             <strong>− {{ breakdown.packDiscountAmount|money }}</strong>
                         </div>
                     {% endif %}
-                    <div class="recap-sidebar__line">
-                        <span>Frais déplacement</span>
-                        <strong>
-                            {% if breakdown.selectedCount == 0 %}
-                                —
-                            {% elseif breakdown.travelOffered %}
-                                offerts
-                            {% else %}
-                                {{ breakdown.travelAmount|money }}
-                            {% endif %}
-                        </strong>
-                    </div>
+
                     {% if breakdown.promoDiscount.amount != '0.00' %}
                         <div class="recap-sidebar__line recap-sidebar__line--discount">
                             <span>Code {{ appliedPromoCode }}</span>

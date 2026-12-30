@@ -28,7 +28,10 @@ final class BundlePriceCalculator
         'ASSAINISSEMENT-NON-COLLECTIF',
         'AUDIT-ENERGETIQUE',
         'ETAT-DES-LIEUX',
+        'ERP',
     ];
+
+    public const string ERP_PRICE_TTC = '15.00';
 
     // Grille Liciweb +20 €, plancher 170 €. Index = nb diagnostics − 1 (0..6 pour 1..7 diags).
     private const array GRID = [
@@ -60,6 +63,11 @@ final class BundlePriceCalculator
     public function isEtatDesLieux(string $reference): bool
     {
         return str_starts_with(strtoupper(trim($reference)), 'ETAT-DES-LIEUX');
+    }
+
+    public function isErp(string $reference): bool
+    {
+        return 'ERP' === strtoupper(trim($reference));
     }
 
     /**
@@ -123,6 +131,10 @@ final class BundlePriceCalculator
         bool $furnished = false,
         ?Currency $currency = null,
     ): ?Money {
+        $currency ??= Currency::eur();
+        if ($this->isErp($reference)) {
+            return Money::of(self::ERP_PRICE_TTC, $currency);
+        }
         if ($this->isAssainissement($reference)) {
             return $this->assainissementPriceTtc($propertyType, $surface, $currency);
         }

@@ -11,8 +11,12 @@
 	@immutable_assets path /assets/*
 	header @immutable_assets Cache-Control "public, max-age=31536000, immutable"
 
+	# Documents sensibles : accès interdit
+	@blocked_docs path /documents/*
+	respond @blocked_docs 403
+
 	# Médias statiques et Tarteaucitron : cache 30 jours
-	@static_media path /architectural/* /images/* /partners/* /uploads/* /tarteaucitron/* /userfiles/* /documents/*
+	@static_media path /architectural/* /images/* /partners/* /uploads/* /tarteaucitron/* /userfiles/*
 	header @static_media Cache-Control "public, max-age=2592000, stale-while-revalidate=86400"
 
 	php_server

@@ -68,9 +68,4 @@ final class TeamController extends AbstractController
         ]);
     }
 
-    #[Route('/assurance', name: 'content_assurance', methods: ['GET'])]
-    public function assurance(): Response
-    {
-        return $this->render('content/assurance.html.twig');
-    }
 }

@@ -134,15 +134,7 @@ final class QuoteDownloadController extends AbstractController
         $promo = '' !== $promoCodeInput ? $this->promoCodes->findOneByCode($promoCodeInput) : null;
         $breakdown = $this->liveQuote->calculate($calcItems, $promo, $now, null, $property?->surface(), $property?->type());
 
-        if ($breakdown->selectedCount > 0) {
-            $items[] = [
-                'label' => $breakdown->travelOffered ? 'Frais de déplacement (offerts dès 4 diagnostics)' : 'Frais de déplacement',
-                'amount' => $breakdown->travelAmount->amount,
-                'kind' => 'travel',
-            ];
-        }
-
-        $subtotal = $breakdown->subtotal->add($breakdown->travelAmount);
+        $subtotal = $breakdown->subtotal;
         $discount = $breakdown->packDiscountAmount->add($breakdown->promoDiscount);
         $appliedPromo = bccomp($breakdown->promoDiscount->amount, '0', 2) > 0 && null !== $promo ? $promo->code() : null;
         $total = $breakdown->total;

@@ -15,7 +15,6 @@ use App\Pricing\Calculator\LiveQuoteBreakdown;
 use App\Pricing\Calculator\LiveQuoteCalculator;
 use App\Pricing\Calculator\PriceCalculator;
 use App\Pricing\Calculator\PricingContext;
-use App\Pricing\Enum\PriceStatus;
 use App\Pricing\Repository\PromoCodeRepository;
 use App\Project\Entity\Project;
 use App\Project\Enum\ProjectType;
@@ -28,6 +27,7 @@ use App\Qualification\Rule\RuleEvaluator;
 use App\Qualification\Service\CityZoneResolver;
 use App\Shared\Address\Address;
 use App\Shared\Clock\ClockInterface;
+use App\Shared\Money\Currency;
 use App\Shared\Money\Money;
 use Symfony\UX\LiveComponent\Attribute\AsLiveComponent;
 use Symfony\UX\LiveComponent\Attribute\LiveAction;
@@ -40,8 +40,8 @@ use Symfony\UX\LiveComponent\DefaultActionTrait;
  * - Liste unifiée cochable (prix unitaire affiché, description dépliable)
  * - Assainissement pré-coché avec mention « (Hors pack) » si la commune est en zone Assainissement ;
  *   grisé lorsqu'on le décoche
- * - Récapitulatif sticky avec calcul en direct (Sous-total, Offre Pack 10/15/20 %, Frais déplacement 60 €
- *   offerts dès 4 diagnostics, Code promo, Total à payer).
+ * - Récapitulatif sticky avec calcul en direct (Sous-total, Code promo, Total à payer).
+ *   Tarif unitaire : 170 € par diagnostic packable, ERP 15 €, déplacement inclus.
  */
 #[AsLiveComponent('DiagnosticList')]
 final class DiagnosticListComponent
@@ -368,10 +368,6 @@ final class DiagnosticListComponent
         $checked = in_array($id, $this->selectedDiagnosticIds, true);
         $price = $this->resolveDiagnosticPrice($diag);
 
-        if ($checked && $inPack && 1 === count($this->selectedDiagnosticIds)) {
-            $price = $this->bundlePrices->standardBundleTotalTtc(1, $this->surface, $this->resolvedPropertyType());
-        }
-
         return [
             'id' => $id,
             'diagnostic' => $diag,
@@ -392,13 +388,8 @@ final class DiagnosticListComponent
             );
         }
 
-        $quote = $this->prices->calculate($diag, $this->context());
-        if (PriceStatus::PENDING_REVIEW === $quote->status) {
-            return null;
-        }
-
-        // Les grilles seedées (Version0018) contiennent directement les tarifs unitaires TTC SDI prod
-        return $quote->subtotalHt;
+        // Tarif unitaire fixe : 170 € TTC par diagnostic packable, déplacement inclus
+        return Money::of(LiveQuoteCalculator::UNIT_PRICE_TTC, Currency::eur());
     }
 
     /** @return list<string> */
