@@ -235,7 +235,7 @@ final class CheckoutWizardService
                     $price = $item->unitPrice();
                 }
 
-                $selectedItems[] = ['price' => $price, 'inPack' => $inPack];
+                $selectedItems[] = ['price' => $price, 'inPack' => $inPack, 'reference' => $diag->reference()];
             }
 
             if ([] !== $selectedItems) {

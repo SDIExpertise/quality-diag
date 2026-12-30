@@ -31,17 +31,20 @@ final class BundlePriceCalculator
         'ERP',
     ];
 
-    public const string ERP_PRICE_TTC = '15.00';
+    public const string ERP_PRICE_TTC = '25.00';
 
-    // Grille Liciweb +20 €, plancher 170 €. Index = nb diagnostics − 1 (0..6 pour 1..7 diags).
+    // Grille Liciweb exacte, plancher 170 €. Index = nb diagnostics − 1 (0..6 pour 1..7 diags).
     private const array GRID = [
-        'apartment_small' => [170, 210, 250, 310, 350, 400, 450], // Appart < 60 m²
-        'apartment_large' => [170, 230, 270, 320, 370, 420, 470], // Appart ≥ 60 m²
-        'house_xs'        => [170, 230, 270, 320, 370, 420, 450], // Maison < 70 m²
-        'house_sm'        => [190, 260, 300, 350, 400, 450, 480], // Maison 71–120 m²
-        'house_md'        => [220, 290, 330, 380, 430, 480, 510], // Maison 121–150 m²
+        'apartment_small' => [170, 190, 230, 290, 330, 380, 430], // Appart < 60 m²
+        'apartment_large' => [170, 210, 250, 300, 350, 400, 450], // Appart ≥ 60 m²
+        'house_xs'        => [170, 210, 250, 300, 350, 400, 430], // Maison < 70 m²
+        'house_sm'        => [170, 240, 280, 330, 380, 430, 460], // Maison 71–120 m²
+        'house_md'        => [200, 270, 310, 360, 410, 460, 490], // Maison 121–150 m²
         // Maison > 150 m² → null (sur devis)
     ];
+
+    public const string PLOMB_MAJORATION_TTC  = '40.00';
+    public const string TERMITES_MAJORATION_TTC = '40.00';
 
     public const int TRAVEL_FREE_THRESHOLD = 4; // > 3 diagnostics => déplacement offert (prod Quote.php)
 
@@ -68,6 +71,16 @@ final class BundlePriceCalculator
     public function isErp(string $reference): bool
     {
         return 'ERP' === strtoupper(trim($reference));
+    }
+
+    public function isPlombCrep(string $reference): bool
+    {
+        return str_starts_with(strtoupper(trim($reference)), 'PLOMB');
+    }
+
+    public function isTermites(string $reference): bool
+    {
+        return 'TERMITES' === strtoupper(trim($reference));
     }
 
     /**

@@ -11,24 +11,22 @@ use App\Shared\Money\Money;
 use App\Zone\Entity\ZoneCommune;
 
 /**
- * Moteur de calcul en direct — tarification unitaire :
- * - Diagnostics packables : 170,00 € TTC chacun
- * - ERP : 15,00 € TTC (géré comme hors-pack par BundlePriceCalculator)
+ * Moteur de calcul en direct — grille forfaitaire Liciweb (plancher 170 €) :
+ * - Diagnostics packables : forfait bundle par (type bien × surface × nb diags) + majorations Plomb/Termites
+ * - ERP : 25,00 € TTC hors pack
  * - Hors pack (Assainissement, Audit, EDL) : prix unitaire propre
  * - Frais de déplacement : inclus dans le tarif (toujours offerts)
  * - Code promo appliqué en dernier
  */
 final class LiveQuoteCalculator
 {
-    public const string UNIT_PRICE_TTC = '170.00';
-
     public function __construct(
         private readonly BundlePriceCalculator $bundlePrices = new BundlePriceCalculator(),
     ) {
     }
 
     /**
-     * @param list<array{price: ?Money, inPack: bool}> $selectedItems
+     * @param list<array{price: ?Money, inPack: bool, reference: string}> $selectedItems
      */
     public function calculate(
         array $selectedItems,
@@ -43,21 +41,48 @@ final class LiveQuoteCalculator
         $zero = Money::of('0', $currency);
 
         $selectedCount = count($selectedItems);
-        $subtotal = $zero;
+        $packableCount = 0;
+        $nonPackableSubtotal = $zero;
         $hasOnRequest = false;
+        $hasPlomb = false;
+        $hasTermites = false;
 
         foreach ($selectedItems as $item) {
             if ($item['inPack']) {
-                $subtotal = $subtotal->add(Money::of(self::UNIT_PRICE_TTC, $currency));
+                ++$packableCount;
+                if ($this->bundlePrices->isPlombCrep($item['reference'])) {
+                    $hasPlomb = true;
+                }
+                if ($this->bundlePrices->isTermites($item['reference'])) {
+                    $hasTermites = true;
+                }
             } else {
                 $price = $item['price'];
                 if (null === $price) {
                     $hasOnRequest = true;
                 } else {
-                    $subtotal = $subtotal->add($price);
+                    $nonPackableSubtotal = $nonPackableSubtotal->add($price);
                 }
             }
         }
+
+        $packableTotal = $zero;
+        if ($packableCount > 0) {
+            $flatPrice = $this->bundlePrices->standardBundleTotalTtc($packableCount, $surface, $propertyType, $currency);
+            if (null === $flatPrice) {
+                $hasOnRequest = true;
+            } else {
+                $packableTotal = $flatPrice;
+                if ($hasPlomb) {
+                    $packableTotal = $packableTotal->add(Money::of(BundlePriceCalculator::PLOMB_MAJORATION_TTC, $currency));
+                }
+                if ($hasTermites) {
+                    $packableTotal = $packableTotal->add(Money::of(BundlePriceCalculator::TERMITES_MAJORATION_TTC, $currency));
+                }
+            }
+        }
+
+        $subtotal = $packableTotal->add($nonPackableSubtotal);
 
         $beforePromo = $subtotal;
         if (bccomp($beforePromo->amount, '0', 2) < 0) {
@@ -76,9 +101,9 @@ final class LiveQuoteCalculator
 
         return new LiveQuoteBreakdown(
             selectedCount: $selectedCount,
-            packableCount: 0,
+            packableCount: $packableCount,
             subtotal: $subtotal,
-            packableSubtotal: $zero,
+            packableSubtotal: $packableTotal,
             packDiscountRate: 0,
             packDiscountAmount: $zero,
             travelAmount: $zero,

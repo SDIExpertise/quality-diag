@@ -123,7 +123,7 @@ final class QuoteDownloadController extends AbstractController
                 $price = PriceStatus::PENDING_REVIEW === $q->status ? null : $q->subtotalHt;
             }
 
-            $calcItems[] = ['price' => $price, 'inPack' => $inPack];
+            $calcItems[] = ['price' => $price, 'inPack' => $inPack, 'reference' => $diag->reference()];
             $items[] = [
                 'label' => $inPack ? $diag->name() : $diag->name().' (Hors pack)',
                 'amount' => $price?->amount,

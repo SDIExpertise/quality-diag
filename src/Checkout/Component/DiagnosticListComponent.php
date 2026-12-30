@@ -27,7 +27,6 @@ use App\Qualification\Rule\RuleEvaluator;
 use App\Qualification\Service\CityZoneResolver;
 use App\Shared\Address\Address;
 use App\Shared\Clock\ClockInterface;
-use App\Shared\Money\Currency;
 use App\Shared\Money\Money;
 use Symfony\UX\LiveComponent\Attribute\AsLiveComponent;
 use Symfony\UX\LiveComponent\Attribute\LiveAction;
@@ -346,13 +345,17 @@ final class DiagnosticListComponent
         return $this->liveQuote->calculate($this->selectedItemsForCalculation(), null, null, null, $this->surface, $this->resolvedPropertyType());
     }
 
-    /** @return list<array{price: ?Money, inPack: bool}> */
+    /** @return list<array{price: ?Money, inPack: bool, reference: string}> */
     private function selectedItemsForCalculation(): array
     {
         $selected = [];
         foreach (array_merge($this->getMandatoryItems(), $this->getOptionalExtras()) as $row) {
             if ($row['checked']) {
-                $selected[] = ['price' => $row['price'], 'inPack' => $row['inPack']];
+                $selected[] = [
+                    'price'     => $row['price'],
+                    'inPack'    => $row['inPack'],
+                    'reference' => $row['diagnostic']->reference(),
+                ];
             }
         }
 
@@ -388,8 +391,8 @@ final class DiagnosticListComponent
             );
         }
 
-        // Tarif unitaire fixe : 170 € TTC par diagnostic packable, déplacement inclus
-        return Money::of(LiveQuoteCalculator::UNIT_PRICE_TTC, Currency::eur());
+        // Packable : prix affiché à titre indicatif (le total bundle est calculé globalement)
+        return $this->bundlePrices->standardBundleTotalTtc(1, $this->surface, $this->resolvedPropertyType());
     }
 
     /** @return list<string> */
