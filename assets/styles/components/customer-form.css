@@ -95,7 +95,7 @@
 }
 .checkout-bar__fill {
     height: 100%;
-    background: linear-gradient(90deg, var(--color-slate), var(--color-terracotta));
+    background: var(--color-terracotta);
     transition: width 300ms ease;
 }
 
@@ -390,14 +390,14 @@
 
 .checkout-form .btn--primary,
 .checkout-form__actions .btn--primary {
-    background-color: #E63900;
-    border-color: #E63900;
+    background-color: var(--color-terracotta);
+    border-color: var(--color-terracotta);
 }
 
 .checkout-form .btn--primary:hover,
 .checkout-form__actions .btn--primary:hover {
-    background-color: #c43300;
-    border-color: #c43300;
+    background-color: var(--color-terracotta-dark);
+    border-color: var(--color-terracotta-dark);
 }
 
 /* ── ADEME form-choice : bords francs + palette charte ──────── */

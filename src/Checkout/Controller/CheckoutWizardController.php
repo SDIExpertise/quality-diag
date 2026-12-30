@@ -123,7 +123,7 @@ final class CheckoutWizardController extends AbstractController
             'token' => $token,
             'session' => $session,
             'property' => $property,
-            'project_types' => ProjectType::cases(),
+            'project_types' => array_values(array_filter(ProjectType::cases(), fn($t) => $t !== ProjectType::OTHER)),
             'property_types' => PropertyType::cases(),
             'errors' => $errors,
             'form' => $this->collectProjectFormValues($request, $property, $session),
