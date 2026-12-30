@@ -77,7 +77,8 @@ final class ImportZoneCommuneCommand extends Command
             $codePostal = $this->cellString($sheet, 'B', $row);
             $commune = $this->cellString($sheet, 'C', $row);
 
-            if ($codePostal === '' || $commune === '') {
+            // Ignore les lignes sans code postal valide (5 chiffres) ou sans commune
+            if ($codePostal === '' || $commune === '' || !preg_match('/^\d{5}$/', $codePostal)) {
                 $skipped++;
                 continue;
             }
