@@ -9,12 +9,15 @@ RUN apt-get update \
         libicu-dev \
         libpq-dev \
         libzip-dev \
+        libpng-dev \
+        libjpeg-dev \
     && install-php-extensions \
         pdo_pgsql \
         intl \
         opcache \
         bcmath \
         zip \
+        gd \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
 
