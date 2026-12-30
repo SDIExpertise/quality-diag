@@ -12,7 +12,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Field\AssociationField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\BooleanField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\DateTimeField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\SlugField;
-use EasyCorp\Bundle\EasyAdminBundle\Field\TextEditorField;
+use App\Backoffice\Field\MarkdownEditorField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
 use EasyCorp\Bundle\EasyAdminBundle\Filter\BooleanFilter;
 
@@ -50,6 +50,6 @@ final class ArticleCrudController extends AbstractCrudController
         yield BooleanField::new('published', 'Publié');
         yield BooleanField::new('aiAssisted', 'Assistance IA')
             ->setHelp("Affiche la mention « avec l'assistance de l'IA » à côté de l'auteur.");
-        yield TextEditorField::new('body', 'Contenu')->hideOnIndex();
+        yield MarkdownEditorField::new('body', 'Contenu')->hideOnIndex();
     }
 }

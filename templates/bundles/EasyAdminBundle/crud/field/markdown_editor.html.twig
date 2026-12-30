@@ -1,0 +1,14 @@
+{% set raw = field.value ?? '' %}
+
+{% if 'detail' == ea.currentPage %}
+    <div
+        data-controller="markdown-viewer"
+        data-markdown-viewer-content-value="{{ raw|e('html_attr') }}"
+    >
+        <div data-markdown-viewer-target="output" class="ea-markdown-rendered"></div>
+    </div>
+{% else %}
+    <span class="text-muted small">
+        {{ raw|striptags|u.truncate(100, '…') }}
+    </span>
+{% endif %}

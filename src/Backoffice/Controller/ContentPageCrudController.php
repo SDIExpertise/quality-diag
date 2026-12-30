@@ -9,7 +9,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
 use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Field\SlugField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextareaField;
-use EasyCorp\Bundle\EasyAdminBundle\Field\TextEditorField;
+use App\Backoffice\Field\MarkdownEditorField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
 
 /** @extends AbstractCrudController<ContentPage> */
@@ -35,6 +35,6 @@ final class ContentPageCrudController extends AbstractCrudController
         yield TextField::new('menuLabel', 'Libellé menu');
         yield SlugField::new('slug', 'Slug')->setTargetFieldName('title');
         yield TextareaField::new('metaDescription', 'Meta description SEO')->hideOnIndex();
-        yield TextEditorField::new('body', 'Contenu')->hideOnIndex();
+        yield MarkdownEditorField::new('body', 'Contenu')->hideOnIndex();
     }
 }
