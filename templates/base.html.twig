@@ -141,9 +141,6 @@
                     {% elseif app.user %}
                     <a href="{{ path('customer_space') }}" class="qd-nav-utility"
                        data-action="mouseenter->nav#closeAll">Mon espace</a>
-                    {% else %}
-                    <a href="{{ path('app_login') }}" class="qd-nav-utility"
-                       data-action="mouseenter->nav#closeAll">Connexion</a>
                     {% endif %}
 
                     <a href="{{ path('app_checkout_start') }}" class="qd-nav-cell qd-nav-cta"
@@ -172,7 +169,6 @@
                  data-action="mouseenter->nav#openDiag mouseleave->nav#closeDiag">
                 <div class="qd-mega-grid">
                     <div>
-                        <p style="font-family:var(--font-mono);font-size:11px;text-transform:uppercase;letter-spacing:0.14em;color:var(--color-ink-muted);opacity:0.7;">[01] / NOS DIAGNOSTICS</p>
                         <h3 class="qd-mega-intro-title">Les diagnostics<br>immobiliers.</h3>
                         <p style="margin-top:0.75rem;font-size:0.875rem;line-height:1.6;color:var(--color-ink-muted);max-width:30ch;">
                             L'ensemble des diagnostics réglementaires pour vendre, louer et rénover.
@@ -183,7 +179,6 @@
                             <a href="{{ path('app_checkout_start', {project: 'location'}) }}" class="qd-mega-project-link">Je mets en location →</a>
                             <a href="{{ path('app_checkout_start', {project: 'renovation'}) }}" class="qd-mega-project-link">Avant travaux / rénov. →</a>
                         </nav>
-                        <a href="{{ path('diagnostic_index') }}" class="qd-mega-link">Voir toutes les expertises →</a>
                     </div>
                     <div class="qd-mega-items">
                         {% set megaDiags = [
@@ -223,12 +218,10 @@
                  data-action="mouseenter->nav#openEtudes mouseleave->nav#closeEtudes">
                 <div class="qd-mega-grid">
                     <div>
-                        <p style="font-family:var(--font-mono);font-size:11px;text-transform:uppercase;letter-spacing:0.14em;color:var(--color-ink-muted);opacity:0.7;">[02] / ÉTUDES</p>
                         <h3 class="qd-mega-intro-title">Études &amp;<br>expertises.</h3>
                         <p style="margin-top:0.75rem;font-size:0.875rem;line-height:1.6;color:var(--color-ink-muted);max-width:30ch;">
                             DPE collectif, DTG, plan de travaux, tertiaire&nbsp;: des études sur mesure pour les copropriétés et les bâtiments tertiaires.
                         </p>
-                        <a href="{{ path('diagnostic_index') }}" class="qd-mega-link">Voir toutes les expertises →</a>
                     </div>
                     <div class="qd-mega-items">
                         {% set megaEtudes = [
