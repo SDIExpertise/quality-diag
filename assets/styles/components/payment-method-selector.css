@@ -105,20 +105,3 @@
     letter-spacing: 0.01em;
 }
 
-/* ── Reassurance line (shown only when online is selected) ───── */
-.pay-method__reassurance {
-    display: none;
-    font-size: var(--text-xs);
-    color: #173B68;
-    font-weight: var(--weight-medium);
-    padding: 0.4rem 0.6rem;
-    background: rgba(23, 59, 104, 0.06);
-    border-left: 2px solid #173B68;
-    width: 100%;
-    box-sizing: border-box;
-}
-
-.pay-method__option--online:has(input:checked) .pay-method__reassurance,
-.pay-method__option--online.is-selected .pay-method__reassurance {
-    display: block;
-}
