@@ -37,10 +37,9 @@ use Symfony\UX\LiveComponent\DefaultActionTrait;
 /**
  * Étape 2 — « Vos diagnostics obligatoires » (modèle SDI prod) :
  * - Liste unifiée cochable (prix unitaire affiché, description dépliable)
- * - Assainissement pré-coché avec mention « (Hors pack) » si la commune est en zone Assainissement ;
- *   grisé lorsqu'on le décoche
  * - Récapitulatif sticky avec calcul en direct (Sous-total, Code promo, Total à payer).
- *   Tarif unitaire : 170 € par diagnostic packable, ERP 15 €, déplacement inclus.
+ *   Tarif : grille Liciweb par pack + majorations Plomb/Termites, ERP 25 €, déplacement inclus.
+ *   Quality'Diag ne propose pas l'Assainissement.
  */
 #[AsLiveComponent('DiagnosticList')]
 final class DiagnosticListComponent
@@ -119,7 +118,7 @@ final class DiagnosticListComponent
     }
 
     /**
-     * Pré-sélectionne automatiquement les diagnostics obligatoires (y compris Assainissement si zone)
+     * Pré-sélectionne automatiquement les diagnostics obligatoires du pack applicable
      * lorsqu'aucune sélection n'existe encore.
      *
      * @param list<string> $selectedDiagnosticIds
@@ -227,7 +226,7 @@ final class DiagnosticListComponent
     }
 
     /**
-     * Liste unifiée « Vos diagnostics obligatoires » (incluant Assainissement hors pack si zone).
+     * Liste unifiée « Vos diagnostics obligatoires ».
      *
      * @return list<array{id: string, diagnostic: Diagnostic, price: ?Money, inPack: bool, checked: bool, onRequest: bool}>
      */
@@ -235,7 +234,6 @@ final class DiagnosticListComponent
     {
         $byId = $this->catalogById();
         $items = [];
-        $seenIds = [];
 
         $pack = $this->resolvePrimaryPackage();
         if (null !== $pack) {
@@ -245,20 +243,7 @@ final class DiagnosticListComponent
                 if (null === $diag || !$this->isEligibleForPropertyAndZone($diag)) {
                     continue;
                 }
-                $seenIds[$id] = true;
                 $items[] = $this->buildItemRow($diag, inPack: !$this->bundlePrices->isExcludedFromBundle($diag));
-            }
-        }
-
-        // Règle métier zone Assainissement : ajouté directement dans la liste principale (Hors pack)
-        if ($this->isAssainissementMandatory()) {
-            $ass = $this->findCatalogByReference('ASSAINISSEMENT');
-            if (null !== $ass) {
-                $assId = (string) $ass->id();
-                if (!isset($seenIds[$assId])) {
-                    $seenIds[$assId] = true;
-                    $items[] = $this->buildItemRow($ass, inPack: false);
-                }
             }
         }
 
@@ -266,8 +251,8 @@ final class DiagnosticListComponent
     }
 
     /**
-     * Prestations complémentaires facultatives (Audit Énergétique, État des lieux,
-     * ou Assainissement si la commune n'est pas en zone obligatoire).
+     * Prestations complémentaires facultatives (Audit Énergétique, État des lieux).
+     * Quality'Diag ne propose pas l'Assainissement.
      *
      * @return list<array{id: string, diagnostic: Diagnostic, price: ?Money, inPack: bool, checked: bool, onRequest: bool}>
      */
@@ -287,6 +272,9 @@ final class DiagnosticListComponent
                 continue;
             }
             if (!$this->bundlePrices->isExcludedFromBundle($diag)) {
+                continue;
+            }
+            if ($this->bundlePrices->isAssainissement($diag->reference())) {
                 continue;
             }
             $ref = $diag->reference();
@@ -411,41 +399,7 @@ final class DiagnosticListComponent
             }
         }
 
-        if ($this->isAssainissementMandatory()) {
-            $ass = $this->findCatalogByReference('ASSAINISSEMENT');
-            if (null !== $ass) {
-                $assId = (string) $ass->id();
-                if (!in_array($assId, $ids, true)) {
-                    $ids[] = $assId;
-                }
-            }
-        }
-
         return $ids;
-    }
-
-    private function isAssainissementMandatory(): bool
-    {
-        if (ProjectType::SALE !== $this->resolvedProjectType()) {
-            return false;
-        }
-        if (null === $this->postalCode || '' === trim($this->postalCode)) {
-            return false;
-        }
-
-        return $this->cityZones->isAssainissementZone($this->postalCode);
-    }
-
-    private function findCatalogByReference(string $reference): ?Diagnostic
-    {
-        $upper = strtoupper($reference);
-        foreach ($this->catalog->listActive() as $diag) {
-            if (strtoupper($diag->reference()) === $upper) {
-                return $diag;
-            }
-        }
-
-        return null;
     }
 
     private function resolvePrimaryPackage(): ?DiagnosticPackage
