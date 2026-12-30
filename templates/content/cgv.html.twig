@@ -55,20 +55,37 @@
     <div class="qd-container content-legal-layout">
 
         {# Sommaire latéral #}
-        <nav class="content-toc" aria-label="Sommaire">
-            <p class="content-sidebar__label">Sommaire</p>
-            <ul>
-                <li><a href="#champ"><span>01</span> Champ d'application</a></li>
-                <li><a href="#independance"><span>02</span> Indépendance & assurance</a></li>
-                <li><a href="#prix"><span>03</span> Prix & mandat d'extension</a></li>
-                <li><a href="#paiement"><span>04</span> Commande & paiement</a></li>
-                <li><a href="#retractation"><span>05</span> Droit de rétractation</a></li>
-                <li><a href="#annulation"><span>06</span> Annulation & retard</a></li>
-                <li><a href="#obligations"><span>07</span> Vos obligations</a></li>
-                <li><a href="#rapport"><span>08</span> Rapport & délais</a></li>
-                <li><a href="#litiges"><span>09</span> PI, données & litiges</a></li>
-                <li><a href="#retractation-formulaire"><span>A</span> Formulaire de rétractation</a></li>
-            </ul>
+        <nav class="content-toc hook-sidebar" aria-label="Sommaire"
+             data-controller="hook-sidebar"
+             data-hook-sidebar-active-index-value="0"
+             data-hook-sidebar-spy-value="true">
+            <span class="hook-sidebar__label">Sommaire</span>
+            <div class="hook-sidebar__list"
+                 data-hook-sidebar-target="list"
+                 data-action="mouseleave->hook-sidebar#onMouseLeave">
+                <span class="hook-sidebar__rail hook-sidebar__rail--hover" aria-hidden="true" data-hook-sidebar-target="hoverRail">
+                    <span class="hook-sidebar__line hook-sidebar__line--dashed" data-hook-sidebar-target="hoverLine"></span>
+                    <svg class="hook-sidebar__hook" width="12" height="7" viewBox="0 0 12 7" fill="none" data-hook-sidebar-target="hoverHook">
+                        <path d="M0.5 0a6 6 0 0 0 6 6H12" stroke="currentColor" stroke-dasharray="2 2"/>
+                    </svg>
+                </span>
+                <span class="hook-sidebar__rail hook-sidebar__rail--active" aria-hidden="true" data-hook-sidebar-target="activeRail">
+                    <span class="hook-sidebar__line hook-sidebar__line--dashed" data-hook-sidebar-target="activeLine"></span>
+                    <svg class="hook-sidebar__hook" width="12" height="7" viewBox="0 0 12 7" fill="none" data-hook-sidebar-target="activeHook">
+                        <path d="M0.5 0a6 6 0 0 0 6 6H12" stroke="currentColor" stroke-dasharray="2 2"/>
+                    </svg>
+                </span>
+                <a href="#champ" class="hook-sidebar__item" data-hook-sidebar-target="item" data-active="true" data-action="mouseenter->hook-sidebar#onMouseEnter focus->hook-sidebar#onFocus blur->hook-sidebar#onBlur click->hook-sidebar#onSelect"><span class="hook-sidebar__num">[01]</span><span>Champ d'application</span></a>
+                <a href="#independance" class="hook-sidebar__item" data-hook-sidebar-target="item" data-active="false" data-action="mouseenter->hook-sidebar#onMouseEnter focus->hook-sidebar#onFocus blur->hook-sidebar#onBlur click->hook-sidebar#onSelect"><span class="hook-sidebar__num">[02]</span><span>Indépendance & assurance</span></a>
+                <a href="#prix" class="hook-sidebar__item" data-hook-sidebar-target="item" data-active="false" data-action="mouseenter->hook-sidebar#onMouseEnter focus->hook-sidebar#onFocus blur->hook-sidebar#onBlur click->hook-sidebar#onSelect"><span class="hook-sidebar__num">[03]</span><span>Prix & mandat d'extension</span></a>
+                <a href="#paiement" class="hook-sidebar__item" data-hook-sidebar-target="item" data-active="false" data-action="mouseenter->hook-sidebar#onMouseEnter focus->hook-sidebar#onFocus blur->hook-sidebar#onBlur click->hook-sidebar#onSelect"><span class="hook-sidebar__num">[04]</span><span>Commande & paiement</span></a>
+                <a href="#retractation" class="hook-sidebar__item" data-hook-sidebar-target="item" data-active="false" data-action="mouseenter->hook-sidebar#onMouseEnter focus->hook-sidebar#onFocus blur->hook-sidebar#onBlur click->hook-sidebar#onSelect"><span class="hook-sidebar__num">[05]</span><span>Droit de rétractation</span></a>
+                <a href="#annulation" class="hook-sidebar__item" data-hook-sidebar-target="item" data-active="false" data-action="mouseenter->hook-sidebar#onMouseEnter focus->hook-sidebar#onFocus blur->hook-sidebar#onBlur click->hook-sidebar#onSelect"><span class="hook-sidebar__num">[06]</span><span>Annulation & retard</span></a>
+                <a href="#obligations" class="hook-sidebar__item" data-hook-sidebar-target="item" data-active="false" data-action="mouseenter->hook-sidebar#onMouseEnter focus->hook-sidebar#onFocus blur->hook-sidebar#onBlur click->hook-sidebar#onSelect"><span class="hook-sidebar__num">[07]</span><span>Vos obligations</span></a>
+                <a href="#rapport" class="hook-sidebar__item" data-hook-sidebar-target="item" data-active="false" data-action="mouseenter->hook-sidebar#onMouseEnter focus->hook-sidebar#onFocus blur->hook-sidebar#onBlur click->hook-sidebar#onSelect"><span class="hook-sidebar__num">[08]</span><span>Rapport & délais</span></a>
+                <a href="#litiges" class="hook-sidebar__item" data-hook-sidebar-target="item" data-active="false" data-action="mouseenter->hook-sidebar#onMouseEnter focus->hook-sidebar#onFocus blur->hook-sidebar#onBlur click->hook-sidebar#onSelect"><span class="hook-sidebar__num">[09]</span><span>PI, données & litiges</span></a>
+                <a href="#retractation-formulaire" class="hook-sidebar__item" data-hook-sidebar-target="item" data-active="false" data-action="mouseenter->hook-sidebar#onMouseEnter focus->hook-sidebar#onFocus blur->hook-sidebar#onBlur click->hook-sidebar#onSelect"><span class="hook-sidebar__num">[A]</span><span>Formulaire de rétractation</span></a>
+            </div>
         </nav>
 
         <div class="content-legal-body">

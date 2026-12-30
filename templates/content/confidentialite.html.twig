@@ -37,18 +37,35 @@
     <div class="qd-container content-legal-layout">
 
         {# Sommaire latéral #}
-        <nav class="content-toc" aria-label="Sommaire">
-            <p class="content-sidebar__label">Sommaire</p>
-            <ul>
-                <li><a href="#resume"><span>00</span> En résumé</a></li>
-                <li><a href="#responsable"><span>01</span> Responsable</a></li>
-                <li><a href="#collecte"><span>02</span> Données collectées</a></li>
-                <li><a href="#photos"><span>03</span> Photos & appels</a></li>
-                <li><a href="#acces"><span>04</span> Qui a accès</a></li>
-                <li><a href="#stockage"><span>05</span> Stockage</a></li>
-                <li><a href="#cookies"><span>06</span> Cookies</a></li>
-                <li><a href="#droits"><span>07</span> Vos droits</a></li>
-            </ul>
+        <nav class="content-toc hook-sidebar" aria-label="Sommaire"
+             data-controller="hook-sidebar"
+             data-hook-sidebar-active-index-value="0"
+             data-hook-sidebar-spy-value="true">
+            <span class="hook-sidebar__label">Sommaire</span>
+            <div class="hook-sidebar__list"
+                 data-hook-sidebar-target="list"
+                 data-action="mouseleave->hook-sidebar#onMouseLeave">
+                <span class="hook-sidebar__rail hook-sidebar__rail--hover" aria-hidden="true" data-hook-sidebar-target="hoverRail">
+                    <span class="hook-sidebar__line hook-sidebar__line--dashed" data-hook-sidebar-target="hoverLine"></span>
+                    <svg class="hook-sidebar__hook" width="12" height="7" viewBox="0 0 12 7" fill="none" data-hook-sidebar-target="hoverHook">
+                        <path d="M0.5 0a6 6 0 0 0 6 6H12" stroke="currentColor" stroke-dasharray="2 2"/>
+                    </svg>
+                </span>
+                <span class="hook-sidebar__rail hook-sidebar__rail--active" aria-hidden="true" data-hook-sidebar-target="activeRail">
+                    <span class="hook-sidebar__line hook-sidebar__line--dashed" data-hook-sidebar-target="activeLine"></span>
+                    <svg class="hook-sidebar__hook" width="12" height="7" viewBox="0 0 12 7" fill="none" data-hook-sidebar-target="activeHook">
+                        <path d="M0.5 0a6 6 0 0 0 6 6H12" stroke="currentColor" stroke-dasharray="2 2"/>
+                    </svg>
+                </span>
+                <a href="#resume" class="hook-sidebar__item" data-hook-sidebar-target="item" data-active="true" data-action="mouseenter->hook-sidebar#onMouseEnter focus->hook-sidebar#onFocus blur->hook-sidebar#onBlur click->hook-sidebar#onSelect"><span class="hook-sidebar__num">[00]</span><span>En résumé</span></a>
+                <a href="#responsable" class="hook-sidebar__item" data-hook-sidebar-target="item" data-active="false" data-action="mouseenter->hook-sidebar#onMouseEnter focus->hook-sidebar#onFocus blur->hook-sidebar#onBlur click->hook-sidebar#onSelect"><span class="hook-sidebar__num">[01]</span><span>Responsable</span></a>
+                <a href="#collecte" class="hook-sidebar__item" data-hook-sidebar-target="item" data-active="false" data-action="mouseenter->hook-sidebar#onMouseEnter focus->hook-sidebar#onFocus blur->hook-sidebar#onBlur click->hook-sidebar#onSelect"><span class="hook-sidebar__num">[02]</span><span>Données collectées</span></a>
+                <a href="#photos" class="hook-sidebar__item" data-hook-sidebar-target="item" data-active="false" data-action="mouseenter->hook-sidebar#onMouseEnter focus->hook-sidebar#onFocus blur->hook-sidebar#onBlur click->hook-sidebar#onSelect"><span class="hook-sidebar__num">[03]</span><span>Photos & appels</span></a>
+                <a href="#acces" class="hook-sidebar__item" data-hook-sidebar-target="item" data-active="false" data-action="mouseenter->hook-sidebar#onMouseEnter focus->hook-sidebar#onFocus blur->hook-sidebar#onBlur click->hook-sidebar#onSelect"><span class="hook-sidebar__num">[04]</span><span>Qui a accès</span></a>
+                <a href="#stockage" class="hook-sidebar__item" data-hook-sidebar-target="item" data-active="false" data-action="mouseenter->hook-sidebar#onMouseEnter focus->hook-sidebar#onFocus blur->hook-sidebar#onBlur click->hook-sidebar#onSelect"><span class="hook-sidebar__num">[05]</span><span>Stockage</span></a>
+                <a href="#cookies" class="hook-sidebar__item" data-hook-sidebar-target="item" data-active="false" data-action="mouseenter->hook-sidebar#onMouseEnter focus->hook-sidebar#onFocus blur->hook-sidebar#onBlur click->hook-sidebar#onSelect"><span class="hook-sidebar__num">[06]</span><span>Cookies</span></a>
+                <a href="#droits" class="hook-sidebar__item" data-hook-sidebar-target="item" data-active="false" data-action="mouseenter->hook-sidebar#onMouseEnter focus->hook-sidebar#onFocus blur->hook-sidebar#onBlur click->hook-sidebar#onSelect"><span class="hook-sidebar__num">[07]</span><span>Vos droits</span></a>
+            </div>
         </nav>
 
         <div class="content-legal-body">

@@ -31,17 +31,34 @@
     <div class="qd-container content-legal-layout">
 
         {# Sommaire latéral #}
-        <nav class="content-toc" aria-label="Sommaire">
-            <p class="content-sidebar__label">Sommaire</p>
-            <ul>
-                <li><a href="#editeur"><span>01</span> Éditeur du site</a></li>
-                <li><a href="#contact"><span>02</span> Nous contacter</a></li>
-                <li><a href="#assurance"><span>03</span> Assurance RC Pro</a></li>
-                <li><a href="#hebergement"><span>04</span> Hébergement</a></li>
-                <li><a href="#mediation"><span>05</span> Médiation</a></li>
-                <li><a href="#donnees"><span>06</span> Données & cookies</a></li>
-                <li><a href="#pi"><span>07</span> Propriété intellectuelle</a></li>
-            </ul>
+        <nav class="content-toc hook-sidebar" aria-label="Sommaire"
+             data-controller="hook-sidebar"
+             data-hook-sidebar-active-index-value="0"
+             data-hook-sidebar-spy-value="true">
+            <span class="hook-sidebar__label">Sommaire</span>
+            <div class="hook-sidebar__list"
+                 data-hook-sidebar-target="list"
+                 data-action="mouseleave->hook-sidebar#onMouseLeave">
+                <span class="hook-sidebar__rail hook-sidebar__rail--hover" aria-hidden="true" data-hook-sidebar-target="hoverRail">
+                    <span class="hook-sidebar__line hook-sidebar__line--dashed" data-hook-sidebar-target="hoverLine"></span>
+                    <svg class="hook-sidebar__hook" width="12" height="7" viewBox="0 0 12 7" fill="none" data-hook-sidebar-target="hoverHook">
+                        <path d="M0.5 0a6 6 0 0 0 6 6H12" stroke="currentColor" stroke-dasharray="2 2"/>
+                    </svg>
+                </span>
+                <span class="hook-sidebar__rail hook-sidebar__rail--active" aria-hidden="true" data-hook-sidebar-target="activeRail">
+                    <span class="hook-sidebar__line hook-sidebar__line--dashed" data-hook-sidebar-target="activeLine"></span>
+                    <svg class="hook-sidebar__hook" width="12" height="7" viewBox="0 0 12 7" fill="none" data-hook-sidebar-target="activeHook">
+                        <path d="M0.5 0a6 6 0 0 0 6 6H12" stroke="currentColor" stroke-dasharray="2 2"/>
+                    </svg>
+                </span>
+                <a href="#editeur" class="hook-sidebar__item" data-hook-sidebar-target="item" data-active="true" data-action="mouseenter->hook-sidebar#onMouseEnter focus->hook-sidebar#onFocus blur->hook-sidebar#onBlur click->hook-sidebar#onSelect"><span class="hook-sidebar__num">[01]</span><span>Éditeur du site</span></a>
+                <a href="#contact" class="hook-sidebar__item" data-hook-sidebar-target="item" data-active="false" data-action="mouseenter->hook-sidebar#onMouseEnter focus->hook-sidebar#onFocus blur->hook-sidebar#onBlur click->hook-sidebar#onSelect"><span class="hook-sidebar__num">[02]</span><span>Nous contacter</span></a>
+                <a href="#assurance" class="hook-sidebar__item" data-hook-sidebar-target="item" data-active="false" data-action="mouseenter->hook-sidebar#onMouseEnter focus->hook-sidebar#onFocus blur->hook-sidebar#onBlur click->hook-sidebar#onSelect"><span class="hook-sidebar__num">[03]</span><span>Assurance RC Pro</span></a>
+                <a href="#hebergement" class="hook-sidebar__item" data-hook-sidebar-target="item" data-active="false" data-action="mouseenter->hook-sidebar#onMouseEnter focus->hook-sidebar#onFocus blur->hook-sidebar#onBlur click->hook-sidebar#onSelect"><span class="hook-sidebar__num">[04]</span><span>Hébergement</span></a>
+                <a href="#mediation" class="hook-sidebar__item" data-hook-sidebar-target="item" data-active="false" data-action="mouseenter->hook-sidebar#onMouseEnter focus->hook-sidebar#onFocus blur->hook-sidebar#onBlur click->hook-sidebar#onSelect"><span class="hook-sidebar__num">[05]</span><span>Médiation</span></a>
+                <a href="#donnees" class="hook-sidebar__item" data-hook-sidebar-target="item" data-active="false" data-action="mouseenter->hook-sidebar#onMouseEnter focus->hook-sidebar#onFocus blur->hook-sidebar#onBlur click->hook-sidebar#onSelect"><span class="hook-sidebar__num">[06]</span><span>Données & cookies</span></a>
+                <a href="#pi" class="hook-sidebar__item" data-hook-sidebar-target="item" data-active="false" data-action="mouseenter->hook-sidebar#onMouseEnter focus->hook-sidebar#onFocus blur->hook-sidebar#onBlur click->hook-sidebar#onSelect"><span class="hook-sidebar__num">[07]</span><span>Propriété intellectuelle</span></a>
+            </div>
         </nav>
 
         <div class="content-legal-body">
