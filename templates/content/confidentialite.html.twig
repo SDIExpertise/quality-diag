@@ -1,39 +1,14 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Politique de confidentialité & cookies — Quality'Diag{% endblock %}
+{% block title %}Politique de confidentialité & Cookies — Quality'Diag{% endblock %}
+{% block meta %}
+    <meta name="description" content="Comment Quality'Diag collecte, utilise et protège vos données personnelles lors de vos diagnostics immobiliers. Gestion des cookies et vos droits RGPD.">
+    <meta name="robots" content="noindex">
+{% endblock %}
 
 {% block body %}
-{% set sections = [
-    {num: '01', id: 'collecte', title: 'Données collectées', body: [
-        'Quality’Diag collecte les données strictement nécessaires au traitement de vos demandes : nom, prénom, adresse e-mail, téléphone, adresse du bien et informations complémentaires volontairement communiquées via nos formulaires.',
-        'Aucune donnée sensible au sens du RGPD n’est collectée. Aucune donnée personnelle n’est transmise à un tiers à des fins commerciales.',
-    ]},
-    {num: '02', id: 'finalites', title: 'Finalités & bases légales', body: [
-        'Les données collectées sont utilisées pour qualifier votre demande, vous adresser un devis, organiser une intervention et répondre à vos questions.',
-        'Bases légales : exécution de mesures précontractuelles ou du contrat, consentement pour la mesure d’audience, obligations légales et comptables.',
-    ]},
-    {num: '03', id: 'duree', title: 'Durée de conservation', body: [
-        'Demandes non converties en commande : 12 mois à compter du dernier contact.',
-        'Dossiers clients convertis : durée légale applicable à la relation commerciale et aux obligations comptables.',
-        'Journaux techniques du site : 6 mois maximum.',
-    ]},
-    {num: '04', id: 'droits', title: 'Vos droits', body: [
-        'Conformément au RGPD, vous disposez d’un droit d’accès, de rectification, d’effacement, de portabilité, de limitation et d’opposition sur vos données.',
-        'Pour exercer ces droits, écrivez à contact@qualitydiag.fr en précisant votre demande. Vous pouvez également saisir la CNIL (www.cnil.fr).',
-    ]},
-    {num: '05', id: 'securite', title: 'Sécurité', body: [
-        'Le site est servi en HTTPS avec les en-têtes de sécurité recommandés. Les accès aux systèmes d’information de Quality’Diag sont protégés et tracés.',
-    ]},
-    {num: '06', id: 'cookies', title: 'Cookies & mesure d’audience', body: [
-        'Le site utilise Tarteaucitron pour recueillir et gérer votre consentement relatif aux cookies non essentiels (Google Analytics 4, Google Ads via Google Tag Manager).',
-        'Aucun cookie publicitaire ou de mesure tiers n’est déposé avant votre consentement explicite (Google Consent Mode v2 configuré par défaut en mode refusé). Vous pouvez modifier ou retirer vos choix à tout moment.',
-        'Quality’Diag utilise également Umami, un outil de mesure d’audience auto-hébergé sans cookies ni données personnelles (conforme aux recommandations CNIL). Vous pouvez vous y opposer ci-dessous.',
-    ]},
-    {num: '07', id: 'contact', title: 'Contact', body: [
-        'Pour toute question relative à cette politique de confidentialité ou à la gestion de vos données, écrivez à contact@qualitydiag.fr ou appelez le 01 60 43 48 29.',
-    ]},
-] %}
 
+{# ── Hero ──────────────────────────────────────────────────────────── #}
 <section class="qd-bg-paper qd-page-hero">
     <div class="qd-container">
         <nav class="qd-breadcrumb" aria-label="Fil d'Ariane">
@@ -41,47 +16,231 @@
             <span class="qd-breadcrumb-sep">/</span>
             <span style="color:var(--color-brand-blue)">Politique de confidentialité</span>
         </nav>
-        <h1 class="qd-display-l">Politique de<br><em>confidentialité.</em></h1>
+        <h1 class="qd-display-l">Confidentialité<br><em>& Cookies.</em></h1>
         <p class="qd-editorial-lead" style="margin-top:1.5rem;color:var(--color-ink-muted);">
-            Comment Quality’Diag collecte, utilise et protège vos données personnelles et vos préférences cookies.
+            Comment nous collectons, utilisons et protégeons vos données lors de vos diagnostics immobiliers.
+        </p>
+        <p style="margin-top:0.75rem;font-family:var(--font-mono);font-size:11px;text-transform:uppercase;letter-spacing:0.14em;color:var(--color-ink-muted);">
+            Mise à jour : décembre 2026
         </p>
         <div style="margin-top:1.5rem;display:flex;flex-wrap:wrap;gap:0.75rem;">
             <button type="button" class="qd-outline-cta" onclick="window.tarteaucitron && tarteaucitron.userInterface.openPanel()">
                 <span class="qd-outline-cta-label">Gérer mes cookies</span>
                 <span class="qd-outline-cta-arrow" aria-hidden="true">⚙</span>
             </button>
-            <a href="/documents/politique-confidentialite-QUALITY-DIAG.pdf" target="_blank" rel="noopener" class="qd-outline-cta">
-                <span class="qd-outline-cta-label">Télécharger le PDF</span>
-                <span class="qd-outline-cta-arrow" aria-hidden="true">↓</span>
-            </a>
         </div>
     </div>
 </section>
 
+{# ── Corps ─────────────────────────────────────────────────────────── #}
 <section class="qd-bg-paper content-section">
     <div class="qd-container content-legal-layout">
+
+        {# Sommaire latéral #}
         <nav class="content-toc" aria-label="Sommaire">
             <p class="content-sidebar__label">Sommaire</p>
             <ul>
-                {% for s in sections %}
-                <li><a href="#{{ s.id }}"><span>{{ s.num }}</span> {{ s.title }}</a></li>
-                {% endfor %}
+                <li><a href="#resume"><span>00</span> En résumé</a></li>
+                <li><a href="#responsable"><span>01</span> Responsable</a></li>
+                <li><a href="#collecte"><span>02</span> Données collectées</a></li>
+                <li><a href="#photos"><span>03</span> Photos & appels</a></li>
+                <li><a href="#acces"><span>04</span> Qui a accès</a></li>
+                <li><a href="#stockage"><span>05</span> Stockage</a></li>
+                <li><a href="#cookies"><span>06</span> Cookies</a></li>
+                <li><a href="#droits"><span>07</span> Vos droits</a></li>
             </ul>
         </nav>
 
         <div class="content-legal-body">
-            {% for s in sections %}
-            <article id="{{ s.id }}" class="content-legal-block">
-                <p class="home-eyebrow"><span class="home-eyebrow__line"></span><span class="home-eyebrow__num">{{ s.num }}</span> {{ s.title }}</p>
-                <h2>{{ s.title }}</h2>
-                {% for p in s.body %}<p>{{ p }}</p>{% endfor %}
-                {% if s.id == 'cookies' %}
-                <div style="margin-top:1rem;display:flex;flex-wrap:wrap;gap:0.75rem;align-items:center;">
+
+            {# 00 — Résumé #}
+            <article id="resume" class="content-legal-block">
+                <div class="legal-summary-box">
+                    <p class="legal-summary-box__label">En résumé — 10 secondes suffisent</p>
+                    <ul class="legal-summary-box__list">
+                        <li>On ne vend pas vos données et nous ne les utilisons que pour réaliser vos diagnostics immobiliers, établir vos rapports et répondre à nos obligations légales.</li>
+                        <li>Vous gardez le contrôle : accès, modification ou suppression à tout moment par simple e-mail à <a href="mailto:contact@qualitydiag.fr">contact@qualitydiag.fr</a>.</li>
+                        <li>Les cookies non essentiels (statistiques, publicité) ne sont jamais activés sans votre accord.</li>
+                    </ul>
+                </div>
+            </article>
+
+            {# 01 — Responsable #}
+            <article id="responsable" class="content-legal-block">
+                <p class="home-eyebrow"><span class="home-eyebrow__line"></span><span class="home-eyebrow__num">01</span> Responsable du traitement</p>
+                <h2>Qui est responsable de vos données ?</h2>
+                <p>Le responsable du traitement est la société <strong>QUALITY'DIAG</strong> (EURL au capital de 1 000 €), située au 21 boulevard Robert Thiboust, 77700 Serris (RCS Meaux 825 241 805).</p>
+                <div class="legal-info-table" style="margin-top:1rem;">
+                    <dl>
+                        <div>
+                            <dt>Contact données</dt>
+                            <dd><a href="mailto:contact@qualitydiag.fr">contact@qualitydiag.fr</a></dd>
+                        </div>
+                        <div>
+                            <dt>Courrier</dt>
+                            <dd>Quality'Diag — Service Données Personnelles, 21 boulevard Robert Thiboust, 77700 Serris</dd>
+                        </div>
+                    </dl>
+                </div>
+            </article>
+
+            {# 02 — Collecte #}
+            <article id="collecte" class="content-legal-block">
+                <p class="home-eyebrow"><span class="home-eyebrow__line"></span><span class="home-eyebrow__num">02</span> Données collectées</p>
+                <h2>Quelles données collectons-nous, pourquoi et combien de temps ?</h2>
+                <p style="margin-bottom:1.25rem;">Selon votre situation, nous collectons uniquement les données nécessaires à votre projet immobilier. Les champs marqués d'un <strong>*</strong> dans nos formulaires sont indispensables — sans eux, nous ne pouvons pas traiter votre demande.</p>
+
+                <div class="legal-data-table" role="region" aria-label="Tableau des données collectées" tabindex="0">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Situation</th>
+                                <th>Données collectées</th>
+                                <th>Pourquoi ? (Base légale)</th>
+                                <th>Conservation</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Demande de devis</strong></td>
+                                <td>Identité, coordonnées, caractéristiques du bien (surface, adresse, année de construction).</td>
+                                <td>Vous envoyer un devis précis <em>(mesures précontractuelles)</em>.</td>
+                                <td><strong>3 ans</strong> sans suite · <strong>5 ans</strong> si accepté</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Commande & intervention</strong></td>
+                                <td>Identité, adresse du bien, documents fournis (factures d'énergie, titre de propriété, invariant fiscal pour le DPE, plans).</td>
+                                <td>Réaliser les diagnostics et remettre votre rapport <em>(contrat & obligation légale)</em>.</td>
+                                <td><strong>5 ans</strong> après l'intervention</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Espace client / Suivi</strong></td>
+                                <td>Identifiants de connexion, historique des commandes, messages.</td>
+                                <td>Suivre votre dossier et récupérer vos rapports <em>(contrat)</em>.</td>
+                                <td><strong>5 ans</strong> max après la dernière prestation</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Photos du bien</strong></td>
+                                <td>Photos intérieures/extérieures des installations, matériaux et équipements.</td>
+                                <td>Illustrer le rapport et servir de preuve en cas de contestation <em>(contrat & intérêt légitime)</em>.</td>
+                                <td><strong>7 ans</strong></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Appels téléphoniques</strong> <span style="font-size:var(--text-xs);color:var(--color-ink-muted);">(si activé)</span></td>
+                                <td>Enregistrement audio d'appels entrants/sortants.</td>
+                                <td>Améliorer la qualité ou prouver une commande <em>(intérêt légitime / contrat)</em>.</td>
+                                <td><strong>6 mois</strong> (qualité) ou <strong>5 ans</strong> (preuve)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Présence d'un mineur 16+</strong></td>
+                                <td>Identité du parent/tuteur et du mineur, attestation signée.</td>
+                                <td>Sécurité et conformité lors de la visite <em>(contrat & intérêt légitime)</em>.</td>
+                                <td><strong>7 ans</strong> max, puis supprimées</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Newsletter / Offres</strong></td>
+                                <td>Nom, prénom, e-mail.</td>
+                                <td>Vous envoyer nos actualités et offres <em>(consentement)</em>.</td>
+                                <td>Jusqu'à désinscription</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </article>
+
+            {# 03 — Photos & appels #}
+            <article id="photos" class="content-legal-block">
+                <p class="home-eyebrow"><span class="home-eyebrow__line"></span><span class="home-eyebrow__num">03</span> Photos & appels</p>
+                <h2>Zoom sur les photos et les appels</h2>
+
+                <div class="legal-highlight-block">
+                    <p class="legal-highlight-block__eyebrow">Pourquoi prenons-nous des photos chez vous ?</p>
+                    <p>Uniquement pour appuyer les constats de votre rapport de diagnostic (tableau électrique, chaudière, isolation…) et conserver une preuve objective en cas de litige. Elles ne sont jamais utilisées à des fins commerciales ni publiées.</p>
+                    <p class="legal-highlight-block__note">Votre droit : vous pouvez vous opposer à la prise d'une photo non strictement obligatoire en le signalant au diagnostiqueur le jour de la visite.</p>
+                </div>
+
+                <div class="legal-highlight-block" style="margin-top:1rem;">
+                    <p class="legal-highlight-block__eyebrow">Appels enregistrés (si vous utilisez ce dispositif)</p>
+                    <p>Vous en êtes toujours informé avant le début de la conversation (message vocal sur les appels entrants ou annonce orale sur les appels sortants). Vous pouvez demander à couper l'enregistrement à tout moment pendant l'appel.</p>
+                </div>
+            </article>
+
+            {# 04 — Accès #}
+            <article id="acces" class="content-legal-block">
+                <p class="home-eyebrow"><span class="home-eyebrow__line"></span><span class="home-eyebrow__num">04</span> Qui a accès à vos données</p>
+                <h2>Qui a accès à vos données ?</h2>
+                <p>Vos données sont réservées à notre équipe habilitée et ne sont <strong>jamais revendues</strong>. Elles peuvent être transmises dans deux cas précis :</p>
+
+                <div class="legal-access-grid">
+                    <div class="legal-access-card">
+                        <p class="legal-access-card__title">Par obligation légale ou pour réaliser votre mission</p>
+                        <p class="legal-access-card__note">Sans accord supplémentaire de votre part.</p>
+                        <ul>
+                            <li><strong>ADEME</strong> — enregistrement obligatoire de votre DPE.</li>
+                            <li><strong>Autorités compétentes</strong> (Mairie, Préfecture, ARS) en cas de détection réglementaire (termites, plomb, amiante, radon, mérules) ou Danger Grave et Imminent (gaz).</li>
+                            <li><strong>Laboratoires d'analyse</strong> (amiante) et notre <strong>assureur RC Pro Klarity</strong> en cas de sinistre ou litige.</li>
+                            <li><strong>Prestataires techniques</strong> : logiciel métier, hébergeur Infomaniak, outil d'e-mailing/CRM, prestataire de paiement, cabinet comptable.</li>
+                        </ul>
+                    </div>
+                    <div class="legal-access-card legal-access-card--light">
+                        <p class="legal-access-card__title">Avec votre accord ou à votre demande</p>
+                        <p class="legal-access-card__note">Uniquement sur instruction explicite de votre part.</p>
+                        <ul>
+                            <li>Votre <strong>notaire</strong>, votre <strong>agence immobilière</strong>, le syndic ou l'acquéreur lorsque vous nous demandez de leur transmettre directement votre Dossier de Diagnostic Technique (DDT).</li>
+                        </ul>
+                    </div>
+                </div>
+            </article>
+
+            {# 05 — Stockage #}
+            <article id="stockage" class="content-legal-block">
+                <p class="home-eyebrow"><span class="home-eyebrow__line"></span><span class="home-eyebrow__num">05</span> Stockage</p>
+                <h2>Où sont stockées vos données ?</h2>
+                <p>Vos données sont principalement hébergées au sein de l'<strong>Union européenne</strong> (Infomaniak, Genève). Si certains de nos prestataires techniques sont situés hors de l'UE, nous nous assurons que le transfert est encadré par des garanties conformes au RGPD : décision d'adéquation européenne (<em>EU-US Data Privacy Framework</em>) ou <em>Clauses Contractuelles Types</em>.</p>
+            </article>
+
+            {# 06 — Cookies #}
+            <article id="cookies" class="content-legal-block">
+                <p class="home-eyebrow"><span class="home-eyebrow__line"></span><span class="home-eyebrow__num">06</span> Cookies</p>
+                <h2>Comment gérons-nous les cookies ?</h2>
+                <p style="margin-bottom:1.25rem;">Lors de votre première visite, un bandeau vous permet d'accepter ou de refuser les cookies non essentiels <strong>en un seul clic</strong> — le bouton <em>« Tout refuser »</em> est affiché au même niveau que <em>« Tout accepter »</em>. Votre choix est conservé <strong>13 mois</strong> maximum.</p>
+
+                <div class="legal-data-table" role="region" aria-label="Types de cookies" tabindex="0">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Type de cookie</th>
+                                <th>À quoi sert-il ?</th>
+                                <th>Consentement requis ?</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Essentiels / Techniques</strong></td>
+                                <td>Faire fonctionner le site, sécuriser la connexion et mémoriser vos choix cookies.</td>
+                                <td><strong>Non</strong> — indispensables.</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Mesure d'audience</strong> <span style="font-size:var(--text-xs);color:var(--color-ink-muted);">(ex. Google Analytics)</span></td>
+                                <td>Comprendre quelles pages sont utiles pour améliorer notre site.</td>
+                                <td><strong>Oui</strong> — sauf outil exempté CNIL strictement anonymisé.</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Publicitaires / Suivi</strong> <span style="font-size:var(--text-xs);color:var(--color-ink-muted);">(ex. Google Ads, Meta)</span></td>
+                                <td>Vous proposer des annonces pertinentes si vous consultez nos services.</td>
+                                <td><strong>Oui</strong>.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div style="margin-top:1.25rem;display:flex;flex-wrap:wrap;gap:0.75rem;align-items:center;">
                     <button type="button" class="qd-outline-cta" onclick="window.tarteaucitron && tarteaucitron.userInterface.openPanel()">
                         <span class="qd-outline-cta-label">Gérer mes préférences cookies</span>
                         <span class="qd-outline-cta-arrow" aria-hidden="true">⚙</span>
                     </button>
-                    <button type="button" class="qd-outline-cta" id="qd-umami-optout" onclick="(function(btn){try{var off=localStorage.getItem('umami.disabled')==='1';if(off){localStorage.removeItem('umami.disabled');btn.querySelector('.qd-outline-cta-label').textContent='Désactiver la mesure Umami (sans cookies)';}else{localStorage.setItem('umami.disabled','1');btn.querySelector('.qd-outline-cta-label').textContent='Mesure Umami désactivée (cliquer pour réactiver)';}}catch(e){}})(this)">
+                    <button type="button" class="qd-outline-cta" id="qd-umami-optout"
+                        onclick="(function(btn){try{var off=localStorage.getItem('umami.disabled')==='1';if(off){localStorage.removeItem('umami.disabled');btn.querySelector('.qd-outline-cta-label').textContent='Désactiver la mesure Umami (sans cookies)';}else{localStorage.setItem('umami.disabled','1');btn.querySelector('.qd-outline-cta-label').textContent='Mesure Umami désactivée — cliquer pour réactiver';}}catch(e){}})(this)">
                         <span class="qd-outline-cta-label">Désactiver la mesure Umami (sans cookies)</span>
                         <span class="qd-outline-cta-arrow" aria-hidden="true">⊘</span>
                     </button>
@@ -90,14 +249,64 @@
                     try {
                         if (localStorage.getItem('umami.disabled') === '1') {
                             var b = document.getElementById('qd-umami-optout');
-                            if (b) b.querySelector('.qd-outline-cta-label').textContent = 'Mesure Umami désactivée (cliquer pour réactiver)';
+                            if (b) b.querySelector('.qd-outline-cta-label').textContent = 'Mesure Umami désactivée — cliquer pour réactiver';
                         }
                     } catch (e) {}
                 </script>
-                {% endif %}
             </article>
-            {% endfor %}
+
+            {# 07 — Droits #}
+            <article id="droits" class="content-legal-block">
+                <p class="home-eyebrow"><span class="home-eyebrow__line"></span><span class="home-eyebrow__num">07</span> Vos droits</p>
+                <h2>Quels sont vos droits et comment les exercer ?</h2>
+                <p>Conformément au RGPD, vous disposez des droits suivants sur vos données personnelles :</p>
+
+                <div class="legal-rights-grid">
+                    <div class="legal-right-chip">
+                        <span class="legal-right-chip__label">Accès & copie</span>
+                        <span class="legal-right-chip__desc">Savoir ce que nous avons sur vous</span>
+                    </div>
+                    <div class="legal-right-chip">
+                        <span class="legal-right-chip__label">Rectification</span>
+                        <span class="legal-right-chip__desc">Corriger une erreur</span>
+                    </div>
+                    <div class="legal-right-chip">
+                        <span class="legal-right-chip__label">Effacement</span>
+                        <span class="legal-right-chip__desc">Supprimer vos données (sauf obligation légale)</span>
+                    </div>
+                    <div class="legal-right-chip">
+                        <span class="legal-right-chip__label">Limitation</span>
+                        <span class="legal-right-chip__desc">Suspendre un traitement</span>
+                    </div>
+                    <div class="legal-right-chip">
+                        <span class="legal-right-chip__label">Portabilité</span>
+                        <span class="legal-right-chip__desc">Récupérer vos données dans un format lisible</span>
+                    </div>
+                    <div class="legal-right-chip">
+                        <span class="legal-right-chip__label">Opposition</span>
+                        <span class="legal-right-chip__desc">Notamment à la prospection commerciale</span>
+                    </div>
+                    <div class="legal-right-chip">
+                        <span class="legal-right-chip__label">Directives post-mortem</span>
+                        <span class="legal-right-chip__desc">Décider du sort de vos données après votre décès</span>
+                    </div>
+                </div>
+
+                <div class="legal-highlight-block" style="margin-top:1.5rem;">
+                    <p class="legal-highlight-block__eyebrow">Comment faire une demande ?</p>
+                    <p>Envoyez simplement un e-mail à <strong><a href="mailto:contact@qualitydiag.fr">contact@qualitydiag.fr</a></strong> ou un courrier au 21 boulevard Robert Thiboust, 77700 Serris, en précisant votre demande.</p>
+                    <p class="legal-highlight-block__note">Délai de réponse : 1 mois maximum (prolongeable en cas de demande complexe). Une pièce d'identité ne vous sera demandée qu'en cas de doute raisonnable sur votre identité.</p>
+                </div>
+
+                <p style="margin-top:1.25rem;font-size:var(--text-sm);color:var(--color-ink-muted);">
+                    Si vous estimez que vos droits ne sont pas respectés, vous pouvez contacter la <strong>CNIL</strong> :
+                    <a href="https://www.cnil.fr/fr/plaintes" target="_blank" rel="noopener noreferrer" style="color:var(--color-brand-blue);">www.cnil.fr/fr/plaintes</a>
+                    — 3 Place de Fontenoy, TSA 80715, 75334 Paris Cedex 07.
+                </p>
+            </article>
+
         </div>
     </div>
 </section>
+
 {% endblock %}

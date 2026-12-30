@@ -1,33 +1,14 @@
 {% extends 'base.html.twig' %}
 
 {% block title %}Mentions légales — Quality'Diag{% endblock %}
+{% block meta %}
+    <meta name="description" content="Informations légales relatives à l'éditeur du site qualitydiag.fr, hébergement Infomaniak, assurance RC Pro Klarity et médiation de la consommation.">
+    <meta name="robots" content="noindex">
+{% endblock %}
 
 {% block body %}
-{% set sections = [
-    {num: '01', title: 'Éditeur du site', body: [
-        'Quality’Diag — SAS au capital de 10 000 €.',
-        'Siège social : 21 bd Robert Thiboust, 77700 Serris.',
-        'RCS Meaux — Contact : contact@qualitydiag.fr — 01 60 43 48 29.',
-        'Quality’Diag est un cabinet du groupe SDI Expertise.',
-    ]},
-    {num: '02', title: 'Hébergeur', body: [
-        'Le site qualitydiag.fr est hébergé par un prestataire conforme aux standards du secteur. Les informations complètes de l’hébergeur peuvent être obtenues sur simple demande à contact@qualitydiag.fr.',
-    ]},
-    {num: '03', title: 'Propriété intellectuelle', body: [
-        'L’ensemble du site (textes, illustrations, photographies, marques, logos, charte graphique, code) est protégé par le droit d’auteur et les dispositions relatives à la propriété intellectuelle.',
-        'Toute reproduction, représentation ou diffusion, intégrale ou partielle, est interdite sans l’autorisation écrite préalable de Quality’Diag.',
-    ]},
-    {num: '04', title: 'Responsabilité', body: [
-        'Les informations publiées sur ce site sont à vocation d’information générale. Elles ne se substituent pas à l’analyse réglementaire d’un diagnostiqueur certifié appliquée à un cas particulier.',
-    ]},
-    {num: '05', title: 'Certifications & assurance', body: [
-        'Les diagnostiqueurs intervenant pour Quality’Diag sont certifiés par un organisme accrédité (COFRAC) conformément à la réglementation en vigueur. Le cabinet est assuré en responsabilité civile professionnelle.',
-    ]},
-    {num: '06', title: 'Loi applicable & juridiction', body: [
-        'Les présentes mentions légales sont soumises au droit français. Tout litige relatif à l’utilisation du site relève des tribunaux compétents du ressort du siège social de l’éditeur.',
-    ]},
-] %}
 
+{# ── Hero ──────────────────────────────────────────────────────────── #}
 <section class="qd-bg-paper qd-page-hero">
     <div class="qd-container">
         <nav class="qd-breadcrumb" aria-label="Fil d'Ariane">
@@ -37,34 +18,207 @@
         </nav>
         <h1 class="qd-display-l">Mentions<br><em>légales.</em></h1>
         <p class="qd-editorial-lead" style="margin-top:1.5rem;color:var(--color-ink-muted);">
-            Informations légales relatives à l’éditeur du site qualitydiag.fr.
+            Qui édite ce site, comment nous contacter et comment nous sommes couverts.
+        </p>
+        <p style="margin-top:0.75rem;font-family:var(--font-mono);font-size:11px;text-transform:uppercase;letter-spacing:0.14em;color:var(--color-ink-muted);">
+            Mise à jour : décembre 2026
         </p>
     </div>
 </section>
 
+{# ── Corps ─────────────────────────────────────────────────────────── #}
 <section class="qd-bg-paper content-section">
     <div class="qd-container content-legal-layout">
+
+        {# Sommaire latéral #}
         <nav class="content-toc" aria-label="Sommaire">
             <p class="content-sidebar__label">Sommaire</p>
             <ul>
-                {% for s in sections %}
-                <li><a href="#s-{{ s.num }}"><span>{{ s.num }}</span> {{ s.title }}</a></li>
-                {% endfor %}
+                <li><a href="#editeur"><span>01</span> Éditeur du site</a></li>
+                <li><a href="#contact"><span>02</span> Nous contacter</a></li>
+                <li><a href="#assurance"><span>03</span> Assurance RC Pro</a></li>
+                <li><a href="#hebergement"><span>04</span> Hébergement</a></li>
+                <li><a href="#mediation"><span>05</span> Médiation</a></li>
+                <li><a href="#donnees"><span>06</span> Données & cookies</a></li>
+                <li><a href="#pi"><span>07</span> Propriété intellectuelle</a></li>
             </ul>
         </nav>
 
         <div class="content-legal-body">
-            {% if legacyPage is defined and legacyPage is not null %}
-                <div class="content-prose">{{ legacyPage.body|raw }}</div>
-            {% endif %}
-            {% for s in sections %}
-            <article id="s-{{ s.num }}" class="content-legal-block">
-                <p class="home-eyebrow"><span class="home-eyebrow__line"></span><span class="home-eyebrow__num">{{ s.num }}</span> {{ s.title }}</p>
-                <h2>{{ s.title }}</h2>
-                {% for p in s.body %}<p>{{ p }}</p>{% endfor %}
+
+            {# 01 — Éditeur #}
+            <article id="editeur" class="content-legal-block">
+                <p class="home-eyebrow"><span class="home-eyebrow__line"></span><span class="home-eyebrow__num">01</span> Éditeur du site</p>
+                <h2>Éditeur du site</h2>
+                <div class="legal-info-table">
+                    <dl>
+                        <div>
+                            <dt>Entreprise</dt>
+                            <dd><strong>QUALITY'DIAG</strong> — EURL au capital de 1 000 €</dd>
+                        </div>
+                        <div>
+                            <dt>Siège social</dt>
+                            <dd>21 boulevard Robert Thiboust, 77700 Serris (France)</dd>
+                        </div>
+                        <div>
+                            <dt>Immatriculation</dt>
+                            <dd>RCS de Meaux n° 825 241 805</dd>
+                        </div>
+                        <div>
+                            <dt>SIRET</dt>
+                            <dd><span class="legal-todo">[825 241 805 00027 — à vérifier]</span></dd>
+                        </div>
+                        <div>
+                            <dt>N° TVA intracom.</dt>
+                            <dd><span class="legal-todo">[À compléter — ex. FR35825241805]</span></dd>
+                        </div>
+                        <div>
+                            <dt>Directeur de publication</dt>
+                            <dd><span class="legal-todo">[À compléter : Prénom Nom du dirigeant]</span></dd>
+                        </div>
+                        <div>
+                            <dt>Activité</dt>
+                            <dd>Diagnostics immobiliers réglementaires</dd>
+                        </div>
+                    </dl>
+                </div>
+                <p style="margin-top:1rem;font-size:var(--text-sm);color:var(--color-ink-muted);font-style:italic;">
+                    Nos locaux ne sont pas ouverts au public. Toutes nos interventions se font sur rendez-vous, directement dans votre bien immobilier.
+                </p>
             </article>
-            {% endfor %}
+
+            {# 02 — Contact #}
+            <article id="contact" class="content-legal-block">
+                <p class="home-eyebrow"><span class="home-eyebrow__line"></span><span class="home-eyebrow__num">02</span> Nous contacter</p>
+                <h2>Nous contacter</h2>
+                <div class="legal-info-table">
+                    <dl>
+                        <div>
+                            <dt>E-mail</dt>
+                            <dd><a href="mailto:contact@qualitydiag.fr">contact@qualitydiag.fr</a></dd>
+                        </div>
+                        <div>
+                            <dt>Téléphone</dt>
+                            <dd>
+                                <a href="tel:0160434829">01 60 43 48 29</a>
+                                <span style="font-size:var(--text-xs);color:var(--color-ink-muted);margin-left:0.4rem;">numéro non surtaxé</span>
+                            </dd>
+                        </div>
+                        <div>
+                            <dt>Courrier</dt>
+                            <dd>Quality'Diag — 21 boulevard Robert Thiboust, 77700 Serris</dd>
+                        </div>
+                    </dl>
+                </div>
+                <p style="margin-top:1rem;font-size:var(--text-sm);color:var(--color-ink-muted);">
+                    Vous ne souhaitez pas être démarché par téléphone ? Inscrivez-vous gratuitement sur
+                    <a href="https://www.bloctel.gouv.fr" target="_blank" rel="noopener noreferrer" style="color:var(--color-brand-blue);">www.bloctel.gouv.fr</a>.
+                </p>
+            </article>
+
+            {# 03 — Assurance #}
+            <article id="assurance" class="content-legal-block">
+                <p class="home-eyebrow"><span class="home-eyebrow__line"></span><span class="home-eyebrow__num">03</span> Assurance & garanties</p>
+                <h2>Assurance & garanties professionnelles</h2>
+                <p>Quality'Diag est couverte par une assurance de responsabilité civile professionnelle (RC&nbsp;Pro) conformément aux articles L.271-6 et R.271-3 du Code de la construction et de l'habitation.</p>
+                <div class="legal-info-table" style="margin-top:1rem;">
+                    <dl>
+                        <div>
+                            <dt>Assureur RC Pro</dt>
+                            <dd><strong>Klarity</strong></dd>
+                        </div>
+                        <div>
+                            <dt>N° de contrat</dt>
+                            <dd><span class="legal-todo">[À compléter]</span></dd>
+                        </div>
+                        <div>
+                            <dt>Montants de garantie</dt>
+                            <dd><span class="legal-todo">[À compléter — ex. 300 000 € / sinistre · 500 000 € / an]</span></dd>
+                        </div>
+                    </dl>
+                </div>
+            </article>
+
+            {# 04 — Hébergement #}
+            <article id="hebergement" class="content-legal-block">
+                <p class="home-eyebrow"><span class="home-eyebrow__line"></span><span class="home-eyebrow__num">04</span> Hébergement</p>
+                <h2>Hébergement du site</h2>
+                <p>Le site <code>www.qualitydiag.fr</code> est hébergé en Europe par :</p>
+                <div class="legal-info-table" style="margin-top:1rem;">
+                    <dl>
+                        <div>
+                            <dt>Hébergeur</dt>
+                            <dd><strong>Infomaniak Network SA</strong></dd>
+                        </div>
+                        <div>
+                            <dt>Adresse</dt>
+                            <dd>Rue Eugène-Marziano 25, 1227 Genève (Suisse)</dd>
+                        </div>
+                        <div>
+                            <dt>Site web</dt>
+                            <dd><a href="https://www.infomaniak.com" target="_blank" rel="noopener noreferrer" style="color:var(--color-brand-blue);">www.infomaniak.com</a></dd>
+                        </div>
+                        <div>
+                            <dt>Contact</dt>
+                            <dd>support@infomaniak.com · +41 22 820 35 44</dd>
+                        </div>
+                    </dl>
+                </div>
+            </article>
+
+            {# 05 — Médiation #}
+            <article id="mediation" class="content-legal-block">
+                <p class="home-eyebrow"><span class="home-eyebrow__line"></span><span class="home-eyebrow__num">05</span> Médiation</p>
+                <h2>Un désaccord ? La médiation est gratuite</h2>
+                <p>Si vous êtes un client particulier et qu'une réclamation écrite auprès de notre service client n'a pas abouti, vous pouvez saisir <strong>gratuitement</strong> notre médiateur de la consommation dans un délai d'un (1) an suivant votre réclamation initiale.</p>
+                <div class="legal-info-table" style="margin-top:1rem;">
+                    <dl>
+                        <div>
+                            <dt>Médiateur désigné</dt>
+                            <dd><strong>Bayonne Médiation</strong></dd>
+                        </div>
+                        <div>
+                            <dt>Adresse</dt>
+                            <dd>32 rue du Hameau, 64200 Biarritz</dd>
+                        </div>
+                        <div>
+                            <dt>Site / formulaire</dt>
+                            <dd><span class="legal-todo">[À compléter — lien formulaire en ligne]</span></dd>
+                        </div>
+                    </dl>
+                </div>
+                <p style="margin-top:1rem;font-size:var(--text-sm);color:var(--color-ink-muted);font-style:italic;">
+                    La médiation de la consommation est réservée aux clients particuliers (non professionnels). Elle ne préjuge pas d'une action en justice ultérieure.
+                </p>
+            </article>
+
+            {# 06 — Données & cookies #}
+            <article id="donnees" class="content-legal-block">
+                <p class="home-eyebrow"><span class="home-eyebrow__line"></span><span class="home-eyebrow__num">06</span> Données & cookies</p>
+                <h2>Vos données personnelles & Cookies</h2>
+                <p>Pour savoir quelles données nous collectons (devis, commande, rapport, photos d'intervention) et comment gérer vos cookies, consultez notre page dédiée :</p>
+                <p style="margin-top:1rem;">
+                    <a href="{{ path('content_confidentialite') }}" class="qd-outline-cta">
+                        <span class="qd-outline-cta-label">Politique de confidentialité</span>
+                        <span class="qd-outline-cta-arrow" aria-hidden="true">→</span>
+                    </a>
+                </p>
+                <p style="margin-top:1rem;font-size:var(--text-sm);color:var(--color-ink-muted);">
+                    Pour toute question liée à vos données personnelles : <a href="mailto:contact@qualitydiag.fr" style="color:var(--color-brand-blue);">contact@qualitydiag.fr</a>
+                </p>
+            </article>
+
+            {# 07 — Propriété intellectuelle #}
+            <article id="pi" class="content-legal-block">
+                <p class="home-eyebrow"><span class="home-eyebrow__line"></span><span class="home-eyebrow__num">07</span> Propriété intellectuelle</p>
+                <h2>Propriété intellectuelle & Droit applicable</h2>
+                <p>Tous les contenus de ce site (textes, visuels, logos, charte graphique, structure) appartiennent à Quality'Diag. Toute reproduction ou réutilisation sans autorisation écrite préalable est interdite.</p>
+                <p><strong>Exception pratique :</strong> vos <strong>rapports de diagnostic</strong> vous appartiennent pleinement dans le cadre de votre projet immobilier — vous pouvez librement les transmettre à votre notaire, agence, acquéreur ou locataire.</p>
+                <p>Le site et ses mentions légales sont soumis au <strong>droit français</strong>. En cas de litige non résolu à l'amiable ou via la médiation, les tribunaux français compétents seront saisis.</p>
+            </article>
+
         </div>
     </div>
 </section>
+
 {% endblock %}

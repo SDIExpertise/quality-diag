@@ -1,0 +1,200 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Préparer ma visite de diagnostic — Quality'Diag{% endblock %}
+{% block meta %}
+    <meta name="description" content="Checklist interactive pour préparer la visite de votre diagnostiqueur immobilier Quality'Diag. Documents, accès, présence et déroulement de la visite.">
+{% endblock %}
+
+{% block body %}
+
+{# ── Hero ──────────────────────────────────────────────────────────── #}
+<section class="qd-bg-paper qd-page-hero">
+    <div class="qd-container">
+        <nav class="qd-breadcrumb" aria-label="Fil d'Ariane">
+            <a href="{{ path('app_home') }}">Accueil</a>
+            <span class="qd-breadcrumb-sep">/</span>
+            <span style="color:var(--color-brand-blue)">Préparer ma visite</span>
+        </nav>
+        <h1 class="qd-display-l">Préparez<br><em>votre visite.</em></h1>
+        <p class="qd-editorial-lead" style="margin-top:1.5rem;color:var(--color-ink-muted);">
+            4 points à vérifier pour que votre diagnostiqueur réalise tout en une seule visite.
+        </p>
+        <p style="margin-top:0.75rem;font-size:var(--text-sm);color:var(--color-ink-muted);">
+            Cochez chaque point au fur et à mesure — votre progression est sauvegardée automatiquement.
+        </p>
+    </div>
+</section>
+
+{# ── Checklist ─────────────────────────────────────────────────────── #}
+<section class="qd-bg-paper content-section"
+         data-controller="checklist">
+
+    <div class="qd-container">
+
+        {# Barre de progression globale #}
+        <div class="checklist-progress-wrap">
+            <div class="checklist-progress-header">
+                <span style="font-family:var(--font-mono);font-size:11px;text-transform:uppercase;letter-spacing:0.14em;color:var(--color-ink-muted);">Progression</span>
+                <span style="font-family:var(--font-mono);font-size:13px;font-weight:600;color:var(--color-brand-blue);"
+                      data-checklist-target="counter">0 / 14</span>
+            </div>
+            <div class="checklist-progress-bar"
+                 role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"
+                 data-checklist-target="progress">
+                <div class="checklist-progress-bar__fill"></div>
+            </div>
+        </div>
+
+        <div class="checklist-groups">
+
+            {# ── Groupe 1 : Documents ────────────────────────────── #}
+            <div class="checklist-group">
+                <div class="checklist-group__header">
+                    <p class="home-eyebrow"><span class="home-eyebrow__line"></span><span class="home-eyebrow__num">01</span> Documents</p>
+                    <h2 class="checklist-group__title">Les documents à préparer <em>(si vous les avez)</em></h2>
+                    <p class="checklist-group__note">Pas d'inquiétude si un document manque — le diagnostiqueur fera le point avec vous sur place.</p>
+                </div>
+                <ul class="checklist-list">
+                    {% set docs = [
+                        {id: 'd1', label: 'Numéro fiscal du bien', hint: 'Sur votre avis de taxe foncière ou impots.gouv.fr — obligatoire pour le DPE'},
+                        {id: 'd2', label: 'Factures d\'énergie des 3 dernières années', hint: 'Électricité, gaz, fioul, bois'},
+                        {id: 'd3', label: 'Factures de travaux récents', hint: 'Isolation, fenêtres, chaudière, pompe à chaleur — utile pour valoriser la note DPE'},
+                        {id: 'd4', label: 'Titre de propriété & anciens diagnostics', hint: 'Si vous les avez'},
+                        {id: 'd5', label: 'Règlement de copropriété', hint: 'En appartement uniquement'},
+                    ] %}
+                    {% for item in docs %}
+                    <li class="checklist-item"
+                        data-checklist-target="item"
+                        data-id="{{ item.id }}"
+                        data-checked="false"
+                        data-action="click->checklist#toggle"
+                        role="checkbox"
+                        aria-checked="false"
+                        tabindex="0">
+                        <span class="checklist-icon-wrap">
+                            <svg class="checklist-icon" viewBox="0 0 24 24" aria-hidden="true">
+                                <circle class="checklist-ring" cx="12" cy="12" r="11" fill="none" stroke="currentColor" stroke-width="1.5"/>
+                                <circle class="checklist-fill" cx="12" cy="12" r="12"/>
+                                <path class="checklist-tick" d="M7.5 12.5 10.5 15.5 16.5 9" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </span>
+                        <span class="checklist-content">
+                            <span class="checklist-label">{{ item.label }}</span>
+                            {% if item.hint is defined and item.hint %}
+                            <span class="checklist-hint">{{ item.hint }}</span>
+                            {% endif %}
+                        </span>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+
+            {# ── Groupe 2 : Accès ────────────────────────────────── #}
+            <div class="checklist-group">
+                <div class="checklist-group__header">
+                    <p class="home-eyebrow"><span class="home-eyebrow__line"></span><span class="home-eyebrow__num">02</span> Accès</p>
+                    <h2 class="checklist-group__title">Les accès à dégager avant l'arrivée</h2>
+                    <p class="checklist-group__note">Un accès bloqué = une réserve dans le rapport ou une seconde visite facturée.</p>
+                </div>
+                <ul class="checklist-list">
+                    {% set access = [
+                        {id: 'a1', label: 'Tableau électrique dégagé', hint: 'Aucun meuble ni carton devant'},
+                        {id: 'a2', label: 'Compteur gaz & chaudière accessibles', hint: 'Vider la zone si nécessaire'},
+                        {id: 'a3', label: 'Combles, vides sanitaires & caves dégagés', hint: 'Trappes ouvertes ou déverouillées'},
+                        {id: 'a4', label: 'Garages, balcons et celliers accessibles', hint: 'Clés disponibles'},
+                        {id: 'a5', label: 'Électricité & eau rétablies', hint: 'Indispensable pour les logements vacants'},
+                    ] %}
+                    {% for item in access %}
+                    <li class="checklist-item"
+                        data-checklist-target="item"
+                        data-id="{{ item.id }}"
+                        data-checked="false"
+                        data-action="click->checklist#toggle"
+                        role="checkbox"
+                        aria-checked="false"
+                        tabindex="0">
+                        <span class="checklist-icon-wrap">
+                            <svg class="checklist-icon" viewBox="0 0 24 24" aria-hidden="true">
+                                <circle class="checklist-ring" cx="12" cy="12" r="11" fill="none" stroke="currentColor" stroke-width="1.5"/>
+                                <circle class="checklist-fill" cx="12" cy="12" r="12"/>
+                                <path class="checklist-tick" d="M7.5 12.5 10.5 15.5 16.5 9" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </span>
+                        <span class="checklist-content">
+                            <span class="checklist-label">{{ item.label }}</span>
+                            {% if item.hint is defined and item.hint %}
+                            <span class="checklist-hint">{{ item.hint }}</span>
+                            {% endif %}
+                        </span>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+
+            {# ── Groupe 3 : Présence & sécurité ─────────────────── #}
+            <div class="checklist-group">
+                <div class="checklist-group__header">
+                    <p class="home-eyebrow"><span class="home-eyebrow__line"></span><span class="home-eyebrow__num">03</span> Présence & sécurité</p>
+                    <h2 class="checklist-group__title">Le jour J</h2>
+                </div>
+                <ul class="checklist-list">
+                    {% set presence = [
+                        {id: 'p1', label: 'Personne majeure présente avec toutes les clés', hint: 'Cave, local poubelles, boîte aux lettres, compteurs'},
+                        {id: 'p2', label: 'Animaux sécurisés ou hors du logement', hint: 'Pour la sécurité du diagnostiqueur'},
+                        {id: 'p3', label: 'Situations particulières signalées', hint: 'Squat, insalubrité, accès difficile, conflit avec voisin'},
+                        {id: 'p4', label: 'Autorisation parentale envoyée (si mineur 16+)', hint: 'À transmettre au moins 48 h avant la visite'},
+                    ] %}
+                    {% for item in presence %}
+                    <li class="checklist-item"
+                        data-checklist-target="item"
+                        data-id="{{ item.id }}"
+                        data-checked="false"
+                        data-action="click->checklist#toggle"
+                        role="checkbox"
+                        aria-checked="false"
+                        tabindex="0">
+                        <span class="checklist-icon-wrap">
+                            <svg class="checklist-icon" viewBox="0 0 24 24" aria-hidden="true">
+                                <circle class="checklist-ring" cx="12" cy="12" r="11" fill="none" stroke="currentColor" stroke-width="1.5"/>
+                                <circle class="checklist-fill" cx="12" cy="12" r="12"/>
+                                <path class="checklist-tick" d="M7.5 12.5 10.5 15.5 16.5 9" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </span>
+                        <span class="checklist-content">
+                            <span class="checklist-label">{{ item.label }}</span>
+                            {% if item.hint is defined and item.hint %}
+                            <span class="checklist-hint">{{ item.hint }}</span>
+                            {% endif %}
+                        </span>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+
+        </div>{# /.checklist-groups #}
+
+        {# ── CTA bas de page ─────────────────────────────────────── #}
+        <div class="checklist-cta-row">
+            <div class="checklist-cta-box">
+                <p class="checklist-cta-box__title">Une question avant le passage ?</p>
+                <div class="checklist-cta-box__actions">
+                    <a href="mailto:contact@qualitydiag.fr" class="qd-outline-cta">
+                        <span class="qd-outline-cta-label">contact@qualitydiag.fr</span>
+                        <span class="qd-outline-cta-arrow" aria-hidden="true">→</span>
+                    </a>
+                    <a href="tel:0160434829" class="qd-outline-cta">
+                        <span class="qd-outline-cta-label">01 60 43 48 29</span>
+                        <span class="qd-outline-cta-arrow" aria-hidden="true">↗</span>
+                    </a>
+                </div>
+                <p style="margin-top:0.75rem;font-size:var(--text-xs);color:var(--color-ink-muted);">
+                    Annulation sans frais jusqu'à 48 h ouvrées avant le rendez-vous.
+                    Voir nos <a href="{{ path('content_cgv') }}" style="color:var(--color-brand-blue);text-decoration:underline;">conditions générales</a>.
+                </p>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+{% endblock %}

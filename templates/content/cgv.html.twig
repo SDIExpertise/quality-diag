@@ -1,0 +1,297 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Conditions Générales de Vente — Quality'Diag{% endblock %}
+{% block meta %}
+    <meta name="description" content="Conditions générales de vente et d'utilisation des diagnostics immobiliers Quality'Diag : tarifs, paiement, rétractation, annulation et obligations des parties.">
+    <meta name="robots" content="noindex">
+{% endblock %}
+
+{% block body %}
+
+{# ── Hero ──────────────────────────────────────────────────────────── #}
+<section class="qd-bg-paper qd-page-hero">
+    <div class="qd-container">
+        <nav class="qd-breadcrumb" aria-label="Fil d'Ariane">
+            <a href="{{ path('app_home') }}">Accueil</a>
+            <span class="qd-breadcrumb-sep">/</span>
+            <span style="color:var(--color-brand-blue)">Conditions générales</span>
+        </nav>
+        <h1 class="qd-display-l">Conditions<br><em>générales.</em></h1>
+        <p class="qd-editorial-lead" style="margin-top:1.5rem;color:var(--color-ink-muted);">
+            CGV & CGU de vos diagnostics immobiliers — format double lecture.
+        </p>
+        <div style="margin-top:0.75rem;display:flex;flex-wrap:wrap;gap:1.5rem;align-items:center;">
+            <span style="font-family:var(--font-mono);font-size:11px;text-transform:uppercase;letter-spacing:0.14em;color:var(--color-ink-muted);">Version 2.0 · décembre 2026</span>
+        </div>
+
+        {# Parcours client #}
+        <div class="cgv-journey" aria-label="Votre parcours en 4 étapes">
+            <div class="cgv-journey__step">
+                <span class="cgv-journey__num">1</span>
+                <span>Devis & Validation</span>
+            </div>
+            <span class="cgv-journey__arrow" aria-hidden="true">→</span>
+            <div class="cgv-journey__step">
+                <span class="cgv-journey__num">2</span>
+                <span>Préparation & Accès</span>
+            </div>
+            <span class="cgv-journey__arrow" aria-hidden="true">→</span>
+            <div class="cgv-journey__step">
+                <span class="cgv-journey__num">3</span>
+                <span>Visite du diagnostiqueur</span>
+            </div>
+            <span class="cgv-journey__arrow" aria-hidden="true">→</span>
+            <div class="cgv-journey__step">
+                <span class="cgv-journey__num">4</span>
+                <span>Paiement & Rapport PDF</span>
+            </div>
+        </div>
+        <p style="margin-top:1rem;font-size:var(--text-sm);color:var(--color-ink-muted);">Pour chaque section, l'encadré <strong>« En bref »</strong> résume l'essentiel. En cas d'écart d'interprétation, le texte détaillé fait foi.</p>
+    </div>
+</section>
+
+{# ── Corps ─────────────────────────────────────────────────────────── #}
+<section class="qd-bg-paper content-section">
+    <div class="qd-container content-legal-layout">
+
+        {# Sommaire latéral #}
+        <nav class="content-toc" aria-label="Sommaire">
+            <p class="content-sidebar__label">Sommaire</p>
+            <ul>
+                <li><a href="#champ"><span>01</span> Champ d'application</a></li>
+                <li><a href="#independance"><span>02</span> Indépendance & assurance</a></li>
+                <li><a href="#prix"><span>03</span> Prix & mandat d'extension</a></li>
+                <li><a href="#paiement"><span>04</span> Commande & paiement</a></li>
+                <li><a href="#retractation"><span>05</span> Droit de rétractation</a></li>
+                <li><a href="#annulation"><span>06</span> Annulation & retard</a></li>
+                <li><a href="#obligations"><span>07</span> Vos obligations</a></li>
+                <li><a href="#rapport"><span>08</span> Rapport & délais</a></li>
+                <li><a href="#litiges"><span>09</span> PI, données & litiges</a></li>
+                <li><a href="#retractation-formulaire"><span>A</span> Formulaire de rétractation</a></li>
+            </ul>
+        </nav>
+
+        <div class="content-legal-body">
+
+            {# 01 — Champ #}
+            <article id="champ" class="content-legal-block">
+                <p class="home-eyebrow"><span class="home-eyebrow__line"></span><span class="home-eyebrow__num">01</span> Champ d'application</p>
+                <h2>Qui sommes-nous et que couvrent ces CGVU ?</h2>
+                <div class="cgv-brief">
+                    <p class="cgv-brief__label">En bref</p>
+                    <p>Ces conditions encadrent l'utilisation du site <code>www.qualitydiag.fr</code> et la commande de diagnostics immobiliers auprès de Quality'Diag. En passant commande, vous confirmez avoir la capacité juridique de contracter.</p>
+                </div>
+                <div class="cgv-detail">
+                    <p>Les présentes CGVU définissent les modalités d'accès au site <code>www.qualitydiag.fr</code> et de commande des prestations de diagnostic immobilier proposées par <strong>QUALITY'DIAG</strong> (EURL au capital de 1 000 €, 21 boulevard Robert Thiboust, 77700 Serris — RCS Meaux n° 825 241 805).</p>
+                    <p>L'utilisation du site et la validation d'une commande supposent l'acceptation préalable, expresse et sans réserve des présentes CGVU par le Client disposant de la pleine capacité juridique. La version applicable est celle en vigueur au jour de la commande.</p>
+                </div>
+            </article>
+
+            {# 02 — Indépendance #}
+            <article id="independance" class="content-legal-block">
+                <p class="home-eyebrow"><span class="home-eyebrow__line"></span><span class="home-eyebrow__num">02</span> Indépendance & assurance</p>
+                <h2>Notre indépendance & notre assurance</h2>
+                <div class="cgv-brief">
+                    <p class="cgv-brief__label">En bref</p>
+                    <p>Nous sommes indépendants, impartiaux et assurés. Vous vous engagez à ne jamais tenter d'influencer les résultats d'un diagnostic (comme la note d'un DPE).</p>
+                </div>
+                <div class="cgv-detail">
+                    <p>Conformément aux articles L.271-6 et R.271-3 du CCH, Quality'Diag atteste sur l'honneur :</p>
+                    <ul>
+                        <li>ne disposer d'aucun lien de nature à porter atteinte à son impartialité ou à son indépendance, ni avec le propriétaire/mandataire, ni avec une entreprise susceptible de réaliser des travaux sur le bien ;</li>
+                        <li>disposer des moyens matériels et en personnel certifié nécessaires à la réalisation des diagnostics ;</li>
+                        <li>être titulaire d'une assurance RC Pro auprès de <strong>Klarity</strong> (police n° <span class="legal-todo">[À compléter]</span>), garantissant ses interventions à hauteur d'un montant supérieur à <strong>300 000 € par sinistre et 500 000 € par année d'assurance</strong>.</li>
+                    </ul>
+                    <p>Le Client s'interdit de solliciter ou d'exercer toute pression visant à modifier les conclusions ou la date d'un rapport. En cas de manquement, Quality'Diag peut suspendre la mission ; les prestations déjà réalisées restent dues.</p>
+                </div>
+            </article>
+
+            {# 03 — Prix #}
+            <article id="prix" class="content-legal-block">
+                <p class="home-eyebrow"><span class="home-eyebrow__line"></span><span class="home-eyebrow__num">03</span> Prix & mandat d'extension</p>
+                <h2>Comment sont calculés nos prix ?</h2>
+                <div class="cgv-brief">
+                    <p class="cgv-brief__label">En bref</p>
+                    <p>Le prix de votre devis est ferme — <strong>à condition</strong> que les informations transmises (surface, année de construction, annexes) correspondent à la réalité. Si un diagnostic manque le jour J à cause d'un écart constaté sur place, nous pouvons le réaliser directement dans la limite de <strong>+30 %</strong> du devis initial. Au-delà, un nouveau devis écrit est toujours nécessaire.</p>
+                </div>
+                <div class="cgv-detail">
+                    <ul>
+                        <li><strong>Prix & mode de calcul (art. L.112-3 C. conso.) :</strong> Les tarifs « à partir de » affichés sur le site sont indicatifs. Le prix ferme est celui du devis personnalisé accepté par le Client, calculé selon un forfait fixe (déplacement, rédaction, gestion administrative) et un prix unitaire par diagnostic.</li>
+                        <li><strong>Mandat d'extension de mission :</strong> En validant son devis, le Client autorise Quality'Diag à réaliser tout diagnostic réglementairement indispensable non prévu au devis, uniquement si un <strong>écart objectif et vérifiable</strong> est constaté sur place (surface réelle supérieure, année de construction différente, dépendance non déclarée).</li>
+                        <li><strong>Plafond de 30 % :</strong> Ce complément est facturé au barème standard en vigueur et ne peut excéder 30 % du montant total du devis initial. L'écart est signalé immédiatement sur place.</li>
+                        <li><strong>Au-delà de 30 % :</strong> Aucun diagnostic supplémentaire sans acceptation expresse d'un nouveau devis écrit. Le Client reste redevable des prestations initiales et reconnaît qu'un DDT incomplet relève de sa responsabilité.</li>
+                    </ul>
+                </div>
+            </article>
+
+            {# 04 — Paiement #}
+            <article id="paiement" class="content-legal-block">
+                <p class="home-eyebrow"><span class="home-eyebrow__line"></span><span class="home-eyebrow__num">04</span> Commande & paiement</p>
+                <h2>Commande, paiement & remise du rapport</h2>
+                <div class="cgv-brief">
+                    <p class="cgv-brief__label">En bref</p>
+                    <p>La validation du devis réserve votre créneau. Vous pouvez régler par carte bancaire ou virement. <strong>Votre rapport PDF est envoyé dès réception du paiement intégral.</strong></p>
+                </div>
+                <div class="cgv-detail">
+                    <ul>
+                        <li><strong>Formation du contrat :</strong> Le contrat est conclu dès la validation du devis (acceptation des CGVU par case à cocher non pré-cochée) et confirmation par e-mail de Quality'Diag.</li>
+                        <li><strong>Modalités de paiement :</strong> Prépaiement pour sécuriser le créneau, sur place en fin de visite (TPE), ou après l'intervention via lien sécurisé / virement bancaire.</li>
+                        <li><strong>Condition de remise du rapport :</strong> Le prix est exigible dès la fin de l'intervention. Aucun rapport n'est délivré tant que le règlement intégral n'est pas encaissé.</li>
+                        <li><strong>Retard de paiement (Clients professionnels uniquement) :</strong> Conformément à l'article L.441-10 du Code de commerce, tout retard entraîne de plein droit des pénalités au taux directeur de la BCE majoré de 10 points, ainsi qu'une indemnité forfaitaire de <strong>40 €</strong> pour frais de recouvrement par facture impayée.</li>
+                    </ul>
+                </div>
+            </article>
+
+            {# 05 — Rétractation #}
+            <article id="retractation" class="content-legal-block">
+                <p class="home-eyebrow"><span class="home-eyebrow__line"></span><span class="home-eyebrow__num">05</span> Droit de rétractation</p>
+                <h2>Votre droit de rétractation (Clients particuliers)</h2>
+                <div class="cgv-brief">
+                    <p class="cgv-brief__label">En bref</p>
+                    <p>Vous avez <strong>14 jours</strong> pour changer d'avis. Si vous avez besoin du diagnostiqueur <strong>avant</strong> la fin de ces 14 jours (quasi-systématique pour une vente ou une location), cochez <strong>2 cases distinctes</strong> lors de la commande :</p>
+                    <ol>
+                        <li>Je demande une intervention rapide avant la fin des 14 jours.</li>
+                        <li>Je reconnais perdre mon droit de rétractation une fois le diagnostic entièrement réalisé.</li>
+                    </ol>
+                </div>
+                <div class="cgv-detail">
+                    <p>Conformément aux articles L.221-18 et suivants du Code de la consommation, le Client consommateur dispose d'un délai de <strong>14 jours</strong> à compter de la validation de sa commande pour se rétracter sans motif ni pénalité (par e-mail à <a href="mailto:contact@qualitydiag.fr">contact@qualitydiag.fr</a> ou via le formulaire en annexe). Le remboursement intervient sous 14 jours par le même moyen de paiement.</p>
+                    <p><strong>Exécution anticipée (art. L.221-25 et L.221-28 du Code de la consommation) :</strong></p>
+                    <ul>
+                        <li>Si le Client souhaite une intervention avant l'expiration des 14 jours, il doit cocher <strong>séparément</strong> deux cases dédiées lors de la commande : (1) la demande expresse d'exécution anticipée et (2) la reconnaissance de la perte du droit de rétractation une fois la prestation intégralement exécutée.</li>
+                        <li>Si le Client se rétracte après le début de la prestation mais avant son achèvement, un montant proportionné aux services déjà réalisés reste dû.</li>
+                    </ul>
+                </div>
+            </article>
+
+            {# 06 — Annulation #}
+            <article id="annulation" class="content-legal-block">
+                <p class="home-eyebrow"><span class="home-eyebrow__line"></span><span class="home-eyebrow__num">06</span> Annulation & retard</p>
+                <h2>Annuler, reporter ou arriver en retard</h2>
+                <div class="cgv-brief">
+                    <p class="cgv-brief__label">En bref</p>
+                    <p>Un imprévu ? Prévenez-nous vite pour éviter des frais :</p>
+                    <div class="legal-data-table" style="margin-top:0.75rem;">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Quand annulez-vous ?</th>
+                                    <th>Ce que ça coûte</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>Plus de 48 h ouvrées avant</strong></td>
+                                    <td><strong>0 €</strong> — remboursement intégral</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Entre 24 h et 48 h ouvrées avant</strong></td>
+                                    <td>Jusqu'à <strong>50 %</strong> du devis</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Moins de 24 h / logement inaccessible</strong></td>
+                                    <td>Jusqu'à <strong>80 %</strong> du devis</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p style="margin-top:0.6rem;font-size:var(--text-xs);color:var(--color-ink-muted);">Retard &gt; 20 min : nous pouvons reporter ou réduire le périmètre.</p>
+                </div>
+                <div class="cgv-detail">
+                    <ul>
+                        <li><strong>Annulation par le Client (hors rétractation légale) :</strong> Plus de 48 h ouvrées avant = remboursement intégral. Entre 24 h et 48 h = jusqu'à 50 % du total TTC. À moins de 24 h = jusqu'à 80 %, pour compenser la mobilisation du technicien (art. 1231-5 C. civ.).</li>
+                        <li><strong>Impossibilité d'intervenir & retard :</strong> Mêmes conditions si le bien est inaccessible (clés absentes, refus du locataire, encombrement excessif, danger). En cas de retard supérieur à <strong>20 minutes</strong>, le diagnostiqueur peut appliquer un forfait d'attente, réduire le périmètre ou reporter.</li>
+                        <li><strong>Annulation par Quality'Diag :</strong> Un nouveau créneau prioritaire est proposé. À défaut d'accord, remboursement intégral sans frais.</li>
+                    </ul>
+                </div>
+            </article>
+
+            {# 07 — Obligations #}
+            <article id="obligations" class="content-legal-block">
+                <p class="home-eyebrow"><span class="home-eyebrow__line"></span><span class="home-eyebrow__num">07</span> Vos obligations</p>
+                <h2>Vos obligations avant et pendant la visite</h2>
+                <div class="cgv-brief">
+                    <p class="cgv-brief__label">En bref</p>
+                    <ul>
+                        <li>Une <strong>personne majeure</strong> (ou un mineur de 16+ ans avec autorisation parentale signée) doit être présente.</li>
+                        <li>Les accès (cave, combles, trappes, compteurs) doivent être <strong>dégagés</strong>.</li>
+                        <li>Transmettez-nous vos <strong>documents clés</strong> (factures énergie 3 ans, numéro fiscal pour le DPE, anciens diagnostics).</li>
+                        <li>Signalez-nous tout <strong>danger</strong> (chien agressif, squat, insalubrité).</li>
+                    </ul>
+                </div>
+                <div class="cgv-detail">
+                    <ul>
+                        <li><strong>Présence sur place :</strong> Le Client garantit la présence d'une personne majeure habilitée. Si un mineur de 16+ ans assure l'accès, une <strong>autorisation parentale signée</strong> est requise au moins 48 h avant la visite, sous la seule responsabilité des représentants légaux.</li>
+                        <li><strong>Documents à fournir :</strong> Titre de propriété, identifiant fiscal du bien (obligatoire pour le DPE ADEME), factures d'énergie, anciens diagnostics, informations normatives. Tout document manquant peut entraîner des réserves ou la suspension du rapport.</li>
+                        <li><strong>Accès & sécurité :</strong> Les trappes (combles, vides sanitaires, gaines) doivent être accessibles. Tout risque connu (animaux dangereux, conflits, insalubrité) doit être signalé préalablement. Des conditions dégradées peuvent entraîner un supplément.</li>
+                        <li><strong>Prélèvements & actions légères :</strong> La signature du devis autorise les prélèvements réglementaires (ex. amiante) et les démontages légers indispensables. Le Client peut s'opposer sur place à un prélèvement précis ; cela sera mentionné dans le rapport.</li>
+                        <li><strong>Photographies & contrôle qualité :</strong> Le diagnostiqueur réalise des photos techniques destinées au rapport. Le Client peut s'y opposer pour les clichés non obligatoires. Un examinateur de l'organisme de certification peut assister à l'intervention.</li>
+                    </ul>
+                </div>
+            </article>
+
+            {# 08 — Rapport #}
+            <article id="rapport" class="content-legal-block">
+                <p class="home-eyebrow"><span class="home-eyebrow__line"></span><span class="home-eyebrow__num">08</span> Rapport & délais</p>
+                <h2>Remise du rapport, délais & modifications</h2>
+                <div class="cgv-brief">
+                    <p class="cgv-brief__label">En bref</p>
+                    <p>Votre rapport est envoyé en <strong>format PDF</strong> par e-mail (ou via votre espace client). Vous avez <strong>3 mois</strong> après réception pour signaler une erreur matérielle ou envoyer un justificatif manquant sans repayer un déplacement.</p>
+                </div>
+                <div class="cgv-detail">
+                    <ul>
+                        <li><strong>Format & délais :</strong> Livraison dématérialisée (envoi papier sur demande, facturé au coût réel). Délai maximal de <strong>30 jours ouvrés</strong> après l'intervention et paiement intégral, sauf documents manquants, délai de laboratoire ou indisponibilité de l'ADEME.</li>
+                        <li><strong>Modification / réédition :</strong> Le Client dispose de <strong>3 mois</strong> après remise du rapport pour demander une correction mineure sans déplacement sur présentation de justificatifs. Au-delà, une nouvelle intervention est facturée. La modification d'un DPE enregistré à l'ADEME ne peut être effectuée que par le diagnostiqueur initial.</li>
+                        <li><strong>Dispense de DPE sans chauffage :</strong> Si le bien est dépourvu de tout système de chauffage fixe (hors cheminée à foyer ouvert) et de refroidissement (art. R.126-15 CCH), une attestation sur l'honneur du propriétaire est requise. Toute modification ultérieure du bien relève de la seule responsabilité du Client.</li>
+                    </ul>
+                </div>
+            </article>
+
+            {# 09 — Litiges #}
+            <article id="litiges" class="content-legal-block">
+                <p class="home-eyebrow"><span class="home-eyebrow__line"></span><span class="home-eyebrow__num">09</span> PI, données & litiges</p>
+                <h2>Propriété intellectuelle, Données personnelles & Litiges</h2>
+                <div class="cgv-brief">
+                    <p class="cgv-brief__label">En bref</p>
+                    <ul>
+                        <li><strong>Vos rapports vous appartiennent</strong> pour votre projet (notaire, agence, acquéreur, locataire).</li>
+                        <li><strong>En cas de problème</strong>, écrivez-nous d'abord à <a href="mailto:contact@qualitydiag.fr">contact@qualitydiag.fr</a>. Si aucun accord n'est trouvé, la médiation est gratuite pour les particuliers.</li>
+                    </ul>
+                </div>
+                <div class="cgv-detail">
+                    <ul>
+                        <li><strong>Propriété intellectuelle :</strong> Les contenus du site appartiennent à Quality'Diag. Par exception, le Client dispose du droit de reproduire et transmettre librement ses rapports de diagnostic dans le cadre de son projet immobilier.</li>
+                        <li><strong>Données personnelles :</strong> Traitées conformément à notre <a href="{{ path('content_confidentialite') }}" style="color:var(--color-brand-blue);">Politique de confidentialité</a>. Inscription anti-démarchage : <a href="https://www.bloctel.gouv.fr" target="_blank" rel="noopener" style="color:var(--color-brand-blue);">www.bloctel.gouv.fr</a>.</li>
+                        <li><strong>Médiation (Clients particuliers) :</strong> En cas de réclamation restée sans réponse satisfaisante, saisine gratuite du médiateur désigné — <strong>Bayonne Médiation</strong>, 32 rue du Hameau, 64200 Biarritz — dans un délai d'un (1) an.</li>
+                        <li><strong>Droit applicable & tribunaux :</strong> Droit français. Pour les Clients particuliers : tribunaux de droit commun. Pour les Clients professionnels : compétence exclusive du <strong>Tribunal de commerce de Meaux</strong>.</li>
+                    </ul>
+                </div>
+            </article>
+
+            {# Annexe — Formulaire de rétractation #}
+            <article id="retractation-formulaire" class="content-legal-block">
+                <p class="home-eyebrow"><span class="home-eyebrow__line"></span><span class="home-eyebrow__num">A</span> Formulaire de rétractation</p>
+                <h2>Formulaire de rétractation</h2>
+                <p style="font-size:var(--text-sm);color:var(--color-ink-muted);margin-bottom:1.25rem;">À utiliser uniquement si vous souhaitez annuler votre commande dans les 14 jours suivant sa validation.</p>
+
+                <div class="cgv-retractation-form">
+                    <p class="cgv-retractation-form__dest">
+                        <strong>À l'attention de :</strong> Quality'Diag — 21 boulevard Robert Thiboust, 77700 Serris<br>
+                        ou par e-mail à <a href="mailto:contact@qualitydiag.fr">contact@qualitydiag.fr</a>
+                    </p>
+                    <p>Je vous notifie par la présente ma rétractation du contrat portant sur la prestation de diagnostic immobilier suivante :</p>
+                    <div class="cgv-retractation-form__fields">
+                        <label>Commandé le / N° de devis : <span class="cgv-retractation-form__line"></span></label>
+                        <label>Nom et prénom du Client : <span class="cgv-retractation-form__line"></span></label>
+                        <label>Adresse du bien concerné : <span class="cgv-retractation-form__line"></span></label>
+                        <label>Date : <span class="cgv-retractation-form__line"></span></label>
+                        <label>Signature <em>(uniquement en cas d'envoi papier)</em> : <span class="cgv-retractation-form__line cgv-retractation-form__line--lg"></span></label>
+                    </div>
+                </div>
+            </article>
+
+        </div>
+    </div>
+</section>
+
+{% endblock %}

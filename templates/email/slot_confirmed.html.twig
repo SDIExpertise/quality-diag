@@ -47,12 +47,49 @@
 
 {% block content %}
     <h2 style="margin:0 0 12px;font-size:17px;font-weight:700;color:#173B68;">Diagnostics prévus</h2>
-    <ul style="margin:0 0 18px;padding-left:18px;color:#374151;">
+    <ul style="margin:0 0 24px;padding-left:18px;color:#374151;">
         {% for item in order.items %}
             <li style="margin:4px 0;">{{ item.label }}</li>
         {% endfor %}
     </ul>
-    <p style="margin:0;font-size:14px;color:#4B5563;">
-        Merci de prévoir l’accès à l’ensemble des pièces du bien (cave, combles, compteur électrique et gaz si concerné).
-    </p>
+
+    {# ── Bloc préparer ma visite ── #}
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#F0F4FA;border:1px solid #BFCFE8;border-radius:8px;margin-bottom:6px;">
+        <tr>
+            <td style="padding:20px 24px;">
+                <p style="margin:0 0 4px;font-size:11px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:#173B68;">À faire avant la visite</p>
+                <p style="margin:0 0 14px;font-size:16px;font-weight:700;color:#1A1A1A;line-height:1.3;">Préparez votre visite en 2 minutes</p>
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                    <tr>
+                        <td style="padding:5px 0;font-size:14px;color:#374151;line-height:1.5;">
+                            <span style="color:#173B68;font-weight:700;margin-right:6px;">①</span>
+                            <strong>Documents :</strong> numéro fiscal du bien, factures d’énergie 3 ans, anciens diagnostics.
+                        </td>
+                    </tr>
+                    <tr>
+                        <td style="padding:5px 0;font-size:14px;color:#374151;line-height:1.5;">
+                            <span style="color:#173B68;font-weight:700;margin-right:6px;">②</span>
+                            <strong>Accès :</strong> tableau électrique, compteur gaz, combles, cave et vides sanitaires dégagés.
+                        </td>
+                    </tr>
+                    <tr>
+                        <td style="padding:5px 0;font-size:14px;color:#374151;line-height:1.5;">
+                            <span style="color:#173B68;font-weight:700;margin-right:6px;">③</span>
+                            <strong>Présence :</strong> une personne majeure avec toutes les clés sur place.
+                        </td>
+                    </tr>
+                </table>
+                <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin-top:16px;">
+                    <tr>
+                        <td style="border-radius:6px;background-color:#173B68;">
+                            <a href="https://www.qualitydiag.fr/preparer-ma-visite"
+                               style="display:inline-block;padding:11px 22px;font-size:14px;font-weight:700;color:#FFFFFF;text-decoration:none;letter-spacing:0.02em;">
+                                Voir la checklist complète →
+                            </a>
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+    </table>
 {% endblock %}

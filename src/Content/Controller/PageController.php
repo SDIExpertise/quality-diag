@@ -44,6 +44,18 @@ final class PageController extends AbstractController
         return $this->render('content/confidentialite.html.twig');
     }
 
+    #[Route('/conditions-generales', name: 'content_cgv', methods: ['GET'])]
+    public function cgv(): Response
+    {
+        return $this->render('content/cgv.html.twig');
+    }
+
+    #[Route('/preparer-ma-visite', name: 'content_preparer_visite', methods: ['GET'])]
+    public function preparerVisite(): Response
+    {
+        return $this->render('content/preparer_visite.html.twig');
+    }
+
     #[Route('/contact', name: 'content_contact', methods: ['GET', 'POST'])]
     public function contact(Request $request): Response
     {
