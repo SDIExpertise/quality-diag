@@ -60,6 +60,42 @@ final class MediaController extends AbstractController
         ]);
     }
 
+    #[Route('/picker.json', name: 'picker', methods: ['GET'])]
+    public function picker(Request $request): JsonResponse
+    {
+        $search = $request->query->getString('q', '');
+        $format = $request->query->getString('format', '');
+        $page = max(1, $request->query->getInt('page', 1));
+        $perPage = min(60, max(12, $request->query->getInt('perPage', 24)));
+
+        $result = $this->repository->search(
+            search: $search !== '' ? $search : null,
+            format: $format !== '' ? $format : null,
+            page: $page,
+            perPage: $perPage,
+        );
+
+        $items = array_map(static fn (Media $m) => [
+            'id' => (string) $m->id(),
+            'url' => $m->url(),
+            'originalName' => $m->originalName(),
+            'altText' => $m->altText(),
+            'caption' => $m->caption(),
+            'credit' => $m->credit(),
+            'width' => $m->width(),
+            'height' => $m->height(),
+            'extension' => $m->extension(),
+            'sizeBytes' => $m->sizeBytes(),
+        ], $result['items']);
+
+        return $this->json([
+            'items' => $items,
+            'total' => $result['total'],
+            'page' => $page,
+            'pages' => max(1, (int) ceil($result['total'] / $perPage)),
+        ]);
+    }
+
     #[Route('/upload', name: 'upload', methods: ['POST'])]
     public function upload(Request $request): JsonResponse
     {

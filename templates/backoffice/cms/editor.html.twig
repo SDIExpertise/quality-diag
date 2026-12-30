@@ -54,7 +54,7 @@
 
         /* Image de couverture */
         .cms-cover {
-            margin-bottom: 32px; cursor: pointer;
+            margin-bottom: 32px; position: relative;
         }
         .cms-cover__placeholder {
             border: 2px dashed #d1d5db; border-radius: 8px; padding: 32px;
@@ -163,7 +163,8 @@
         data-cms-editor-publish-url-value="{{ path('cms_article_publish', {id: article.id()}) }}"
         data-cms-editor-unpublish-url-value="{{ path('cms_article_unpublish', {id: article.id()}) }}"
         data-cms-editor-upload-url-value="{{ path('cms_upload_image') }}"
-        data-cms-editor-preview-url-value="{{ path('cms_article_preview', {id: article.id()}) }}">
+        data-cms-editor-preview-url-value="{{ path('cms_article_preview', {id: article.id()}) }}"
+        data-cms-editor-picker-url-value="{{ path('cms_media_picker') }}">
 
     <a href="{{ path('cms_article_list') }}" class="cms-topbar__back">
         ← Articles
@@ -175,6 +176,9 @@
     </span>
 
     <div class="cms-topbar__actions">
+        <button type="button" class="btn-cms btn-cms--ghost" data-action="cms-editor#openBlockPicker" title="Insérer une image depuis la médiathèque">
+            🖼 Médiathèque
+        </button>
         <a href="{{ path('cms_article_preview', {id: article.id()}) }}" target="_blank" class="btn-cms btn-cms--ghost">
             Prévisualiser
         </a>
@@ -207,7 +211,7 @@
         <div class="cms-writing-zone">
 
             {# Image de couverture #}
-            <div class="cms-cover" data-action="click->cms-editor#pickCoverImage">
+            <div class="cms-cover">
                 {% if article.coverImage() %}
                     <img src="{{ article.coverImage() }}" alt="{{ article.featureImageAlt() }}"
                          class="cms-cover__img" data-cms-editor-target="coverImg" id="cms-cover-img">
@@ -216,6 +220,12 @@
                         + Ajouter une image de couverture
                     </div>
                 {% endif %}
+                <div class="cms-cover__actions" style="position:absolute;top:8px;right:8px;display:flex;gap:6px;">
+                    <button type="button" class="btn-cms btn-cms--ghost" style="font-size:.75rem;padding:4px 10px;"
+                            data-action="cms-editor#pickCoverImage">⇪ Uploader</button>
+                    <button type="button" class="btn-cms btn-cms--ghost" style="font-size:.75rem;padding:4px 10px;"
+                            data-action="cms-editor#openCoverPicker">🖼 Médiathèque</button>
+                </div>
             </div>
             <input type="file" id="cms-cover-input" accept="image/*" style="display:none;"
                    data-action="change->cms-editor#uploadCoverImage">
@@ -426,6 +436,42 @@
                 {% if article.isPublished() %}Mettre à jour{% else %}Publier{% endif %}
             </button>
         </div>
+    </div>
+</div>
+
+{# ══════════════════════════════════════════════════════
+   MODAL PICKER MÉDIATHÈQUE
+══════════════════════════════════════════════════════ #}
+<div class="cms-picker" data-cms-editor-target="pickerModal" hidden
+     style="position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:1000;display:flex;align-items:center;justify-content:center;">
+    <div style="background:#fff;border-radius:12px;width:min(900px,90vw);max-height:85vh;display:flex;flex-direction:column;overflow:hidden;">
+        <header style="padding:16px 20px;border-bottom:1px solid #e5e7eb;display:flex;align-items:center;gap:12px;">
+            <h3 style="margin:0;font-size:1rem;">Médiathèque</h3>
+            <input type="search" placeholder="Rechercher…" data-cms-editor-target="pickerSearch"
+                   style="flex:1;padding:6px 10px;border:1px solid #d1d5db;border-radius:6px;font-size:.875rem;">
+            <select data-cms-editor-target="pickerFormat" style="padding:6px 10px;border:1px solid #d1d5db;border-radius:6px;font-size:.875rem;">
+                <option value="">Tous formats</option>
+                <option value="jpg">JPG</option>
+                <option value="png">PNG</option>
+                <option value="webp">WebP</option>
+                <option value="avif">AVIF</option>
+            </select>
+            <button type="button" data-action="cms-editor#closePicker"
+                    style="background:transparent;border:0;font-size:1.3rem;cursor:pointer;color:#6b7280;">×</button>
+        </header>
+        <div data-cms-editor-target="pickerGrid"
+             style="flex:1;overflow-y:auto;padding:16px;display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;">
+            <p style="color:#6b7280;grid-column:1/-1;text-align:center;">Chargement…</p>
+        </div>
+        <footer style="padding:10px 20px;border-top:1px solid #e5e7eb;display:flex;justify-content:space-between;align-items:center;font-size:.8rem;color:#6b7280;">
+            <span data-cms-editor-target="pickerCount">—</span>
+            <div style="display:flex;gap:8px;">
+                <button type="button" data-action="cms-editor#pickerPrev"
+                        style="padding:4px 10px;border:1px solid #d1d5db;background:#fff;border-radius:6px;cursor:pointer;">‹</button>
+                <button type="button" data-action="cms-editor#pickerNext"
+                        style="padding:4px 10px;border:1px solid #d1d5db;background:#fff;border-radius:6px;cursor:pointer;">›</button>
+            </div>
+        </footer>
     </div>
 </div>
 

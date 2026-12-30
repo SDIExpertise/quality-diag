@@ -15,6 +15,7 @@ export default class extends Controller {
         'saveIndicator', 'statusLabel',
         'coverImg', 'coverPlaceholder',
         'publishModal', 'modalPublishDate',
+        'pickerModal', 'pickerSearch', 'pickerFormat', 'pickerGrid', 'pickerCount',
     ]
 
     static values = {
@@ -26,6 +27,7 @@ export default class extends Controller {
         unpublishUrl: String,
         uploadUrl: String,
         previewUrl: String,
+        pickerUrl: String,
     }
 
     connect() {
@@ -195,9 +197,113 @@ export default class extends Controller {
         if (this.hasCoverImgTarget) {
             this.coverImgTarget.src = url
         } else {
-            area.innerHTML = `<img src="${url}" alt="" class="cms-cover__img"
-                data-cms-editor-target="coverImg" id="cms-cover-img">`
+            // Garder les boutons d'actions (upload/picker) qui sont déjà dans .cms-cover
+            const placeholder = area.querySelector('[data-cms-editor-target="coverPlaceholder"]')
+            if (placeholder) placeholder.remove()
+            const img = document.createElement('img')
+            img.src = url
+            img.alt = ''
+            img.className = 'cms-cover__img'
+            img.id = 'cms-cover-img'
+            img.setAttribute('data-cms-editor-target', 'coverImg')
+            area.insertBefore(img, area.firstChild)
         }
+    }
+
+    // ── Picker médiathèque ─────────────────────────────────────────
+
+    openCoverPicker() {
+        this._openPicker('cover')
+    }
+
+    openBlockPicker() {
+        this._openPicker('block')
+    }
+
+    closePicker() {
+        if (!this.hasPickerModalTarget) return
+        this.pickerModalTarget.hidden = true
+        this._pickerContext = null
+    }
+
+    _openPicker(context) {
+        if (!this.hasPickerModalTarget) return
+        this._pickerContext = context
+        this._pickerPage = 1
+        this.pickerModalTarget.hidden = false
+
+        if (!this._pickerBound) {
+            this.pickerSearchTarget.addEventListener('input', () => {
+                clearTimeout(this._pickerTimer)
+                this._pickerTimer = setTimeout(() => { this._pickerPage = 1; this._loadPicker() }, 250)
+            })
+            this.pickerFormatTarget.addEventListener('change', () => { this._pickerPage = 1; this._loadPicker() })
+            this._pickerBound = true
+        }
+
+        this._loadPicker()
+    }
+
+    pickerPrev() {
+        if (this._pickerPage > 1) { this._pickerPage--; this._loadPicker() }
+    }
+
+    pickerNext() {
+        if (this._pickerPage < (this._pickerTotalPages ?? 1)) { this._pickerPage++; this._loadPicker() }
+    }
+
+    async _loadPicker() {
+        const q = this.pickerSearchTarget.value ?? ''
+        const format = this.pickerFormatTarget.value ?? ''
+        const params = new URLSearchParams({ q, format, page: String(this._pickerPage) })
+        const res = await fetch(`${this.pickerUrlValue}?${params}`, {
+            headers: { Accept: 'application/json' },
+        })
+        if (!res.ok) {
+            this.pickerGridTarget.innerHTML = '<p style="color:#b91c1c;grid-column:1/-1;text-align:center;">Erreur de chargement.</p>'
+            return
+        }
+        const data = await res.json()
+        this._pickerTotalPages = data.pages
+        this.pickerCountTarget.textContent = `${data.total} média(s) · page ${data.page}/${data.pages}`
+
+        if (!data.items.length) {
+            this.pickerGridTarget.innerHTML = '<p style="color:#6b7280;grid-column:1/-1;text-align:center;">Aucun média. Importez-en depuis /admin/cms/media.</p>'
+            return
+        }
+
+        this.pickerGridTarget.innerHTML = data.items.map(m => `
+            <div style="cursor:pointer;border:1px solid #e5e7eb;border-radius:8px;overflow:hidden;background:#fff;"
+                 data-url="${m.url}" data-alt="${(m.altText ?? '').replace(/"/g, '&quot;')}">
+                <div style="aspect-ratio:4/3;background:#f3f4f6;">
+                    <img src="${m.url}" alt="" style="width:100%;height:100%;object-fit:cover;" loading="lazy">
+                </div>
+                <div style="padding:6px 8px;font-size:.72rem;color:#6b7280;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;" title="${m.originalName}">
+                    ${m.originalName}
+                </div>
+            </div>
+        `).join('')
+
+        this.pickerGridTarget.querySelectorAll('[data-url]').forEach(el => {
+            el.addEventListener('click', () => this._pickMedia(el.dataset.url, el.dataset.alt))
+        })
+    }
+
+    _pickMedia(url, alt) {
+        if (this._pickerContext === 'cover') {
+            this._setCoverImage(url)
+            this._scheduleSave()
+        } else if (this._pickerContext === 'block') {
+            // Insère un bloc image EditorJS au curseur actuel
+            try {
+                const index = this.editor?.blocks?.getCurrentBlockIndex() ?? 0
+                this.editor?.blocks?.insert('image', { file: { url }, caption: alt || '' }, {}, index + 1)
+            } catch (e) {
+                console.error('Insertion bloc image échouée', e)
+            }
+            this._scheduleSave()
+        }
+        this.closePicker()
     }
 
     // ── Panel ─────────────────────────────────────────────────────
