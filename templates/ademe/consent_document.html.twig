@@ -1,93 +1,213 @@
+{#
+    Formulaire de consentement ADEME, rendu en PDF par AdemeConsentPdfGenerator.
+
+    Reprise fidèle du formulaire officiel (texte réglementaire, cases, notes de bas de page).
+    Les cases sont dessinées en CSS : Dompdf n'embarque pas de police couvrant ☐/☒.
+    La signature manuscrite est remplacée par la mention de recueil électronique horodatée.
+#}
 <!DOCTYPE html>
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
-    <title>Consentement ADEME — {{ order.reference }}</title>
+    <title>Consentement_ADEME_{{ order.reference }}</title>
     <style>
-        @page { margin: 22mm 18mm; }
-        body { font-family: 'DejaVu Sans', sans-serif; font-size: 10px; line-height: 1.55; color: #1A1A1A; }
-        .doc-head { width: 100%; border-bottom: 2px solid #24496A; padding-bottom: 10px; margin-bottom: 18px; }
-        .doc-head td { vertical-align: middle; }
-        .brand { font-size: 15px; font-weight: bold; color: #24496A; }
-        .brand-sub { font-size: 8.5px; color: #686C72; text-transform: uppercase; }
-        .ref { text-align: right; font-size: 9px; color: #555; }
-        h1 { font-size: 13px; color: #24496A; text-align: center; margin: 0 0 16px; }
-        p { margin: 0 0 10px; text-align: justify; }
-        .box { display: inline-block; width: 11px; height: 11px; border: 1px solid #1A1A1A; text-align: center; line-height: 11px; font-weight: bold; margin-right: 6px; }
-        .choice { margin: 12px 0; padding: 8px 10px; border: 1px solid #D9D7D1; background: #FAF9F6; }
-        .info-table { width: 100%; border-collapse: collapse; margin: 12px 0; }
-        .info-table td { padding: 4px 6px; border-bottom: 1px solid #E5E3DE; font-size: 10px; }
-        .info-table td.lbl { width: 34%; color: #686C72; }
-        .sig-block { margin-top: 20px; border: 1px solid #24496A; background: #F4F8FC; padding: 12px 14px; }
-        .sig-title { font-size: 10px; font-weight: bold; color: #24496A; text-transform: uppercase; margin-bottom: 6px; }
-        .sig-meta { font-size: 9px; color: #333; line-height: 1.6; }
-        .foot { margin-top: 22px; font-size: 8.5px; color: #686C72; border-top: 1px solid #D9D7D1; padding-top: 8px; }
+        @page { margin: 25mm 18mm; }
+
+        body {
+            font-family: "DejaVu Sans", sans-serif;
+            font-size: 10px;
+            line-height: 15px;
+            color: #1a1a1a;
+        }
+
+        .doc-header {
+            width: 100%;
+            margin-bottom: 12px;
+        }
+
+        .doc-header .logo-cell {
+            width: 30mm;
+            vertical-align: middle;
+        }
+
+        .doc-header .logo-cell img {
+            width: 26mm;
+        }
+
+        h1 {
+            font-size: 13px;
+            line-height: 19px;
+            color: #1F6FB2;
+            text-align: center;
+            font-weight: normal;
+            margin: 0 0 18px 0;
+        }
+
+        p { margin: 0 0 10px 0; text-align: justify; }
+
+        .box {
+            display: inline-block;
+            width: 11px;
+            height: 11px;
+            border: 1px solid #1a1a1a;
+            text-align: center;
+            line-height: 11px;
+            font-size: 10px;
+            font-weight: bold;
+            margin-right: 6px;
+        }
+
+        .choice { margin: 14px 0 6px 0; }
+        .choice-refused { margin-top: 18px; }
+
+        .fill { margin: 0 0 0 24px; }
+        .fill td { padding: 3px 0; font-size: 10px; }
+        .fill .label { white-space: nowrap; padding-right: 6px; }
+        .fill .value { border-bottom: 1px solid #1a1a1a; }
+
+        .signature-block {
+            margin-top: 22px;
+            border: 1px solid #1F6FB2;
+            background-color: #F4F8FC;
+            padding: 10px 12px;
+            font-size: 9.5px;
+            line-height: 14px;
+        }
+
+        .signature-block strong { color: #1F6FB2; }
+
+        .notes {
+            margin-top: 26px;
+            border-top: 1px solid #999999;
+            padding-top: 8px;
+            font-size: 7.5px;
+            line-height: 11px;
+            color: #333333;
+            text-align: justify;
+        }
+
+        .notes p { margin: 0 0 5px 0; }
     </style>
 </head>
 <body>
-    <table class="doc-head">
+    <table class="doc-header" cellpadding="0" cellspacing="0">
         <tr>
-            <td>
-                <div class="brand">QUALITY'DIAG</div>
-                <div class="brand-sub">Cabinet de diagnostic immobilier · Groupe SDI Expertise</div>
-            </td>
-            <td class="ref">
-                Commande : <strong>{{ order.reference }}</strong><br>
-                21 bd Robert Thiboust, 77700 Serris
+            <td class="logo-cell">
+                {% if logoBase64 %}
+                    <img src="data:image/png;base64,{{ logoBase64 }}" alt="République Française">
+                {% endif %}
             </td>
         </tr>
     </table>
 
-    <h1>Formulaire de recueil du consentement — Transmission des données personnelles à l’ADEME (DPE / Audit énergétique)</h1>
+    <h1>
+        Formulaire consentement traitement données personnelles, à l'attention du client
+        commanditaire du diagnostic de performance énergétique (DPE) et de l'audit énergétique<sup>1</sup>,
+        avant leur réalisation
+    </h1>
 
     <p>
-        Dans le cadre de la réalisation de votre Diagnostic de Performance Énergétique (DPE) et/ou de votre Audit énergétique,
-        les données techniques du logement sont transmises à l’Observatoire DPE-Audit de l’ADEME conformément à la réglementation en vigueur.
-        Vos coordonnées personnelles (nom, prénom, e-mail, téléphone) ne sont transmises à l’ADEME qu’avec votre consentement explicite,
-        conformément au Règlement Général sur la Protection des Données (RGPD).
+        En application de la réglementation<sup>2</sup>, <strong>le diagnostiqueur réalisant le DPE et
+        l'audit énergétique pour votre compte est soumis à des contrôles</strong> ayant pour objet de
+        vérifier sa capacité à réaliser un audit dans le respect des exigences réglementaires.
+        <strong>Ces contrôles participent à l'amélioration de la qualité de la réalisation des DPE et
+        des audits énergétiques</strong>.
     </p>
 
-    <table class="info-table">
-        <tr>
-            <td class="lbl">Commanditaire</td>
-            <td><strong>{{ order.customer ? (order.customer.firstName ~ ' ' ~ order.customer.lastName)|trim : 'Client' }}</strong></td>
-        </tr>
-        {% if order.customer %}
-        <tr>
-            <td class="lbl">E-mail / Téléphone</td>
-            <td>{{ order.customer.email }}{% if order.customer.phone %} · {{ order.customer.phone }}{% endif %}</td>
-        </tr>
-        {% endif %}
-        {% if property %}
-        <tr>
-            <td class="lbl">Adresse du bien</td>
-            <td>{{ property.address.street }}, {{ property.address.postalCode }} {{ property.address.city }}</td>
-        </tr>
-        {% endif %}
-    </table>
+    <p>
+        <strong>Afin de pouvoir organiser les modalités pratiques de ces contrôles, l'organisme<sup>3</sup>
+        chargé de contrôler votre diagnostiqueur peut être amené à vous contacter</strong>. Pour cela, et
+        sous réserve de votre consentement, vos données personnelles (nom, prénom, adresse mail et/ou
+        numéro de téléphone) sont collectées et traitées par l'Ademe lors de la transmission des
+        rapports DPE et audit et transmises à l'organisme de contrôle.
+    </p>
+
+    <p>
+        Ces données seront stockées pour une durée de 1 an, et vous disposez d'un droit d'accès, de
+        rectification, de portabilité, d'effacement ou de limitation du traitement de ces données.
+        Plus d'informations sont disponibles dans la notice relative au traitement de ces données
+        accessible à https://observatoire-dpe-audit.ademe.fr/ressources dans l'onglet
+        « Traitement de vos données ».
+    </p>
+
+    <p>
+        Il est à noter que le consentement au traitement de vos données n'équivaut pas au consentement
+        pour réaliser le contrôle dans le bien concerné ; votre accord pour l'organisation de ce
+        contrôle vous sera demandé séparément.
+    </p>
 
     <div class="choice">
         <span class="box">{{ order.ademeConsent is same as(true) ? 'X' : '&nbsp;' }}</span>
-        <strong>OUI</strong> — J’autorise la transmission de mes données personnelles à l’ADEME dans le cadre de la réalisation de mon DPE / Audit énergétique.
+        <strong>Oui, je consens à ce que mes données personnelles</strong> (inscrites ci-dessous)
+        <strong>soient traitées</strong> par l'Ademe et l'organisme de certification dans le cadre des
+        missions de contrôle des compétences des diagnostiqueurs
     </div>
 
-    <div class="choice">
+    {% if order.ademeConsent is same as(true) and commanditaire %}
+        <table class="fill" cellpadding="0" cellspacing="0" width="90%">
+            <tr>
+                <td class="label">NOM :</td>
+                <td class="value" width="35%">{{ commanditaire.lastName }}</td>
+                <td class="label" style="padding-left: 14px;">PRENOM :</td>
+                <td class="value">{{ commanditaire.firstName }}</td>
+            </tr>
+            <tr>
+                <td class="label">ADRESSE MAIL :</td>
+                <td class="value">{{ commanditaire.email }}</td>
+                <td class="label" style="padding-left: 14px;">N° TELEPHONE :</td>
+                <td class="value">{{ commanditaire.phone }}</td>
+            </tr>
+        </table>
+    {% endif %}
+
+    <div class="choice choice-refused">
         <span class="box">{{ order.ademeConsent is same as(false) ? 'X' : '&nbsp;' }}</span>
-        <strong>NON</strong> — Je n’autorise pas la transmission de mes données personnelles à l’ADEME (seules les données techniques réglementaires du bien seront transmises).
+        <strong>Non, je refuse que mes données soient collectées.</strong>
     </div>
 
-    <div class="sig-block">
-        <div class="sig-title">Preuve de recueil électronique (tenant lieu de signature)</div>
-        <div class="sig-meta">
-            Réponse enregistrée : <strong>{{ order.ademeConsent is same as(true) ? 'OUI (Consentement accordé)' : 'NON (Consentement refusé)' }}</strong><br>
-            Date et heure (Europe/Paris) : <strong>{{ order.ademeConsentAt ? order.ademeConsentAt|date('d/m/Y à H:i:s') : '—' }}</strong><br>
-            Adresse IP : <strong>{{ order.ademeConsentIp ?? 'Non renseignée' }}</strong> · Canal : <strong>{{ order.ademeConsentChannel ?? 'checkout' }}</strong><br>
-            Référence commande : <strong>{{ order.reference }}</strong>
-        </div>
+    <div class="signature-block">
+        <strong>Fait le {{ order.ademeConsentAt|date('d/m/Y') }}{% if propertyCity %}, à {{ propertyCity }}{% endif %}.</strong><br>
+        Consentement recueilli par voie électronique le {{ order.ademeConsentAt|date('d/m/Y') }} à
+        {{ order.ademeConsentAt|date('H\\hi') }} (heure de Paris){% if order.ademeConsentIp %}, depuis
+        l'adresse IP {{ order.ademeConsentIp }}{% endif %}, dans le cadre de la commande
+        {{ order.reference }} passée sur qualitydiag.fr. Cette mention tient lieu de signature
+        au sens du règlement eIDAS ; elle est conservée par Quality'Diag avec la commande.
     </div>
 
-    <div class="foot">
-        Vous pouvez modifier ou retirer votre consentement à tout moment sur simple demande à contact@qualitydiag.fr ou via votre lien personnel de gestion du consentement ADEME.
+    <div class="notes">
+        <p>
+            <sup>1</sup> Si ce client est mandaté par un tiers, ce sont les données de ce tiers qui sont
+            traitées, dès lors que le mandat l'autorise.
+        </p>
+        <p>
+            <sup>2</sup> Arrêté du 20 juillet 2023 définissant les critères de certification des
+            diagnostiqueurs intervenant dans le domaine du diagnostic de performance énergétique, de
+            leurs organismes de formation et des exigences applicables aux organismes de certification
+            et modifiant l'arrêté du 24 décembre 2021 définissant les critères de certification des
+            opérateurs de diagnostic technique et des organismes de formation et d'accréditation des
+            organismes de certification, notamment le paragraphe 2.5.3 de son annexe 1.
+        </p>
+        <p>
+            Décret n° 2023-1219 du 20 décembre 2023 définissant le référentiel de compétences et les
+            modalités de contrôle de ces compétences pour les diagnostiqueurs immobiliers en vue de la
+            réalisation de l'audit énergétique mentionné à l'article L. 126-28-1 du code de la
+            construction et de l'habitation, notamment le paragraphe B.2 de son annexe III.
+        </p>
+        <p>
+            <sup>3</sup> Il s'agit d'un organisme de certification, dont le nom est mentionné en première
+            page du DPE ou de l'audit énergétique.
+        </p>
+        <p>
+            <strong>Nota :</strong> par ailleurs, pour les propriétaires du bien au moment de la
+            réalisation de l'audit énergétique, dans le cadre du Règlement général sur la protection des
+            données (RGPD), l'Ademe vous informe que vos données personnelles (Nom-Prénom-Adresse) sont
+            stockées dans la base de données de l'observatoire DPE-Audit à des fins de contrôles ou en
+            cas de contestations ou de procédures judiciaires. Ces données sont stockées jusqu'à la date
+            de fin de validité de l'audit. Vous disposez d'un droit d'accès, de rectification, de
+            portabilité, d'effacement ou une limitation du traitement de ces données. Si vous souhaitez
+            faire valoir votre droit, veuillez nous contacter à l'adresse mail indiquée à la page
+            « Contacts » de l'Observatoire DPE-Audit (https://observatoire-dpe-audit.ademe.fr/accueil).
+        </p>
     </div>
 </body>
 </html>

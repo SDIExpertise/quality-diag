@@ -19,6 +19,8 @@ final class AdemeConsentPdfGenerator
     public function __construct(
         private readonly Environment $twig,
         private readonly ?PropertyRepository $properties = null,
+        #[\Symfony\Component\DependencyInjection\Attribute\Autowire('%kernel.project_dir%')]
+        private readonly string $projectDir = '',
     ) {
     }
 
@@ -26,9 +28,15 @@ final class AdemeConsentPdfGenerator
     {
         $property = $this->properties?->findById($order->propertyId());
 
+        $logoPath = $this->projectDir.'/public/images/logo-republique-francaise.png';
+        $logoBase64 = is_file($logoPath) ? base64_encode((string) file_get_contents($logoPath)) : '';
+
         $html = $this->twig->render('ademe/consent_document.html.twig', [
-            'order' => $order,
-            'property' => $property,
+            'order'        => $order,
+            'property'     => $property,
+            'commanditaire' => $order->customer(),
+            'propertyCity' => $property?->address()->city ?? '',
+            'logoBase64'   => $logoBase64,
         ]);
 
         $options = new Options();
