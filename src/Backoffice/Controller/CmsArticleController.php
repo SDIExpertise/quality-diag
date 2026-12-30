@@ -13,6 +13,8 @@ use App\Content\Repository\ArticleRevisionRepository;
 use App\Content\Repository\CategoryRepository;
 use App\Content\Repository\TagRepository;
 use App\Content\Repository\TeamMemberRepository;
+use App\Content\Service\MediaUploader;
+use Symfony\Component\HttpFoundation\File\Exception\FileException;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
@@ -34,6 +36,7 @@ final class CmsArticleController extends AbstractController
         private readonly CategoryRepository $categories,
         private readonly TagRepository $tags,
         private readonly TeamMemberRepository $teamMembers,
+        private readonly MediaUploader $mediaUploader,
         private readonly EntityManagerInterface $em,
         private readonly CsrfTokenManagerInterface $csrfTokenManager,
     ) {
@@ -290,24 +293,15 @@ final class CmsArticleController extends AbstractController
             return $this->json(['success' => 0, 'error' => 'Aucun fichier reçu.'], Response::HTTP_BAD_REQUEST);
         }
 
-        $allowed = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
-        if (!in_array($file->getMimeType(), $allowed, true)) {
-            return $this->json(['success' => 0, 'error' => 'Type de fichier non autorisé.'], Response::HTTP_BAD_REQUEST);
+        try {
+            $media = $this->mediaUploader->upload($file, $this->getUser()?->getUserIdentifier());
+        } catch (FileException $e) {
+            return $this->json(['success' => 0, 'error' => $e->getMessage()], Response::HTTP_BAD_REQUEST);
         }
-
-        if ($file->getSize() > 5 * 1024 * 1024) {
-            return $this->json(['success' => 0, 'error' => 'Fichier trop volumineux (max 5 Mo).'], Response::HTTP_BAD_REQUEST);
-        }
-
-        $ext = $file->guessExtension() ?? 'jpg';
-        $filename = sprintf('%s.%s', bin2hex(random_bytes(12)), $ext);
-        $dir = $this->getParameter('kernel.project_dir').'/public/uploads/cms';
-
-        $file->move($dir, $filename);
 
         return $this->json([
             'success' => 1,
-            'file' => ['url' => '/uploads/cms/'.$filename],
+            'file' => ['url' => $media->url()],
         ]);
     }
 

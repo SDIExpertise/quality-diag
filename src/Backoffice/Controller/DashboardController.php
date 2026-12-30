@@ -74,6 +74,7 @@ final class DashboardController extends AbstractDashboardController
         yield MenuItem::linkTo(CommuneCrudController::class, 'Pages Villes (77)', 'fa fa-city');
         yield MenuItem::linkTo(TeamMemberCrudController::class, 'Équipe & Certifications', 'fa fa-id-badge');
         yield MenuItem::linkTo(ReviewCrudController::class, 'Avis clients', 'fa fa-star');
+        yield MenuItem::linkToRoute('Médiathèque', 'fa fa-images', 'cms_media_list');
 
         yield MenuItem::section('SEO')->setPermission('ROLE_EDITOR');
         yield MenuItem::linkToUrl('Sitemap XML', 'fa fa-sitemap', '/sitemap.xml')->setLinkTarget('_blank');

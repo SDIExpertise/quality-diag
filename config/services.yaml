@@ -44,6 +44,14 @@ services:
     App\Property\Service\GeocoderInterface: '@App\Property\Service\ApiAdresseGeocoder'
     App\Property\Service\PropertyEnricherInterface: '@App\Property\Service\CompositePropertyEnricher'
 
+    App\Content\Service\MediaUploader:
+        arguments:
+            $uploadDir: '%kernel.project_dir%/public/uploads/cms'
+
+    App\Backoffice\Controller\MediaController:
+        arguments:
+            $uploadDir: '%kernel.project_dir%/public/uploads/cms'
+
 when@test:
     services:
         App\Property\Service\GeocoderInterface: '@App\Property\Service\NullGeocoder'

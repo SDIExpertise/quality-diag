@@ -1,0 +1,191 @@
+{% extends 'backoffice/_layout.html.twig' %}
+
+{% block page_title %}Médiathèque{% endblock %}
+
+{% block main %}
+<div class="media-lib">
+
+    {# Barre filtres + upload #}
+    <div class="d-flex flex-wrap align-items-end gap-3 mb-3">
+        <form method="get" action="{{ path('cms_media_list') }}" class="d-flex gap-2 align-items-end">
+            <div>
+                <label class="form-label small text-muted mb-1">Recherche (nom, alt, légende)</label>
+                <input type="search" name="q" value="{{ search }}" placeholder="Rechercher…" class="form-control form-control-sm" style="width: 260px;">
+            </div>
+            <div>
+                <label class="form-label small text-muted mb-1">Format</label>
+                <select name="format" class="form-select form-select-sm">
+                    <option value="">Tous</option>
+                    {% for f in formats %}
+                        <option value="{{ f }}" {% if currentFormat == f %}selected{% endif %}>{{ f|upper }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <button type="submit" class="btn btn-sm btn-primary">Filtrer</button>
+        </form>
+
+        <form method="post" action="{{ path('cms_media_upload') }}" enctype="multipart/form-data"
+              class="ms-auto d-flex gap-2 align-items-end" data-media-upload>
+            <input type="hidden" name="_token" value="{{ csrf_upload }}">
+            <div>
+                <label class="form-label small text-muted mb-1">Ajouter un média (max 10 Mo)</label>
+                <input type="file" name="file" accept="image/jpeg,image/png,image/webp,image/avif"
+                       class="form-control form-control-sm" required>
+            </div>
+            <button type="submit" class="btn btn-sm btn-success">Importer</button>
+        </form>
+    </div>
+
+    <small class="text-muted d-block mb-3">{{ total }} média{{ total > 1 ? 's' : '' }}</small>
+
+    {% for msg in app.flashes('success') %}
+        <div class="alert alert-success alert-sm">{{ msg }}</div>
+    {% endfor %}
+    {% for msg in app.flashes('danger') %}
+        <div class="alert alert-danger alert-sm">{{ msg }}</div>
+    {% endfor %}
+
+    {# Grille #}
+    {% if media is empty %}
+        <div class="text-center text-muted py-5">
+            <p>Aucun média{% if search or currentFormat %} pour ces critères{% endif %}. Importez une première image ci-dessus.</p>
+        </div>
+    {% else %}
+        <div class="media-lib__grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:16px;">
+            {% for m in media %}
+                <div class="media-lib__card card">
+                    {% if m.isImage() %}
+                        <a href="{{ m.url() }}" target="_blank" class="d-block" style="aspect-ratio:4/3;background:#f3f4f6;overflow:hidden;">
+                            <img src="{{ m.url() }}" alt="{{ m.altText() ?? m.originalName() }}"
+                                 style="width:100%;height:100%;object-fit:cover;" loading="lazy">
+                        </a>
+                    {% else %}
+                        <div class="d-flex align-items-center justify-content-center" style="aspect-ratio:4/3;background:#f3f4f6;">
+                            <span class="text-muted">{{ m.extension()|upper }}</span>
+                        </div>
+                    {% endif %}
+                    <div class="card-body p-2">
+                        <div class="small text-truncate" title="{{ m.originalName() }}">{{ m.originalName() }}</div>
+                        <div class="text-muted" style="font-size:.72rem;">
+                            {{ m.extension()|upper }}
+                            {% if m.width() and m.height() %} · {{ m.width() }}×{{ m.height() }}{% endif %}
+                            · {{ (m.sizeBytes() / 1024)|number_format(0) }} Ko
+                        </div>
+                        <div class="d-flex gap-1 mt-2">
+                            <button type="button" class="btn btn-sm btn-outline-primary flex-grow-1"
+                                    data-media-edit
+                                    data-id="{{ m.id() }}"
+                                    data-alt="{{ m.altText() ?? '' }}"
+                                    data-caption="{{ m.caption() ?? '' }}"
+                                    data-credit="{{ m.credit() ?? '' }}">Éditer</button>
+                            {% if is_granted('ROLE_CHIEF_EDITOR') %}
+                                <form method="post" action="{{ path('cms_media_delete', {id: m.id()}) }}"
+                                      onsubmit="return confirm('Supprimer définitivement ce média ?');">
+                                    <input type="hidden" name="_token" value="{{ csrf_edit }}">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">×</button>
+                                </form>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+
+        {% if pages > 1 %}
+            <nav class="d-flex justify-content-center mt-4">
+                <ul class="pagination pagination-sm">
+                    {% set qs = {q: search, format: currentFormat} %}
+                    <li class="page-item {{ page <= 1 ? 'disabled' }}">
+                        <a class="page-link" href="{{ path('cms_media_list', qs|merge({page: page - 1})) }}">‹</a>
+                    </li>
+                    {% for p in 1..pages %}
+                        {% if p == 1 or p == pages or (p >= page - 2 and p <= page + 2) %}
+                            <li class="page-item {{ p == page ? 'active' }}">
+                                <a class="page-link" href="{{ path('cms_media_list', qs|merge({page: p})) }}">{{ p }}</a>
+                            </li>
+                        {% elseif p == page - 3 or p == page + 3 %}
+                            <li class="page-item disabled"><span class="page-link">…</span></li>
+                        {% endif %}
+                    {% endfor %}
+                    <li class="page-item {{ page >= pages ? 'disabled' }}">
+                        <a class="page-link" href="{{ path('cms_media_list', qs|merge({page: page + 1})) }}">›</a>
+                    </li>
+                </ul>
+            </nav>
+        {% endif %}
+    {% endif %}
+</div>
+
+{# Modal édition métadonnées #}
+<div class="modal fade" id="mediaEditModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form data-media-edit-form>
+                <div class="modal-header">
+                    <h5 class="modal-title">Métadonnées du média</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" name="id">
+                    <div class="mb-3">
+                        <label class="form-label">Texte alternatif (alt)</label>
+                        <input type="text" name="altText" class="form-control">
+                        <div class="form-text">Description pour l'accessibilité et le SEO.</div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Légende</label>
+                        <textarea name="caption" class="form-control" rows="2"></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Crédit</label>
+                        <input type="text" name="credit" class="form-control" placeholder="© Nom auteur, source…">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                    <button type="submit" class="btn btn-primary">Enregistrer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+(function () {
+    const csrf = {{ csrf_edit|json_encode|raw }};
+    const modal = new bootstrap.Modal(document.getElementById('mediaEditModal'));
+    const form = document.querySelector('[data-media-edit-form]');
+
+    document.querySelectorAll('[data-media-edit]').forEach(btn => {
+        btn.addEventListener('click', () => {
+            form.id.value = btn.dataset.id;
+            form.altText.value = btn.dataset.alt;
+            form.caption.value = btn.dataset.caption;
+            form.credit.value = btn.dataset.credit;
+            modal.show();
+        });
+    });
+
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const id = form.id.value;
+        const payload = {
+            altText: form.altText.value,
+            caption: form.caption.value,
+            credit: form.credit.value,
+        };
+        const res = await fetch(`/admin/cms/media/${id}/edit`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf },
+            body: JSON.stringify(payload),
+        });
+        if (res.ok) {
+            modal.hide();
+            location.reload();
+        } else {
+            alert('Erreur lors de la sauvegarde.');
+        }
+    });
+})();
+</script>
+{% endblock %}
