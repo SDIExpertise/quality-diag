@@ -112,10 +112,7 @@ final class CheckoutWizardController extends AbstractController
                     if ($zone !== null && !$zone->allowOnlineBooking) {
                         $errors[] = 'Cette commune ne permet pas la réservation en ligne. Appelez-nous au 01 60 43 48 29.';
                     } elseif ($zone === null) {
-                        // Commune hors de la zone de couverture connue — on accepte (garde-fou dept. suffit)
-                        $this->wizard->submitProjectStep($session, $input);
-
-                        return $this->redirectToRoute('app_checkout_diagnostics', ['token' => $token]);
+                        $errors[] = 'Cette commune n\'est pas couverte par notre zone d\'intervention. Appelez-nous au 01 60 43 48 29.';
                     } else {
                         $this->wizard->submitProjectStep($session, $input);
 

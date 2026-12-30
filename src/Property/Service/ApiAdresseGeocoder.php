@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Property\Service;
 
 use App\Shared\Address\Address;
+use App\Zone\Repository\ZoneCommuneRepository;
 use Symfony\Contracts\HttpClient\Exception\ExceptionInterface;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
@@ -23,8 +24,10 @@ final class ApiAdresseGeocoder implements GeocoderInterface
     /** Départements d'intervention (Île-de-France). */
     public const array ALLOWED_DEPARTMENTS = ['75', '77', '78', '91', '92', '93', '94', '95'];
 
-    public function __construct(private readonly HttpClientInterface $http)
-    {
+    public function __construct(
+        private readonly HttpClientInterface $http,
+        private readonly ZoneCommuneRepository $zoneCommuneRepo,
+    ) {
     }
 
     public static function isAllowedPostalCode(string $postalCode): bool
@@ -47,7 +50,7 @@ final class ApiAdresseGeocoder implements GeocoderInterface
         $all = $this->fetch('/search/', ['q' => $query, 'limit' => self::FETCH_LIMIT, 'autocomplete' => 1]);
         $inZone = array_values(array_filter(
             $all,
-            static fn (AddressSuggestion $s): bool => self::isAllowedPostalCode($s->address->postalCode),
+            fn (AddressSuggestion $s): bool => $this->zoneCommuneRepo->existsByPostalCode($s->address->postalCode),
         ));
 
         return array_slice($inZone, 0, self::LIMIT);
@@ -93,6 +96,11 @@ final class ApiAdresseGeocoder implements GeocoderInterface
     {
         $props = $feature['properties'] ?? [];
         $coords = $feature['geometry']['coordinates'] ?? null;
+
+        $type = trim((string) ($props['type'] ?? ''));
+        if (!in_array($type, ['housenumber', 'street'], true)) {
+            return null;
+        }
 
         $street = trim((string) ($props['name'] ?? ''));
         $postalCode = trim((string) ($props['postcode'] ?? ''));

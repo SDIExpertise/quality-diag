@@ -27,6 +27,17 @@ class ZoneCommuneRepository extends ServiceEntityRepository
             ->getOneOrNullResult();
     }
 
+    public function existsByPostalCode(string $postalCode): bool
+    {
+        return null !== $this->createQueryBuilder('z')
+            ->select('1')
+            ->where('z.codePostal = :cp')
+            ->setParameter('cp', trim($postalCode))
+            ->setMaxResults(1)
+            ->getQuery()
+            ->getOneOrNullResult();
+    }
+
     /** @return list<ZoneCommune> */
     public function findAllForMap(): array
     {

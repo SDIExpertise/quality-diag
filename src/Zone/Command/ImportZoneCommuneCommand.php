@@ -138,8 +138,9 @@ final class ImportZoneCommuneCommand extends Command
     private function cellString(\PhpOffice\PhpSpreadsheet\Worksheet\Worksheet $sheet, string $col, int $row): string
     {
         $value = $sheet->getCell("{$col}{$row}")->getCalculatedValue();
+        $str = trim((string) ($value ?? ''));
 
-        return trim((string) ($value ?? ''));
+        return \Normalizer::normalize($str, \Normalizer::NFC) ?: $str;
     }
 
     private function cellStringOrNull(\PhpOffice\PhpSpreadsheet\Worksheet\Worksheet $sheet, string $col, int $row): ?string
