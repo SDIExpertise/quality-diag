@@ -1,0 +1,6 @@
+{% extends '@EasyAdmin/page/content.html.twig' %}
+
+{# ea() returns null for custom (non-CRUD) controllers — guard against asset(null) #}
+{% block head_favicon %}
+    <link rel="shortcut icon" href="{{ asset(ea() is not null ? ea().dashboardFaviconPath : 'images/favicon.png') }}">
+{% endblock %}
