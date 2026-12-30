@@ -18,6 +18,7 @@ use App\Customer\Entity\Customer;
 use App\Customer\Repository\CustomerRepository;
 use App\Diagnostic\Repository\DiagnosticRepository;
 use App\Order\Ademe\AdemeConsentService;
+use App\Order\Cgv\CgvVersion;
 use App\Order\Entity\Order;
 use App\Order\Notification\OrderNotifier;
 use App\Order\Service\OrderFactory;
@@ -36,6 +37,7 @@ use App\Property\Service\PropertyNormalizer;
 use App\Shared\Clock\ClockInterface;
 use App\Shared\Money\Money;
 use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Uid\Ulid;
 
 /**
@@ -72,6 +74,7 @@ final class CheckoutWizardService
         private readonly ?AdemeConsentService $ademeConsent = null,
         private readonly LiveQuoteCalculator $liveQuote = new LiveQuoteCalculator(),
         private readonly ?CustomerRepository $customers = null,
+        private readonly ?RequestStack $requestStack = null,
     ) {
     }
 
@@ -382,6 +385,11 @@ final class CheckoutWizardService
             $this->ademeConsent->apply($order, $input->ademeConsent, AdemeConsentService::CHANNEL_CHECKOUT);
         } elseif ($order->requiresAdemeConsent()) {
             $order->ensureAdemeToken();
+        }
+
+        if ($input->cgvAccepted) {
+            $ip = (string) ($this->requestStack?->getCurrentRequest()?->getClientIp() ?? '');
+            $order->recordCgvAcceptance($ip, CgvVersion::CURRENT, $now);
         }
 
         if (!$input->paidOnline && $this->stateMachine->can($session, CheckoutTransition::COMPLETE)) {

@@ -66,9 +66,15 @@
     {% endif %}
 
     <label class="checkout-form__checkbox">
+        <input type="checkbox" name="cgv_accepted" value="1" required
+               {% if form.cgv_accepted|default(false) %}checked{% endif %}>
+        <span>J’ai lu et j’accepte les <a href="{{ path(‘content_cgv’) }}" target="_blank" class="addr-auto__link">Conditions Générales de Vente</a>. <abbr title="obligatoire">*</abbr></span>
+    </label>
+
+    <label class="checkout-form__checkbox">
         <input type="checkbox" name="consent" value="1" required
                {% if form.consent|default(false) %}checked{% endif %}>
-        <span>J’accepte d’être recontacté et je consens au traitement de mes données personnelles (<a href="{{ path('content_confidentialite') }}" target="_blank" class="addr-auto__link">politique de confidentialité</a>). <abbr title="obligatoire">*</abbr></span>
+        <span>J’accepte d’être recontacté et je consens au traitement de mes données personnelles (<a href="{{ path(‘content_confidentialite’) }}" target="_blank" class="addr-auto__link">politique de confidentialité</a>). <abbr title="obligatoire">*</abbr></span>
     </label>
 
     <div class="checkout-form__actions">

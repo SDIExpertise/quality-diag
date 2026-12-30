@@ -117,6 +117,18 @@ class Order
     #[ORM\Column(name: 'customer_note', type: Types::TEXT, nullable: true)]
     private ?string $customerNote = null;
 
+    #[ORM\Column(type: Types::BOOLEAN, options: ['default' => false])]
+    private bool $cgvAccepted = false;
+
+    #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
+    private ?\DateTimeImmutable $cgvAcceptedAt = null;
+
+    #[ORM\Column(type: Types::STRING, length: 64, nullable: true)]
+    private ?string $cgvAcceptedIp = null;
+
+    #[ORM\Column(type: Types::STRING, length: 32, nullable: true)]
+    private ?string $cgvVersion = null;
+
     /**
      * @param array<string, mixed> $pricingSnapshot
      */
@@ -394,6 +406,19 @@ class Order
         return (OrderStatus::PENDING_PAYMENT === $this->status || OrderPaymentStatus::PAID === $this->paymentStatus)
             ? 'Carte bancaire'
             : 'Sur place';
+    }
+
+    public function cgvAccepted(): bool { return $this->cgvAccepted; }
+    public function cgvAcceptedAt(): ?\DateTimeImmutable { return $this->cgvAcceptedAt; }
+    public function cgvAcceptedIp(): ?string { return $this->cgvAcceptedIp; }
+    public function cgvVersion(): ?string { return $this->cgvVersion; }
+
+    public function recordCgvAcceptance(string $ip, string $version, \DateTimeImmutable $at): void
+    {
+        $this->cgvAccepted = true;
+        $this->cgvAcceptedAt = $at;
+        $this->cgvAcceptedIp = $ip ?: null;
+        $this->cgvVersion = $version;
     }
 
     public function setStatus(OrderStatus $status): void

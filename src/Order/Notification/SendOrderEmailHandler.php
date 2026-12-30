@@ -6,6 +6,7 @@ namespace App\Order\Notification;
 
 use App\Appointment\Repository\AppointmentRepository;
 use App\Order\Ademe\AdemeConsentPdfGenerator;
+use App\Order\Cgv\CgvPdfGenerator;
 use App\Order\Repository\OrderRepository;
 use App\Order\Service\OrderReceiptPdfGenerator;
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
@@ -23,6 +24,7 @@ final class SendOrderEmailHandler
         private readonly MailerInterface $mailer,
         private readonly OrderReceiptPdfGenerator $receiptPdf,
         private readonly AdemeConsentPdfGenerator $ademePdf,
+        private readonly CgvPdfGenerator $cgvPdf,
     ) {
     }
 
@@ -45,6 +47,12 @@ final class SendOrderEmailHandler
                 $email->attach(
                     $this->receiptPdf->render($order),
                     $this->receiptPdf->filename($order),
+                    'application/pdf',
+                );
+
+                $email->attach(
+                    $this->cgvPdf->render($order),
+                    $this->cgvPdf->filename(),
                     'application/pdf',
                 );
 

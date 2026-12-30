@@ -341,6 +341,7 @@ final class CheckoutWizardController extends AbstractController
                     paidOnline: 'online' === ($customerData['payment_mode'] ?? ''),
                     additionalInformation: $this->nullable($customerData['additional_information'] ?? null),
                     consentGiven: (bool) ($customerData['consent'] ?? false),
+                    cgvAccepted: (bool) ($customerData['cgv_accepted'] ?? false),
                     expressReport: (bool) $request->request->get('express_report'),
                     ademeConsent: isset($customerData['ademe_consent']) ? ('1' === (string) $customerData['ademe_consent']) : null,
                     requestedSlots: $requestedSlots,
@@ -650,6 +651,7 @@ final class CheckoutWizardController extends AbstractController
             paidOnline: 'online' === $data->get('payment_mode'),
             additionalInformation: $this->nullable($data->get('additional_information')),
             consentGiven: (bool) $data->get('consent'),
+            cgvAccepted: (bool) $data->get('cgv_accepted'),
         );
     }
 
