@@ -99,9 +99,19 @@
 
 /* ── Secure label ────────────────────────────────────────────── */
 .pay-method__secure {
+    display: flex;
+    align-items: center;
+    gap: 4px;
     font-size: 10px;
     color: #16A34A;
     font-weight: var(--weight-medium);
     letter-spacing: 0.01em;
+}
+
+.pay-method__logo-payplug {
+    height: 11px;
+    width: auto;
+    display: inline-block;
+    vertical-align: middle;
 }
 
