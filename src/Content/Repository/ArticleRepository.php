@@ -21,7 +21,8 @@ class ArticleRepository extends ServiceEntityRepository
     public function findPublished(?int $limit = null): array
     {
         return $this->createQueryBuilder('a')
-            ->andWhere('a.published = true')
+            ->andWhere('a.status = :status')
+            ->setParameter('status', Article::STATUS_PUBLISHED)
             ->orderBy('a.publishedAt', 'DESC')
             ->setMaxResults($limit)
             ->getQuery()
@@ -30,7 +31,13 @@ class ArticleRepository extends ServiceEntityRepository
 
     public function findPublishedBySlug(string $slug): ?Article
     {
-        return $this->findOneBy(['slug' => $slug, 'published' => true]);
+        return $this->createQueryBuilder('a')
+            ->andWhere('a.slug = :slug')
+            ->andWhere('a.status = :status')
+            ->setParameter('slug', $slug)
+            ->setParameter('status', Article::STATUS_PUBLISHED)
+            ->getQuery()
+            ->getOneOrNullResult();
     }
 
     /** @return list<Article> */
@@ -38,9 +45,37 @@ class ArticleRepository extends ServiceEntityRepository
     {
         /** @var list<Article> */
         return $this->createQueryBuilder('a')
-            ->andWhere('a.published = true')
+            ->andWhere('a.status = :status')
             ->andWhere('a.author = :author')
+            ->setParameter('status', Article::STATUS_PUBLISHED)
             ->setParameter('author', $author->id(), 'ulid')
+            ->orderBy('a.publishedAt', 'DESC')
+            ->setMaxResults($limit)
+            ->getQuery()
+            ->getResult();
+    }
+
+    /** @return list<Article> */
+    public function findByStatus(string $status, ?int $limit = null): array
+    {
+        return $this->createQueryBuilder('a')
+            ->andWhere('a.status = :status')
+            ->setParameter('status', $status)
+            ->orderBy('a.publishedAt', 'DESC')
+            ->setMaxResults($limit)
+            ->getQuery()
+            ->getResult();
+    }
+
+    /** @return list<Article> */
+    public function findPublishedByCategory(string $categorySlug, ?int $limit = null): array
+    {
+        return $this->createQueryBuilder('a')
+            ->join('a.category', 'c')
+            ->andWhere('a.status = :status')
+            ->andWhere('c.slug = :slug')
+            ->setParameter('status', Article::STATUS_PUBLISHED)
+            ->setParameter('slug', $categorySlug)
             ->orderBy('a.publishedAt', 'DESC')
             ->setMaxResults($limit)
             ->getQuery()

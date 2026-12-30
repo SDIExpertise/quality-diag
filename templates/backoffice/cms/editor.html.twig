@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ article.title() ?: 'Nouvel article' }} — CMS Quality'Diag</title>
+    <link rel="icon" type="image/png" href="{{ asset('images/favicon.png') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    {% block stylesheets %}
+        {{ importmap('app') }}
+    {% endblock %}
+    <style>
+        /* ── Layout CMS plein écran ───────────────────────────── */
+        *, *::before, *::after { box-sizing: border-box; }
+        html, body { margin: 0; padding: 0; height: 100%; background: #fff; font-family: 'Inter', sans-serif; }
+
+        /* Topbar */
+        .cms-topbar {
+            position: fixed; top: 0; left: 0; right: 0; height: 52px; z-index: 100;
+            background: #fff; border-bottom: 1px solid #e5e7eb;
+            display: flex; align-items: center; padding: 0 20px; gap: 16px;
+        }
+        .cms-topbar__back { color: #6b7280; font-size: .875rem; text-decoration: none; display: flex; align-items: center; gap: 6px; }
+        .cms-topbar__back:hover { color: #111; }
+        .cms-topbar__status { font-size: .8rem; color: #9ca3af; margin-left: 4px; }
+        .cms-topbar__actions { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+        .cms-topbar__save-indicator { font-size: .78rem; color: #9ca3af; }
+        .cms-topbar__save-indicator.saved { color: #10b981; }
+        .cms-topbar__save-indicator.saving { color: #f59e0b; }
+
+        /* Btn */
+        .btn-cms { display: inline-flex; align-items: center; gap: 6px; border: none; border-radius: 6px; font-size: .875rem; font-weight: 500; padding: 6px 14px; cursor: pointer; transition: background .15s, color .15s; }
+        .btn-cms--ghost { background: transparent; color: #374151; }
+        .btn-cms--ghost:hover { background: #f3f4f6; }
+        .btn-cms--primary { background: #15803d; color: #fff; }
+        .btn-cms--primary:hover { background: #166534; }
+        .btn-cms--outline { background: #fff; color: #374151; border: 1px solid #d1d5db; }
+        .btn-cms--outline:hover { background: #f9fafb; }
+
+        /* Layout éditeur + panneau */
+        .cms-layout {
+            display: flex; height: 100%; padding-top: 52px;
+        }
+        .cms-editor-area {
+            flex: 1; overflow-y: auto; padding: 48px 24px 120px;
+            transition: margin-right .25s;
+        }
+        .cms-editor-area.panel-open { margin-right: 360px; }
+
+        /* Zone de rédaction (centrée, largeur Ghost) */
+        .cms-writing-zone {
+            max-width: 740px; margin: 0 auto;
+        }
+
+        /* Image de couverture */
+        .cms-cover {
+            margin-bottom: 32px; cursor: pointer;
+        }
+        .cms-cover__placeholder {
+            border: 2px dashed #d1d5db; border-radius: 8px; padding: 32px;
+            text-align: center; color: #9ca3af; font-size: .875rem;
+            transition: border-color .15s, background .15s;
+        }
+        .cms-cover__placeholder:hover { border-color: #6b7280; background: #f9fafb; }
+        .cms-cover__img { width: 100%; border-radius: 8px; max-height: 420px; object-fit: cover; display: block; }
+
+        /* Titre */
+        .cms-title {
+            font-family: 'Space Grotesk', sans-serif; font-size: 2.5rem; font-weight: 700;
+            border: none; outline: none; width: 100%; resize: none; overflow: hidden;
+            line-height: 1.2; color: #111827; margin-bottom: 24px; padding: 0;
+            background: transparent;
+        }
+        .cms-title::placeholder { color: #d1d5db; }
+
+        /* EditorJS container */
+        #cms-editor {
+            min-height: 400px; font-size: 1.0625rem; line-height: 1.75; color: #1f2937;
+        }
+        /* EditorJS override */
+        .ce-block__content { max-width: 100% !important; }
+        .codex-editor__redactor { padding-bottom: 100px !important; }
+
+        /* Panneau latéral */
+        .cms-panel {
+            position: fixed; top: 52px; right: 0; bottom: 0; width: 360px;
+            background: #fff; border-left: 1px solid #e5e7eb;
+            overflow-y: auto; transform: translateX(100%);
+            transition: transform .25s;
+            z-index: 90;
+        }
+        .cms-panel.open { transform: translateX(0); }
+
+        .cms-panel__header {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 16px 20px; border-bottom: 1px solid #f3f4f6; position: sticky; top: 0; background: #fff; z-index: 1;
+        }
+        .cms-panel__title { font-weight: 600; font-size: .9375rem; color: #111; }
+        .cms-panel__close { background: none; border: none; cursor: pointer; color: #6b7280; font-size: 1.25rem; line-height: 1; padding: 4px; }
+        .cms-panel__close:hover { color: #111; }
+
+        /* Onglets panneau */
+        .cms-panel__tabs { display: flex; border-bottom: 1px solid #f3f4f6; }
+        .cms-panel__tab { flex: 1; padding: 10px 4px; text-align: center; font-size: .8125rem; font-weight: 500;
+            color: #6b7280; border: none; background: none; cursor: pointer; border-bottom: 2px solid transparent; }
+        .cms-panel__tab.active { color: #111; border-bottom-color: #111; }
+
+        /* Champs panneau */
+        .cms-panel__body { padding: 20px; display: flex; flex-direction: column; gap: 20px; }
+        .cms-field { display: flex; flex-direction: column; gap: 6px; }
+        .cms-field label { font-size: .8125rem; font-weight: 500; color: #374151; }
+        .cms-field input, .cms-field textarea, .cms-field select {
+            border: 1px solid #d1d5db; border-radius: 6px; padding: 8px 10px;
+            font-size: .875rem; color: #111; outline: none; width: 100%;
+            transition: border-color .15s;
+        }
+        .cms-field input:focus, .cms-field textarea:focus, .cms-field select:focus { border-color: #374151; }
+        .cms-field textarea { resize: vertical; min-height: 80px; }
+        .cms-field__hint { font-size: .75rem; color: #9ca3af; }
+        .cms-field--toggle { flex-direction: row; align-items: center; justify-content: space-between; }
+        .cms-toggle { position: relative; display: inline-block; width: 40px; height: 22px; }
+        .cms-toggle input { opacity: 0; width: 0; height: 0; }
+        .cms-toggle__slider { position: absolute; cursor: pointer; inset: 0; background: #d1d5db; border-radius: 22px; transition: .2s; }
+        .cms-toggle__slider:before { position: absolute; content: ""; height: 16px; width: 16px; left: 3px; bottom: 3px; background: white; border-radius: 50%; transition: .2s; }
+        .cms-toggle input:checked + .cms-toggle__slider { background: #15803d; }
+        .cms-toggle input:checked + .cms-toggle__slider:before { transform: translateX(18px); }
+
+        /* Tags chips */
+        .cms-tags { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+        .cms-tags__chip { background: #f3f4f6; border-radius: 20px; padding: 3px 10px; font-size: .8125rem; display: flex; align-items: center; gap: 4px; }
+        .cms-tags__chip button { background: none; border: none; cursor: pointer; color: #6b7280; font-size: .9rem; line-height: 1; padding: 0; }
+        .cms-tags__chip button:hover { color: #111; }
+
+        /* Histoirique */
+        .cms-revision { padding: 10px 0; border-bottom: 1px solid #f3f4f6; display: flex; gap: 10px; align-items: flex-start; }
+        .cms-revision__time { font-size: .75rem; color: #9ca3af; white-space: nowrap; }
+        .cms-revision__author { font-size: .8125rem; color: #374151; }
+
+        /* Section pliable */
+        .cms-section summary { font-size: .875rem; font-weight: 500; color: #374151; cursor: pointer; padding: 8px 0; list-style: none; display: flex; align-items: center; justify-content: space-between; }
+        .cms-section summary::after { content: '›'; transform: rotate(90deg); display: inline-block; }
+        .cms-section[open] summary::after { transform: rotate(270deg); }
+
+        /* Publication modal */
+        .cms-modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 200; display: none; align-items: center; justify-content: center; }
+        .cms-modal-overlay.open { display: flex; }
+        .cms-modal { background: #fff; border-radius: 12px; padding: 28px; width: 420px; max-width: 90vw; }
+        .cms-modal h3 { margin: 0 0 20px; font-size: 1.1rem; }
+        .cms-modal__actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 24px; }
+    </style>
+</head>
+<body>
+
+{# ══════════════════════════════════════════════════════
+   TOPBAR
+══════════════════════════════════════════════════════ #}
+<header class="cms-topbar"
+        data-controller="cms-editor"
+        data-cms-editor-article-id-value="{{ article.id() }}"
+        data-cms-editor-csrf-value="{{ csrf_token }}"
+        data-cms-editor-status-value="{{ article.status() }}"
+        data-cms-editor-save-url-value="{{ path('cms_article_save', {id: article.id()}) }}"
+        data-cms-editor-publish-url-value="{{ path('cms_article_publish', {id: article.id()}) }}"
+        data-cms-editor-unpublish-url-value="{{ path('cms_article_unpublish', {id: article.id()}) }}"
+        data-cms-editor-upload-url-value="{{ path('cms_upload_image') }}"
+        data-cms-editor-preview-url-value="{{ path('cms_article_preview', {id: article.id()}) }}">
+
+    <a href="{{ path('cms_article_list') }}" class="cms-topbar__back">
+        ← Articles
+    </a>
+    <span class="cms-topbar__status" data-cms-editor-target="statusLabel">
+        {% if article.status() == 'published' %}Publié{% elseif article.status() == 'scheduled' %}Programmé{% else %}Brouillon{% endif %}
+        &nbsp;·&nbsp;
+        <span data-cms-editor-target="saveIndicator">Prêt</span>
+    </span>
+
+    <div class="cms-topbar__actions">
+        <a href="{{ path('cms_article_preview', {id: article.id()}) }}" target="_blank" class="btn-cms btn-cms--ghost">
+            Prévisualiser
+        </a>
+        <button type="button" class="btn-cms btn-cms--outline"
+                data-action="cms-editor#togglePanel"
+                data-cms-editor-target="panelToggle">
+            Paramètres
+        </button>
+        {% if article.isPublished() %}
+            <button type="button" class="btn-cms btn-cms--outline"
+                    data-action="cms-editor#unpublish">
+                Dépublier
+            </button>
+        {% else %}
+            <button type="button" class="btn-cms btn-cms--primary"
+                    data-action="cms-editor#openPublishModal">
+                Publier
+            </button>
+        {% endif %}
+    </div>
+</header>
+
+{# ══════════════════════════════════════════════════════
+   LAYOUT
+══════════════════════════════════════════════════════ #}
+<div class="cms-layout">
+
+    {# ── Zone de rédaction ─────────────────────────── #}
+    <main class="cms-editor-area" data-cms-editor-target="editorArea" id="cms-editor-area">
+        <div class="cms-writing-zone">
+
+            {# Image de couverture #}
+            <div class="cms-cover" data-action="click->cms-editor#pickCoverImage">
+                {% if article.coverImage() %}
+                    <img src="{{ article.coverImage() }}" alt="{{ article.featureImageAlt() }}"
+                         class="cms-cover__img" data-cms-editor-target="coverImg" id="cms-cover-img">
+                {% else %}
+                    <div class="cms-cover__placeholder" data-cms-editor-target="coverPlaceholder">
+                        + Ajouter une image de couverture
+                    </div>
+                {% endif %}
+            </div>
+            <input type="file" id="cms-cover-input" accept="image/*" style="display:none;"
+                   data-action="change->cms-editor#uploadCoverImage">
+
+            {# Titre #}
+            <textarea
+                class="cms-title"
+                rows="1"
+                placeholder="Titre de l'article"
+                data-cms-editor-target="titleInput"
+                data-action="input->cms-editor#onTitleChange keydown->cms-editor#onTitleKeydown"
+            >{{ article.title() }}</textarea>
+
+            {# EditorJS container #}
+            <div id="cms-editor"></div>
+        </div>
+    </main>
+
+    {# ── Panneau latéral ───────────────────────────── #}
+    <aside class="cms-panel" id="cms-panel" data-cms-editor-target="panel">
+        <div class="cms-panel__header">
+            <span class="cms-panel__title">Paramètres</span>
+            <button class="cms-panel__close" data-action="cms-editor#closePanel" aria-label="Fermer">×</button>
+        </div>
+
+        {# Onglets #}
+        <div class="cms-panel__tabs">
+            {% for tab in [
+                {id: 'general', label: 'Général'},
+                {id: 'seo', label: 'SEO'},
+                {id: 'social', label: 'Social'},
+                {id: 'history', label: 'Historique'},
+            ] %}
+                <button class="cms-panel__tab {% if loop.first %}active{% endif %}"
+                        data-tab="{{ tab.id }}"
+                        data-action="click->cms-editor#switchTab">
+                    {{ tab.label }}
+                </button>
+            {% endfor %}
+        </div>
+
+        {# ── Onglet Général #}
+        <div class="cms-panel__body" data-panel-tab="general">
+
+            <div class="cms-field">
+                <label>URL de l'article</label>
+                <input type="text" placeholder="le-slug" value="{{ article.slug() }}"
+                       data-cms-editor-target="slugInput"
+                       data-action="change->cms-editor#onSlugChange">
+                <span class="cms-field__hint">{{ app.request.schemeAndHttpHost }}/blog/<span data-cms-editor-target="slugPreview">{{ article.slug() }}</span></span>
+            </div>
+
+            <div class="cms-field">
+                <label>Date de publication</label>
+                <input type="datetime-local" data-cms-editor-target="publishedAtInput"
+                       value="{{ article.publishedAt()|date('Y-m-d\\TH:i') }}">
+            </div>
+
+            <div class="cms-field">
+                <label>Catégorie</label>
+                <select data-cms-editor-target="categorySelect">
+                    <option value="">— Aucune —</option>
+                    {% for cat in categories %}
+                        <option value="{{ cat.id() }}" {% if article.category() and article.category().id()|string == cat.id()|string %}selected{% endif %}>
+                            {{ cat.name() }}
+                        </option>
+                        {# Sous-catégories si besoin : à étendre #}
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="cms-field">
+                <label>Tags</label>
+                <div class="cms-tags" data-cms-editor-target="tagsContainer">
+                    {% for tag in article.tags() %}
+                        <span class="cms-tags__chip" data-tag-id="{{ tag.id() }}">
+                            {{ tag.name() }}
+                            <button type="button" data-action="click->cms-editor#removeTag" data-tag-id="{{ tag.id() }}">×</button>
+                        </span>
+                    {% endfor %}
+                </div>
+                <select data-action="change->cms-editor#addTag" data-cms-editor-target="tagSelect">
+                    <option value="">Ajouter un tag…</option>
+                    {% for tag in tags %}
+                        <option value="{{ tag.id() }}" data-name="{{ tag.name() }}">{{ tag.name() }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="cms-field">
+                <label>Extrait</label>
+                <textarea placeholder="Résumé de l'article (affiché dans les listes)…"
+                          data-cms-editor-target="excerptInput">{{ article.customExcerpt() }}</textarea>
+            </div>
+
+            <div class="cms-field">
+                <label>Auteur</label>
+                <input type="text" value="{{ article.author() ? article.author().fullName() : '' }}" disabled
+                       class="text-muted" placeholder="Géré via EasyAdmin">
+            </div>
+
+            <div class="cms-field cms-field--toggle">
+                <label>Article à la une</label>
+                <label class="cms-toggle">
+                    <input type="checkbox" data-cms-editor-target="featuredToggle"
+                           {% if article.isFeatured() %}checked{% endif %}>
+                    <span class="cms-toggle__slider"></span>
+                </label>
+            </div>
+
+        </div>
+
+        {# ── Onglet SEO #}
+        <div class="cms-panel__body" data-panel-tab="seo" style="display:none;">
+
+            <div class="cms-field">
+                <label>Meta title</label>
+                <input type="text" placeholder="{{ article.title() }}"
+                       value="{{ article.metaTitle() }}"
+                       data-cms-editor-target="metaTitleInput">
+                <span class="cms-field__hint">Laissez vide pour utiliser le titre de l'article.</span>
+            </div>
+
+            <div class="cms-field">
+                <label>Meta description</label>
+                <textarea placeholder="{{ article.excerpt(160) }}"
+                          data-cms-editor-target="metaDescInput">{{ article.metaDescription() }}</textarea>
+                <span class="cms-field__hint">160 caractères maximum recommandés.</span>
+            </div>
+
+            <div class="cms-field">
+                <label>URL canonique</label>
+                <input type="url" placeholder="https://…" value="{{ article.canonicalUrl() }}"
+                       data-cms-editor-target="canonicalInput">
+            </div>
+
+            <div class="cms-field cms-field--toggle">
+                <label>Ne pas indexer (noindex)</label>
+                <label class="cms-toggle">
+                    <input type="checkbox" data-cms-editor-target="noindexToggle"
+                           {% if article.isNoindex() %}checked{% endif %}>
+                    <span class="cms-toggle__slider"></span>
+                </label>
+            </div>
+
+        </div>
+
+        {# ── Onglet Social #}
+        <div class="cms-panel__body" data-panel-tab="social" style="display:none;">
+
+            <div class="cms-field">
+                <label>Image Open Graph</label>
+                <input type="text" placeholder="/uploads/cms/image.jpg" value="{{ article.ogImage() }}"
+                       data-cms-editor-target="ogImageInput">
+                <span class="cms-field__hint">Si vide, utilise l'image de couverture.</span>
+            </div>
+
+            <div class="cms-field">
+                <label>Titre OG</label>
+                <input type="text" placeholder="{{ article.effectiveMetaTitle() }}" value="{{ article.ogTitle() }}"
+                       data-cms-editor-target="ogTitleInput">
+            </div>
+
+            <div class="cms-field">
+                <label>Description OG</label>
+                <textarea data-cms-editor-target="ogDescInput">{{ article.ogDescription() }}</textarea>
+            </div>
+
+        </div>
+
+        {# ── Onglet Historique #}
+        <div class="cms-panel__body" data-panel-tab="history" style="display:none;">
+            {% if revisions is empty %}
+                <p class="text-muted" style="font-size:.875rem;">Aucune révision enregistrée.</p>
+                <p style="font-size:.8125rem; color:#9ca3af;">Les révisions sont créées à chaque publication.</p>
+            {% else %}
+                {% for rev in revisions %}
+                    <div class="cms-revision">
+                        <div>
+                            <div class="cms-revision__author">{{ rev.createdBy() ?: 'Anonyme' }}</div>
+                            <div class="cms-revision__time">{{ rev.createdAt()|date('d/m/Y à H:i') }}</div>
+                        </div>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        </div>
+
+    </aside>
+
+</div>
+
+{# ══════════════════════════════════════════════════════
+   MODAL PUBLICATION
+══════════════════════════════════════════════════════ #}
+<div class="cms-modal-overlay" id="cms-publish-modal" data-cms-editor-target="publishModal">
+    <div class="cms-modal">
+        <h3>Publier l'article</h3>
+        <div class="cms-field">
+            <label>Date de publication</label>
+            <input type="datetime-local" id="cms-modal-publish-date"
+                   value="{{ 'now'|date('Y-m-d\\TH:i') }}"
+                   data-cms-editor-target="modalPublishDate">
+            <span class="cms-field__hint">Laissez la date actuelle pour publier immédiatement.</span>
+        </div>
+        <div class="cms-modal__actions">
+            <button class="btn-cms btn-cms--outline" data-action="cms-editor#closePublishModal">Annuler</button>
+            <button class="btn-cms btn-cms--primary" data-action="cms-editor#confirmPublish">
+                {% if article.isPublished() %}Mettre à jour{% else %}Publier{% endif %}
+            </button>
+        </div>
+    </div>
+</div>
+
+{# ══════════════════════════════════════════════════════
+   DONNÉES INITIALES POUR JS
+══════════════════════════════════════════════════════ #}
+<script>
+window.__CMS_INITIAL_BLOCKS__ = {{ article.bodyBlocks()|json_encode|raw }};
+window.__CMS_INITIAL_TAGS__ = [
+    {% for tag in article.tags() %}
+    { id: "{{ tag.id() }}", name: "{{ tag.name()|e('js') }}" }{% if not loop.last %},{% endif %}
+    {% endfor %}
+];
+</script>
+
+{# ══════════════════════════════════════════════════════
+   EDITORJS CDN
+══════════════════════════════════════════════════════ #}
+<script src="https://cdn.jsdelivr.net/npm/@editorjs/editorjs@2.30.2/dist/editorjs.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@editorjs/header@2.8.8/dist/header.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@editorjs/list@1.10.0/dist/list.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@editorjs/image@2.10.1/dist/image.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@editorjs/quote@2.7.6/dist/quote.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@editorjs/delimiter@1.4.2/dist/delimiter.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@editorjs/table@2.4.3/dist/table.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@editorjs/embed@2.7.6/dist/embed.umd.min.js"></script>
+
+</body>
+</html>

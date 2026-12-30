@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Prévisualisation — {{ article.title() }}</title>
+    <link rel="icon" type="image/png" href="{{ asset('images/favicon.png') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background: #f9fafb; margin: 0; padding: 0; }
+        .preview-bar {
+            position: sticky; top: 0; background: #111; color: #fff; padding: 10px 24px;
+            font-size: .8125rem; display: flex; align-items: center; gap: 12px; z-index: 10;
+        }
+        .preview-bar a { color: #9ca3af; text-decoration: none; }
+        .preview-bar a:hover { color: #fff; }
+        .preview-bar__badge { background: #374151; padding: 3px 8px; border-radius: 4px; font-size: .75rem; }
+        .preview-article { max-width: 740px; margin: 48px auto; background: #fff; border-radius: 12px; padding: 48px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+        .preview-cover { width: 100%; border-radius: 8px; margin-bottom: 32px; max-height: 420px; object-fit: cover; }
+        .preview-title { font-family: 'Space Grotesk', sans-serif; font-size: 2.25rem; font-weight: 700; color: #111; margin: 0 0 16px; line-height: 1.2; }
+        .preview-meta { color: #6b7280; font-size: .875rem; margin-bottom: 32px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+        .preview-meta__badge { background: #f3f4f6; border-radius: 20px; padding: 3px 10px; font-size: .8125rem; color: #374151; }
+        /* Block styles */
+        .preview-content { line-height: 1.75; color: #1f2937; font-size: 1.0625rem; }
+        .preview-content p { margin: 0 0 1.25em; }
+        .preview-content h2 { font-family: 'Space Grotesk', sans-serif; font-size: 1.5rem; font-weight: 700; margin: 2em 0 .75em; color: #111; }
+        .preview-content h3 { font-family: 'Space Grotesk', sans-serif; font-size: 1.2rem; font-weight: 600; margin: 1.75em 0 .6em; color: #111; }
+        .preview-content ul, .preview-content ol { margin: 0 0 1.25em; padding-left: 1.5em; }
+        .preview-content li { margin-bottom: .4em; }
+        .preview-content blockquote { border-left: 3px solid #d1d5db; margin: 1.5em 0; padding: .75em 1.25em; color: #374151; font-style: italic; }
+        .preview-content hr { border: none; border-top: 1px solid #e5e7eb; margin: 2em 0; }
+        .preview-content figure { margin: 1.5em 0; }
+        .preview-content img { max-width: 100%; border-radius: 8px; }
+        .preview-content figcaption { text-align: center; color: #6b7280; font-size: .875rem; margin-top: 8px; }
+        .preview-content table { width: 100%; border-collapse: collapse; margin: 1.5em 0; font-size: .9375rem; }
+        .preview-content th, .preview-content td { border: 1px solid #e5e7eb; padding: 10px 14px; text-align: left; }
+        .preview-content th { background: #f9fafb; font-weight: 600; }
+        .preview-content pre { background: #1e293b; color: #e2e8f0; padding: 20px; border-radius: 8px; overflow-x: auto; font-size: .875rem; margin: 1.5em 0; }
+        .preview-content .block-callout { display: flex; gap: 12px; border-radius: 0 8px 8px 0; padding: 14px 16px; margin: 1.5em 0; }
+        .preview-content .block-callout--conseil { background: #eff6ff; border-left: 4px solid #3b82f6; }
+        .preview-content .block-callout--reglementation { background: #fffbeb; border-left: 4px solid #f59e0b; }
+        .preview-content .block-callout__label { display: block; font-size: .8125rem; margin-bottom: 4px; }
+        .preview-content .block-callout--conseil .block-callout__label { color: #1d4ed8; }
+        .preview-content .block-callout--reglementation .block-callout__label { color: #92400e; }
+        .preview-content .block-callout p { margin: 0; }
+        .preview-content .block-table-wrapper { overflow-x: auto; }
+        .preview-content .block-embed__wrapper { position: relative; padding-bottom: 56.25%; height: 0; }
+        .preview-content .block-embed__wrapper iframe { position: absolute; inset: 0; width: 100%; height: 100%; }
+    </style>
+</head>
+<body>
+
+<div class="preview-bar">
+    <a href="{{ path('cms_article_edit', {id: article.id()}) }}">← Retour à l'éditeur</a>
+    <span class="preview-bar__badge">Prévisualisation</span>
+    <span style="color:#6b7280;margin-left:auto;">
+        {% if article.status() == 'published' %}✓ Publié{% elseif article.status() == 'scheduled' %}⏱ Programmé{% else %}● Brouillon{% endif %}
+    </span>
+</div>
+
+<article class="preview-article">
+    {% if article.coverImage() %}
+        <img src="{{ article.coverImage() }}" alt="{{ article.featureImageAlt() }}" class="preview-cover">
+    {% endif %}
+
+    {% if article.category() %}
+        <div class="preview-meta">
+            <span class="preview-meta__badge">{{ article.category().name() }}</span>
+        </div>
+    {% endif %}
+
+    <h1 class="preview-title">{{ article.title() ?: '(Sans titre)' }}</h1>
+
+    <div class="preview-meta">
+        {% if article.author() %}
+            <span>Par {{ article.author().fullName() }}</span>
+        {% endif %}
+        <span>{{ article.publishedAt()|date('d MMMM Y', 'fr') ?? article.publishedAt()|date('d/m/Y') }}</span>
+        {% if article.readingTime() > 0 %}
+            <span>{{ article.readingTime() }} min de lecture</span>
+        {% endif %}
+    </div>
+
+    <div class="preview-content">
+        {% if article.isBlockEditor() %}
+            {{ article.bodyBlocks()|cms_blocks }}
+        {% else %}
+            {# Articles Markdown : voir la vue publique /conseils/{slug} pour le rendu complet. #}
+            <pre style="white-space:pre-wrap;font-family:inherit;font-size:.9375rem;color:#374151;">{{ article.body() }}</pre>
+        {% endif %}
+    </div>
+</article>
+
+</body>
+</html>

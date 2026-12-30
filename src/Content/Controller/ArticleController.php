@@ -7,6 +7,7 @@ namespace App\Content\Controller;
 use App\Content\Repository\ArticleRepository;
 use App\Content\Repository\ContentPageRepository;
 use App\Content\Service\ArticleContentProcessor;
+use App\Content\Service\BlockRenderer;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Cookie;
@@ -22,6 +23,7 @@ final class ArticleController extends AbstractController
         private readonly ArticleRepository $articles,
         private readonly ContentPageRepository $pages,
         private readonly ArticleContentProcessor $processor,
+        private readonly BlockRenderer $blockRenderer,
         private readonly EntityManagerInterface $em,
     ) {
     }
@@ -68,7 +70,13 @@ final class ArticleController extends AbstractController
         }
 
         $category = $this->processor->inferCategory($article);
-        $processed = $this->processor->process($article->body(), $article->coverImage());
+
+        if ($article->isBlockEditor()) {
+            $blocksHtml = $this->blockRenderer->render($article->bodyBlocks());
+            $processed = $this->processor->process($blocksHtml, $article->coverImage());
+        } else {
+            $processed = $this->processor->process($article->body(), $article->coverImage());
+        }
 
         $all = $this->articles->findPublished(30);
         $sameCat = [];

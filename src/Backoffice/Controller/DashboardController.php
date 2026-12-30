@@ -64,9 +64,14 @@ final class DashboardController extends AbstractDashboardController
         yield MenuItem::linkToRoute('Simuler un devis', 'fa fa-calculator', 'admin_simulator')->setPermission('ROLE_ADMIN');
         yield MenuItem::linkToRoute('Secteurs & Déplacements', 'fa fa-map', 'admin_secteurs')->setPermission('ROLE_ADMIN');
 
+        yield MenuItem::section('CMS Éditorial');
+        yield MenuItem::linkToUrl('Articles', 'fa fa-newspaper', '/admin/cms/articles');
+        yield MenuItem::linkToUrl('Nouvel article', 'fa fa-plus', '/admin/cms/article/new');
+        yield MenuItem::linkTo(CategoryCrudController::class, 'Catégories', 'fa fa-folder');
+        yield MenuItem::linkTo(TagCrudController::class, 'Tags', 'fa fa-tag');
+
         yield MenuItem::section('CMS & Contenu');
         yield MenuItem::linkTo(TeamMemberCrudController::class, 'Équipe & Certifications', 'fa fa-id-badge');
-        yield MenuItem::linkTo(ArticleCrudController::class, 'Articles / Conseils', 'fa fa-newspaper');
         yield MenuItem::linkTo(ContentPageCrudController::class, 'Guides & Pages', 'fa fa-book-open');
         yield MenuItem::linkTo(ReviewCrudController::class, 'Avis clients', 'fa fa-star');
 
