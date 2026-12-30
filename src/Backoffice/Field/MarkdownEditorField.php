@@ -23,7 +23,7 @@ final class MarkdownEditorField implements FieldInterface
                 'data-controller' => 'markdown-editor',
                 'rows'            => 8,
             ])
-            ->setTemplateName('crud/field/markdown_editor');
+            ->setTemplatePath('fields/markdown_editor.html.twig');
     }
 
     public function setNumOfRows(int $rows): static
