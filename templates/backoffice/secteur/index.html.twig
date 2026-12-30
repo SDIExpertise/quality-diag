@@ -1,0 +1,461 @@
+{% extends '@EasyAdmin/page/content.html.twig' %}
+
+{% block page_title %}Secteurs & Déplacements{% endblock %}
+
+{% block head_stylesheet %}
+    {{ parent() }}
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+    <style>
+        .secteur-layout {
+            display: flex;
+            gap: 1rem;
+            height: calc(100vh - 120px);
+            min-height: 600px;
+        }
+        .secteur-map-col {
+            flex: 0 0 70%;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+        .secteur-panel-col {
+            flex: 0 0 calc(30% - 1rem);
+            overflow-y: auto;
+        }
+        #map {
+            flex: 1;
+            border-radius: 8px;
+            border: 1px solid #dee2e6;
+        }
+        .filter-bar {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        .filter-bar select, .filter-bar input {
+            font-size: 0.85rem;
+            padding: 0.3rem 0.6rem;
+            border: 1px solid #ced4da;
+            border-radius: 4px;
+        }
+        .commune-popup {
+            font-size: 0.82rem;
+        }
+        .commune-popup table td { padding: 2px 6px; }
+        .badge-en_zone    { background: #16a34a; color: #fff; }
+        .badge-supplement { background: #d97706; color: #fff; }
+        .badge-hors_zone  { background: #dc2626; color: #fff; }
+        .detail-panel {
+            position: absolute;
+            right: 0;
+            top: 0;
+            width: 320px;
+            max-height: 100%;
+            overflow-y: auto;
+            z-index: 1000;
+            background: #fff;
+            border-left: 1px solid #dee2e6;
+            box-shadow: -2px 0 8px rgba(0,0,0,.1);
+            padding: 1rem;
+            display: none;
+        }
+        .detail-panel.open { display: block; }
+        #map-container {
+            position: relative;
+            flex: 1;
+        }
+        .stats-bar {
+            display: flex;
+            gap: 0.5rem;
+        }
+        .stat-chip {
+            font-size: 0.78rem;
+            padding: 2px 10px;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+        .rule-row input[type=number] { width: 90px; }
+        .rule-row input[type=checkbox] { margin-top: 4px; }
+    </style>
+{% endblock %}
+
+{% block main %}
+<div class="secteur-layout">
+
+    {# ── Colonne carte 70 % ─────────────────────────────── #}
+    <div class="secteur-map-col">
+
+        {# Flashs #}
+        {% for msg in app.flashes('success') %}
+            <div class="alert alert-success py-2 mb-0">{{ msg }}</div>
+        {% endfor %}
+        {% for msg in app.flashes('danger') %}
+            <div class="alert alert-danger py-2 mb-0">{{ msg }}</div>
+        {% endfor %}
+
+        {# Stats bar #}
+        <div class="stats-bar">
+            <span class="stat-chip bg-secondary text-white">{{ stats.total }} communes</span>
+            <span class="stat-chip badge-en_zone">{{ stats.en_zone }} en zone</span>
+            <span class="stat-chip badge-supplement">{{ stats.supplement }} supplément</span>
+            <span class="stat-chip badge-hors_zone">{{ stats.hors_zone }} hors zone</span>
+        </div>
+
+        {# Filtres #}
+        <div class="filter-bar">
+            <input type="text" id="filter-search" placeholder="Commune ou code postal…" style="flex:1; min-width:160px">
+            <select id="filter-dept">
+                <option value="">Tous dép.</option>
+            </select>
+            <select id="filter-status">
+                <option value="">Tous statuts</option>
+                <option value="en_zone">En zone</option>
+                <option value="supplement">Supplément</option>
+                <option value="hors_zone">Hors zone</option>
+            </select>
+            <select id="filter-tech">
+                <option value="">Tous techniciens</option>
+                <option value="andre">André</option>
+                <option value="lucas">Lucas</option>
+                <option value="sebastien">Sébastien</option>
+                <option value="bureau_serris">Bureau Serris</option>
+            </select>
+            <button class="btn btn-sm btn-outline-secondary" id="btn-reset-filters">Réinitialiser</button>
+        </div>
+
+        {# Carte + panneau détail #}
+        <div id="map-container">
+            <div id="map"></div>
+            <div class="detail-panel" id="detail-panel">
+                <div id="detail-content"></div>
+            </div>
+        </div>
+    </div>
+
+    {# ── Panneau Règles Métiers 30 % ───────────────────── #}
+    <div class="secteur-panel-col">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white d-flex align-items-center gap-2">
+                <i class="fa fa-sliders text-primary"></i>
+                <span class="fw-semibold">Règles Métiers</span>
+            </div>
+            <div class="card-body">
+
+                <form method="post" action="{{ path('admin_secteurs_rules') }}" id="rules-form">
+                    <input type="hidden" name="_token" value="{{ csrf_token('zone-rules') }}">
+
+                    {# Critère d'affectation #}
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold small">Critère d'affectation</label>
+                        <select name="assignment_criterion" class="form-select form-select-sm">
+                            {% for criterion in criteria %}
+                                <option value="{{ criterion.value }}" {% if config.assignmentCriterion == criterion %}selected{% endif %}>
+                                    {{ criterion.label() }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    {# Grille des tranches #}
+                    <div class="mb-2">
+                        <label class="form-label fw-semibold small">Frais de déplacement par tranche</label>
+                        <div class="table-responsive">
+                            <table class="table table-sm table-bordered align-middle mb-1" id="rules-table">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th class="text-center" style="font-size:.75rem">Min km</th>
+                                        <th class="text-center" style="font-size:.75rem">Max km</th>
+                                        <th class="text-center" style="font-size:.75rem">Suppl. €</th>
+                                        <th class="text-center" style="font-size:.75rem">En ligne</th>
+                                        <th></th>
+                                    </tr>
+                                </thead>
+                                <tbody id="rules-tbody">
+                                    {% for rule in rules %}
+                                    <tr class="rule-row" data-idx="{{ loop.index0 }}">
+                                        <td>
+                                            <input type="number" name="rules[{{ loop.index0 }}][min_km]"
+                                                   value="{{ rule.minKm }}" min="0" step="0.1"
+                                                   class="form-control form-control-sm text-center">
+                                        </td>
+                                        <td>
+                                            <input type="number" name="rules[{{ loop.index0 }}][max_km]"
+                                                   value="{{ rule.maxKm ?? '' }}" min="0" step="0.1"
+                                                   placeholder="∞"
+                                                   class="form-control form-control-sm text-center">
+                                        </td>
+                                        <td>
+                                            <input type="number" name="rules[{{ loop.index0 }}][supplement_eur]"
+                                                   value="{{ rule.supplementEur }}" min="0" step="1"
+                                                   class="form-control form-control-sm text-center">
+                                        </td>
+                                        <td class="text-center">
+                                            <input type="checkbox" name="rules[{{ loop.index0 }}][allow_online_booking]"
+                                                   {% if rule.allowOnlineBooking %}checked{% endif %}>
+                                        </td>
+                                        <td class="text-center">
+                                            <button type="button" class="btn btn-sm btn-outline-danger btn-remove-rule py-0 px-1"
+                                                    title="Supprimer">×</button>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        <button type="button" class="btn btn-sm btn-outline-secondary w-100 mb-3" id="btn-add-rule">
+                            + Ajouter une tranche
+                        </button>
+                    </div>
+
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fa fa-refresh me-1"></i> Enregistrer & Recalculer
+                        </button>
+                    </div>
+                </form>
+
+                {# Légende couleurs #}
+                <hr class="my-3">
+                <div class="small fw-semibold mb-2">Légende techniciens</div>
+                <div class="d-flex flex-column gap-1 small">
+                    <span><span style="display:inline-block;width:14px;height:14px;border-radius:50%;background:#173B68;vertical-align:middle"></span> André</span>
+                    <span><span style="display:inline-block;width:14px;height:14px;border-radius:50%;background:#E63900;vertical-align:middle"></span> Lucas</span>
+                    <span><span style="display:inline-block;width:14px;height:14px;border-radius:50%;background:#1A1A1A;vertical-align:middle"></span> Sébastien</span>
+                    <span><span style="display:inline-block;width:14px;height:14px;border-radius:50%;background:#6B7280;vertical-align:middle"></span> Bureau Serris</span>
+                </div>
+
+                <hr class="my-3">
+                <div class="small fw-semibold mb-2">Légende statuts</div>
+                <div class="d-flex flex-column gap-1 small">
+                    <span><span class="badge badge-en_zone">En zone</span> Pas de supplément</span>
+                    <span><span class="badge badge-supplement">Supplément</span> Frais additionnels</span>
+                    <span><span class="badge badge-hors_zone">Hors zone</span> Non servi en ligne</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block head_javascript %}
+    {{ parent() }}
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV/XN2GqnE=" crossorigin=""></script>
+    <script>
+    (function () {
+        'use strict';
+
+        const DATA_URL   = "{{ path('admin_secteurs_api_data') }}";
+        const OVERRIDE_URL = (id) => `/admin/secteurs/commune/${id}/override`;
+        const CSRF_TOKEN = "{{ csrf_token('zone-override') }}";
+
+        const TECH_COLORS = {
+            andre:        '#173B68',
+            lucas:        '#E63900',
+            sebastien:    '#1A1A1A',
+            bureau_serris:'#6B7280',
+        };
+        const STATUS_RING = {
+            en_zone:    '#16a34a',
+            supplement: '#d97706',
+            hors_zone:  '#dc2626',
+        };
+
+        // ── Carte Leaflet ──────────────────────────────────────────────
+        const map = L.map('map').setView([48.72, 2.95], 9);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '© OpenStreetMap',
+            maxZoom: 18,
+        }).addTo(map);
+
+        let allCommunes = [];
+        let markers = [];
+        let selectedMarker = null;
+
+        function makeIcon(tech, status) {
+            const fill = TECH_COLORS[tech] || '#6B7280';
+            const ring = STATUS_RING[status] || '#6B7280';
+            const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20">
+                <circle cx="10" cy="10" r="8" fill="${fill}" stroke="${ring}" stroke-width="3"/>
+            </svg>`;
+            return L.divIcon({
+                html: svg,
+                className: '',
+                iconSize: [20, 20],
+                iconAnchor: [10, 10],
+            });
+        }
+
+        function renderMarkers(communes) {
+            markers.forEach(m => map.removeLayer(m));
+            markers = [];
+
+            communes.forEach(c => {
+                if (!c.lat || !c.lng) return;
+                const icon = makeIcon(c.technicien, c.status);
+                const m = L.marker([c.lat, c.lng], { icon })
+                    .addTo(map)
+                    .on('click', () => openDetail(c));
+                m._communeData = c;
+                markers.push(m);
+            });
+        }
+
+        // ── Filtres ────────────────────────────────────────────────────
+        const elSearch = document.getElementById('filter-search');
+        const elDept   = document.getElementById('filter-dept');
+        const elStatus = document.getElementById('filter-status');
+        const elTech   = document.getElementById('filter-tech');
+
+        function applyFilters() {
+            const search = elSearch.value.trim().toLowerCase();
+            const dept   = elDept.value;
+            const status = elStatus.value;
+            const tech   = elTech.value;
+
+            const filtered = allCommunes.filter(c => {
+                if (dept   && c.departement !== dept) return false;
+                if (status && c.status !== status) return false;
+                if (tech   && c.technicien !== tech) return false;
+                if (search && !c.commune.toLowerCase().includes(search) && !c.codePostal.includes(search)) return false;
+                return true;
+            });
+            renderMarkers(filtered);
+        }
+
+        [elSearch, elDept, elStatus, elTech].forEach(el => el.addEventListener('input', applyFilters));
+        document.getElementById('btn-reset-filters').addEventListener('click', () => {
+            elSearch.value = ''; elDept.value = ''; elStatus.value = ''; elTech.value = '';
+            applyFilters();
+        });
+
+        // ── Panneau détail commune ─────────────────────────────────────
+        const detailPanel = document.getElementById('detail-panel');
+        const detailContent = document.getElementById('detail-content');
+
+        function openDetail(c) {
+            const rows = [
+                ['Bureau Serris', c.distances.bureau_serris],
+                ['André', c.distances.andre],
+                ['Lucas', c.distances.lucas],
+                ['Sébastien', c.distances.sebastien],
+            ].map(([name, d]) => `
+                <tr>
+                    <td>${name}</td>
+                    <td class="text-end">${d.km !== null ? d.km.toFixed(1)+' km' : '—'}</td>
+                    <td class="text-end">${d.min !== null ? d.min+' min' : '—'}</td>
+                </tr>`).join('');
+
+            const techOptions = ['bureau_serris', 'andre', 'lucas', 'sebastien'].map(t =>
+                `<option value="${t}" ${c.forcedTechnicien === t ? 'selected' : ''}>${t.replace('_', ' ')}</option>`
+            ).join('');
+
+            detailContent.innerHTML = `
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <div>
+                        <div class="fw-bold">${c.commune}</div>
+                        <div class="text-muted small">${c.codePostal} · Dép. ${c.departement}</div>
+                    </div>
+                    <button class="btn btn-sm btn-link p-0 text-muted" id="btn-close-detail">✕</button>
+                </div>
+
+                <span class="badge badge-${c.status} mb-2">${c.statusLabel}</span>
+                ${!c.allowOnlineBooking ? '<span class="badge bg-secondary ms-1 mb-2">Résa. tél. seul.</span>' : ''}
+
+                <table class="table table-sm commune-popup mb-3">
+                    <thead><tr><th>Technicien</th><th class="text-end">Distance</th><th class="text-end">Temps</th></tr></thead>
+                    <tbody>${rows}</tbody>
+                </table>
+
+                <div class="mb-2">
+                    <label class="form-label small fw-semibold">Forcer le technicien</label>
+                    <div class="d-flex gap-2">
+                        <select id="sel-force-tech" class="form-select form-select-sm">
+                            <option value="">— Auto —</option>
+                            ${techOptions}
+                        </select>
+                        <button class="btn btn-sm btn-outline-primary" id="btn-apply-tech">OK</button>
+                    </div>
+                </div>
+
+                <button class="btn btn-sm btn-outline-danger w-100" id="btn-mark-hors-zone"
+                    ${c.status === 'hors_zone' ? 'disabled' : ''}>
+                    Marquer Hors zone
+                </button>
+            `;
+
+            detailPanel.classList.add('open');
+
+            document.getElementById('btn-close-detail').addEventListener('click', () => {
+                detailPanel.classList.remove('open');
+            });
+
+            document.getElementById('btn-apply-tech').addEventListener('click', () => {
+                postOverride(c.id, { forced_technicien: document.getElementById('sel-force-tech').value });
+            });
+
+            document.getElementById('btn-mark-hors-zone').addEventListener('click', () => {
+                postOverride(c.id, { hors_zone: '1' });
+            });
+        }
+
+        async function postOverride(id, extraData) {
+            const body = new URLSearchParams({ _token: CSRF_TOKEN, ...extraData });
+            const res = await fetch(OVERRIDE_URL(id), { method: 'POST', body });
+            if (res.ok) {
+                detailPanel.classList.remove('open');
+                await loadData();
+            } else {
+                alert('Erreur lors de la mise à jour.');
+            }
+        }
+
+        // ── Chargement données ─────────────────────────────────────────
+        async function loadData() {
+            const res = await fetch(DATA_URL);
+            allCommunes = await res.json();
+
+            // Alimenter le select dép.
+            const depts = [...new Set(allCommunes.map(c => c.departement))].sort();
+            elDept.innerHTML = '<option value="">Tous dép.</option>' +
+                depts.map(d => `<option value="${d}">${d}</option>`).join('');
+
+            applyFilters();
+        }
+
+        loadData();
+
+        // ── Gestion dynamique du tableau de règles ─────────────────────
+        let ruleIdx = document.querySelectorAll('.rule-row').length;
+
+        document.getElementById('btn-add-rule').addEventListener('click', () => {
+            const tbody = document.getElementById('rules-tbody');
+            const tr = document.createElement('tr');
+            tr.className = 'rule-row';
+            tr.dataset.idx = ruleIdx;
+            tr.innerHTML = `
+                <td><input type="number" name="rules[${ruleIdx}][min_km]" value="0" min="0" step="0.1" class="form-control form-control-sm text-center" style="width:80px"></td>
+                <td><input type="number" name="rules[${ruleIdx}][max_km]" value="" min="0" step="0.1" placeholder="∞" class="form-control form-control-sm text-center" style="width:80px"></td>
+                <td><input type="number" name="rules[${ruleIdx}][supplement_eur]" value="0" min="0" step="1" class="form-control form-control-sm text-center" style="width:80px"></td>
+                <td class="text-center"><input type="checkbox" name="rules[${ruleIdx}][allow_online_booking]" checked></td>
+                <td class="text-center"><button type="button" class="btn btn-sm btn-outline-danger btn-remove-rule py-0 px-1">×</button></td>
+            `;
+            tbody.appendChild(tr);
+            ruleIdx++;
+        });
+
+        document.getElementById('rules-tbody').addEventListener('click', e => {
+            if (e.target.classList.contains('btn-remove-rule')) {
+                e.target.closest('tr').remove();
+                // Re-indexer les noms
+                document.querySelectorAll('#rules-tbody tr').forEach((tr, i) => {
+                    tr.querySelectorAll('[name]').forEach(el => {
+                        el.name = el.name.replace(/rules\[\d+\]/, `rules[${i}]`);
+                    });
+                });
+            }
+        });
+
+    })();
+    </script>
+{% endblock %}

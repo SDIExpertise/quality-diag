@@ -8,6 +8,9 @@ use App\Pricing\Entity\PromoCode;
 use App\Property\Enum\PropertyType;
 use App\Shared\Money\Currency;
 use App\Shared\Money\Money;
+use App\Zone\Entity\ZoneCommune;
+use App\Zone\Enum\ZoneStatus;
+use App\Zone\Service\ZoneCommuneService;
 
 /**
  * Moteur de calcul en direct — grille forfaitaire Liciweb (+20 €, plancher 170 €) :
@@ -25,6 +28,7 @@ final class LiveQuoteCalculator
 
     public function __construct(
         private readonly BundlePriceCalculator $bundlePrices = new BundlePriceCalculator(),
+        private readonly ?ZoneCommuneService $zoneCommuneService = null,
     ) {
     }
 
@@ -38,6 +42,7 @@ final class LiveQuoteCalculator
         ?Currency $currency = null,
         ?int $surface = null,
         ?PropertyType $propertyType = null,
+        ?ZoneCommune $zone = null,
     ): LiveQuoteBreakdown {
         $currency ??= Currency::eur();
         $zero = Money::of('0', $currency);
@@ -73,7 +78,15 @@ final class LiveQuoteCalculator
         $subtotal = $packableTotal->add($nonPackableSubtotal);
 
         $travelOffered = 0 === $selectedCount || $selectedCount >= self::TRAVEL_FREE_MIN_ITEMS;
-        $travelAmount = $travelOffered ? $zero : Money::of(self::TRAVEL_FEE_TTC, $currency);
+        $baseTravelAmount = $travelOffered ? $zero : Money::of(self::TRAVEL_FEE_TTC, $currency);
+
+        // Supplément de déplacement si la commune est en zone "Supplément"
+        $zoneSupplementAmount = $zero;
+        if ($zone !== null && $zone->zoneStatus === ZoneStatus::Supplement && $this->zoneCommuneService !== null) {
+            $zoneSupplementAmount = $this->zoneCommuneService->resolveSupplementEur($zone);
+        }
+
+        $travelAmount = $baseTravelAmount->add($zoneSupplementAmount);
 
         $beforePromo = $subtotal->add($travelAmount);
         if (bccomp($beforePromo->amount, '0', 2) < 0) {

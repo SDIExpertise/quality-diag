@@ -114,6 +114,12 @@ doctrine:
                 dir: '%kernel.project_dir%/src/Quote/Entity'
                 prefix: 'App\Quote\Entity'
                 alias: Quote
+            Zone:
+                type: attribute
+                is_bundle: false
+                dir: '%kernel.project_dir%/src/Zone/Entity'
+                prefix: 'App\Zone\Entity'
+                alias: Zone
         controller_resolver:
             auto_mapping: false
 

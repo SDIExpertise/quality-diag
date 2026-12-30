@@ -186,6 +186,12 @@ Types de relations (section 2) : `uses`, `triggers`, `depends on`, `persists in`
 ├── 22.2 Tokens [sub] — palette #24496A / #C65358 / #78658F / #F3F1EC / #E5E3DE / #292D32.
 ├── 22.3 Typography [sub] — Space Grotesk / Inter / IBM Plex Mono.
 └── 22.4 QualityGate [utility] — règles anti-AI de `design-quality-gate.md` (interdictions strictes).
+
+23. Zone [feature] — zones d'intervention et affectation techniciens (§14 AssignmentEngine).
+├── 23.1 ZoneCommuneImport [sub] — command app:zone:import (Excel → zone_commune).
+├── 23.2 ZoneResolver [sub] — lookup postal code → ZoneCommune, statut, supplément.
+├── 23.3 TravelRuleEngine [sub] — grille de frais par tranche de distance, recalcul global.
+└── 23.4 SecteurAdmin [sub] — page back-office /admin/secteurs : carte Leaflet + RM panel.
 ```
 
 ---

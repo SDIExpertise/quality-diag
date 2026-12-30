@@ -26,6 +26,7 @@ use App\Property\Enum\PropertyType;
 use App\Property\Repository\PropertyRepository;
 use App\Property\Service\ApiAdresseGeocoder;
 use App\Shared\Clock\ClockInterface;
+use App\Zone\Service\ZoneCommuneService;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\Cookie;
@@ -56,6 +57,7 @@ final class CheckoutWizardController extends AbstractController
         private readonly PaymentIntentService $paymentIntentService,
         private readonly EntityManagerInterface $em,
         private readonly ClockInterface $clock,
+        private readonly ZoneCommuneService $zoneCommuneService,
         #[Autowire(env: 'PAYMENT_DEFAULT_GATEWAY')]
         private readonly string $defaultGateway,
     ) {
@@ -106,9 +108,19 @@ final class CheckoutWizardController extends AbstractController
                 if (!ApiAdresseGeocoder::isAllowedPostalCode($input->postalCode)) {
                     $errors[] = 'Nous intervenons uniquement en Île-de-France (75, 77, 78, 91, 92, 93, 94, 95).';
                 } else {
-                    $this->wizard->submitProjectStep($session, $input);
+                    $zone = $this->zoneCommuneService->resolveForPostalCode($input->postalCode);
+                    if ($zone !== null && !$zone->allowOnlineBooking) {
+                        $errors[] = 'Cette commune ne permet pas la réservation en ligne. Appelez-nous au 01 60 43 48 29.';
+                    } elseif ($zone === null) {
+                        // Commune hors de la zone de couverture connue — on accepte (garde-fou dept. suffit)
+                        $this->wizard->submitProjectStep($session, $input);
 
-                    return $this->redirectToRoute('app_checkout_diagnostics', ['token' => $token]);
+                        return $this->redirectToRoute('app_checkout_diagnostics', ['token' => $token]);
+                    } else {
+                        $this->wizard->submitProjectStep($session, $input);
+
+                        return $this->redirectToRoute('app_checkout_diagnostics', ['token' => $token]);
+                    }
                 }
             } catch (\InvalidArgumentException|\DomainException|\ValueError $e) {
                 $errors[] = 'Veuillez sélectionner un type de projet et un type de bien.';
