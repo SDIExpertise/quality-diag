@@ -279,7 +279,7 @@
                 <select data-cms-editor-target="categorySelect">
                     <option value="">— Aucune —</option>
                     {% for cat in categories %}
-                        <option value="{{ cat.id() }}" {% if article.category() and article.category().id()|string == cat.id()|string %}selected{% endif %}>
+                        <option value="{{ cat.id() }}" {% if article.category() and (article.category().id() ~ '') == (cat.id() ~ '') %}selected{% endif %}>
                             {{ cat.name() }}
                         </option>
                         {# Sous-catégories si besoin : à étendre #}
