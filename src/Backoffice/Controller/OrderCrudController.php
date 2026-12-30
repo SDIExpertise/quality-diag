@@ -13,7 +13,6 @@ use App\Order\Enum\OrderPaymentStatus;
 use App\Order\Enum\OrderStatus;
 use App\Order\Notification\OrderEmailFactory;
 use App\Order\Repository\OrderRepository;
-use App\Order\Service\OrderReceiptPdfGenerator;
 use App\Order\Workflow\OrderWorkflow;
 use App\Project\Entity\Project;
 use App\Project\Repository\ProjectRepository;
@@ -70,7 +69,6 @@ final class OrderCrudController extends AbstractCrudController
         private readonly EntityManagerInterface $em,
         private readonly OrderEmailFactory $emailFactory,
         private readonly MailerInterface $mailer,
-        private readonly OrderReceiptPdfGenerator $receiptPdf,
     ) {
     }
 
@@ -426,11 +424,6 @@ final class OrderCrudController extends AbstractCrudController
                 $adminMsg = trim((string) $request->request->get('admin_message', ''));
                 if ($notify && null !== $order->customer()) {
                     $email = $this->emailFactory->slotConfirmed($order, $startAt, $endAt, '' !== $adminMsg ? $adminMsg : null);
-                    $email->attach($this->receiptPdf->render($order), $this->receiptPdf->filename($order), 'application/pdf');
-                    $ademePdf = $this->ademeConsent->pdfFor($order);
-                    if (null !== $ademePdf) {
-                        $email->attach($ademePdf[0], $ademePdf[1], 'application/pdf');
-                    }
                     $this->mailer->send($email);
                 }
 
