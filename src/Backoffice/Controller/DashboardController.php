@@ -40,7 +40,7 @@ final class DashboardController extends AbstractDashboardController
     {
         return Dashboard::new()
             ->setTitle('<img src="/images/logo.webp" alt="Quality\'Diag" style="height:28px;width:auto;vertical-align:middle;">')
-            ->setFaviconPath('favicon.ico')
+            ->setFaviconPath('images/favicon.png')
             ->renderContentMaximized();
     }
 
