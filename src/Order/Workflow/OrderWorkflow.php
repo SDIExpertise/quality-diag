@@ -35,35 +35,35 @@ final class OrderWorkflow
     {
         $this->apply($order, 'confirm');
         $order->markConfirmedAt($this->clock->now());
-        $this->orderRepository->save($order);
+        $this->orderRepository->save($order, true);
     }
 
     /** Marque le rendez-vous planifié (déclenchée par Assignment). */
     public function schedule(Order $order): void
     {
         $this->apply($order, 'schedule');
-        $this->orderRepository->save($order);
+        $this->orderRepository->save($order, true);
     }
 
     /** Démarre la prestation (technicien sur le terrain). */
     public function start(Order $order): void
     {
         $this->apply($order, 'start');
-        $this->orderRepository->save($order);
+        $this->orderRepository->save($order, true);
     }
 
     /** Clôture la prestation. */
     public function complete(Order $order): void
     {
         $this->apply($order, 'complete');
-        $this->orderRepository->save($order);
+        $this->orderRepository->save($order, true);
     }
 
     /** Annule la commande depuis tout état non terminal. */
     public function cancel(Order $order): void
     {
         $this->apply($order, 'cancel');
-        $this->orderRepository->save($order);
+        $this->orderRepository->save($order, true);
     }
 
     public function can(Order $order, string $transition): bool
