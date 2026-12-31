@@ -299,23 +299,33 @@
                 </div>
             </div>
 
-            {% if isEtude %}
+            {% if isDevisForm %}
             {% set isEtudeCollectif = diagnostic.reference in ['DPE-COLLECTIF', 'DTG', 'PPT'] %}
             <aside class="qd-est-card">
                 <span class="qd-est__eyebrow">
                     <span class="qd-est__dot" aria-hidden="true"></span>
-                    {{ diagnostic.name }} · {% if isEtudeCollectif %}Copropriété{% else %}Bâtiment tertiaire{% endif %}
+                    {% if isTravaux %}
+                    {{ diagnostic.name }} · Avant travaux
+                    {% elseif isEtudeCollectif %}
+                    {{ diagnostic.name }} · Copropriété
+                    {% else %}
+                    {{ diagnostic.name }} · Bâtiment tertiaire
+                    {% endif %}
                 </span>
                 <h2 class="qd-est__title">Devis sur mesure</h2>
-                {% if isEtudeCollectif %}
+                {% if isTravaux %}
+                <p class="qd-est__sub">Tarif établi selon la nature et l'étendue du chantier. Réponse sous 24&nbsp;h.</p>
+                {% elseif isEtudeCollectif %}
                 <p class="qd-est__sub">Tarif établi selon le nombre de lots et la configuration de la copropriété. Réponse sous 24&nbsp;h.</p>
                 {% else %}
                 <p class="qd-est__sub">Tarif établi selon la surface et la configuration du bâtiment. Réponse sous 24&nbsp;h.</p>
                 {% endif %}
                 <div class="qd-est__result">
-                    <span class="qd-est__reyebrow">Votre étude, tout compris</span>
+                    <span class="qd-est__reyebrow">{% if isTravaux %}Votre prestation, tout compris{% else %}Votre étude, tout compris{% endif %}</span>
                     <div style="font-size:1.1rem;color:#93C5FD;font-weight:700;margin:0.5rem 0 0.2rem;font-family:var(--font-heading);">Sur devis gratuit</div>
-                    {% if isEtudeCollectif %}
+                    {% if isTravaux %}
+                    <p class="qd-est__note">Tarif adapté à la nature et aux spécificités de votre chantier</p>
+                    {% elseif isEtudeCollectif %}
                     <p class="qd-est__note">Tarif adapté à la taille et aux spécificités de votre copropriété</p>
                     {% else %}
                     <p class="qd-est__note">Tarif adapté à la surface et aux spécificités de votre bâtiment</p>
