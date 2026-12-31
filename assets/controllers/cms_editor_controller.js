@@ -392,6 +392,7 @@ export default class extends Controller {
     }
 
     async _buildPayload(options = {}) {
+        await this.editor.isReady
         const editorData = await this.editor.save()
         const coverImg = document.getElementById('cms-cover-img')
 
