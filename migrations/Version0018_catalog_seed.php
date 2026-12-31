@@ -72,7 +72,7 @@ final class Version0018_catalog_seed extends AbstractMigration
                 "Obligatoire pour tout bien non raccordé au réseau public, ce diagnostic vérifie la conformité et le bon fonctionnement du système d'assainissement non collectif.",
                 'autre', 60],
             ['AUDIT-ENERGETIQUE', 'Audit Énergétique',
-                "L'audit énergétique accompagne les propriétaires de maisons individuelles classées F ou G dans leur projet de rénovation, en proposant un parcours de travaux chiffré.",
+                "L'audit énergétique accompagne les propriétaires de maisons individuelles classées E, F ou G dans leur projet de rénovation, en proposant un parcours de travaux chiffré.",
                 'audit_energetique', 240],
             ['DTG', 'Diagnostic Technique Global (DTG)',
                 "Outil stratégique pour les copropriétés, le DTG dresse un état complet du bâtiment, identifie les travaux nécessaires et anticipe les besoins à 10 ans.",
