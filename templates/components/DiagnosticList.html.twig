@@ -44,7 +44,7 @@
                                 </span>
                                 <span class="diag-check-card__title">
                                     <strong>{{ item.diagnostic.name }}</strong>
-                                    {% if not item.inPack %}
+                                    {% if not item.inPack and not item.packageIncluded %}
                                         <small class="diag-check-card__tag">(Hors pack)</small>
                                     {% endif %}
                                 </span>
@@ -53,6 +53,8 @@
                             <div class="diag-check-card__price">
                                 {% if item.onRequest %}
                                     <span>Sur devis</span>
+                                {% elseif item.packageIncluded %}
+                                    {# ERP compris dans le pack — pas de surcoût affiché #}
                                 {% elseif not item.inPack %}
                                     {% if item.price.amount == '0.00' %}
                                         <span>offert</span>

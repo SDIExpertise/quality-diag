@@ -27,6 +27,7 @@ use App\Qualification\Rule\RuleEvaluator;
 use App\Qualification\Service\CityZoneResolver;
 use App\Shared\Address\Address;
 use App\Shared\Clock\ClockInterface;
+use App\Shared\Money\Currency;
 use App\Shared\Money\Money;
 use Symfony\UX\LiveComponent\Attribute\AsLiveComponent;
 use Symfony\UX\LiveComponent\Attribute\LiveAction;
@@ -243,7 +244,10 @@ final class DiagnosticListComponent
                 if (null === $diag || !$this->isEligibleForPropertyAndZone($diag)) {
                     continue;
                 }
-                $items[] = $this->buildItemRow($diag, inPack: !$this->bundlePrices->isExcludedFromBundle($diag));
+                $isExcluded = $this->bundlePrices->isExcludedFromBundle($diag);
+                // ERP est compris dans le pack (gratuit) même s'il est exclu de la grille bundle
+                $packageIncluded = $isExcluded && $this->bundlePrices->isErp($diag->reference());
+                $items[] = $this->buildItemRow($diag, inPack: !$isExcluded, packageIncluded: $packageIncluded);
             }
         }
 
@@ -351,21 +355,23 @@ final class DiagnosticListComponent
     }
 
     /**
-     * @return array{id: string, diagnostic: Diagnostic, price: ?Money, inPack: bool, checked: bool, onRequest: bool}
+     * @return array{id: string, diagnostic: Diagnostic, price: ?Money, inPack: bool, packageIncluded: bool, checked: bool, onRequest: bool}
      */
-    private function buildItemRow(Diagnostic $diag, bool $inPack): array
+    private function buildItemRow(Diagnostic $diag, bool $inPack, bool $packageIncluded = false): array
     {
         $id = (string) $diag->id();
         $checked = in_array($id, $this->selectedDiagnosticIds, true);
-        $price = $this->resolveDiagnosticPrice($diag);
+        // ERP compris dans le pack → prix 0 (pas de surcoût), mais exclu de la grille bundle
+        $price = $packageIncluded ? Money::of('0.00', Currency::eur()) : $this->resolveDiagnosticPrice($diag);
 
         return [
             'id' => $id,
             'diagnostic' => $diag,
             'price' => $price,
             'inPack' => $inPack,
+            'packageIncluded' => $packageIncluded,
             'checked' => $checked,
-            'onRequest' => null === $price,
+            'onRequest' => !$packageIncluded && null === $price,
         ];
     }
 

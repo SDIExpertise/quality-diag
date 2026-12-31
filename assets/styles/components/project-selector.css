@@ -62,14 +62,12 @@
     box-shadow: 0 6px 18px rgba(36, 73, 106, 0.1);
 }
 
-.project-selector__option.is-selected,
 .project-selector__option:has(input:checked) {
     border-color: var(--color-slate);
     background-color: var(--color-slate-subtle);
     box-shadow: 0 4px 16px rgba(36, 73, 106, 0.12);
 }
 
-.project-selector__option.is-selected .project-selector__radio,
 .project-selector__option:has(input:checked) .project-selector__radio {
     border-color: var(--color-slate);
     background: var(--color-slate);

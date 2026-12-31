@@ -13,7 +13,7 @@
     <span id="project-selector-legend" class="sr-only">Sélectionnez votre projet</span>
     {% for option in _options %}
         {% set is_checked = (_selected == option.value) %}
-        <label class="project-selector__option{% if is_checked %} is-selected{% endif %}"
+        <label class="project-selector__option"
                for="project_{{ option.value }}">
             <input
                 type="radio"
