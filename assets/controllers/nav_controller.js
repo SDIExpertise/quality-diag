@@ -1,7 +1,7 @@
 import { Controller } from '@hotwired/stimulus'
 
 export default class extends Controller {
-  static targets = ['mega', 'megaEtudes', 'drawer', 'diagTrigger', 'etudesTrigger']
+  static targets = ['mega', 'megaEtudes', 'megaTravaux', 'drawer', 'diagTrigger', 'etudesTrigger', 'travauxTrigger']
 
   connect() {
     this._applyPixelDelays()
@@ -37,6 +37,8 @@ export default class extends Controller {
     if (this.hasDiagTriggerTarget) this.diagTriggerTarget.dataset.active = 'true'
     if (this.hasMegaEtudesTarget) this.megaEtudesTarget.classList.remove('is-open')
     if (this.hasEtudesTriggerTarget) delete this.etudesTriggerTarget.dataset.active
+    if (this.hasMegaTravauxTarget) this.megaTravauxTarget.classList.remove('is-open')
+    if (this.hasTravauxTriggerTarget) delete this.travauxTriggerTarget.dataset.active
   }
 
   closeDiag() {
@@ -49,6 +51,8 @@ export default class extends Controller {
     if (this.hasEtudesTriggerTarget) this.etudesTriggerTarget.dataset.active = 'true'
     if (this.hasMegaTarget) this.megaTarget.classList.remove('is-open')
     if (this.hasDiagTriggerTarget) delete this.diagTriggerTarget.dataset.active
+    if (this.hasMegaTravauxTarget) this.megaTravauxTarget.classList.remove('is-open')
+    if (this.hasTravauxTriggerTarget) delete this.travauxTriggerTarget.dataset.active
   }
 
   closeEtudes() {
@@ -56,9 +60,24 @@ export default class extends Controller {
     if (this.hasEtudesTriggerTarget) delete this.etudesTriggerTarget.dataset.active
   }
 
+  openTravaux() {
+    if (this.hasMegaTravauxTarget) this.megaTravauxTarget.classList.add('is-open')
+    if (this.hasTravauxTriggerTarget) this.travauxTriggerTarget.dataset.active = 'true'
+    if (this.hasMegaTarget) this.megaTarget.classList.remove('is-open')
+    if (this.hasDiagTriggerTarget) delete this.diagTriggerTarget.dataset.active
+    if (this.hasMegaEtudesTarget) this.megaEtudesTarget.classList.remove('is-open')
+    if (this.hasEtudesTriggerTarget) delete this.etudesTriggerTarget.dataset.active
+  }
+
+  closeTravaux() {
+    if (this.hasMegaTravauxTarget) this.megaTravauxTarget.classList.remove('is-open')
+    if (this.hasTravauxTriggerTarget) delete this.travauxTriggerTarget.dataset.active
+  }
+
   closeAll() {
     this.closeDiag()
     this.closeEtudes()
+    this.closeTravaux()
   }
 
   toggleMobile() {

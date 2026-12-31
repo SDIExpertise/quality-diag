@@ -71,6 +71,20 @@
                         </span>
                     </button>
 
+                    {# Travaux / Rénovation — ouvre le mega-menu travaux #}
+                    <button class="qd-nav-cell"
+                            data-nav-target="travauxTrigger"
+                            data-has-menu
+                            aria-expanded="false"
+                            aria-haspopup="true"
+                            data-action="mouseenter->nav#openTravaux focus->nav#openTravaux">
+                        {{ _self.pixel_grid() }}
+                        <span class="qd-nav-text-wrap">
+                            <span class="qd-nav-text-top">Travaux</span>
+                            <span class="qd-nav-text-bot" aria-hidden="true">Travaux</span>
+                        </span>
+                    </button>
+
                     {# Études — ouvre le mega-menu études #}
                     <button class="qd-nav-cell"
                             data-nav-target="etudesTrigger"
@@ -212,6 +226,43 @@
                 </div>
             </div>
 
+            {# ── Mega-menu travaux ──────────────────────────────────── #}
+            <div class="site-header__mega" data-nav-target="megaTravaux" aria-hidden="true"
+                 data-action="mouseenter->nav#openTravaux mouseleave->nav#closeTravaux">
+                <div class="qd-mega-grid">
+                    <div>
+                        <h3 class="qd-mega-intro-title">Travaux &amp;<br>rénovation.</h3>
+                        <p style="margin-top:0.75rem;font-size:0.875rem;line-height:1.6;color:var(--color-ink-muted);max-width:30ch;">
+                            PEMD, repérage amiante, HAP, termites&nbsp;: diagnostics obligatoires avant tout chantier de rénovation ou de démolition.
+                        </p>
+                    </div>
+                    <div class="qd-mega-items">
+                        {% set megaTravaux = [
+                            {name: 'PEMD', slug: 'pemd', hint: 'Retrait / confinement amiante'},
+                            {name: 'Repérage Amiante Avant Travaux', slug: 'amiante-rat', hint: 'RAT — obligatoire avant chantier'},
+                            {name: 'HAP', slug: 'hap', hint: 'Hydrocarbures aromatiques polycycliques'},
+                            {name: "Empoussièrement amiante", slug: 'empoussierement-amiante', hint: 'Mesures COFRAC accréditées'},
+                            {name: 'Termites Avant Travaux', slug: 'termites-travaux', hint: 'Zones réglementées'},
+                            {name: 'Plomb Avant Travaux', slug: 'plomb-travaux', hint: 'Bâtiments avant 1949'},
+                        ] %}
+                        {% for t in megaTravaux %}
+                        <a href="{{ path('travaux_fiche', {reference: t.slug}) }}"
+                           class="qd-mega-cell"
+                           style="position:relative;overflow:hidden;">
+                            <div class="qd-nav-pixel-grid" aria-hidden="true">
+                                {% for i in 1..40 %}<div class="qd-nav-pixel"></div>{% endfor %}
+                            </div>
+                            <span class="qd-mega-cell-num" style="z-index:1;">{{ loop.index < 10 ? '0' ~ loop.index : loop.index }}</span>
+                            <span style="z-index:1;">
+                                <span class="qd-mega-cell-name">{{ t.name }}</span>
+                                <span class="qd-mega-cell-hint">{{ t.hint }}</span>
+                            </span>
+                        </a>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
             {# ── Mega-menu études ───────────────────────────────────── #}
             <div class="site-header__mega" data-nav-target="megaEtudes" aria-hidden="true"
                  data-action="mouseenter->nav#openEtudes mouseleave->nav#closeEtudes">
@@ -262,10 +313,24 @@
                             <a href="{{ path('diagnostic_index') }}" class="site-header__drawer-link site-header__drawer-link--sub" data-action="click->nav#closeMobile">Tous les diagnostics</a>
                         </div>
                     </div>
+                    {# Accordéon : Travaux / Rénovation #}
+                    <div class="drawer-accordion">
+                        <button class="drawer-accordion__trigger" data-action="click->nav#toggleAccordion" aria-expanded="false">
+                            [02] Travaux / Rénovation
+                        </button>
+                        <div class="drawer-accordion__panel">
+                            <a href="{{ path('travaux_fiche', {reference: 'pemd'}) }}" class="site-header__drawer-link site-header__drawer-link--sub" data-action="click->nav#closeMobile">PEMD</a>
+                            <a href="{{ path('travaux_fiche', {reference: 'amiante-rat'}) }}" class="site-header__drawer-link site-header__drawer-link--sub" data-action="click->nav#closeMobile">Repérage Amiante Avant Travaux (RAT)</a>
+                            <a href="{{ path('travaux_fiche', {reference: 'hap'}) }}" class="site-header__drawer-link site-header__drawer-link--sub" data-action="click->nav#closeMobile">HAP</a>
+                            <a href="{{ path('travaux_fiche', {reference: 'empoussierement-amiante'}) }}" class="site-header__drawer-link site-header__drawer-link--sub" data-action="click->nav#closeMobile">Empoussièrement amiante</a>
+                            <a href="{{ path('travaux_fiche', {reference: 'termites-travaux'}) }}" class="site-header__drawer-link site-header__drawer-link--sub" data-action="click->nav#closeMobile">Termites Avant Travaux</a>
+                            <a href="{{ path('travaux_fiche', {reference: 'plomb-travaux'}) }}" class="site-header__drawer-link site-header__drawer-link--sub" data-action="click->nav#closeMobile">Plomb Avant Travaux</a>
+                        </div>
+                    </div>
                     {# Accordéon : Études #}
                     <div class="drawer-accordion">
                         <button class="drawer-accordion__trigger" data-action="click->nav#toggleAccordion" aria-expanded="false">
-                            [02] Études
+                            [03] Études
                         </button>
                         <div class="drawer-accordion__panel">
                             <a href="{{ path('diagnostic_fiche', {reference: 'dtg'}) }}" class="site-header__drawer-link site-header__drawer-link--sub" data-action="click->nav#closeMobile">DTG</a>
@@ -274,7 +339,7 @@
                     </div>
                     <div class="drawer-accordion">
                         <button class="drawer-accordion__trigger" data-action="click->nav#toggleAccordion" aria-expanded="false">
-                            [03] Professionnels
+                            [04] Professionnels
                         </button>
                         <div class="drawer-accordion__panel">
                             <a href="{{ path('content_pro_show', {slug: 'agences-immobilieres'}) }}" class="site-header__drawer-link site-header__drawer-link--sub" data-action="click->nav#closeMobile">Agences immobilières</a>

@@ -256,6 +256,8 @@
 {% block body %}
 
 {% set isEtude = diagnostic.reference in ['DTG', 'PPT', 'DPE-COLLECTIF', 'DPE-TERTIAIRE', 'ECO-ENERGIE-TERTIAIRE'] %}
+{% set isTravaux = diagnostic.reference in ['PEMD', 'AMIANTE-RAT', 'HAP', 'EMPOUSSIEREMENT-AMIANTE', 'TERMITES-TRAVAUX', 'PLOMB-TRAVAUX'] %}
+{% set isDevisForm = isEtude or isTravaux %}
 {% set est = estimator|default({kind: 'formula', min: 20, max: 250, step: 5, default: 60, tiers: [{min: 0, max: 110, price: 170}, {min: 111, max: 220, price: 200}, {min: 221, max: null, price: 230}]}) %}
 <div
     data-controller="diag-estimator"
@@ -269,7 +271,7 @@
         <nav class="qd-breadcrumb" aria-label="Fil d'Ariane">
             <a href="{{ path('app_home') }}">Accueil</a>
             <span class="qd-breadcrumb-sep">/</span>
-            <a href="{{ path('diagnostic_index') }}">{{ isEtude ? 'Études' : 'Diagnostics' }}</a>
+            <a href="{{ path('diagnostic_index') }}">{{ isTravaux ? 'Travaux / Rénovation' : (isEtude ? 'Études' : 'Diagnostics') }}</a>
             <span class="qd-breadcrumb-sep">/</span>
             <span style="color:var(--color-brand-blue)">{{ diagnostic.name }}</span>
         </nav>
@@ -282,7 +284,7 @@
                 <ul class="diag-lp-bullets">
                     <li><span class="diag-lp-bullets__check" aria-hidden="true">✓</span> Techniciens 100&nbsp;% salariés, certifiés COFRAC</li>
                     <li><span class="diag-lp-bullets__check" aria-hidden="true">✓</span> Rapport conforme et opposable livré sous 24–48&nbsp;h</li>
-                    {% if isEtude %}
+                    {% if isDevisForm %}
                     <li><span class="diag-lp-bullets__check" aria-hidden="true">✓</span> Devis personnalisé gratuit sous 24&nbsp;h</li>
                     {% else %}
                     <li><span class="diag-lp-bullets__check" aria-hidden="true">✓</span> Prix ferme annoncé d'avance, sans surprise</li>
@@ -409,7 +411,7 @@
         </div>
         <div class="diag-lp-kpi">
             <span>Remise du rapport</span>
-            {% if isEtude %}
+            {% if isDevisForm %}
             <strong>Sous 5 jours ouvrés</strong>
             {% else %}
             <strong>Sous 24h (PDF notaire)</strong>
@@ -430,7 +432,20 @@
 <section class="diag-lp-section qd-bg-paper">
     <div class="qd-container">
         <p class="home-eyebrow"><span class="home-eyebrow__line"></span><span class="home-eyebrow__num">001</span> Tarifs TTC</p>
-        {% if isEtude %}
+        {% if isTravaux %}
+        <h2 class="home-h2">Devis selon votre chantier</h2>
+        <p class="diag-lp-note">Le tarif d'un {{ diagnostic.name }} dépend de la nature et de l'étendue du chantier, des matériaux concernés et de l'état des documents existants. Nous établissons un devis gratuit sur la base de ces éléments.</p>
+        <div style="margin-top:2rem;border:1px solid #1A1A1A;background:#FFFFFF;padding:2rem;display:grid;gap:1.25rem;max-width:580px;">
+            <p style="font-family:var(--font-mono);font-size:11px;text-transform:uppercase;letter-spacing:0.14em;color:var(--color-brand-red);margin:0;">Ce qui entre dans le calcul</p>
+            <ul style="list-style:none;margin:0;padding:0;display:grid;gap:0.6rem;font-size:0.95rem;color:#1A1A1A;">
+                <li>→ Nature et surface du chantier (m²)</li>
+                <li>→ Année de construction du bâtiment</li>
+                <li>→ Documents déjà disponibles (diagnostics existants, plans…)</li>
+                <li>→ Urgence et délai souhaité</li>
+            </ul>
+            <a href="#rappel-devis" class="qd-est__btn" style="width:fit-content;">Demander un devis gratuit →</a>
+        </div>
+        {% elseif isEtude %}
         {% if isEtudeCollectif %}
         <h2 class="home-h2">Devis selon votre copropriété</h2>
         <p class="diag-lp-note">Le tarif d'un {{ diagnostic.name }} dépend du nombre de lots, de l'ancienneté de l'immeuble et de l'état des documents existants. Nous établissons un devis gratuit sur la base de ces éléments.</p>
@@ -493,11 +508,11 @@
         <h2 class="home-h2">Votre {{ diagnostic.name }}<br><em>en 3 étapes simples.</em></h2>
 
         <div class="diag-lp-steps">
-            {% if isEtude %}
+            {% if isDevisForm %}
             <article class="diag-lp-step">
                 <span class="diag-lp-step__num">01</span>
                 <h3>Demande de devis gratuit</h3>
-                <p>Renseignez votre bien et vos coordonnées : nous vous revenons sous 24 h avec un devis détaillé, sans engagement.</p>
+                <p>Renseignez votre chantier et vos coordonnées : nous vous revenons sous 24 h avec un devis détaillé, sans engagement.</p>
             </article>
             <article class="diag-lp-step">
                 <span class="diag-lp-step__num">02</span>
@@ -507,7 +522,7 @@
             <article class="diag-lp-step">
                 <span class="diag-lp-step__num">03</span>
                 <h3>Rapport complet livré</h3>
-                <p>Vous recevez votre étude complète par e-mail sécurisé, conforme aux exigences réglementaires, prête à être transmise aux parties concernées.</p>
+                <p>Vous recevez votre rapport complet par e-mail sécurisé, conforme aux exigences réglementaires, prêt à être transmis aux parties concernées.</p>
             </article>
             {% else %}
             <article class="diag-lp-step">
@@ -534,7 +549,13 @@
 <section class="qd-cb-section" id="rappel-devis" data-diag-estimator-target="callbackSection">
     <div class="qd-container qd-cb-grid">
         <div>
-            {% if isEtude %}
+            {% if isTravaux %}
+            <p class="qd-cb-eyebrow">Devis gratuit · Avant travaux / rénovation</p>
+            <h2 class="qd-display-m" style="margin:0.5rem 0 1rem;">Obtenez votre devis {{ diagnostic.name }}</h2>
+            <p style="color:var(--color-ink-muted);line-height:1.65;max-width:44ch;">
+                Laissez vos coordonnées et quelques informations sur votre chantier&nbsp;: nous vous contactons sous 24&nbsp;h avec un devis détaillé, sans engagement.
+            </p>
+            {% elseif isEtude %}
             {% if isEtudeCollectif %}
             <p class="qd-cb-eyebrow">Devis gratuit · Copropriété</p>
             <h2 class="qd-display-m" style="margin:0.5rem 0 1rem;">Obtenez votre devis {{ diagnostic.name }}</h2>
@@ -620,7 +641,9 @@
 <section class="diag-lp-cta">
     <div class="qd-container diag-lp-cta__grid">
         <div>
-            {% if isEtude %}
+            {% if isTravaux %}
+            <h2 class="qd-display-l">Un projet de travaux<br><em>à préparer ?</em></h2>
+            {% elseif isEtude %}
             {% if isEtudeCollectif %}
             <h2 class="qd-display-l">Une question sur votre<br><em>copropriété ?</em></h2>
             {% else %}
@@ -631,12 +654,8 @@
             {% endif %}
         </div>
         <div>
-            {% if isEtude %}
-            {% if isEtudeCollectif %}
-            <p>Nombre de lots, ancienneté, documents disponibles&nbsp;: obtenez un devis gratuit et sans engagement en laissant vos coordonnées.</p>
-            {% else %}
-            <p>Surface, usage, documents disponibles&nbsp;: obtenez un devis gratuit et sans engagement en laissant vos coordonnées.</p>
-            {% endif %}
+            {% if isDevisForm %}
+            <p>Nature du chantier, surface, documents disponibles&nbsp;: obtenez un devis gratuit et sans engagement en laissant vos coordonnées.</p>
             <a href="#rappel-devis" class="qd-cell-btn">
                 <div class="qd-nav-pixel-grid" aria-hidden="true">
                     {% for i in 1..40 %}<div class="qd-nav-pixel" style="--nav-pixel-delay:{{ (i % 10) * 15 + ((i * 23) % 70) }}ms"></div>{% endfor %}
@@ -665,7 +684,7 @@
 </section>
 
 {# ── Pop-up de montée en gamme : 1 prestation vs Pack ──────── #}
-{% if not isEtude %}
+{% if not isDevisForm %}
 <div class="qd-pack-modal" id="qdPackModal" hidden role="dialog" aria-modal="true" aria-labelledby="qdPackModalTitle" data-diag-estimator-target="modal">
     <div class="qd-pack-modal__backdrop" data-action="click->diag-estimator#closeModal"></div>
     <div class="qd-pack-modal__card" role="document">
