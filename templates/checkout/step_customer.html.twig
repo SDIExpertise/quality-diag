@@ -30,10 +30,10 @@
                 <input type="tel" name="phone" class="form-field__control" required autocomplete="tel" value="{{ form.phone|default('') }}">
             </label>
         </div>
-        <details class="form-field form-field--disclosure"{% if form.additional_information|default('') %} open{% endif %}>
-            <summary class="form-field__summary">Informations complémentaires <span class="form-field__optional">(optionnel — accès, digicode…)</span></summary>
+        <label class="form-field">
+            <span class="form-field__label">Informations complémentaires <span class="form-field__optional">(optionnel — accès, digicode…)</span></span>
             <textarea name="additional_information" class="form-field__control" rows="2">{{ form.additional_information|default('') }}</textarea>
-        </details>
+        </label>
     </fieldset>
 
     <fieldset class="checkout-form__fieldset">
