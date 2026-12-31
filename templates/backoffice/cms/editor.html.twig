@@ -144,27 +144,30 @@
         /* Publication modal */
         .cms-modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 200; display: none; align-items: center; justify-content: center; }
         .cms-modal-overlay.open { display: flex; }
+
+        /* Picker médiathèque */
+        .cms-picker:not([hidden]) { display: flex; }
         .cms-modal { background: #fff; border-radius: 12px; padding: 28px; width: 420px; max-width: 90vw; }
         .cms-modal h3 { margin: 0 0 20px; font-size: 1.1rem; }
         .cms-modal__actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 24px; }
     </style>
 </head>
-<body>
+<body
+    data-controller="cms-editor"
+    data-cms-editor-article-id-value="{{ article.id() }}"
+    data-cms-editor-csrf-value="{{ csrf_token }}"
+    data-cms-editor-status-value="{{ article.status() }}"
+    data-cms-editor-save-url-value="{{ path('cms_article_save', {id: article.id()}) }}"
+    data-cms-editor-publish-url-value="{{ path('cms_article_publish', {id: article.id()}) }}"
+    data-cms-editor-unpublish-url-value="{{ path('cms_article_unpublish', {id: article.id()}) }}"
+    data-cms-editor-upload-url-value="{{ path('cms_upload_image') }}"
+    data-cms-editor-preview-url-value="{{ path('cms_article_preview', {id: article.id()}) }}"
+    data-cms-editor-picker-url-value="{{ path('cms_media_picker') }}">
 
 {# ══════════════════════════════════════════════════════
    TOPBAR
 ══════════════════════════════════════════════════════ #}
-<header class="cms-topbar"
-        data-controller="cms-editor"
-        data-cms-editor-article-id-value="{{ article.id() }}"
-        data-cms-editor-csrf-value="{{ csrf_token }}"
-        data-cms-editor-status-value="{{ article.status() }}"
-        data-cms-editor-save-url-value="{{ path('cms_article_save', {id: article.id()}) }}"
-        data-cms-editor-publish-url-value="{{ path('cms_article_publish', {id: article.id()}) }}"
-        data-cms-editor-unpublish-url-value="{{ path('cms_article_unpublish', {id: article.id()}) }}"
-        data-cms-editor-upload-url-value="{{ path('cms_upload_image') }}"
-        data-cms-editor-preview-url-value="{{ path('cms_article_preview', {id: article.id()}) }}"
-        data-cms-editor-picker-url-value="{{ path('cms_media_picker') }}">
+<header class="cms-topbar">
 
     <a href="{{ path('cms_article_list') }}" class="cms-topbar__back">
         ← Articles
@@ -443,7 +446,7 @@
    MODAL PICKER MÉDIATHÈQUE
 ══════════════════════════════════════════════════════ #}
 <div class="cms-picker" data-cms-editor-target="pickerModal" hidden
-     style="position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:1000;display:flex;align-items:center;justify-content:center;">
+     style="position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:1000;align-items:center;justify-content:center;">
     <div style="background:#fff;border-radius:12px;width:min(900px,90vw);max-height:85vh;display:flex;flex-direction:column;overflow:hidden;">
         <header style="padding:16px 20px;border-bottom:1px solid #e5e7eb;display:flex;align-items:center;gap:12px;">
             <h3 style="margin:0;font-size:1rem;">Médiathèque</h3>
@@ -479,7 +482,13 @@
    DONNÉES INITIALES POUR JS
 ══════════════════════════════════════════════════════ #}
 <script>
+{% if article.bodyBlocks() is not empty %}
 window.__CMS_INITIAL_BLOCKS__ = {{ article.bodyBlocks()|json_encode|raw }};
+{% elseif article.body() is not empty %}
+window.__CMS_INITIAL_BLOCKS__ = [{"type":"paragraph","data":{"text":{{ article.body()|json_encode|raw }}}}];
+{% else %}
+window.__CMS_INITIAL_BLOCKS__ = [];
+{% endif %}
 window.__CMS_INITIAL_TAGS__ = [
     {% for tag in article.tags() %}
     { id: "{{ tag.id() }}", name: "{{ tag.name()|e('js') }}" }{% if not loop.last %},{% endif %}

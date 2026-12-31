@@ -17,6 +17,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Component\Uid\Ulid;
 
 #[Route('/admin/cms/media', name: 'cms_media_')]
 #[IsGranted('ROLE_EDITOR')]
@@ -133,7 +134,13 @@ final class MediaController extends AbstractController
             return $this->json(['error' => 'Token invalide.'], Response::HTTP_FORBIDDEN);
         }
 
-        $media = $this->repository->find($id);
+        try {
+            $ulid = Ulid::fromString($id);
+        } catch (\InvalidArgumentException) {
+            return $this->json(['error' => 'Identifiant invalide.'], Response::HTTP_NOT_FOUND);
+        }
+
+        $media = $this->repository->find($ulid);
         if (!$media instanceof Media) {
             return $this->json(['error' => 'Média introuvable.'], Response::HTTP_NOT_FOUND);
         }
@@ -166,7 +173,13 @@ final class MediaController extends AbstractController
             throw $this->createAccessDeniedException('Token invalide.');
         }
 
-        $media = $this->repository->find($id);
+        try {
+            $ulid = Ulid::fromString($id);
+        } catch (\InvalidArgumentException) {
+            throw $this->createNotFoundException('Média introuvable.');
+        }
+
+        $media = $this->repository->find($ulid);
         if (!$media instanceof Media) {
             throw $this->createNotFoundException('Média introuvable.');
         }

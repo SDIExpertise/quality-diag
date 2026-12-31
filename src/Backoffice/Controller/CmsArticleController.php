@@ -25,6 +25,7 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Component\String\Slugger\AsciiSlugger;
+use Symfony\Component\Uid\Ulid;
 
 #[Route('/admin/cms', name: 'cms_')]
 #[IsGranted('ROLE_EDITOR')]
@@ -429,7 +430,13 @@ final class CmsArticleController extends AbstractController
 
     private function findArticleOrThrow(string $id): Article
     {
-        $article = $this->articles->find($id);
+        try {
+            $ulid = Ulid::fromString($id);
+        } catch (\InvalidArgumentException) {
+            throw $this->createNotFoundException('Article introuvable.');
+        }
+
+        $article = $this->articles->find($ulid);
         if (!$article instanceof Article) {
             throw $this->createNotFoundException('Article introuvable.');
         }
