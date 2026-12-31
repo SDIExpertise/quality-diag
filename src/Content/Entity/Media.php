@@ -51,6 +51,9 @@ class Media
     #[ORM\Column(name: 'uploaded_by', type: Types::STRING, length: 255, nullable: true)]
     private ?string $uploadedBy = null;
 
+    #[ORM\Column(name: 'url_override', type: Types::STRING, length: 500, nullable: true)]
+    private ?string $urlOverride = null;
+
     #[ORM\Column(name: 'created_at', type: Types::DATETIME_IMMUTABLE)]
     private \DateTimeImmutable $createdAt;
 
@@ -93,10 +96,11 @@ class Media
     public function setAltText(?string $altText): void { $this->altText = $altText; }
     public function setCaption(?string $caption): void { $this->caption = $caption; }
     public function setCredit(?string $credit): void { $this->credit = $credit; }
+    public function setUrlOverride(?string $url): void { $this->urlOverride = $url; }
 
     public function url(): string
     {
-        return '/uploads/cms/'.$this->filename;
+        return $this->urlOverride ?? '/uploads/cms/'.$this->filename;
     }
 
     public function isImage(): bool
