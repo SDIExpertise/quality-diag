@@ -26,7 +26,7 @@ final class LiveQuoteCalculator
     }
 
     /**
-     * @param list<array{price: ?Money, inPack: bool, reference: string}> $selectedItems
+     * @param list<array{price: ?Money, inPack: bool, packageIncluded: bool, reference: string}> $selectedItems
      */
     public function calculate(
         array $selectedItems,
@@ -46,6 +46,7 @@ final class LiveQuoteCalculator
         $hasOnRequest = false;
         $hasPlomb = false;
         $hasTermites = false;
+        $packageIncludedItems = [];
 
         foreach ($selectedItems as $item) {
             if ($item['inPack']) {
@@ -56,6 +57,9 @@ final class LiveQuoteCalculator
                 if ($this->bundlePrices->isTermites($item['reference'])) {
                     $hasTermites = true;
                 }
+            } elseif ($item['packageIncluded'] ?? false) {
+                // ERP : gratuit si un pack existe (packableCount > 0), sinon prix standalone
+                $packageIncludedItems[] = $item;
             } else {
                 $price = $item['price'];
                 if (null === $price) {
@@ -64,6 +68,20 @@ final class LiveQuoteCalculator
                     $nonPackableSubtotal = $nonPackableSubtotal->add($price);
                 }
             }
+        }
+
+        // Résolution ERP après comptage des packables
+        foreach ($packageIncludedItems as $item) {
+            if ($packableCount === 0) {
+                // Aucun pack → ERP facturé au tarif standalone
+                $price = $item['price'];
+                if (null === $price) {
+                    $hasOnRequest = true;
+                } else {
+                    $nonPackableSubtotal = $nonPackableSubtotal->add($price);
+                }
+            }
+            // packableCount > 0 → ERP compris dans le pack, rien à ajouter
         }
 
         $packableTotal = $zero;

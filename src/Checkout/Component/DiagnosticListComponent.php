@@ -27,7 +27,6 @@ use App\Qualification\Rule\RuleEvaluator;
 use App\Qualification\Service\CityZoneResolver;
 use App\Shared\Address\Address;
 use App\Shared\Clock\ClockInterface;
-use App\Shared\Money\Currency;
 use App\Shared\Money\Money;
 use Symfony\UX\LiveComponent\Attribute\AsLiveComponent;
 use Symfony\UX\LiveComponent\Attribute\LiveAction;
@@ -337,16 +336,17 @@ final class DiagnosticListComponent
         return $this->liveQuote->calculate($this->selectedItemsForCalculation(), null, null, null, $this->surface, $this->resolvedPropertyType());
     }
 
-    /** @return list<array{price: ?Money, inPack: bool, reference: string}> */
+    /** @return list<array{price: ?Money, inPack: bool, packageIncluded: bool, reference: string}> */
     private function selectedItemsForCalculation(): array
     {
         $selected = [];
         foreach (array_merge($this->getMandatoryItems(), $this->getOptionalExtras()) as $row) {
             if ($row['checked']) {
                 $selected[] = [
-                    'price'     => $row['price'],
-                    'inPack'    => $row['inPack'],
-                    'reference' => $row['diagnostic']->reference(),
+                    'price'          => $row['price'],
+                    'inPack'         => $row['inPack'],
+                    'packageIncluded' => $row['packageIncluded'] ?? false,
+                    'reference'      => $row['diagnostic']->reference(),
                 ];
             }
         }
@@ -361,8 +361,7 @@ final class DiagnosticListComponent
     {
         $id = (string) $diag->id();
         $checked = in_array($id, $this->selectedDiagnosticIds, true);
-        // ERP compris dans le pack → prix 0 (pas de surcoût), mais exclu de la grille bundle
-        $price = $packageIncluded ? Money::of('0.00', Currency::eur()) : $this->resolveDiagnosticPrice($diag);
+        $price = $this->resolveDiagnosticPrice($diag);
 
         return [
             'id' => $id,
@@ -371,7 +370,7 @@ final class DiagnosticListComponent
             'inPack' => $inPack,
             'packageIncluded' => $packageIncluded,
             'checked' => $checked,
-            'onRequest' => !$packageIncluded && null === $price,
+            'onRequest' => null === $price,
         ];
     }
 
