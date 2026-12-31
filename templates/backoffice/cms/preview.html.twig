@@ -75,7 +75,7 @@
         {% if article.author() %}
             <span>Par {{ article.author().fullName() }}</span>
         {% endif %}
-        <span>{{ article.publishedAt()|date('d MMMM Y', 'fr') ?? article.publishedAt()|date('d/m/Y') }}</span>
+        <span>{{ article.publishedAt()|date('d/m/Y') }}</span>
         {% if article.readingTime() > 0 %}
             <span>{{ article.readingTime() }} min de lecture</span>
         {% endif %}
