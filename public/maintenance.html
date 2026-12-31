@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Site en maintenance — Quality'Diag</title>
+    <meta name="robots" content="noindex,nofollow">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --blue:   #24496A;
+            --red:    #CC0000;
+            --paper:  #F3F1EC;
+            --ink:    #292D32;
+            --muted:  #686C72;
+            --stone:  #E5E3DE;
+        }
+
+        html, body {
+            height: 100%;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            background-color: var(--paper);
+            color: var(--ink);
+            -webkit-font-smoothing: antialiased;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 2rem;
+        }
+
+        .card {
+            max-width: 540px;
+            width: 100%;
+            text-align: center;
+        }
+
+        .logo {
+            font-family: 'Space Grotesk', system-ui, sans-serif;
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--blue);
+            letter-spacing: -0.02em;
+            margin-bottom: 3rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4em;
+        }
+
+        .logo-dot {
+            display: inline-block;
+            width: 7px;
+            height: 7px;
+            background: var(--red);
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .status {
+            font-family: 'Space Grotesk', system-ui, sans-serif;
+            font-size: clamp(5rem, 20vw, 7rem);
+            font-weight: 600;
+            color: var(--blue);
+            line-height: 1;
+            letter-spacing: -0.04em;
+            margin-bottom: 1.5rem;
+            opacity: 0.12;
+            user-select: none;
+        }
+
+        h1 {
+            font-family: 'Space Grotesk', system-ui, sans-serif;
+            font-size: clamp(1.5rem, 4vw, 2rem);
+            font-weight: 600;
+            color: var(--blue);
+            line-height: 1.2;
+            margin-bottom: 1rem;
+        }
+
+        p {
+            font-size: 1rem;
+            color: var(--muted);
+            line-height: 1.7;
+            margin-bottom: 2.5rem;
+        }
+
+        .divider {
+            width: 48px;
+            height: 2px;
+            background: var(--red);
+            margin: 0 auto 2.5rem;
+        }
+
+        .contact {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            align-items: center;
+        }
+
+        .contact a {
+            color: var(--blue);
+            text-decoration: none;
+            font-size: 0.9375rem;
+            font-weight: 500;
+            transition: color 150ms ease;
+        }
+
+        .contact a:hover {
+            color: var(--red);
+        }
+
+        .contact-label {
+            font-size: 0.75rem;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            margin-bottom: 0.75rem;
+        }
+
+        footer {
+            margin-top: 4rem;
+            font-size: 0.75rem;
+            color: var(--stone);
+        }
+
+        @media (prefers-reduced-motion: no-preference) {
+            .card {
+                animation: fadeUp 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+            }
+
+            @keyframes fadeUp {
+                from { opacity: 0; transform: translateY(16px); }
+                to   { opacity: 1; transform: translateY(0); }
+            }
+        }
+    </style>
+</head>
+<body>
+    <main class="card">
+        <div class="logo">
+            <span class="logo-dot"></span>
+            Quality'Diag
+        </div>
+
+        <div class="status" aria-hidden="true">503</div>
+
+        <h1>Site en maintenance</h1>
+
+        <div class="divider"></div>
+
+        <p>
+            Nous intervenons sur le site pour l'améliorer.<br>
+            Il sera de nouveau accessible très prochainement.
+        </p>
+
+        <div class="contact">
+            <span class="contact-label">Besoin d'un diagnostic en urgence ?</span>
+            <a href="tel:0160434829">01 60 43 48 29</a>
+            <a href="mailto:contact@qualitydiag.fr">contact@qualitydiag.fr</a>
+        </div>
+    </main>
+
+    <footer>© Quality'Diag — Cabinet de diagnostic immobilier en Seine-et-Marne</footer>
+</body>
+</html>

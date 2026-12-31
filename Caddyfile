@@ -20,4 +20,9 @@
 	header @static_media Cache-Control "public, max-age=2592000, stale-while-revalidate=86400"
 
 	php_server
+
+	handle_errors 500 502 503 504 {
+		rewrite * /maintenance.html
+		file_server
+	}
 }
