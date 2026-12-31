@@ -13,6 +13,7 @@ use App\Content\Repository\ArticleRevisionRepository;
 use App\Content\Repository\CategoryRepository;
 use App\Content\Repository\TagRepository;
 use App\Content\Repository\TeamMemberRepository;
+use App\Content\Service\HtmlToBlocksConverter;
 use App\Content\Service\MediaUploader;
 use Symfony\Component\HttpFoundation\File\Exception\FileException;
 use Doctrine\ORM\EntityManagerInterface;
@@ -38,6 +39,7 @@ final class CmsArticleController extends AbstractController
         private readonly TagRepository $tags,
         private readonly TeamMemberRepository $teamMembers,
         private readonly MediaUploader $mediaUploader,
+        private readonly HtmlToBlocksConverter $htmlToBlocks,
         private readonly EntityManagerInterface $em,
         private readonly CsrfTokenManagerInterface $csrfTokenManager,
     ) {
@@ -278,6 +280,30 @@ final class CmsArticleController extends AbstractController
 
         return $this->render('backoffice/cms/preview.html.twig', [
             'article' => $article,
+        ]);
+    }
+
+    #[Route('/article/{id}/migrate-legacy', name: 'article_migrate_legacy', methods: ['POST'])]
+    public function migrateLegacy(string $id, Request $request): JsonResponse
+    {
+        if (!$this->isCsrfTokenValid('cms_save', $request->headers->get('X-CSRF-Token') ?? '')) {
+            return $this->json(['error' => 'Token invalide.'], Response::HTTP_FORBIDDEN);
+        }
+
+        $article = $this->findArticleOrThrow($id);
+
+        if (!$article->isBlockEditor() && $article->body() !== '') {
+            $blocks = $this->htmlToBlocks->convert($article->body());
+            $article->setBodyBlocks($blocks);
+            $article->setBodyFormat('json');
+            $article->setReadingTime($this->estimateReadingTime($blocks));
+            $this->em->persist(new ArticleRevision($article, $this->getUser()?->getUserIdentifier()));
+            $this->em->flush();
+        }
+
+        return $this->json([
+            'blocks' => $article->bodyBlocks(),
+            'migratedAt' => (new \DateTimeImmutable())->format(\DateTimeInterface::ATOM),
         ]);
     }
 
