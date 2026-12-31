@@ -14,6 +14,7 @@ use App\Order\Enum\OrderStatus;
 use App\Order\Notification\OrderEmailFactory;
 use App\Order\Repository\OrderRepository;
 use App\Order\Workflow\OrderWorkflow;
+use App\Payment\Repository\PaymentRepository;
 use App\Project\Entity\Project;
 use App\Project\Repository\ProjectRepository;
 use App\Property\Entity\Property;
@@ -66,6 +67,7 @@ final class OrderCrudController extends AbstractCrudController
         private readonly ProjectRepository $projects,
         private readonly AppointmentRepository $appointments,
         private readonly OrderRepository $orders,
+        private readonly PaymentRepository $payments,
         private readonly EntityManagerInterface $em,
         private readonly OrderEmailFactory $emailFactory,
         private readonly MailerInterface $mailer,
@@ -267,7 +269,35 @@ final class OrderCrudController extends AbstractCrudController
             ->add(Crud::PAGE_DETAIL, $cancelAction)
             ->update(Crud::PAGE_INDEX, Action::DETAIL, static fn (Action $a) => $a->setLabel('Consulter'))
             ->update(Crud::PAGE_INDEX, Action::EDIT, static fn (Action $a) => $a->setLabel('Éditer'))
-            ->disable(Action::NEW, Action::DELETE);
+            ->disable(Action::NEW)
+            ->add(Crud::PAGE_INDEX, Action::DELETE)
+            ->add(Crud::PAGE_DETAIL, Action::DELETE)
+            ->update(Crud::PAGE_INDEX, Action::DELETE, static fn (Action $a) => $a->setLabel('Supprimer')->setCssClass('text-danger'))
+            ->update(Crud::PAGE_DETAIL, Action::DELETE, static fn (Action $a) => $a->setLabel('Supprimer la commande')->setCssClass('btn btn-danger'));
+    }
+
+    public function deleteEntity(EntityManagerInterface $entityManager, mixed $entityInstance): void
+    {
+        if (!$entityInstance instanceof Order) {
+            parent::deleteEntity($entityManager, $entityInstance);
+
+            return;
+        }
+
+        // Supprimer les paiements liés
+        foreach ($this->payments->findByOrderId($entityInstance->id()) as $payment) {
+            $entityManager->remove($payment);
+        }
+
+        // Supprimer le rendez-vous lié
+        $appointment = $this->appointments->findByOrderId($entityInstance->id());
+        if (null !== $appointment) {
+            $entityManager->remove($appointment);
+        }
+
+        // Supprimer la commande (cascade : order_items)
+        $entityManager->remove($entityInstance);
+        $entityManager->flush();
     }
 
     #[AdminRoute('/order/export-csv', name: 'order_export_csv')]

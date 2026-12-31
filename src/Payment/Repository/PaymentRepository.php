@@ -34,6 +34,12 @@ class PaymentRepository extends ServiceEntityRepository
         return $this->findOneBy(['provider' => $provider, 'providerReference' => $reference]);
     }
 
+    /** @return Payment[] */
+    public function findByOrderId(Ulid $orderId): array
+    {
+        return $this->findBy(['orderId' => $orderId]);
+    }
+
     public function save(Payment $payment, bool $flush = false): void
     {
         $this->getEntityManager()->persist($payment);
