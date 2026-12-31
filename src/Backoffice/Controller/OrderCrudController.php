@@ -270,8 +270,6 @@ final class OrderCrudController extends AbstractCrudController
             ->update(Crud::PAGE_INDEX, Action::DETAIL, static fn (Action $a) => $a->setLabel('Consulter'))
             ->update(Crud::PAGE_INDEX, Action::EDIT, static fn (Action $a) => $a->setLabel('Éditer'))
             ->disable(Action::NEW)
-            ->add(Crud::PAGE_INDEX, Action::DELETE)
-            ->add(Crud::PAGE_DETAIL, Action::DELETE)
             ->update(Crud::PAGE_INDEX, Action::DELETE, static fn (Action $a) => $a->setLabel('Supprimer')->setCssClass('text-danger'))
             ->update(Crud::PAGE_DETAIL, Action::DELETE, static fn (Action $a) => $a->setLabel('Supprimer la commande')->setCssClass('btn btn-danger'));
     }
